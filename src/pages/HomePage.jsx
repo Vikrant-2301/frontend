@@ -1,8 +1,8 @@
 import Aboutus from "@/app/about/page";
+import Articles from "@/components/blocks/Home/article";
 import Banner from "@/components/blocks/Home/Banner";
 import Partners from "@/components/blocks/Home/partner";
 import MyTeam from "@/components/blocks/Home/team";
-import React from "react";
 
 function HomePage() {
   return (
@@ -11,6 +11,7 @@ function HomePage() {
       <Aboutus />
       <Partners />
       <MyTeam />
+      <Articles />
     </div>
   );
 }

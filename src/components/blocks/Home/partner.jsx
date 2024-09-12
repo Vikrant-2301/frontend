@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const partnerData = [
   {
@@ -46,7 +47,8 @@ const SinglePartner = ({ partner }) => {
 
   return (
     <div className="mx-4 flex w-full max-w-[160px] items-center justify-center py-[15px] sm:mx-6 lg:max-w-[130px] xl:mx-8 xl:max-w-[150px] 2xl:mx-10 2xl:max-w-[160px]">
-      <a
+      <Link
+        href={"/"}
         target="_blank"
         rel="nofollow noreferrer"
         className="relative h-20 w-full max-w-[160px] opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 dark:opacity-60 dark:hover:opacity-100"
@@ -57,7 +59,7 @@ const SinglePartner = ({ partner }) => {
           layout="fill"
           className="object-contain"
         />
-      </a>
+      </Link>
     </div>
   );
 };

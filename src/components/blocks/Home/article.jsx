@@ -1,8 +1,7 @@
 "use client";
-import Slider from "react-slick";
-import React, { Component } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import Slider from "react-slick";
 
 // CAROUSEL DATA
 
@@ -41,88 +40,52 @@ const postData = [
   },
 ];
 
-export default class Articles extends Component {
-  render() {
-    const settings = {
-      dots: false,
-      infinite: true,
-      slidesToShow: 3,
-      slidesToScroll: 2,
-      arrows: false,
-      autoplay: false,
-      speed: 500,
-      cssEase: "linear",
-      responsive: [
-        {
-          breakpoint: 1200,
-          settings: {
-            slidesToShow: 2,
-            slidesToScroll: 1,
-            infinite: true,
-            dots: false,
-          },
-        },
-        {
-          breakpoint: 600,
-          settings: {
-            slidesToShow: 1,
-            slidesToScroll: 1,
-            infinite: true,
-            dots: false,
-          },
-        },
-      ],
-    };
+const Articles = () => {
+  return (
+    <div className="bg-lightgrey py-20" id="blog-section">
+      <div className="mx-auto max-w-7xl sm:py-4 lg:px-8">
+        <div className="text-center">
+          <h3 className="text-blue text-lg font-normal tracking-widest">
+            ARTICLES
+          </h3>
+          <h3 className="text-4xl sm:text-6xl font-bold">Our latest post.</h3>
+        </div>
+        <div className="flex w-full overflow-scroll ">
+          {postData.map((items, i) => (
+            <div key={i}>
+              <div className="bg-white m-3 px-3 pt-3 pb-12 my-10 shadow-lg rounded-3xl relative  min-w-[25vw] ">
+                <Image
+                  src={items.imgSrc}
+                  alt="article image"
+                  width={389}
+                  height={262}
+                  className="inline-block m-auto"
+                />
 
-    return (
-      <div className="bg-lightgrey py-20" id="blog-section">
-        <div className="mx-auto max-w-7xl sm:py-4 lg:px-8">
-          <div className="text-center">
-            <h3 className="text-blue text-lg font-normal tracking-widest">
-              ARTICLES
-            </h3>
-            <h3 className="text-4xl sm:text-6xl font-bold">Our latest post.</h3>
-          </div>
+                <Link href={items.link}>
+                  <h3 className="absolute right-5 bottom-52 bg-blue text-white hover:bg-black hover:shadow-xl py-3 px-6 rounded-full article-img">
+                    {items.time} read
+                  </h3>
+                </Link>
+                <h4 className="text-2xl font-bold pt-6 text-black">
+                  {items.heading}
+                </h4>
 
-          <Slider {...settings}>
-            {postData.map((items, i) => (
-              <div key={i}>
-                <div className="bg-white m-3 px-3 pt-3 pb-12 my-10 shadow-lg rounded-3xl relative">
-                  <Image
-                    src={items.imgSrc}
-                    alt="article image"
-                    width={389}
-                    height={262}
-                    className="inline-block m-auto"
-                  />
-
-                  <Link href={items.link}>
-                    <a>
-                      {" "}
-                      {/* Add the 'href' prop with the link */}
-                      <h3 className="absolute bg-blue text-white hover:bg-black hover:shadow-xl py-3 px-6 rounded-full article-img">
-                        {items.time} read
-                      </h3>
-                    </a>
-                  </Link>
-                  <h4 className="text-2xl font-bold pt-6 text-black">
-                    {items.heading}
-                  </h4>
-
-                  <div>
-                    <h3 className="text-base font-normal pt-6 pb-2 opacity-75">
-                      {items.name}
-                    </h3>
-                    <h3 className="text-base font-normal pb-1 opacity-75">
-                      {items.date}
-                    </h3>
-                  </div>
+                <div>
+                  <h3 className="text-base font-normal pt-6 pb-2 opacity-75">
+                    {items.name}
+                  </h3>
+                  <h3 className="text-base font-normal pb-1 opacity-75">
+                    {items.date}
+                  </h3>
                 </div>
               </div>
-            ))}
-          </Slider>
+            </div>
+          ))}
         </div>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
+
+export default Articles;

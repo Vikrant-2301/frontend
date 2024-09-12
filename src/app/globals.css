@@ -143,3 +143,18 @@ html {
   background-repeat: no-repeat;
   background-position: 100% 12%;
 }
+
+
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  /* For Firefox */
+  -ms-overflow-style: none;
+  /* For Internet Explorer and Edge */
+}
+
+/* For WebKit browsers */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+  /* Safari and Chrome */
+}
