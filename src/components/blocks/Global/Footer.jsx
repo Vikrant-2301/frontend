@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <div className=" fadeInUp relative z-10  bg-blue  bg-opacity-5 pt-16 md:pt-20 lg:pt-24">
+    <div className=" relative z-10  bg-blue  bg-opacity-5 pt-16 md:pt-20 lg:pt-24">
       <div className="container">
         <div className="mx-auto max-w-2xl pt-12 px-4 sm:px-6 lg:max-w-7xl lg:px-8 flex flex-wrap">
           <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-5/12">

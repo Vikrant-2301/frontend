@@ -16,23 +16,23 @@ import {
 
 const competitions = [
   {
-    title: "Architopia : Architect's Dream House",
-    href: "/competitions/architopia",
+    title: "ARCHIVEDA: Design Beyond Books",
+    href: "/competitions/archiveda",
   },
   {
-    title: "DesignMaster : Lets create a new architecture universe",
-    href: "/competitions/designmaster",
+    title: "ARCHITOPIA : Architect's Dream House",
+    href: "/competitions/architopia",
   },
 ];
 
 const featured = [
   {
-    title: "Architopia : Lakshmi  Swetha.M",
-    href: "/featured/architopia",
+    title: "ARCHIVEDA: Design Beyond Books",
+    href: "/featured/archiveda",
   },
   {
-    title: "DesignMaster : Lets create a new architecture universe",
-    href: "/featured/designmaster",
+    title: "ARCHITOPIA : Architect's Dream House",
+    href: "/featured/architopia",
   },
   // Add more featured items here
 ];
