@@ -91,27 +91,26 @@ const Footer = () => {
               <ul>
                 <li>
                   <Link
-                    href="/"
+                    href="/about"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
-                    Blog
+                    About
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/"
+                    href="/featured/architopia"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
-                    Pricing
+                    Featured
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/"
+                    href="/competition/archiveda"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
-                    {" "}
-                    About{" "}
+                    Competitions
                   </Link>
                 </li>
               </ul>
@@ -124,16 +123,16 @@ const Footer = () => {
               <ul>
                 <li>
                   <Link
-                    href="/"
+                    href="/terms-conditions"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
                     {" "}
-                    TOS{" "}
+                    T&C{" "}
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/"
+                    href="/privacy-policy"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
                     {" "}
@@ -142,7 +141,7 @@ const Footer = () => {
                 </li>
                 <li>
                   <Link
-                    href="/"
+                    href="/refund-policy"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
                     {" "}
@@ -161,29 +160,11 @@ const Footer = () => {
               <ul>
                 <li>
                   <Link
-                    href="/"
+                    href="/contact"
                     className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
                   >
                     {" "}
                     Open Support Ticket{" "}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
-                  >
-                    {" "}
-                    Terms of Use{" "}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
-                  >
-                    {" "}
-                    About{" "}
                   </Link>
                 </li>
               </ul>

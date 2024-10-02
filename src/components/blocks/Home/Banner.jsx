@@ -5,7 +5,8 @@ const Banner = () => {
   return (
     <div className="relative grid z-0 overflow-hidden">
       <div className="pt-[96px] justify-stretch bg-[#CCE6FF] text-gray-800 relative">
-        <div className="opacity-30 bg-gradient-to-r from-blue-200 via-blue-200 via-blue-300/10 to-indigo-900 absolute top-0 left-0 w-full h-full" />
+        <div className="opacity-30 bg-gradient-to-r  to-indigo-900 absolute top-0 left-0 w-full h-full" />
+
         <Image
           src="/assets/ui/bendy9.svg" // Updated image path
           className="absolute bottom-0 -mb-[12%] xs:-mb-[15%] md:-mb-[15%] z-40 left-0 w-full"

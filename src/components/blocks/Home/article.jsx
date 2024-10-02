@@ -35,7 +35,7 @@ const postData = [
     heading: "A Walkthrough In Puri",
     name: "By- Omm Dhal Mahapatra",
     date: "April 21, 2022",
-    imgSrc: "/images/articles/Puri.jpg",
+    imgSrc: "/assets/articles/Puri.jpg",
     link: "https://medium.com/@ommy/a-walkthrough-in-puri-29d652671f2",
   },
 ];

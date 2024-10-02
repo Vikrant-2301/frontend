@@ -26,7 +26,7 @@ const Partners = () => {
         <div className="-mx-4 flex flex-wrap justify-center">
           <div className="w-full px-4">
             <div
-              className="flex flex-wrap items-center justify-center rounded-md bg-blue py-6 px-6 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
+              className="flex flex-wrap items-center justify-center rounded-md bg-slate-500 py-6 px-6 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
               data-wow-delay=".1s"
             >
               {partnerData.map((partner) => (
