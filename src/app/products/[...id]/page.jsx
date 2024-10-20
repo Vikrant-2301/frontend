@@ -55,8 +55,17 @@ export default function ProductDetailsPage() {
     }
   };
 
+  const getRecommendedProducts = (currentProductId, products) => {
+    // Filter out the current product
+    return products
+      .filter((product) => product.id !== currentProductId)
+      .slice(0, 3);
+  };
+
+  const recommendedProducts = getRecommendedProducts(product.id, products);
+
   return (
-    <div className="my-24 px-8 h-screen">
+    <div className="my-24 px-8 min-h-screen">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div className="relative">
           <img
@@ -82,7 +91,7 @@ export default function ProductDetailsPage() {
           <h1 className="text-2xl font-semibold mb-2">{product.name}</h1>
           <p className="text-gray-600 mb-4">{product.description}</p>
           <p className="text-xl font-bold mb-6">₹{product.price}</p>
-          <Link href={product.link}>
+          <Link href={product.buyNow}>
             <button className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition w-full">
               Buy Now
             </button>
@@ -126,6 +135,31 @@ export default function ProductDetailsPage() {
             }`}
             onClick={() => setCurrentImageIndex(index)}
           />
+        ))}
+      </div>
+
+      {/* You may also like section */}
+      <h2 className="text-xl font-bold mt-10 text-center">You may also like</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        {recommendedProducts.map((recommendedProduct) => (
+          <div key={recommendedProduct.id} className="recommended-product">
+            <Link href={`/products/${recommendedProduct.id}`}>
+              <img
+                src={recommendedProduct.images[0]}
+                alt={recommendedProduct.name}
+                className="w-full h-64 object-cover rounded-lg"
+              />
+              <h3 className="mt-2">
+                <span className="text-lg font-semibold">
+                  {recommendedProduct.name}
+                </span>
+              </h3>
+
+              <p className="text-xl font-bold mt-2">
+                ₹{recommendedProduct.price}
+              </p>
+            </Link>
+          </div>
         ))}
       </div>
     </div>

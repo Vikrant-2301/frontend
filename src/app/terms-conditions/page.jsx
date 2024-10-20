@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from "react";
 
 export default function TermsAndConditions() {
@@ -36,9 +37,9 @@ export default function TermsAndConditions() {
           <br /> <br />
           1.2. The portal is maintained and administrated by DiscoverArch,
           e-mail address{" "}
-          <a href={`mailto:${emailAddress}`} style={linkStyle}>
+          <Link href={`mailto:${emailAddress}`} style={linkStyle}>
             {emailAddress}
-          </a>{" "}
+          </Link>{" "}
           (hereinafter - the Administrator).
           <br /> <br />
           1.3. TRADEMARK AND COPYRIGHT: All website contents are solely the
@@ -160,9 +161,9 @@ export default function TermsAndConditions() {
           6.1. If the User has complaints about the services or operation of the
           Portal, then the User is invited to first contact the Administrator,
           describing the situation and sending an e-mail to:{" "}
-          <a href={`mailto:${emailAddress}`} style={linkStyle}>
+          <Link href={`mailto:${emailAddress}`} style={linkStyle}>
             {emailAddress}
-          </a>
+          </Link>
           <br /> <br />
           6.2. If disputes cannot be resolved through negotiations, they shall
           be resolved in accordance with the laws and regulations applicable in

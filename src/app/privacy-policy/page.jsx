@@ -39,9 +39,9 @@ export default function PrivacyPolicy() {
           regarding the protection of individuals in terms of processing their
           personal data, we inform you that the Controller of the processing of
           your personal data in India is DiscoverArch. Email:{" "}
-          <a href={`mailto:${emailAddress}`} style={linkStyle}>
+          <Link href={`mailto:${emailAddress}`} style={linkStyle}>
             {emailAddress}
-          </a>
+          </Link>
         </p>
         <h5 className="mb-4 text-xl font-bold text-black sm:px-16 xl:px-48 lg:text-lg xl:text-base">
           2. Which personal data does DiscoverArch process and for which

@@ -12,7 +12,7 @@ const ProductCard = ({ product }) => {
 
   const handleButtonClick = () => {
     // Redirect to the product link
-    window.location.href = product.link; // Ensure product.link is defined
+    window.location.href = `/products/${product.id.toString()}`; // Ensure product.link is defined
   };
 
   const handleShareClick = async () => {
