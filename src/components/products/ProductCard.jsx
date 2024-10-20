@@ -1,5 +1,6 @@
 "use client";
 import { Download } from "lucide-react";
+import Link from "next/link";
 import React, { useState } from "react";
 import { FaInfoCircle, FaShareAlt } from "react-icons/fa"; // Import the share icon
 
@@ -26,9 +27,10 @@ const ProductCard = ({ product }) => {
       console.error("Error sharing:", error);
     }
   };
-
+  // console.log("/products/" + product.id.toString());
   return (
-    <div
+    <Link
+      href={`/products/${product.id.toString()}`}
       className={`max-w-sm rounded-lg overflow-hidden shadow-lg transition-all duration-300 ${
         isHovered ? "shadow-xl transform -translate-y-1" : ""
       }`}
@@ -97,7 +99,7 @@ const ProductCard = ({ product }) => {
           size={20} // Set the size of the share icon
         />
       </div>
-    </div>
+    </Link>
   );
 };
 
