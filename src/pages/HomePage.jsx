@@ -1,5 +1,5 @@
 import Aboutus from "@/app/about/page";
-import Articles from "@/components/blocks/Home/article";
+import Articles from "@/components/blocks/Home/Article";
 import Banner from "@/components/blocks/Home/Banner";
 import Partners from "@/components/blocks/Home/partner";
 import MyTeam from "@/components/blocks/Home/team";
@@ -11,7 +11,7 @@ function HomePage() {
       <Aboutus />
       <Partners />
       <MyTeam />
-      <Articles />
+      <Articles className="hidden md:block" />
     </div>
   );
 }

@@ -9,7 +9,7 @@ const checkIcon = (
 
 const List = ({ text }) => (
   <p className="mb-5 flex items-center text-lg font-medium">
-    <span className="mr-4 flex h-[30px] w-[30px] items-center justify-center rounded-md bg-blue bg-opacity-10 text-blue">
+    <span className="mr-4 flex h-[30px] w-[30px] items-center justify-center rounded-md bg-blue-500 bg-opacity-10 text-blue">
       {checkIcon}
     </span>
     {text}

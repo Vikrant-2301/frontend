@@ -41,7 +41,7 @@ const Banner = () => {
               </h2>
               <div className="flex mt-4 mb-6 sm:mb-0">
                 <Link href="/competition">
-                  <button className="confirmBig rounded-full bg-blue px-6 py-4 text-sm font-semibold text-white">
+                  <button className="confirmBig rounded-full bg-blue-500 px-6 py-4 text-sm font-semibold text-white">
                     Get Started
                   </button>
                 </Link>

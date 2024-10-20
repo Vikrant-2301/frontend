@@ -40,9 +40,9 @@ const postData = [
   },
 ];
 
-const Articles = () => {
+const Articles = ({ className }) => {
   return (
-    <div className="bg-lightgrey py-20" id="blog-section">
+    <div className={`bg-lightgrey py-20 ${className}`} id="blog-section">
       <div className="mx-auto max-w-7xl sm:py-4 lg:px-8">
         <div className="text-center">
           <h3 className="text-blue text-lg font-normal tracking-widest">
@@ -50,7 +50,7 @@ const Articles = () => {
           </h3>
           <h3 className="text-4xl sm:text-6xl font-bold">Our latest post.</h3>
         </div>
-        <div className="flex w-full overflow-scroll ">
+        <div className="flex w-full overflow-scroll hide-scrollbar ">
           {postData.map((items, i) => (
             <div key={i}>
               <div className="bg-white m-3 px-3 pt-3 pb-12 my-10 shadow-lg rounded-3xl relative  min-w-[25vw] ">
@@ -63,7 +63,7 @@ const Articles = () => {
                 />
 
                 <Link href={items.link}>
-                  <h3 className="absolute right-5 bottom-52 bg-blue text-white hover:bg-black hover:shadow-xl py-3 px-6 rounded-full article-img">
+                  <h3 className="absolute right-5 bottom-52 bg-blue-500 text-white hover:bg-black hover:shadow-xl py-3 px-6 rounded-full article-img">
                     {items.time} read
                   </h3>
                 </Link>

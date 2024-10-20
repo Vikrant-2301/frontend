@@ -27,7 +27,7 @@ const ProductCard = ({ product }) => {
       console.error("Error sharing:", error);
     }
   };
-  // console.log("/products/" + product.id.toString());
+
   return (
     <Link
       href={`/products/${product.id.toString()}`}
@@ -38,10 +38,10 @@ const ProductCard = ({ product }) => {
       onMouseLeave={handleMouseLeave}
     >
       <div className="relative">
-        {product.image ? (
+        {product.images ? (
           <img
             className="w-full h-64 object-cover"
-            src={product.image}
+            src={product.images[0]}
             alt={product.name}
           />
         ) : (

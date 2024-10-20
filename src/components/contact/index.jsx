@@ -66,7 +66,7 @@ const Contact = () => {
                     </div>
                   </div>
                   <div className="w-full px-4">
-                    <button className="rounded-full bg-blue py-4 px-9 text-base font-semibold text-white transition duration-300 ease-in-out hover:bg-opacity-80 shadow-sm  ">
+                    <button className="rounded-full bg-blue-500 py-4 px-9 text-base font-semibold text-white transition duration-300 ease-in-out hover:bg-opacity-80 shadow-sm  ">
                       Submit Ticket
                     </button>
                   </div>

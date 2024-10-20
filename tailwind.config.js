@@ -19,7 +19,6 @@ module.exports = {
     extend: {
       colors: {
         /* --- custom added colors start ---*/
-        blue: "#0066FF",
         "dark-blue": "#02398A",
         /* --- custom added colors end ---*/
         border: "hsl(var(--border))",
