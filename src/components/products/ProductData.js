@@ -13,7 +13,7 @@ export const products = [
     label: "NEW",
     labelColor: "bg-green-500",
     isFree: true,
-    buyNow: "https://yourstore.com/product/1",
+    buyNow: "https://2447264000966.gumroad.com/l/zhdwml",
   },
   {
     id: 2,

@@ -91,6 +91,13 @@ export function NavigationItems() {
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem>
+          <Link href="/gallery" passHref>
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Gallery
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
           <Link href="/contact" passHref>
             <NavigationMenuLink className={navigationMenuTriggerStyle()}>
               Contact

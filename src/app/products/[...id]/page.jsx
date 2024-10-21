@@ -96,7 +96,7 @@ export default function ProductDetailsPage() {
               Buy Now
             </button>
           </Link>
-          <Link href="/shop">
+          <Link href="/products">
             <button className="bg-gray-500 text-white px-6 py-3 mt-4 rounded-lg hover:bg-gray-600 transition w-full">
               Back to Products
             </button>
