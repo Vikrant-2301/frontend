@@ -9,7 +9,7 @@ function Navbar() {
         <div className="flex space-x-8">
           <Link href="/" className=" flex items-center " id="logo">
             <Image
-              src={"/assets/ui/logo.png"}
+              src={"/assets/ui/logo_gif.gif"} // Changed from .png to .gif
               alt="logo"
               className="p-1.5"
               width={50}
@@ -20,6 +20,7 @@ function Navbar() {
           {/* Navigation Menu  */}
           <NavigationItems />
         </div>
+
         <div className="hidden space-x-2 lg:block">
           <Link href="/login">
             <button
@@ -32,7 +33,7 @@ function Navbar() {
           <Link href="/signup">
             <button
               type="button"
-              className="rounded-full bg-blue-500 px-3 py-2 text-sm font-semibold text-white hover:bg-black/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+              className="rounded-full bg-blue-900 px-3 py-2 text-sm font-semibold text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
             >
               Sign Up
             </button>

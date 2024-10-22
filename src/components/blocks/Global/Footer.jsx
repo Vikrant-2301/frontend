@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <div className=" relative z-10  bg-blue-500  bg-opacity-5 pt-16 md:pt-20 lg:pt-24">
+    <div className=" relative z-10  bg-blue-950 pt-16 md:pt-20 lg:pt-24">
       <div className="container">
         <div className="mx-auto max-w-2xl pt-12 px-4 sm:px-6 lg:max-w-7xl lg:px-8 flex flex-wrap">
           <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-5/12">
@@ -17,7 +17,7 @@ const Footer = () => {
                   height={30}
                 />
               </Link>
-              <p className="mb-9 text-base font-medium leading-relaxed text-body-color">
+              <p className="mb-9 text-base font-medium leading-relaxed text-white">
                 We empower architecture enthusiasts to explore innovative
                 designs, foster sustainable solutions, and shape the built
                 environment.
@@ -85,14 +85,14 @@ const Footer = () => {
 
           <div className="w-full px-4 sm:w-1/2 md:w-1/2 lg:w-2/12 xl:w-2/12">
             <div className="mb-12 lg:mb-16">
-              <h2 className="mb-10 text-xl font-bold text-black">
+              <h2 className="mb-10 text-xl font-bold text-white">
                 Useful Links
               </h2>
               <ul>
                 <li>
                   <Link
                     href="/about"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     About
                   </Link>
@@ -100,7 +100,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/featured/architopia"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     Featured
                   </Link>
@@ -108,7 +108,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/competition/archiveda"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     Competitions
                   </Link>
@@ -119,12 +119,12 @@ const Footer = () => {
 
           <div className="w-full px-4 sm:w-1/2 md:w-1/2 lg:w-2/12 xl:w-2/12">
             <div className="mb-12 lg:mb-16">
-              <h2 className="mb-10 text-xl font-bold text-black ">Terms</h2>
+              <h2 className="mb-10 text-xl font-bold text-white ">Terms</h2>
               <ul>
                 <li>
                   <Link
                     href="/terms-conditions"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     {" "}
                     T&C{" "}
@@ -133,7 +133,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/privacy-policy"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     {" "}
                     Privacy Policy{" "}
@@ -142,7 +142,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/refund-policy"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     {" "}
                     Refund Policy{" "}
@@ -154,14 +154,14 @@ const Footer = () => {
 
           <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-3/12">
             <div className="mb-12 lg:mb-16">
-              <h2 className="mb-10 text-xl font-bold text-black ">
+              <h2 className="mb-10 text-xl font-bold text-white ">
                 Support & Help
               </h2>
               <ul>
                 <li>
                   <Link
                     href="/contact"
-                    className="mb-4 inline-block text-base font-medium text-body-color hover:text-blue"
+                    className="mb-4 inline-block text-base font-medium text-white hover:text-blue"
                   >
                     {" "}
                     Open Support Ticket{" "}
@@ -172,9 +172,9 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <div className="bg-blue-500/10 py-8">
+      <div className="bg-blue-500/10 py-4">
         <div className="container">
-          <p className="text-center text-base text-body-color ">
+          <p className="text-center text-base text-white ">
             @2023-24 All Rights Reserved by
             <Link href="https://discoverarch.org/" target="_blank">
               {" "}
@@ -251,7 +251,7 @@ const Footer = () => {
           </defs>
         </svg>
       </div>
-      <div className="absolute left-0 bottom-24 z-[-1] bg-[#d9e8ff]">
+      <div className="absolute left-0 bottom-24 z-[0] ">
         <svg
           width="79"
           height="94"

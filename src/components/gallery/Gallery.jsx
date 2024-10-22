@@ -6,31 +6,31 @@ import "react-image-lightbox/style.css"; // Import the lightbox CSS
 
 const postData = [
   {
-    imgSrc: "/assets/compititions/architopia/winner/W1.png",
+    imgSrc: "/assets/competitions/architopia/winner/W1.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/W2.png",
+    imgSrc: "/assets/competitions/architopia/winner/W2.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/W3.png",
+    imgSrc: "/assets/competitions/architopia/winner/W3.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S1.png",
+    imgSrc: "/assets/competitions/architopia/winner/S1.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S2.png",
+    imgSrc: "/assets/competitions/architopia/winner/S2.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S3.png",
+    imgSrc: "/assets/competitions/architopia/winner/S3.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S4.png",
+    imgSrc: "/assets/competitions/architopia/winner/S4.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S5.png",
+    imgSrc: "/assets/competitions/architopia/winner/S5.png",
   },
   {
-    imgSrc: "/assets/compititions/architopia/winner/S6.png",
+    imgSrc: "/assets/competitions/architopia/winner/S6.png",
   },
 ];
 

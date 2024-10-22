@@ -22,11 +22,11 @@ const partnerData = [
 const Partners = () => {
   return (
     <section className="pt-10 md:pt-12 lg:pt-16">
-      <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-16">
-        <div className="-mx-4 flex flex-wrap justify-center">
+      <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-28">
+        <div className=" flex flex-wrap justify-center">
           <div className="w-full px-4">
             <div
-              className="flex flex-wrap items-center justify-center rounded-md bg-slate-500 py-6 px-6 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
+              className="flex flex-wrap items-center justify-center rounded-md border-4 border-black animate-breathing py-6 px-2 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
               data-wow-delay=".1s"
             >
               {partnerData.map((partner) => (
@@ -51,7 +51,7 @@ const SinglePartner = ({ partner }) => {
         href={"/"}
         target="_blank"
         rel="nofollow noreferrer"
-        className="relative h-20 w-full max-w-[160px] opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 dark:opacity-60 dark:hover:opacity-100"
+        className="relative h-20 w-full max-w-[160px] "
       >
         <Image
           src={image}

@@ -40,123 +40,74 @@ const MyTeam = () => {
           </h2>
         </div>
         <div className="grid gap-10 row-gap-8 mx-auto sm:row-gap-10 lg:max-w-screen-lg sm:grid-cols-2 lg:grid-cols-4">
-          <Link href={"https://www.linkedin.com/in/pratham-garg-068138263/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Pratham.jpg"
-                alt="Pratham"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Pratham Garg</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/rinku-pradhan-7149491b0/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Rinku.jpeg"
-                alt="Rinku Pradhan"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Rinku Pradhan</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/vikrantyadav1401/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Vikrant.png"
-                alt="Vikrant Yadav"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Vikrant Yadav</p>
-              </div>
-            </div>
-          </Link>
-          <Link
-            href={"https://www.linkedin.com/in/omm-dhal-mahapatra-333640228/"}
-          >
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Omm.jpeg"
-                alt="Omm Dhal Mahapatra"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Omm Dhal Mahapatra</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/gaurav-pal-5a1984270/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Gaurav.jpeg"
-                alt="Gaurav Pal"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Gaurav Pal</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/raghav-bamral-4243a722a/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Raghav.jpg"
-                alt="Raghav Bamral"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Raghav Bamral</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/tania-rajput-5babb123b/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Tania.jpg"
-                alt="Tania Rajput"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Tania Rajput</p>
-              </div>
-            </div>
-          </Link>
-          <Link href={"https://www.linkedin.com/in/saksham1612/"}>
-            <div className="flex">
-              <Image
-                className="object-cover w-20 h-20 mr-4 rounded-full shadow"
-                src="/assets/team/Saksham.jpeg"
-                alt="Saksham Srivastava"
-                width={200}
-                height={200}
-              />
-              <div className="flex flex-col justify-center">
-                <p className="text-lg font-bold">Saksham Srivastava</p>
-              </div>
-            </div>
-          </Link>
+          {teamMembers.map((member) => (
+            <TeamMember key={member.name} member={member} />
+          ))}
         </div>
       </div>
     </div>
+  );
+};
+
+const teamMembers = [
+  {
+    name: "Pratham Garg",
+    image: "/assets/team/Pratham.jpg",
+    link: "https://www.linkedin.com/in/pratham-garg-068138263/",
+  },
+  {
+    name: "Rinku Pradhan",
+    image: "/assets/team/Rinku.jpeg",
+    link: "https://www.linkedin.com/in/rinku-pradhan-7149491b0/",
+  },
+  {
+    name: "Vikrant Yadav",
+    image: "/assets/team/Vikrant.png",
+    link: "https://www.linkedin.com/in/vikrantyadav1401/",
+  },
+  {
+    name: "Omm Dhal Mahapatra",
+    image: "/assets/team/Omm.jpeg",
+    link: "https://www.linkedin.com/in/omm-dhal-mahapatra-333640228/",
+  },
+  {
+    name: "Gaurav Pal",
+    image: "/assets/team/Gaurav.jpeg",
+    link: "https://www.linkedin.com/in/gaurav-pal-5a1984270/",
+  },
+  {
+    name: "Raghav Bamral",
+    image: "/assets/team/Raghav.jpg",
+    link: "https://www.linkedin.com/in/raghav-bamral-4243a722a/",
+  },
+  {
+    name: "Tania Rajput",
+    image: "/assets/team/Tania.jpg",
+    link: "https://www.linkedin.com/in/tania-rajput-5babb123b/",
+  },
+  {
+    name: "Saksham Srivastava",
+    image: "/assets/team/Saksham.jpeg",
+    link: "https://www.linkedin.com/in/saksham1612/",
+  },
+];
+
+const TeamMember = ({ member }) => {
+  return (
+    <Link href={member.link}>
+      <div className="flex transition-transform transform hover:scale-105 duration-300">
+        <Image
+          className="object-cover w-20 h-20 mr-4 rounded-full shadow"
+          src={member.image}
+          alt={member.name}
+          width={200}
+          height={200}
+        />
+        <div className="flex flex-col justify-center">
+          <p className="text-lg font-bold">{member.name}</p>
+        </div>
+      </div>
+    </Link>
   );
 };
 

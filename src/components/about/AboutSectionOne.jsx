@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import SectionTitle from "@/components/ui/sectionTitle";
+import { motion } from "framer-motion"; // Import motion from framer-motion
+import { useEffect, useState } from "react";
 
 const checkIcon = (
   <svg width="16" height="13" viewBox="0 0 16 13" className="fill-current">
@@ -17,6 +21,24 @@ const List = ({ text }) => (
 );
 
 const AboutSectionOne = () => {
+  // State to track the scale of the image
+  const [scale, setScale] = useState(1); // Start scale at 1
+
+  // Effect to handle scroll event
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY; // Get the vertical scroll position
+      const newScale = 1 + scrollTop / 1000; // Adjust the divisor to control zoom speed
+      setScale(newScale); // Update scale
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
     <section id="about" className="pt-16 md:pt-20 lg:pt-28">
       <div className="container mx-auto px-4 md:px-8 lg:px-16">
@@ -50,8 +72,11 @@ const AboutSectionOne = () => {
             </div>
 
             <div className="w-full px-4 lg:w-1/2 hidden lg:block">
-              <div
-                className="relative mx-auto aspect-[25/24] max-w-[500px]"
+              <motion.div
+                id="about-image" // Set ID for the image container
+                className="relative mx-auto aspect-[25/24] max-w-[300px]"
+                style={{ scale }} // Use scale state for the animation
+                transition={{ duration: 0.5 }} // Animation duration
                 data-wow-delay=".2s"
               >
                 <Image
@@ -60,7 +85,7 @@ const AboutSectionOne = () => {
                   fill
                   className="mx-auto max-w-full lg:mr-0"
                 />
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>

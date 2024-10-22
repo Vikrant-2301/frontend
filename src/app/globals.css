@@ -165,3 +165,19 @@ html {
   /* Safari and Chrome */
 }
 
+/* custom animation homepage */
+@keyframes breathing {
+  0%, 100% {
+    border-color: white;
+    transform: scale(1);
+  }
+  50% {
+    border-color: #ccc;
+    transform: scale(1.05);
+  }
+}
+
+.animate-breathing {
+  animation: breathing 3s ease-in-out infinite;
+}
+
