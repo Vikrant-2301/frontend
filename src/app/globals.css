@@ -172,7 +172,7 @@ html {
     transform: scale(1);
   }
   50% {
-    border-color: #ccc;
+    border-color: #304382;
     transform: scale(1.05);
   }
 }

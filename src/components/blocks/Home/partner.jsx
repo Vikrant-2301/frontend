@@ -25,13 +25,20 @@ const Partners = () => {
       <div className="container mx-auto px-4 md:px-8 lg:px-12 xl:px-28">
         <div className=" flex flex-wrap justify-center">
           <div className="w-full px-4">
-            <div
-              className="flex flex-wrap items-center justify-center rounded-md border-4 border-black animate-breathing py-6 px-2 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
-              data-wow-delay=".1s"
-            >
-              {partnerData.map((partner) => (
-                <SinglePartner key={partner.id} partner={partner} />
-              ))}
+            <div className="mx-auto max-w-7xl sm:py-4 lg:px-8">
+              <div className="text-center">
+                <h2 className="text-center max-w-lg mb-6 font-sans text-3xl font-bold leading-none tracking-tight text-gray-900 sm:text-4xl md:mx-auto">
+                  Our Partners
+                </h2>
+                <div
+                  className="flex flex-wrap items-center justify-center border-2 border-blue-950 animate-accordion-up  py-6 px-2 sm:px-8 md:py-[30px] md:px-[40px] xl:p-[40px] 2xl:py-[50px] 2xl:px-[60px]"
+                  data-wow-delay=".1s"
+                >
+                  {partnerData.map((partner) => (
+                    <SinglePartner key={partner.id} partner={partner} />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
