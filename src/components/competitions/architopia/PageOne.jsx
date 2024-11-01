@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const PageOne = () => {
   const router = useRouter();
@@ -32,7 +33,7 @@ const PageOne = () => {
               >
                 Register Now
               </button>
-              <a
+              <Link
                 href="/ArchiVeda Brief.pdf"
                 aria-label="Download Brief"
                 className="inline-flex items-center font-semibold text-blue-500 transition-colors duration-200 hover:text-blue-700"
@@ -45,7 +46,7 @@ const PageOne = () => {
                 >
                   <path d="M9.707 5.293l-5-5A1 1 0 0 0 3.293 1.707L7.586 6l-4.293 4.293a1 1 0 0 0 1.414 1.414l5-5a1 1 0 0 0-1.414-1.414z" />
                 </svg>
-              </a>
+              </Link>
             </div>
           </div>
           <div className="px-3 translate-y-[70px] md:translate-y-0">

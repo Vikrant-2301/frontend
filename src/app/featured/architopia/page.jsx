@@ -88,7 +88,7 @@ export default function ArchitopiaFeatured() {
   };
 
   return (
-    <div className="bg-dark-blue confetti-image">
+    <div className="bg-blue-900 confetti-image">
       <div className="mx-auto max-w-7xl sm:py-4 lg:px-8">
         <div className="text-center">
           <h1 className="text-4xl sm:text-5xl font-bold text-white mt-20">
