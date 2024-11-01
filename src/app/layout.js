@@ -7,13 +7,14 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
   title: "DiscoverArch - Discover architecture",
-  description: "Inspiring architectural innovation through competitions and resources.",
+  description:
+    "Inspiring architectural innovation through competitions and resources.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} custom-scrollbar`}>
+      <body className={`${inter.className} custom-scrollbar overflow-x-hidden`}>
         <Navbar />
         {children}
         <Footer />

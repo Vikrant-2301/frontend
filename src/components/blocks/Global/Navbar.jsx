@@ -2,6 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { NavigationItems } from "./NaviagtionItems";
 
+import MobileNav from "@/components/MobileNav/page";
+
+const navItems = [
+  { title: "Home", href: "/" },
+  { title: "About", href: "/about" },
+  { title: "Resources", href: "/products" },
+  {
+    title: "Competition",
+    subItems: [
+      {
+        title: "ARCHIVEDA: Design Beyond Books",
+        href: "/competitions/archiveda",
+      },
+      {
+        title: "ARCHITOPIA: Architect's Dream House",
+        href: "/competitions/architopia",
+      },
+    ],
+  },
+  {
+    title: "Featured",
+    subItems: [
+      {
+        title: "ARCHITOPIA: Architect's Dream House",
+        href: "/featured/architopia",
+      },
+    ],
+  },
+  { title: "Gallery", href: "/gallery" },
+  { title: "Contact", href: "/contact" },
+];
+
 function Navbar() {
   return (
     <nav className="flex items-center justify-center">
@@ -17,10 +49,13 @@ function Navbar() {
             />
             <p className="font-semibold"> DiscoverArch</p>
           </Link>
-          {/* Navigation Menu  */}
+        </div>
+        {/* Only Visible at PC */}
+        <div className="hidden md:block">
           <NavigationItems />
         </div>
 
+        {/* Only Visible at PC  */}
         <div className="hidden space-x-2 lg:block">
           <Link href="/login">
             <button
@@ -38,6 +73,10 @@ function Navbar() {
               Sign Up
             </button>
           </Link>
+        </div>
+
+        <div className="md:hidden flex justify-center items-center">
+          <MobileNav />
         </div>
       </div>
     </nav>

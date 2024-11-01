@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Lightbox from "react-image-lightbox";
 import "react-image-lightbox/style.css"; // Import the lightbox CSS
@@ -58,6 +58,7 @@ export default function Gallery() {
                   width={800}
                   height={800}
                   className=" cursor-pointer"
+                  priority={true}
                   onClick={() => {
                     setPhotoIndex(index);
                     setIsOpen(true);
