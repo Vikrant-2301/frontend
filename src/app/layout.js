@@ -2,6 +2,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/blocks/Global/Footer";
 import Navbar from "@/components/blocks/Global/Navbar";
+import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
       <body className={`${inter.className} custom-scrollbar overflow-x-hidden`}>
         <Navbar />
         {children}
+        <Toaster />
         <Footer />
       </body>
     </html>

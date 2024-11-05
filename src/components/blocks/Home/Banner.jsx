@@ -17,7 +17,7 @@ const Banner = () => {
         initial="hidden"
         animate="visible"
         variants={bannerVariants}
-        transition={{ duration: 0.5 }} // Animation duration
+        transition={{ duration: 0.3 }} // Animation duration
       >
         <div className="opacity-30 bg-gradient-to-r to-indigo-900 absolute top-0 left-0 w-full h-full" />
 
