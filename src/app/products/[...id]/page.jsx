@@ -1,9 +1,19 @@
 "use client";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { products } from "@/components/products/ProductData";
-import { FaShareAlt, FaCopy } from "react-icons/fa"; // Import icons for share and copy
+import {
+  FaRegHeart,
+  FaHeart,
+  FaStar,
+  FaStarHalf,
+  FaFacebookF,
+  FaTwitter,
+  FaInstagram,
+  FaLink,
+  FaThumbsUp,
+} from "react-icons/fa";
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -11,11 +21,43 @@ export default function ProductDetailsPage() {
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [copySuccess, setCopySuccess] = useState(""); // State to track copy success
+  const [wishlist, setWishlist] = useState(false); // Wishlist state
+  const [starRating, setStarRating] = useState([]); // Cache the stars for performance
 
+  // Check if the product exists, else show a message
   if (!product) {
-    return <div>Product not found</div>;
+    return (
+      <div className="text-center my-10">
+        <p>Sorry, this product is not available. Please try again later.</p>
+        <Link href="/products">
+          <button className="mt-4 bg-blue-500 text-white px-6 py-2 rounded">
+            Go Back to Products
+          </button>
+        </Link>
+      </div>
+    );
   }
 
+  // Handle star rating rendering
+  const renderStars = (rating) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<FaStar key={`full-${i}`} className="text-yellow-400" />);
+    }
+    if (hasHalfStar) {
+      stars.push(<FaStarHalf key="half" className="text-yellow-400" />);
+    }
+    return stars;
+  };
+
+  useEffect(() => {
+    setStarRating(renderStars(product.avgRating || 4.5)); // Cache the star rating
+  }, [product.avgRating]);
+
+  // Handle image navigation
   const handleNextImage = () => {
     setCurrentImageIndex((prevIndex) =>
       prevIndex === product.images.length - 1 ? 0 : prevIndex + 1
@@ -28,6 +70,7 @@ export default function ProductDetailsPage() {
     );
   };
 
+  // Handle sharing functionality
   const handleShare = async () => {
     if (navigator.share) {
       try {
@@ -45,6 +88,7 @@ export default function ProductDetailsPage() {
     }
   };
 
+  // Handle copy link functionality
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -55,8 +99,21 @@ export default function ProductDetailsPage() {
     }
   };
 
+  // Handle wishlist functionality with localStorage
+  useEffect(() => {
+    const savedWishlist = localStorage.getItem(`wishlist-${product.id}`);
+    if (savedWishlist) {
+      setWishlist(true);
+    }
+  }, [product.id]);
+
+  const toggleWishlist = () => {
+    setWishlist(!wishlist);
+    localStorage.setItem(`wishlist-${product.id}`, !wishlist);
+  };
+
+  // Get recommended products
   const getRecommendedProducts = (currentProductId, products) => {
-    // Filter out the current product
     return products
       .filter((product) => product.id !== currentProductId)
       .slice(0, 3);
@@ -72,7 +129,21 @@ export default function ProductDetailsPage() {
             src={product.images[currentImageIndex]}
             alt={product.name}
             className="w-full h-96 object-cover rounded-lg"
+            loading="lazy"
           />
+          {/* Wishlist Button */}
+          <button
+            onClick={toggleWishlist}
+            className="absolute top-4 right-4 sm:top-4 sm:right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 z-10"
+            aria-label={wishlist ? "Remove from wishlist" : "Add to wishlist"}
+          >
+            {wishlist ? (
+              <FaHeart className="text-red-500 text-xl" />
+            ) : (
+              <FaRegHeart className="text-gray-400 text-xl" />
+            )}
+          </button>
+          {/* Image Navigation */}
           <button
             onClick={handlePreviousImage}
             className="absolute left-0 top-1/2 text-white p-2 rounded-full transform -translate-y-1/2 hover:bg-gray-400"
@@ -81,53 +152,71 @@ export default function ProductDetailsPage() {
           </button>
           <button
             onClick={handleNextImage}
-            className="absolute right-0 top-1/2  text-white p-2 rounded-full transform -translate-y-1/2 hover:bg-gray-400"
+            className="absolute right-0 top-1/2 text-white p-2 rounded-full transform -translate-y-1/2 hover:bg-gray-400"
           >
             {">"}
           </button>
         </div>
 
-        <div>
-          <h1 className="text-2xl font-semibold mb-2">{product.name}</h1>
-          <p className="text-gray-600 mb-4">{product.description}</p>
+        <div className="relative">
+          <div className="mb-2">
+            <h1 className="text-3xl font-bold">{product.name}</h1>
+          </div>
+
           <p className="text-xl font-bold mb-6">₹{product.price}</p>
+          <p className="text-gray-600 mb-4">{product.description}</p>
+
+          {/* Product Features */}
+          <h3 className="font-semibold">Features</h3>
+          <ul className="list-disc list-inside text-gray-600 mb-6">
+            {product.features.map((feature, index) => (
+              <li key={`feature-${index}`}>{feature}</li>
+            ))}
+          </ul>
+
           <Link href={product.buyNow}>
-            <button className="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition w-full">
+            <button className="w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition-colors">
               Buy Now
             </button>
           </Link>
-          <Link href="/products">
-            <button className="bg-gray-500 text-white px-6 py-3 mt-4 rounded-lg hover:bg-gray-600 transition w-full">
-              Back to Products
-            </button>
-          </Link>
 
-          <div className="mt-4 flex space-x-4">
-            <button
-              onClick={handleShare}
-              className="flex items-center space-x-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition"
-            >
-              <FaShareAlt />
-              <span>Share</span>
-            </button>
-
+          <div className="flex items-center space-x-4 pt-4">
+            <div className="flex space-x-2">
+              <button
+                aria-label="Share on Facebook"
+                className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700"
+              >
+                <FaFacebookF />
+              </button>
+              <button
+                aria-label="Share on Twitter"
+                className="p-2 bg-sky-500 text-white rounded-full hover:bg-sky-600"
+              >
+                <FaTwitter />
+              </button>
+              <button
+                aria-label="Share on Instagram"
+                className="p-2 bg-pink-600 text-white rounded-full hover:bg-pink-700"
+              >
+                <FaInstagram />
+              </button>
+            </div>
             <button
               onClick={handleCopyLink}
-              className="flex items-center space-x-2 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition"
+              className="flex items-center space-x-2 px-4 py-2 border rounded-lg hover:bg-gray-50"
             >
-              <FaCopy />
-              <span>Copy Link</span>
+              <FaLink />
+              <span>{copySuccess ? "Copied!" : "Copy Link"}</span>
             </button>
           </div>
-
-          {copySuccess && <p className="text-green-500 mt-2">{copySuccess}</p>}
         </div>
       </div>
 
-      <div className="flex space-x-4 mt-4 justify-start">
+      {/* Product Thumbnails for image navigation */}
+      <div className="flex space-x-4 mt-4 justify-start flex-wrap">
         {product.images.map((image, index) => (
           <img
-            key={index}
+            key={`thumbnail-${index}`}
             src={image}
             alt={`Thumbnail ${index}`}
             className={`w-16 h-16 object-cover rounded-lg cursor-pointer ${
@@ -138,29 +227,80 @@ export default function ProductDetailsPage() {
         ))}
       </div>
 
-      {/* You may also like section */}
-      <h2 className="text-xl font-bold mt-10 text-center">You may also like</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-        {recommendedProducts.map((recommendedProduct) => (
-          <div key={recommendedProduct.id} className="recommended-product">
-            <Link href={`/products/${recommendedProduct.id}`}>
-              <img
-                src={recommendedProduct.images[0]}
-                alt={recommendedProduct.name}
-                className="w-full h-64 object-cover rounded-lg"
-              />
-              <h3 className="mt-2">
-                <span className="text-lg font-semibold">
-                  {recommendedProduct.name}
-                </span>
-              </h3>
+      {/* Customer Reviews Section */}
+      <div className="mt-10 px-8">
+        <h2 className="text-xl font-bold text-center mb-6">Customer Reviews</h2>
 
-              <p className="text-xl font-bold mt-2">
-                ₹{recommendedProduct.price}
-              </p>
-            </Link>
+        {/* Overall Rating */}
+        <div className="flex justify-center items-center mb-8 space-x-2">
+          <div className="text-3xl font-bold text-yellow-500">
+            {product.avgRating || "4.5"}
           </div>
-        ))}
+          <div className="flex space-x-1">{starRating}</div>
+          <div className="text-sm text-gray-500">
+            ({product.reviews.length} Reviews)
+          </div>
+        </div>
+
+        {/* Reviews */}
+        <div className="space-y-6">
+          {product.reviews.map((review) => (
+            <div
+              key={review.id}
+              className="p-4 border border-gray-200 rounded-lg shadow-md"
+            >
+              <p className="font-semibold">{review.name}</p>
+              <div className="flex space-x-2 mb-2">
+                <div className="flex space-x-1">
+                  {renderStars(review.rating)}
+                </div>
+              </div>
+              <p>{review.comment}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recommended Products Section */}
+      <div className="mt-16">
+        <h2 className="text-xl font-bold text-center mb-6">
+          You Might Also Like
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {recommendedProducts.map((product) => (
+            <div
+              key={product.id}
+              className="bg-white p-6 shadow-lg rounded-lg hover:shadow-xl transition-shadow"
+            >
+              {/* Ensure images are loading and take up correct space */}
+              <div className="w-full h-60 overflow-hidden mb-4">
+                <img
+                  src={product.images}
+                  alt={product.name}
+                  className="w-full h-full object-cover rounded-lg"
+                  loading="lazy"
+                />
+              </div>
+
+              <h3 className="text-lg font-semibold">{product.name}</h3>
+
+              {/* Truncate description for recommended products */}
+              <p className="text-gray-500 mb-2">
+                {product.description.length > 100
+                  ? `${product.description.substring(0, 100)}...`
+                  : product.description}
+              </p>
+
+              <p className="text-xl font-bold">₹{product.price}</p>
+
+              <Link href={`/products/${product.id}`}>
+                <button className="w-full mt-4 bg-black text-white py-2 rounded-lg hover:bg-gray-800">
+                  View Product
+                </button>
+              </Link>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

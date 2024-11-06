@@ -2,7 +2,8 @@
 import { Download } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
-import { FaInfoCircle, FaShareAlt } from "react-icons/fa"; // Import the share icon
+import { FaInfoCircle } from "react-icons/fa"; // Import the info circle icon
+import { Lens } from "../ui/lens";
 
 const ProductCard = ({ product }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -13,19 +14,6 @@ const ProductCard = ({ product }) => {
   const handleButtonClick = () => {
     // Redirect to the product link
     window.location.href = `/products/${product.id.toString()}`; // Ensure product.link is defined
-  };
-
-  const handleShareClick = async () => {
-    try {
-      await navigator.share({
-        title: product.name,
-        text: product.description,
-        url: product.link,
-      });
-      console.log("Share successful!");
-    } catch (error) {
-      console.error("Error sharing:", error);
-    }
   };
 
   return (
@@ -39,11 +27,13 @@ const ProductCard = ({ product }) => {
     >
       <div className="relative">
         {product.images ? (
-          <img
-            className="w-full h-64 object-cover"
-            src={product.images[0]}
-            alt={product.name}
-          />
+          <Lens zoomFactor={1.5} lensSize={170}>
+            <img
+              className="w-full h-64 object-cover"
+              src={product.images[0]}
+              alt={product.name}
+            />
+          </Lens>
         ) : (
           <div className="w-full h-64 bg-gray-200 flex items-center justify-center">
             <FaInfoCircle className="text-gray-400 text-4xl" />
@@ -76,7 +66,11 @@ const ProductCard = ({ product }) => {
           {product.name || "Product Name Unavailable"}
         </div>
         <p className="text-gray-700 text-base">
-          {product.description || "No description available"}
+          {product.description
+            ? product.description.length > 100
+              ? product.description.slice(0, 100) + "..."
+              : product.description
+            : "No description available"}
         </p>
       </div>
       <div className="px-6 pt-4 pb-2 flex justify-between items-center">
@@ -92,12 +86,6 @@ const ProductCard = ({ product }) => {
             ₹{product.price ? product.price.toFixed(2) : "Price Unavailable"}
           </span>
         )}
-        <FaShareAlt
-          className="cursor-pointer hover:text-gray-500 transition duration-300"
-          onClick={handleShareClick} // Trigger share function on click
-          aria-label="Share"
-          size={20} // Set the size of the share icon
-        />
       </div>
     </Link>
   );
