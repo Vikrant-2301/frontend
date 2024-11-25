@@ -49,53 +49,56 @@ function MobileNav() {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <button onClick={() => setIsOpen(true)}>
+        <button aria-label="Open Navigation Menu">
           <HamburgerMenuIcon className="w-6 h-6 mx-2" />
         </button>
       </SheetTrigger>
       <SheetContent>
-        <div className="flex flex-col h-[95vh]">
-          <div className="flex flex-col h-full justify-between items-center">
-            {/* Scrollable Navigation Section */}
-            <div className="flex flex-col my-auto justify-center items-center w-full h-[400px] space-y-4 overflow-y-auto">
-              {navItems.map((item, index) => (
-                <div key={index} className="w-full">
-                  <div
-                    className={`py-2 px-4 text-left w-full text-xl cursor-pointer ${
-                      activeIndex === index ? "text-blue-950" : "text-gray-800"
-                    }`}
-                    onClick={() => handleClick(index)}
-                  >
-                    {item.href ? (
-                      <Link href={item.href} onClick={closeSheet}>
-                        {item.title}
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
-                  </div>
-                  {/* Sub-navigation items */}
-                  {item.subItems && openSubMenuIndex === index && (
-                    <div className="pl-6 space-y-2">
-                      {item.subItems.map((subItem, subIndex) => (
-                        <div
-                          key={subIndex}
-                          className="py-1 text-left text-lg text-gray-600 hover:text-blue-950 cursor-pointer"
-                        >
-                          <Link href={subItem.href} onClick={closeSheet}>
-                            {subItem.title}
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
+        <div className="flex flex-col h-full">
+          {/* Scrollable Navigation Section */}
+          <div className="flex flex-col my-auto justify-center items-center w-full px-4 space-y-4 overflow-y-auto">
+            {navItems.map((item, index) => (
+              <div key={index} className="w-full">
+                <div
+                  className={`py-2 px-4 text-left w-full text-xl cursor-pointer ${
+                    activeIndex === index
+                      ? "text-blue-950 font-bold"
+                      : "text-gray-800"
+                  }`}
+                  onClick={() => handleClick(index)}
+                  aria-expanded={openSubMenuIndex === index}
+                >
+                  {item.href ? (
+                    <Link href={item.href} onClick={closeSheet}>
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
                   )}
                 </div>
-              ))}
-            </div>
-
-            {/* Footer at the bottom */}
-            <div className="mt-auto text-center">All Rights Reserved</div>
+                {/* Sub-navigation items */}
+                {item.subItems && openSubMenuIndex === index && (
+                  <div className="pl-6 space-y-2 transition-all duration-300 ease-in-out">
+                    {item.subItems.map((subItem, subIndex) => (
+                      <div
+                        key={subIndex}
+                        className="py-1 text-left text-lg text-gray-600 hover:text-blue-950 cursor-pointer"
+                      >
+                        <Link href={subItem.href} onClick={closeSheet}>
+                          {subItem.title}
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
+
+          {/* Footer */}
+          <footer className="mt-auto text-center border-t py-2 text-sm text-gray-600">
+            © {new Date().getFullYear()} All Rights Reserved
+          </footer>
         </div>
       </SheetContent>
     </Sheet>

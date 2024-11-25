@@ -82,7 +82,7 @@ const teamMembers = [
   },
   {
     name: "Tania Rajput",
-    image: "/assets/team/Tania.jpg",
+    image: "/assets/team/Tania_1.jpg",
     link: "https://www.linkedin.com/in/tania-rajput-5babb123b/",
   },
   {
