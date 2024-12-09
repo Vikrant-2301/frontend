@@ -72,8 +72,15 @@ const SnakeGame = () => {
 
   const handleKeyDown = useCallback(
     (e) => {
-      if (e.code === "Space" && !gameStarted) {
-        setGameStarted(true);
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+      }
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!gameStarted) {
+          setGameStarted(true);
+        }
       } else if (gameStarted && !gameOver) {
         switch (e.key) {
           case "ArrowUp":
@@ -179,12 +186,12 @@ const SnakeGame = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#191919]">
-      <div className="w-full max-w-md bg-[#191919] text-white rounded-lg">
-        <div className="p-4">
-          <div className="flex flex-col items-center justify-center mb-3">
+    <div className="flex flex-col items-center justify-center min-h-screen  px-4">
+      <div className="w-full max-w-md text-white rounded-lg ">
+        <div className="p-6">
+          <div className="flex flex-col items-center justify-center mb-4">
             {!gameStarted && (
-              <p className="text-[12px] text-[#807E7E] ">
+              <p className="text-sm text-[#807E7E] ">
                 Press{" "}
                 <span className="px-3 py-1 m-0 bg-gray-900 border border-[#2E2E2E] text-white rounded">
                   SPACE
@@ -193,88 +200,63 @@ const SnakeGame = () => {
               </p>
             )}
             {gameStarted && !gameOver && (
-              <div className="flex items-center space-x-1 justify-center">
+              <div className="flex items-center space-x-2 justify-center">
                 <p className="text-sm text-[#807E7E]">Move with</p>
-                <div className="grid grid-cols-4 gap-1 ml-2">
+                <div className="grid grid-cols-4 gap-1">
                   <button
-                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] text-center p-1 focus:outline-none"
+                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] p-2 focus:outline-none hover:bg-gray-700"
                     onClick={() => setDirection({ x: -1, y: 0 })}
                   >
-                    <FaAngleLeft size={12} />
+                    <FaAngleLeft size={16} />
                   </button>
                   <button
-                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] text-center p-1 focus:outline-none"
-                    onClick={() => setDirection({ x: 1, y: 0 })}
-                  >
-                    <FaAngleRight size={12} />
-                  </button>
-                  <button
-                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] text-center p-1 focus:outline-none"
+                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] p-2 focus:outline-none hover:bg-gray-700"
                     onClick={() => setDirection({ x: 0, y: -1 })}
                   >
-                    <FaAngleUp size={12} />
+                    <FaAngleUp size={16} />
                   </button>
                   <button
-                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] text-center p-1 focus:outline-none"
+                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] p-2 focus:outline-none hover:bg-gray-700"
+                    onClick={() => setDirection({ x: 1, y: 0 })}
+                  >
+                    <FaAngleRight size={16} />
+                  </button>
+                  <button
+                    className="bg-gray-900 border border-[#2E2E2E] rounded text-[#807E7E] p-2 focus:outline-none hover:bg-gray-700"
                     onClick={() => setDirection({ x: 0, y: 1 })}
                   >
-                    <FaAngleDown size={12} />
+                    <FaAngleDown size={16} />
                   </button>
                 </div>
               </div>
             )}
-          </div>
-          {!gameOver && (
-            <div
-              className="grid gap-0 border border-[#2E2E2E] rounded"
-              style={{
-                gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
-                gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
-                width: "100%",
-                height: "300px",
-              }}
-            >
-              {Array.from({ length: GRID_SIZE * GRID_SIZE }).map((_, index) => {
-                const x = index % GRID_SIZE;
-                const y = Math.floor(index / GRID_SIZE);
-                return renderCell(x, y);
-              })}
-            </div>
-          )}
-          {gameOver && (
-            <div className="text-center h-[300px] flex items-center justify-center flex-col">
-              <h2 className="text-3xl font-bold mb-2">Game Over</h2>
-              <p className="text-xl mb-2">Score: {score}</p>
-              <button
-                className="text-white p-2 rounded border border-[#2E2E2E] hover:bg-[#292929] transition-colors"
-                onClick={resetGame}
-              >
-                <FaRedo />
-              </button>
-            </div>
-          )}
-          <div className="flex justify-between items-center">
-            {!gameOver && (
-              <p className="text-xl font-bold mt-2 mb-2">{score}</p>
-            )}
-            <div className="space-x-1 mt-3 mb-3">
-              {!gameStarted && (
+            {gameOver && (
+              <div className="text-center">
+                <h2 className="text-2xl text-red-600 mb-4">Game Over</h2>
                 <button
-                  className="text-white px-2 py-1 rounded"
-                  onClick={() => setGameStarted(true)}
-                >
-                  <FaPlay />
-                </button>
-              )}
-              {!gameOver && (
-                <button
-                  className="text-white px-2 py-1 rounded"
                   onClick={resetGame}
+                  className="bg-black px-4 py-2 rounded-full text-white focus:outline-none  transition-all"
                 >
-                  <FaRedo />
+                  Play Again
                 </button>
-              )}
-            </div>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center justify-between mb-4">
+            <p>Score: {score}</p>
+          </div>
+          <div
+            className="grid grid-cols-[repeat(20,_minmax(0,_1fr))] gap-0.5"
+            style={{
+              width: `${GRID_SIZE * CELL_SIZE}px`,
+              height: `${GRID_SIZE * CELL_SIZE}px`,
+            }}
+          >
+            {Array.from({ length: GRID_SIZE }).map((_, row) => {
+              return Array.from({ length: GRID_SIZE }).map((_, col) =>
+                renderCell(col, row)
+              );
+            })}
           </div>
         </div>
       </div>

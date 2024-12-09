@@ -26,12 +26,18 @@ const PageOne = () => {
               your opportunity to shape the future of architectural excellence.
             </p>
             <div className="flex items-center">
-              <button
+              {/* <button
                 type="button"
                 onClick={handleRegister}
                 className="inline-flex items-center justify-center h-12 px-6 mr-6 font-semibold tracking-wide text-white bg-blue-600 transition duration-200 shadow-md rounded-full hover:bg-blue-500 focus:outline-none"
               >
                 Register Now
+              </button> */}
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center h-12 px-6 mr-6 font-semibold tracking-wide bg-blue-800 text-white transition duration-200  shadow-md bg-deep hover:bg-black focus:shadow-outline focus:outline-none rounded-full"
+              >
+                Competition Closed
               </button>
               <Link
                 href="/ArchiVeda Brief.pdf"

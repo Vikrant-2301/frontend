@@ -144,11 +144,7 @@ html {
 
 /* winner-confetti */
 
-.confetti-image {
-  background-image: url('/assets/ui/confetti.svg');
-  background-repeat: no-repeat;
-  background-position: 100% 12%;
-}
+
 
 
 

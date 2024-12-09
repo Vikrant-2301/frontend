@@ -116,6 +116,7 @@ const RegistrationForm = () => {
         dob: "",
         collegeName: "",
         phoneNumber: "",
+        course:"",
         registrationType: "individual",
         teamSize: "",
         teamMembers: []
@@ -225,6 +226,54 @@ const RegistrationForm = () => {
       )}
     </div>
 
+    {/* Date of Birth Field */}
+    <div className="space-y-2">
+      <label htmlFor="dob" className="block text-sm font-medium text-gray-700">
+        Date of Birth
+      </label>
+      <input
+        type="date"
+        id="dob"
+        name="dob"
+        value={formData.dob}
+        onChange={handleInputChange}
+        className={`w-full px-4 py-2 rounded-md border ${errors.dob ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+        aria-label="Date of Birth"
+      />
+      {errors.dob && (
+        <p className="text-red-500 text-sm" role="alert">{errors.dob}</p>
+      )}
+    </div>
+
+
+    {/* Course */}
+    <div className="space-y-2">
+    <label htmlFor="course" className="block text-sm font-medium text-gray-700">
+  Course
+</label>
+<div className="flex items-center">
+  <select
+    id="course"
+    name="course"
+    value={formData.course}
+    onChange={handleInputChange}
+    className={`w-full px-4 py-2 rounded-md border ${errors.course ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+    aria-label="Course"
+  >
+    <option value="">Select Your Course</option>
+    <option value="1">Diploma</option>
+    <option value="2">B.Arch.</option>
+    <option value="3">M.Arch.</option>
+    
+  </select>
+  
+</div>
+{errors.course && (
+  <p className="text-red-500 text-sm" role="alert">{errors.course}</p>
+)}
+
+    </div>
+
     {/* Academic Year Field */}
     <div className="space-y-2">
     <label htmlFor="academicYear" className="block text-sm font-medium text-gray-700">
@@ -246,7 +295,7 @@ const RegistrationForm = () => {
     <option value="4">4th Year</option>
     <option value="5">5th Year</option>
   </select>
-  <span className="ml-2 text-sm font-medium text-gray-700">(B.arch.)</span>
+ 
 </div>
 {errors.academicYear && (
   <p className="text-red-500 text-sm" role="alert">{errors.academicYear}</p>
@@ -254,25 +303,7 @@ const RegistrationForm = () => {
 
     </div>
 
-    {/* Date of Birth Field */}
-    <div className="space-y-2">
-      <label htmlFor="dob" className="block text-sm font-medium text-gray-700">
-        Date of Birth
-      </label>
-      <input
-        type="date"
-        id="dob"
-        name="dob"
-        value={formData.dob}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.dob ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="Date of Birth"
-      />
-      {errors.dob && (
-        <p className="text-red-500 text-sm" role="alert">{errors.dob}</p>
-      )}
-    </div>
-
+    
     {/* College Name Field */}
     <div className="space-y-2">
       <label htmlFor="collegeName" className="block text-sm font-medium text-gray-700">
@@ -357,22 +388,48 @@ const RegistrationForm = () => {
       )}
     </div>
 
-    {/* Phone Number Field */}
+    {/* Date of Birth Field */}
     <div className="space-y-2">
-      <label htmlFor={`teamMember${index}PhoneNumber`} className="block text-sm font-medium text-gray-700">
-        Phone Number
+      <label htmlFor={`teamMembers${index}Dob`} className="block text-sm font-medium text-gray-700">
+        Date of Birth
       </label>
       <input
-        type="tel"
-        id={`teamMember${index}PhoneNumber`}
-        name="phoneNumber"
-        value={member.phoneNumber}
+        type="date"
+        id={`teamMembers${index}Dob`}
+        name="dob"
+        value={member.dob}
         onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}PhoneNumber`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Phone Number`}
+        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Dob`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+        aria-label={`Team Member ${index + 1} Date of Birth`}
       />
-      {errors[`teamMember${index}PhoneNumber`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}PhoneNumber`]}</p>
+      {errors[`teamMembers${index}Dob`] && (
+        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}Dob`]}</p>
+      )}
+    </div>
+
+    {/* Course */}
+    <div className="space-y-2">
+      <label htmlFor={`teamMembers${index}Course`} className="block text-sm font-medium text-gray-700">
+        Course
+      </label>
+      <div className="flex items-center">
+        <select
+          id={`teamMembers${index}Course`}
+          name="course"
+          value={member.course}
+          onChange={(e) => handleTeamMemberChange(index, e)}
+          className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Course`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+          aria-label={`Team Member ${index + 1} Course`}
+        >
+          <option value="">Select Your Course</option>
+    <option value="1">Diploma</option>
+    <option value="2">B.Arch.</option>
+    <option value="3">M.Arch.</option>
+        </select>
+        
+      </div>
+      {errors[`teamMembers${index}AcademicYear`] && (
+        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
       )}
     </div>
 
@@ -397,29 +454,10 @@ const RegistrationForm = () => {
           <option value="4">4th Year</option>
           <option value="5">5th Year</option>
         </select>
-        <span className="ml-2 text-sm font-medium text-gray-700">(B.arch.)</span>
+        
       </div>
       {errors[`teamMembers${index}AcademicYear`] && (
         <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
-      )}
-    </div>
-
-    {/* Date of Birth Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMembers${index}Dob`} className="block text-sm font-medium text-gray-700">
-        Date of Birth
-      </label>
-      <input
-        type="date"
-        id={`teamMembers${index}Dob`}
-        name="dob"
-        value={member.dob}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Dob`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Date of Birth`}
-      />
-      {errors[`teamMembers${index}Dob`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}Dob`]}</p>
       )}
     </div>
 
@@ -441,6 +479,31 @@ const RegistrationForm = () => {
         <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}CollegeName`]}</p>
       )}
     </div>
+
+
+    {/* Phone Number Field */}
+    <div className="space-y-2">
+      <label htmlFor={`teamMember${index}PhoneNumber`} className="block text-sm font-medium text-gray-700">
+        Phone Number
+      </label>
+      <input
+        type="tel"
+        id={`teamMember${index}PhoneNumber`}
+        name="phoneNumber"
+        value={member.phoneNumber}
+        onChange={(e) => handleTeamMemberChange(index, e)}
+        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}PhoneNumber`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+        aria-label={`Team Member ${index + 1} Phone Number`}
+      />
+      {errors[`teamMember${index}PhoneNumber`] && (
+        <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}PhoneNumber`]}</p>
+      )}
+    </div>
+
+    
+
+    
+    
   </div>
 ))}
 
