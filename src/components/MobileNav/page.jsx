@@ -30,6 +30,7 @@ const navItems = [
       },
     ],
   },
+  { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Contact", href: "/contact" },
 ];

@@ -5,8 +5,8 @@ export const Jury = () => {
     <div className=" py-2">
       <div className="px-4 py-4 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-8">
         <div className="mx-auto mb-10 lg:max-w-xl sm:text-center">
-          <p className="inline-block px-3 py-1 mb-4 text-3xl font-semibold tracking-wider text-black uppercase rounded-full bg-teal-accent-400">
-            <strong>Jury Members</strong>
+          <p className="inline-block px-3 py-1 mb-4 text-2xl font-bold uppercase tracking-wider text-black rounded-full bg-teal-accent-400">
+            Jury Members
           </p>
           <p className="text-base text-gray-700 md:text-lg">
             Accomplished and Respected Members of Our Distinguished Jury Panel

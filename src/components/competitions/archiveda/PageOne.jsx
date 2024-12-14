@@ -6,12 +6,12 @@ const PageOne = () => {
   const router = useRouter();
 
   const handleRegister = () => {
-    router.push("/Register");
+    router.push("/register");
   };
 
   return (
     <div className="overflow-hidden bg-[#CCE6FF]">
-      <div className="w-full max-w-6xl mx-auto pt-32 md:pt-44 flex flex-col gap-10 px-5">
+      <div className="w-full max-w-6xl mx-auto pt-10 md:pt-44 flex flex-col gap-10 px-5">
         <div className="flex flex-col lg:flex-row lg:gap-1 md:flex-col gap-5">
           <div className="flex flex-col max-w-xl z-10 translate-y-20 md:translate-y-0">
             <h1 className="text-[#0F1F40] font-bold text-4xl md:text-5xl leading-tight max-w-md md:max-w-lg mb-5 font-inter">
