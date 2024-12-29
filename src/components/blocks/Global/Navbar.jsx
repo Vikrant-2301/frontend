@@ -25,6 +25,10 @@ const navItems = [
     title: "Featured",
     subItems: [
       {
+        title: "ARCHIVEDA: Design Beyond Books",
+        href: "/featured/archiveda",
+      },
+      {
         title: "ARCHITOPIA: Architect's Dream House",
         href: "/featured/architopia",
       },
@@ -57,7 +61,7 @@ function Navbar() {
 
         {/* Only Visible at PC  */}
         <div className="hidden space-x-2 lg:block">
-          <Link href="/login">
+          <Link href="/auth/login">
             <button
               type="button"
               className="rounded-full px-3 py-2 text-sm font-semibold text-black shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
@@ -65,7 +69,7 @@ function Navbar() {
               Log In
             </button>
           </Link>
-          <Link href="/signup">
+          <Link href="/auth/signup">
             <button
               type="button"
               className="rounded-full bg-blue-900 px-3 py-2 text-sm font-semibold text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"

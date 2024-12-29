@@ -51,7 +51,7 @@ const AboutSectionOne = () => {
             <div className="w-full px-4 lg:w-1/2 hidden lg:block">
               <div
                 id="about-image" // Set ID for the image container
-                className="relative mx-auto aspect-[25/24] max-w-[300px]"
+                className="relative mx-auto aspect-[25/24] max-w-[600px]"
                 data-wow-delay=".2s"
               >
                 <Image

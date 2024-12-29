@@ -26,6 +26,10 @@ const competitions = [
 
 const featured = [
   {
+    title: "ARCHIVEDA: Design Beyond Books",
+    href: "/featured/archiveda",
+  },
+  {
     title: "ARCHITOPIA: Architect's Dream House",
     href: "/featured/architopia",
   },

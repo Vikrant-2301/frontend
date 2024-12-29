@@ -25,6 +25,10 @@ const navItems = [
     title: "Featured",
     subItems: [
       {
+        title: "ARCHIVEDA: Design Beyond Books",
+        href: "/featured/archiveda",
+      },
+      {
         title: "ARCHITOPIA: Architect's Dream House",
         href: "/featured/architopia",
       },

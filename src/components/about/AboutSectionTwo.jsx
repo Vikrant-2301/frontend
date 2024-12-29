@@ -8,8 +8,8 @@ const AboutSectionTwo = () => {
     <section className="py-7 md:py-14 lg:py-14">
       <div className="container mx-auto px-4 md:px-8 lg:px-16">
         <div className="flex flex-wrap items-center -mx-4">
-          <div className="w-full px-4 lg:w-1/2 lg:pr-8">
-            <div className="relative mx-auto mb-8 left-28 aspect-[25/24] max-w-[250px] lg:mx-0 hidden lg:block">
+          <div className="w-full px-4 lg:w-1/2 ">
+            <div className="relative mx-auto mb-8 left-2 aspect-[25/24] max-w-[600px] lg:mx-0 hidden lg:block">
               <Image src="/assets/about/about-2.svg" alt="about image" fill />
             </div>
           </div>
