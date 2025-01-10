@@ -3,18 +3,18 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <div className=" relative z-10  bg-blue-950 pt-16 md:pt-20 lg:pt-24">
+    <div className=" relative z-10  bg-blue-950 pt-2 md:pt-20 lg:pt-14">
       <div className="container">
         <div className="mx-auto max-w-2xl pt-12 px-4 sm:px-6 lg:max-w-7xl lg:px-8 flex flex-wrap">
           <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-5/12">
             <div className="mb-12 max-w-[360px] lg:mb-16">
               <Link href="/" className=" inline-block">
                 <Image
-                  src={"/assets/ui/full_logo.png"}
+                  src={"/assets/ui/discoverarch.svg"}
                   alt="logo"
-                  className="pb-8"
-                  width={140}
-                  height={30}
+                  className=""
+                  width={160}
+                  height={10}
                 />
               </Link>
               <p className="mb-9 text-base font-medium leading-relaxed text-white">
@@ -117,7 +117,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* <div className="w-full px-4 sm:w-1/2 md:w-1/2 lg:w-2/12 xl:w-2/12">
+          <div className="w-full px-4 sm:w-1/2 md:w-1/2 lg:w-2/12 xl:w-2/12">
             <div className="mb-12 lg:mb-16">
               <h2 className="mb-10 text-xl font-bold text-white ">Terms</h2>
               <ul>
@@ -150,9 +150,9 @@ const Footer = () => {
                 </li>
               </ul>
             </div>
-          </div> */}
+          </div>
 
-          {/* <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-3/12">
+          <div className="w-full px-4 md:w-1/2 lg:w-4/12 xl:w-3/12">
             <div className="mb-12 lg:mb-16">
               <h2 className="mb-10 text-xl font-bold text-white ">
                 Support & Help
@@ -169,7 +169,7 @@ const Footer = () => {
                 </li>
               </ul>
             </div>
-          </div> */}
+          </div>
         </div>
       </div>
       <div className="bg-blue-500/10 py-4">

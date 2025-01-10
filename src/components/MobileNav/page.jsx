@@ -7,7 +7,7 @@ import { HamburgerMenuIcon } from "@radix-ui/react-icons";
 const navItems = [
   { title: "Home", href: "/" },
   { title: "About", href: "/about" },
-  { title: "Resources", href: "/products" },
+  { title: "Resources", href: "/soon" },
   {
     title: "Competition",
     subItems: [
