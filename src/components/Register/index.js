@@ -1,15 +1,36 @@
 "use client";
 import React, { useState } from "react";
 import { FaSpinner } from "react-icons/fa";
+import { useEffect } from 'react';
+import { useRouter } from "next/navigation";
+
+const loadRazorpayScript = () => {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => reject(false);
+    document.body.appendChild(script);
+  });
+};
+
 
 const RegistrationForm = () => {
+  const router = useRouter();
+  useEffect(() => {
+    const loadScript = async () => {
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        console.error('Failed to load Razorpay SDK');
+        alert('Failed to load payment gateway. Please try again.');
+      }
+    };
+
+    loadScript();
+
+  }, []);
+
   const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    academicYear: "",
-    dob: "",
-    collegeName: "",
-    phoneNumber: "",
     registrationType: "individual", // New field for registration type
     teamSize: "", // New field for team size
     teamMembers: [] // New field for team members' data
@@ -82,20 +103,116 @@ const RegistrationForm = () => {
     const teamMembers = Array.from({ length: size }, () => ({ fullName: "", email: "", phoneNumber: "" }));
     setFormData({ ...formData, teamSize: size, teamMembers });
   };
-
+  const handleRazorpayPayment = async (price, formData) => {
+    const options = {
+      key: "rzp_test_AzlbhcmLaipoRN", // Your Razorpay key
+      amount: price * 100, // Amount in paise
+      currency: "INR",
+      name: "Your Organization Name",
+      description: "Course Registration Fee",
+      handler: async function (response) {
+        try {
+          // Payment successful, create the order
+          const orderData = {
+            orderBy: formData.registrationType === "team" 
+              ? formData.teamMembers[0].fullName 
+              : formData.fullName, // Use the first member's name for team
+            orderValue: price,
+            courseId: formData.course, // Assuming course ID is already in formData
+            orderStatus: "paid", // Payment is completed
+          };
+  
+          const apiResponse = await fetch("http://localhost:8000/api/v1/orders/orders", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(orderData),
+          });
+  
+          if (!apiResponse.ok) {
+            throw new Error("Failed to create the order");
+          }
+  
+          const createdOrder = await apiResponse.json();
+          console.log("Order created successfully:", createdOrder);
+          alert("Payment and order creation successful!");
+  
+        } catch (error) {
+          console.error("Error during order creation:", error);
+          alert("Payment succeeded, but order creation failed. Please contact support.");
+        }
+      },
+      prefill: {
+        name: formData.registrationType === "team" 
+          ? formData.teamMembers[0].fullName 
+          : formData.fullName,
+        email: formData.registrationType === "team" 
+          ? formData.teamMembers[0].email 
+          : formData.email,
+        contact: formData.registrationType === "team" 
+          ? formData.teamMembers[0].phoneNumber 
+          : formData.phoneNumber,
+      },
+      theme: {
+        color: "#3399cc",
+      },
+    };
+  
+    const razorpay = new Razorpay(options);
+    razorpay.open();
+  
+    razorpay.on("payment.failed", function (response) {
+      alert(`Payment failed: ${response.error.description}`);
+    });
+  };
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsLoading(true);
+  
+  //   const scriptLoaded = await loadRazorpayScript();
+  //   if (!scriptLoaded) {
+  //     alert("Failed to load Razorpay SDK. Please try again.");
+  //     setIsLoading(false);
+  //     return;
+  //   }
+  
+  //   try {
+  //     const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/name/${formData.course}`);
+  //     if (!courseResponse.ok) throw new Error("Failed to fetch course price");
+  //     const courseData = await courseResponse.json();
+  //     const price = courseData.price;
+  
+  //     await handleRazorpayPayment(price, formData);
+  
+  //   } catch (error) {
+  //     console.error("Error initializing payment:", error);
+  //     alert("Failed to initialize payment. Please try again.");
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  
   const handleSubmit = async (e) => {
+    
     e.preventDefault();
     setIsLoading(true);
   
     const newErrors = {};
-    if (formData.registrationType === "individual") {
-      // Existing validation logic for individual
-    } else {
-      // Validate team members
+
+   
+  
+    if (formData.registrationType === "team") {
       formData.teamMembers.forEach((member, index) => {
-        if (!member.fullName) newErrors[`teamMember${index}FullName`] = "Name is required";
-        if (!validateEmail(member.email)) newErrors[`teamMember${index}Email`] = "Valid email is required";
-        if (!validatePhone(member.phoneNumber)) newErrors[`teamMember${index}PhoneNumber`] = "Valid phone number is required";
+        if (!member.fullName || member.fullName.length < 3) {
+          newErrors[`teamMember${index}FullName`] = "Full name must be at least 3 characters";
+        }
+        if (!validateEmail(member.email)) {
+          newErrors[`teamMember${index}Email`] = "Invalid email address";
+        }
+        if (!validatePhone(member.phoneNumber)) {
+          newErrors[`teamMember${index}PhoneNumber`] = "Phone number must be 10 digits";
+        }
       });
     }
   
@@ -106,27 +223,96 @@ const RegistrationForm = () => {
     }
   
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      console.log("Form submitted:", formData);
-      // Reset form
-      setFormData({
-        fullName: "",
-        email: "",
-        academicYear: "",
-        dob: "",
-        collegeName: "",
-        phoneNumber: "",
-        course:"",
-        registrationType: "individual",
-        teamSize: "",
-        teamMembers: []
+      const courseMapping = {
+        1: "Diploma",
+        2: "B.Arch.",
+        3: "M.Arch.",
+      };
+  
+      const courseName =
+        formData.registrationType === "team"
+          ? courseMapping[formData.teamMembers[0].course]
+          : courseMapping[formData.course];
+  
+      // Fetch price from the API
+      const response = await fetch(`http://localhost:8000/api/v1/courses/name/${courseName}`);
+      if (!response.ok) throw new Error("Failed to fetch course price");
+      const courseData = await response.json();
+      const price = courseData.price * 100; // Convert to paise for Razorpay
+      
+      const options = {
+        key: "rzp_test_AzlbhcmLaipoRN",
+        // key: "rzp_live_8oRm9OX8RCbPFd",
+        amount: price,
+        currency: "INR",
+        name: "Your Organization Name",
+        description: "Course Registration Fee",
+        handler: async function (response) {
+          try {
+            const payload =
+              formData.registrationType === "team"
+                ? {
+                    registrationType: formData.registrationType,
+                    teamSize: formData.teamSize,
+                    teamMembers: formData.teamMembers,
+                  }
+                : {
+                    fullName: formData.fullName,
+                    email: formData.email,
+                    academicYear: formData.academicYear,
+                    dob: formData.dob,
+                    collegeName: formData.collegeName,
+                    phoneNumber: formData.phoneNumber,
+                    course: formData.course,
+                    registrationType: formData.registrationType,
+                  };
+  
+            const registerResponse = await fetch(
+              "http://localhost:8000/api/v1/register/create-team",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+              }
+            );
+  
+            if (!registerResponse.ok) throw new Error("Registration failed");
+  
+            alert("Payment successful! Registration completed.\nPlease check you mail for further details.");
+            router.push("/");
+
+            setTimeout(() => window.location.reload(), 5000);
+          } catch (error) {
+            console.error("Error during registration:", error);
+            alert("An error occurred during registration. Please contact support.");
+          }
+        },
+        prefill: {
+          name: formData.fullName || formData.teamMembers[0]?.fullName || "",
+          email: formData.email || formData.teamMembers[0]?.email || "",
+          contact: formData.phoneNumber || formData.teamMembers[0]?.phoneNumber || "",
+        },
+        theme: {
+          color: "#3399cc",
+        },
+      };
+  
+      const razorpay = new Razorpay(options);
+      razorpay.open();
+  
+      razorpay.on("payment.failed", function (response) {
+        alert(`Payment failed: ${response.error.description}`);
       });
     } catch (error) {
-      console.error("Submission error:", error);
+      console.error("Error during payment initialization:", error);
+      alert("Failed to initialize payment. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
+  
   
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">

@@ -5,7 +5,7 @@ import * as z from "zod";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
+import { useRouter } from "next/navigation";
 import { RegisterSchema } from "../../../schemas";
 import {
   Form,
@@ -24,6 +24,7 @@ import { FormSuccess } from "../form-success";
 import { register } from "../../../actions/register";
 
 export const RegisterForm = () => {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -50,6 +51,9 @@ export const RegisterForm = () => {
           } else {
             setSuccess(data.success);
             setError("");
+            setTimeout(() => {
+              router.push("/auth/login"); // Redirect to the login page
+            }, 2000);
           }
         })
         .catch(() => {
