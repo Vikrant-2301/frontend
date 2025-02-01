@@ -14,7 +14,6 @@ const loadRazorpayScript = () => {
   });
 };
 
-
 const RegistrationForm = () => {
   const router = useRouter();
   useEffect(() => {
@@ -27,7 +26,6 @@ const RegistrationForm = () => {
     };
 
     loadScript();
-
   }, []);
 
   const [formData, setFormData] = useState({
@@ -103,6 +101,12 @@ const RegistrationForm = () => {
     const teamMembers = Array.from({ length: size }, () => ({ fullName: "", email: "", phoneNumber: "" }));
     setFormData({ ...formData, teamSize: size, teamMembers });
   };
+
+  const calculateTotalPrice = (teamSize) => {
+    const basePrice = 100; // Base price for individual registration
+    return basePrice * (teamSize || 1); // If teamSize is not provided, default to 1 (individual)
+  };
+
   const handleRazorpayPayment = async (price, formData) => {
     const options = {
       key: "rzp_test_AzlbhcmLaipoRN", // Your Razorpay key
@@ -121,7 +125,7 @@ const RegistrationForm = () => {
             courseId: formData.course, // Assuming course ID is already in formData
             orderStatus: "paid", // Payment is completed
           };
-  
+
           const apiResponse = await fetch("http://localhost:8000/api/v1/orders/orders", {
             method: "POST",
             headers: {
@@ -129,15 +133,15 @@ const RegistrationForm = () => {
             },
             body: JSON.stringify(orderData),
           });
-  
+
           if (!apiResponse.ok) {
             throw new Error("Failed to create the order");
           }
-  
+
           const createdOrder = await apiResponse.json();
           console.log("Order created successfully:", createdOrder);
           alert("Payment and order creation successful!");
-  
+
         } catch (error) {
           console.error("Error during order creation:", error);
           alert("Payment succeeded, but order creation failed. Please contact support.");
@@ -158,162 +162,46 @@ const RegistrationForm = () => {
         color: "#3399cc",
       },
     };
-  
+
     const razorpay = new Razorpay(options);
     razorpay.open();
-  
+
     razorpay.on("payment.failed", function (response) {
       alert(`Payment failed: ${response.error.description}`);
     });
   };
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   setIsLoading(true);
-  
-  //   const scriptLoaded = await loadRazorpayScript();
-  //   if (!scriptLoaded) {
-  //     alert("Failed to load Razorpay SDK. Please try again.");
-  //     setIsLoading(false);
-  //     return;
-  //   }
-  
-  //   try {
-  //     const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/name/${formData.course}`);
-  //     if (!courseResponse.ok) throw new Error("Failed to fetch course price");
-  //     const courseData = await courseResponse.json();
-  //     const price = courseData.price;
-  
-  //     await handleRazorpayPayment(price, formData);
-  
-  //   } catch (error) {
-  //     console.error("Error initializing payment:", error);
-  //     alert("Failed to initialize payment. Please try again.");
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-  
+
   const handleSubmit = async (e) => {
-    
     e.preventDefault();
     setIsLoading(true);
-  
-    const newErrors = {};
 
-   
-  
-    if (formData.registrationType === "team") {
-      formData.teamMembers.forEach((member, index) => {
-        if (!member.fullName || member.fullName.length < 3) {
-          newErrors[`teamMember${index}FullName`] = "Full name must be at least 3 characters";
-        }
-        if (!validateEmail(member.email)) {
-          newErrors[`teamMember${index}Email`] = "Invalid email address";
-        }
-        if (!validatePhone(member.phoneNumber)) {
-          newErrors[`teamMember${index}PhoneNumber`] = "Phone number must be 10 digits";
-        }
-      });
-    }
-  
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+    const scriptLoaded = await loadRazorpayScript();
+    if (!scriptLoaded) {
+      alert("Failed to load Razorpay SDK. Please try again.");
       setIsLoading(false);
       return;
     }
-  
-    try {
-      const courseMapping = {
-        1: "Diploma",
-        2: "B.Arch.",
-        3: "M.Arch.",
-      };
-  
-      const courseName =
-        formData.registrationType === "team"
-          ? courseMapping[formData.teamMembers[0].course]
-          : courseMapping[formData.course];
-  
-      // Fetch price from the API
-      const response = await fetch(`http://localhost:8000/api/v1/courses/name/${courseName}`);
-      if (!response.ok) throw new Error("Failed to fetch course price");
-      const courseData = await response.json();
-      const price = courseData.price * 100; // Convert to paise for Razorpay
-      
-      const options = {
-        key: "rzp_test_AzlbhcmLaipoRN",
-        // key: "rzp_live_8oRm9OX8RCbPFd",
-        amount: price,
-        currency: "INR",
-        name: "Your Organization Name",
-        description: "Course Registration Fee",
-        handler: async function (response) {
-          try {
-            const payload =
-              formData.registrationType === "team"
-                ? {
-                    registrationType: formData.registrationType,
-                    teamSize: formData.teamSize,
-                    teamMembers: formData.teamMembers,
-                  }
-                : {
-                    fullName: formData.fullName,
-                    email: formData.email,
-                    academicYear: formData.academicYear,
-                    dob: formData.dob,
-                    collegeName: formData.collegeName,
-                    phoneNumber: formData.phoneNumber,
-                    course: formData.course,
-                    registrationType: formData.registrationType,
-                  };
-  
-            const registerResponse = await fetch(
-              "http://localhost:8000/api/v1/register/create-team",
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-              }
-            );
-  
-            if (!registerResponse.ok) throw new Error("Registration failed");
-  
-            alert("Payment successful! Registration completed.\nPlease check you mail for further details.");
-            router.push("/");
 
-            setTimeout(() => window.location.reload(), 5000);
-          } catch (error) {
-            console.error("Error during registration:", error);
-            alert("An error occurred during registration. Please contact support.");
-          }
-        },
-        prefill: {
-          name: formData.fullName || formData.teamMembers[0]?.fullName || "",
-          email: formData.email || formData.teamMembers[0]?.email || "",
-          contact: formData.phoneNumber || formData.teamMembers[0]?.phoneNumber || "",
-        },
-        theme: {
-          color: "#3399cc",
-        },
-      };
-  
-      const razorpay = new Razorpay(options);
-      razorpay.open();
-  
-      razorpay.on("payment.failed", function (response) {
-        alert(`Payment failed: ${response.error.description}`);
-      });
+    try {
+      // Calculate the total price based on team size
+      const totalPrice = calculateTotalPrice(formData.teamSize);
+
+      // Fetch course details (if needed)
+      const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/name/${formData.course}`);
+      if (!courseResponse.ok) throw new Error("Failed to fetch course price");
+      const courseData = await courseResponse.json();
+      const price = courseData.price * totalPrice; // Adjust price based on team size
+
+      await handleRazorpayPayment(price, formData);
+
     } catch (error) {
-      console.error("Error during payment initialization:", error);
+      console.error("Error initializing payment:", error);
       alert("Failed to initialize payment. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-  
-  
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="bg-white rounded-lg shadow-xl p-8 w-full max-w-4xl transition-all duration-300 transform hover:scale-[1.02]">
@@ -364,336 +252,318 @@ const RegistrationForm = () => {
             )}
 
             {/* Individual Fields */}
-{formData.registrationType === "individual" && (
-  <>
-    {/* Full Name Field */}
-    <div className="space-y-2">
-      <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
-        Full Name
-      </label>
-      <input
-        type="text"
-        id="fullName"
-        name="fullName"
-        value={formData.fullName}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.fullName ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="Full Name"
-        aria-invalid={errors.fullName ? "true" : "false"}
-      />
-      {errors.fullName && (
-        <p className="text-red-500 text-sm" role="alert">{errors.fullName}</p>
-      )}
-    </div>
+            {formData.registrationType === "individual" && (
+              <>
+                {/* Full Name Field */}
+                <div className="space-y-2">
+                  <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleInputChange}
+                    className={`w-full px-4 py-2 rounded-md border ${errors.fullName ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label="Full Name"
+                    aria-invalid={errors.fullName ? "true" : "false"}
+                  />
+                  {errors.fullName && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.fullName}</p>
+                  )}
+                </div>
 
-    {/* Email Field */}
-    <div className="space-y-2">
-      <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-        Email Address
-      </label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        value={formData.email}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="Email Address"
-        aria-invalid={errors.email ? "true" : "false"}
-        list="email-suggestions"
-      />
-      <datalist id="email-suggestions">
-        <option value="@gmail.com" />
-        <option value="@yahoo.com" />
-        <option value="@outlook.com" />
-      </datalist>
-      {errors.email && (
-        <p className="text-red-500 text-sm" role="alert">{errors.email}</p>
-      )}
-    </div>
+                {/* Email Field */}
+                <div className="space-y-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className={`w-full px-4 py-2 rounded-md border ${errors.email ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label="Email Address"
+                    aria-invalid={errors.email ? "true" : "false"}
+                    list="email-suggestions"
+                  />
+                  <datalist id="email-suggestions">
+                    <option value="@gmail.com" />
+                    <option value="@yahoo.com" />
+                    <option value="@outlook.com" />
+                  </datalist>
+                  {errors.email && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.email}</p>
+                  )}
+                </div>
 
-    {/* Date of Birth Field */}
-    <div className="space-y-2">
-      <label htmlFor="dob" className="block text-sm font-medium text-gray-700">
-        Date of Birth
-      </label>
-      <input
-        type="date"
-        id="dob"
-        name="dob"
-        value={formData.dob}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.dob ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="Date of Birth"
-      />
-      {errors.dob && (
-        <p className="text-red-500 text-sm" role="alert">{errors.dob}</p>
-      )}
-    </div>
+                {/* Date of Birth Field */}
+                <div className="space-y-2">
+                  <label htmlFor="dob" className="block text-sm font-medium text-gray-700">
+                    Date of Birth
+                  </label>
+                  <input
+                    type="date"
+                    id="dob"
+                    name="dob"
+                    value={formData.dob}
+                    onChange={handleInputChange}
+                    className={`w-full px-4 py-2 rounded-md border ${errors.dob ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label="Date of Birth"
+                  />
+                  {errors.dob && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.dob}</p>
+                  )}
+                </div>
 
+                {/* Course */}
+                <div className="space-y-2">
+                  <label htmlFor="course" className="block text-sm font-medium text-gray-700">
+                    Course
+                  </label>
+                  <div className="flex items-center">
+                    <select
+                      id="course"
+                      name="course"
+                      value={formData.course}
+                      onChange={handleInputChange}
+                      className={`w-full px-4 py-2 rounded-md border ${errors.course ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                      aria-label="Course"
+                    >
+                      <option value="">Select Your Course</option>
+                      <option value="1">Diploma</option>
+                      <option value="2">B.Arch.</option>
+                      <option value="3">M.Arch.</option>
+                    </select>
+                  </div>
+                  {errors.course && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.course}</p>
+                  )}
+                </div>
 
-    {/* Course */}
-    <div className="space-y-2">
-    <label htmlFor="course" className="block text-sm font-medium text-gray-700">
-  Course
-</label>
-<div className="flex items-center">
-  <select
-    id="course"
-    name="course"
-    value={formData.course}
-    onChange={handleInputChange}
-    className={`w-full px-4 py-2 rounded-md border ${errors.course ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-    aria-label="Course"
-  >
-    <option value="">Select Your Course</option>
-    <option value="1">Diploma</option>
-    <option value="2">B.Arch.</option>
-    <option value="3">M.Arch.</option>
-    
-  </select>
-  
-</div>
-{errors.course && (
-  <p className="text-red-500 text-sm" role="alert">{errors.course}</p>
-)}
+                {/* Academic Year Field */}
+                <div className="space-y-2">
+                  <label htmlFor="academicYear" className="block text-sm font-medium text-gray-700">
+                    Academic Year
+                  </label>
+                  <div className="flex items-center">
+                    <select
+                      id="academicYear"
+                      name="academicYear"
+                      value={formData.academicYear}
+                      onChange={handleInputChange}
+                      className={`w-full px-4 py-2 rounded-md border ${errors.academicYear ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                      aria-label="Academic Year"
+                    >
+                      <option value="">Select Academic Year</option>
+                      <option value="1">1st Year</option>
+                      <option value="2">2nd Year</option>
+                      <option value="3">3rd Year</option>
+                      <option value="4">4th Year</option>
+                      <option value="5">5th Year</option>
+                    </select>
+                  </div>
+                  {errors.academicYear && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.academicYear}</p>
+                  )}
+                </div>
 
-    </div>
+                {/* College Name Field */}
+                <div className="space-y-2">
+                  <label htmlFor="collegeName" className="block text-sm font-medium text-gray-700">
+                    College Name
+                  </label>
+                  <input
+                    type="text"
+                    id="collegeName"
+                    name="collegeName"
+                    value={formData.collegeName}
+                    onChange={handleInputChange}
+                    className={`w-full px-4 py-2 rounded-md border ${errors.collegeName ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label="College Name"
+                  />
+                  {errors.collegeName && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.collegeName}</p>
+                  )}
+                </div>
 
-    {/* Academic Year Field */}
-    <div className="space-y-2">
-    <label htmlFor="academicYear" className="block text-sm font-medium text-gray-700">
-  Academic Year
-</label>
-<div className="flex items-center">
-  <select
-    id="academicYear"
-    name="academicYear"
-    value={formData.academicYear}
-    onChange={handleInputChange}
-    className={`w-full px-4 py-2 rounded-md border ${errors.academicYear ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-    aria-label="Academic Year"
-  >
-    <option value="">Select Academic Year</option>
-    <option value="1">1st Year</option>
-    <option value="2">2nd Year</option>
-    <option value="3">3rd Year</option>
-    <option value="4">4th Year</option>
-    <option value="5">5th Year</option>
-  </select>
- 
-</div>
-{errors.academicYear && (
-  <p className="text-red-500 text-sm" role="alert">{errors.academicYear}</p>
-)}
-
-    </div>
-
-    
-    {/* College Name Field */}
-    <div className="space-y-2">
-      <label htmlFor="collegeName" className="block text-sm font-medium text-gray-700">
-        College Name
-      </label>
-      <input
-        type="text"
-        id="collegeName"
-        name="collegeName"
-        value={formData.collegeName}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.collegeName ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="College Name"
-      />
-      {errors.collegeName && (
-        <p className="text-red-500 text-sm" role="alert">{errors.collegeName}</p>
-      )}
-    </div>
-
-    {/* Phone Number Field */}
-    <div className="space-y-2">
-      <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
-        Phone Number
-      </label>
-      <input
-        type="tel"
-        id="phoneNumber"
-        name="phoneNumber"
-        value={formData.phoneNumber}
-        onChange={handleInputChange}
-        className={`w-full px-4 py-2 rounded-md border ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label="Phone Number"
-      />
-      {errors.phoneNumber && (
-        <p className="text-red-500 text-sm" role="alert">{errors.phoneNumber}</p>
-      )}
-    </div>
-  </>
-)}
-
+                {/* Phone Number Field */}
+                <div className="space-y-2">
+                  <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={handleInputChange}
+                    className={`w-full px-4 py-2 rounded-md border ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label="Phone Number"
+                  />
+                  {errors.phoneNumber && (
+                    <p className="text-red-500 text-sm" role="alert">{errors.phoneNumber}</p>
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Team Member Fields */}
-{formData.registrationType === "team" && formData.teamMembers.map((member, index) => (
-  <div key={index} className="space-y-4">
-    <h3 className="text-lg font-semibold">Team Member {index + 1}</h3>
+            {formData.registrationType === "team" && formData.teamMembers.map((member, index) => (
+              <div key={index} className="space-y-4">
+                <h3 className="text-lg font-semibold">Team Member {index + 1}</h3>
 
-    {/* Full Name Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMember${index}FullName`} className="block text-sm font-medium text-gray-700">
-        Full Name
-      </label>
-      <input
-        type="text"
-        id={`teamMember${index}FullName`}
-        name="fullName"
-        value={member.fullName}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}FullName`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Full Name`}
-      />
-      {errors[`teamMember${index}FullName`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}FullName`]}</p>
-      )}
-    </div>
+                {/* Full Name Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMember${index}FullName`} className="block text-sm font-medium text-gray-700">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    id={`teamMember${index}FullName`}
+                    name="fullName"
+                    value={member.fullName}
+                    onChange={(e) => handleTeamMemberChange(index, e)}
+                    className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}FullName`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label={`Team Member ${index + 1} Full Name`}
+                  />
+                  {errors[`teamMember${index}FullName`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}FullName`]}</p>
+                  )}
+                </div>
 
-    {/* Email Address Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMember${index}Email`} className="block text-sm font-medium text-gray-700">
-        Email Address
-      </label>
-      <input
-        type="email"
-        id={`teamMember${index}Email`}
-        name="email"
-        value={member.email}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}Email`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Email Address`}
-      />
-      {errors[`teamMember${index}Email`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}Email`]}</p>
-      )}
-    </div>
+                {/* Email Address Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMember${index}Email`} className="block text-sm font-medium text-gray-700">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    id={`teamMember${index}Email`}
+                    name="email"
+                    value={member.email}
+                    onChange={(e) => handleTeamMemberChange(index, e)}
+                    className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}Email`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label={`Team Member ${index + 1} Email Address`}
+                  />
+                  {errors[`teamMember${index}Email`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}Email`]}</p>
+                  )}
+                </div>
 
-    {/* Date of Birth Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMembers${index}Dob`} className="block text-sm font-medium text-gray-700">
-        Date of Birth
-      </label>
-      <input
-        type="date"
-        id={`teamMembers${index}Dob`}
-        name="dob"
-        value={member.dob}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Dob`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Date of Birth`}
-      />
-      {errors[`teamMembers${index}Dob`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}Dob`]}</p>
-      )}
-    </div>
+                {/* Date of Birth Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMembers${index}Dob`} className="block text-sm font-medium text-gray-700">
+                    Date of Birth
+                  </label>
+                  <input
+                    type="date"
+                    id={`teamMembers${index}Dob`}
+                    name="dob"
+                    value={member.dob}
+                    onChange={(e) => handleTeamMemberChange(index, e)}
+                    className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Dob`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label={`Team Member ${index + 1} Date of Birth`}
+                  />
+                  {errors[`teamMembers${index}Dob`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}Dob`]}</p>
+                  )}
+                </div>
 
-    {/* Course */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMembers${index}Course`} className="block text-sm font-medium text-gray-700">
-        Course
-      </label>
-      <div className="flex items-center">
-        <select
-          id={`teamMembers${index}Course`}
-          name="course"
-          value={member.course}
-          onChange={(e) => handleTeamMemberChange(index, e)}
-          className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Course`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-          aria-label={`Team Member ${index + 1} Course`}
-        >
-          <option value="">Select Your Course</option>
-    <option value="1">Diploma</option>
-    <option value="2">B.Arch.</option>
-    <option value="3">M.Arch.</option>
-        </select>
-        
-      </div>
-      {errors[`teamMembers${index}AcademicYear`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
-      )}
-    </div>
+                {/* Course */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMembers${index}Course`} className="block text-sm font-medium text-gray-700">
+                    Course
+                  </label>
+                  <div className="flex items-center">
+                    <select
+                      id={`teamMembers${index}Course`}
+                      name="course"
+                      value={member.course}
+                      onChange={(e) => handleTeamMemberChange(index, e)}
+                      className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}Course`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                      aria-label={`Team Member ${index + 1} Course`}
+                    >
+                      <option value="">Select Your Course</option>
+                      <option value="1">Diploma</option>
+                      <option value="2">B.Arch.</option>
+                      <option value="3">M.Arch.</option>
+                    </select>
+                  </div>
+                  {errors[`teamMembers${index}AcademicYear`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
+                  )}
+                </div>
 
-    {/* Academic Year Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMembers${index}AcademicYear`} className="block text-sm font-medium text-gray-700">
-        Academic Year
-      </label>
-      <div className="flex items-center">
-        <select
-          id={`teamMembers${index}AcademicYear`}
-          name="academicYear"
-          value={member.academicYear}
-          onChange={(e) => handleTeamMemberChange(index, e)}
-          className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}AcademicYear`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-          aria-label={`Team Member ${index + 1} Academic Year`}
-        >
-          <option value="">Select Academic Year</option>
-          <option value="1">1st Year</option>
-          <option value="2">2nd Year</option>
-          <option value="3">3rd Year</option>
-          <option value="4">4th Year</option>
-          <option value="5">5th Year</option>
-        </select>
-        
-      </div>
-      {errors[`teamMembers${index}AcademicYear`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
-      )}
-    </div>
+                {/* Academic Year Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMembers${index}AcademicYear`} className="block text-sm font-medium text-gray-700">
+                    Academic Year
+                  </label>
+                  <div className="flex items-center">
+                    <select
+                      id={`teamMembers${index}AcademicYear`}
+                      name="academicYear"
+                      value={member.academicYear}
+                      onChange={(e) => handleTeamMemberChange(index, e)}
+                      className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}AcademicYear`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                      aria-label={`Team Member ${index + 1} Academic Year`}
+                    >
+                      <option value="">Select Academic Year</option>
+                      <option value="1">1st Year</option>
+                      <option value="2">2nd Year</option>
+                      <option value="3">3rd Year</option>
+                      <option value="4">4th Year</option>
+                      <option value="5">5th Year</option>
+                    </select>
+                  </div>
+                  {errors[`teamMembers${index}AcademicYear`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}AcademicYear`]}</p>
+                  )}
+                </div>
 
-    {/* College Name Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMembers${index}CollegeName`} className="block text-sm font-medium text-gray-700">
-        College Name
-      </label>
-      <input
-        type="text"
-        id={`teamMembers${index}CollegeName`}
-        name="collegeName"
-        value={member.collegeName}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}CollegeName`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} College Name`}
-      />
-      {errors[`teamMembers${index}CollegeName`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}CollegeName`]}</p>
-      )}
-    </div>
+                {/* College Name Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMembers${index}CollegeName`} className="block text-sm font-medium text-gray-700">
+                    College Name
+                  </label>
+                  <input
+                    type="text"
+                    id={`teamMembers${index}CollegeName`}
+                    name="collegeName"
+                    value={member.collegeName}
+                    onChange={(e) => handleTeamMemberChange(index, e)}
+                    className={`w-full px-4 py-2 rounded-md border ${errors[`teamMembers${index}CollegeName`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label={`Team Member ${index + 1} College Name`}
+                  />
+                  {errors[`teamMembers${index}CollegeName`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMembers${index}CollegeName`]}</p>
+                  )}
+                </div>
 
-
-    {/* Phone Number Field */}
-    <div className="space-y-2">
-      <label htmlFor={`teamMember${index}PhoneNumber`} className="block text-sm font-medium text-gray-700">
-        Phone Number
-      </label>
-      <input
-        type="tel"
-        id={`teamMember${index}PhoneNumber`}
-        name="phoneNumber"
-        value={member.phoneNumber}
-        onChange={(e) => handleTeamMemberChange(index, e)}
-        className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}PhoneNumber`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
-        aria-label={`Team Member ${index + 1} Phone Number`}
-      />
-      {errors[`teamMember${index}PhoneNumber`] && (
-        <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}PhoneNumber`]}</p>
-      )}
-    </div>
-
-    
-
-    
-    
-  </div>
-))}
-
-
+                {/* Phone Number Field */}
+                <div className="space-y-2">
+                  <label htmlFor={`teamMember${index}PhoneNumber`} className="block text-sm font-medium text-gray-700">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    id={`teamMember${index}PhoneNumber`}
+                    name="phoneNumber"
+                    value={member.phoneNumber}
+                    onChange={(e) => handleTeamMemberChange(index, e)}
+                    className={`w-full px-4 py-2 rounded-md border ${errors[`teamMember${index}PhoneNumber`] ? 'border-red-500' : 'border-gray-300'} focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300`}
+                    aria-label={`Team Member ${index + 1} Phone Number`}
+                  />
+                  {errors[`teamMember${index}PhoneNumber`] && (
+                    <p className="text-red-500 text-sm" role="alert">{errors[`teamMember${index}PhoneNumber`]}</p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
 
           <button

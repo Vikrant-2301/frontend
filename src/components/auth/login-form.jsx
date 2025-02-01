@@ -23,6 +23,7 @@ import { FormError } from "../form-error";
 import { FormSuccess } from "../form-success";
 import { login } from "../../../actions/login";
 
+
 export const LoginForm = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -36,18 +37,24 @@ export const LoginForm = () => {
     },
   });
 
-  const onSubmit = (values) => {
+  const onSubmit = (values, event) => {
+    event?.preventDefault(); // Prevent default form submission
     setError("");
     setSuccess("");
 
     startTransition(() => {
       login(values)
         .then((data) => {
+          console.log("🚀🚀🚀 ~ .then ~ data:", data);
+
           if (data.error) {
             setError(data.error);
             setSuccess("");
           } else {
             setSuccess(data.success);
+            localStorage.setItem("authToken", data.data.jwtToken);
+            localStorage.setItem("email", data.data.email);
+            localStorage.setItem("role", data.data.role);
             setError("");
           }
         })
@@ -66,7 +73,13 @@ export const LoginForm = () => {
       showSocial
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            form.handleSubmit((values) => onSubmit(values, event))();
+          }}
+          className="space-y-6"
+        >
           <div className="space-y-4">
             <FormField
               control={form.control}
@@ -115,3 +128,4 @@ export const LoginForm = () => {
     </CardWrapper>
   );
 };
+

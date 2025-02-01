@@ -6,11 +6,36 @@ import { LoginSchema } from "../schemas";
 
 export const login = async (values) => {
     const validatedFields = LoginSchema.safeParse(values);
+    console.log("🚀🚀🚀 ~ login ~ validatedFields:", validatedFields)
+
 
     if (!validatedFields.success) {
         return {
             error: "Invalid fields!"
         }
     }
-    return {success: "Email sent!"}
+    const response = await fetch("http://localhost:8000/api/v1/auth/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(validatedFields.data),
+    });
+    console.log("🚀🚀🚀 ~ login ~ response:", response)
+
+
+    const data = await response.json();
+    console.log("🚀🚀🚀 ~ login ~ data:", data)
+
+
+    if (!response.ok) {
+        return {
+            error: data.error || "Failed to register.",
+        };
+    }
+
+
+
+
+    return {success: "Login successful!", data : data};
 };
