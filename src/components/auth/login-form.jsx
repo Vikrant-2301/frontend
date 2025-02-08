@@ -22,12 +22,15 @@ import { Button } from "../ui/button";
 import { FormError } from "../form-error";
 import { FormSuccess } from "../form-success";
 import { login } from "../../../actions/login";
+import { useRouter } from "next/navigation";
 
 
 export const LoginForm = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+
 
   const form = useForm({
     resolver: zodResolver(LoginSchema),
@@ -55,6 +58,7 @@ export const LoginForm = () => {
             localStorage.setItem("authToken", data.data.jwtToken);
             localStorage.setItem("email", data.data.email);
             localStorage.setItem("role", data.data.role);
+            router.push("/dashboard");
             setError("");
           }
         })

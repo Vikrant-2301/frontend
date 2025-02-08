@@ -103,13 +103,14 @@ const RegistrationForm = () => {
   };
 
   const calculateTotalPrice = (teamSize) => {
-    const basePrice = 100; // Base price for individual registration
-    return basePrice * (teamSize || 1); // If teamSize is not provided, default to 1 (individual)
+    // const basePrice = 100; // Base price for individual registration
+    // return basePrice * (teamSize || 1); // If teamSize is not provided, default to 1 (individual)
+    return teamSize || 1;
   };
 
-  const handleRazorpayPayment = async (price, formData) => {
+  const handleRazorpayPayment = async (price, formData,orderId) => {
     const options = {
-      key: "rzp_test_AzlbhcmLaipoRN", // Your Razorpay key
+      key: "rzp_live_8oRm9OX8RCbPFd", // Your Razorpay key
       amount: price * 100, // Amount in paise
       currency: "INR",
       name: "Your Organization Name",
@@ -120,9 +121,8 @@ const RegistrationForm = () => {
           const orderData = {
             orderBy: formData.registrationType === "team" 
               ? formData.teamMembers[0].fullName 
-              : formData.fullName, // Use the first member's name for team
-            orderValue: price,
-            courseId: formData.course, // Assuming course ID is already in formData
+              : formData.fullName,             orderValue: price,
+            courseId: orderId, 
             orderStatus: "paid", // Payment is completed
           };
 
@@ -184,15 +184,26 @@ const RegistrationForm = () => {
 
     try {
       // Calculate the total price based on team size
-      const totalPrice = calculateTotalPrice(formData.teamSize);
+      const totalPrice =calculateTotalPrice(formData.teamSize);
+      
+      console.log("🚀🚀🚀 ~ handleSubmit ~ totalPrice:", totalPrice)
 
       // Fetch course details (if needed)
-      const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/name/${formData.course}`);
+      const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/all`);
+      console.log("🚀🚀🚀 ~ handleSubmit ~ courseResponse:", courseResponse)
       if (!courseResponse.ok) throw new Error("Failed to fetch course price");
-      const courseData = await courseResponse.json();
-      const price = courseData.price * totalPrice; // Adjust price based on team size
 
-      await handleRazorpayPayment(price, formData);
+      const courseData = await courseResponse.json();
+      console.log("🚀🚀🚀 ~ handleSubmit ~ courseData:", courseData)
+
+      console.log("🚀🚀🚀 ~ handleSubmit ~ courseData[0].price:", courseData[0].price)
+      const price = courseData[0].price * totalPrice; // Adjust price based on team size
+
+      console.log("🚀🚀🚀 ~ handleSubmit ~ price:", price)
+
+      const orderId = courseData[0]._id;
+
+      await handleRazorpayPayment(price, formData,orderId);
 
     } catch (error) {
       console.error("Error initializing payment:", error);
