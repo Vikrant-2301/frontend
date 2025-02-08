@@ -28,26 +28,50 @@ export default function Dashboard() {
 
   useEffect(() => {
     const role = localStorage.getItem("role");
-    const userName = localStorage.getItem("name");
     const userEmail = localStorage.getItem("email");
-    const userId = localStorage.getItem("userId");
 
     if (role !== "user") {
       router.push("/");
     } else {
       setIsAuthorized(true);
-      setUserId(userId || "");
-      setUser({
-        name: userName || "user",
-        email: userEmail || "admin@example.com",
-        firstName: localStorage.getItem("firstName") || "",
-        lastName: localStorage.getItem("lastName") || "",
-        professionalTitle: localStorage.getItem("professionalTitle") || "",
-        currentLocation: localStorage.getItem("currentLocation") || "",
-        phoneNumber: localStorage.getItem("phoneNumber") || "",
-        yearOfGraduation: localStorage.getItem("yearOfGraduation") || "",
-        nameOfOrganisation: localStorage.getItem("nameOfOrganisation") || "",
-      });
+      setUserId(localStorage.getItem("userId") || "");
+
+      // Fetch user data by email
+      const fetchUserData = async () => {
+        try {
+          const response = await fetch(`http://localhost:8000/api/v1/auth/users/${userEmail}`);
+          if (!response.ok) {
+            throw new Error("Failed to fetch user data");
+          }
+          const userData = await response.json();
+          console.log("🚀🚀🚀 ~ fetchUserData ~ userData:", userData)
+
+          setUser({
+            name: `${userData.firstName} ${userData.lastName}`,
+            email: userData.email,
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            professionalTitle: userData.professionalTitle,
+            currentLocation: userData.currentLocation,
+            phoneNumber: userData.phoneNumber,
+            yearOfGraduation: userData.yearOfGraduation,
+            nameOfOrganisation: userData.nameOfOrganisation,
+          });
+
+          // Update local storage with fetched data
+          localStorage.setItem("firstName", userData.firstName);
+          localStorage.setItem("lastName", userData.lastName);
+          localStorage.setItem("professionalTitle", userData.professionalTitle);
+          localStorage.setItem("currentLocation", userData.currentLocation);
+          localStorage.setItem("phoneNumber", userData.phoneNumber);
+          localStorage.setItem("yearOfGraduation", userData.yearOfGraduation);
+          localStorage.setItem("nameOfOrganisation", userData.nameOfOrganisation);
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      };
+
+      fetchUserData();
     }
   }, [router]);
 
@@ -62,8 +86,10 @@ export default function Dashboard() {
 
   const handleSave = async () => {
     try {
+      const userEmailLocal = localStorage.getItem("email");
+
       const updatedUser = { ...user, name: `${user.firstName} ${user.lastName}`.trim() };
-      const response = await fetch(`http://localhost:8000/api/v1/auth/users/${userId}`, {
+      const response = await fetch(`http://localhost:8000/api/v1/auth/edit/users?email=${userEmailLocal}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -126,7 +152,7 @@ export default function Dashboard() {
               <div className="flex items-center space-x-4">
                 <Avatar>
                   <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-                  <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                  <AvatarFallback>{user.name ? user.name.charAt(0) : ""}</AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="text-sm font-medium leading-none">{user.name}</p>
