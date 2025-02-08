@@ -7,29 +7,101 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button"; // Import Button component
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
-  const [user, setUser] = useState({ name: "", email: "" });
+  const [isEditing, setIsEditing] = useState(false);
+  const [user, setUser] = useState({
+    name: "",
+    email: "",
+    firstName: "",
+    lastName: "",
+    professionalTitle: "",
+    currentLocation: "",
+    phoneNumber: "",
+    yearOfGraduation: "",
+    nameOfOrganisation: "",
+  });
+  const [userId, setUserId] = useState("");
 
   useEffect(() => {
     const role = localStorage.getItem("role");
     const userName = localStorage.getItem("name");
     const userEmail = localStorage.getItem("email");
+    const userId = localStorage.getItem("userId");
 
     if (role !== "user") {
       router.push("/");
     } else {
       setIsAuthorized(true);
-      setUser({ name: userName || "user", email: userEmail || "admin@example.com" });
+      setUserId(userId || "");
+      setUser({
+        name: userName || "user",
+        email: userEmail || "admin@example.com",
+        firstName: localStorage.getItem("firstName") || "",
+        lastName: localStorage.getItem("lastName") || "",
+        professionalTitle: localStorage.getItem("professionalTitle") || "",
+        currentLocation: localStorage.getItem("currentLocation") || "",
+        phoneNumber: localStorage.getItem("phoneNumber") || "",
+        yearOfGraduation: localStorage.getItem("yearOfGraduation") || "",
+        nameOfOrganisation: localStorage.getItem("nameOfOrganisation") || "",
+      });
     }
   }, [router]);
 
   const handleLogout = () => {
     localStorage.clear(); // Clear local storage
     router.push("/"); // Redirect to the root path
+  };
+
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
+
+  const handleSave = async () => {
+    try {
+      const updatedUser = { ...user, name: `${user.firstName} ${user.lastName}`.trim() };
+      const response = await fetch(`http://localhost:8000/api/v1/auth/users/${userId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updatedUser),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update profile");
+      }
+
+      const data = await response.json();
+      setUser(data);
+      setIsEditing(false);
+
+      // Update local storage with new data
+      localStorage.setItem("firstName", data.firstName);
+      localStorage.setItem("lastName", data.lastName);
+      localStorage.setItem("professionalTitle", data.professionalTitle);
+      localStorage.setItem("currentLocation", data.currentLocation);
+      localStorage.setItem("phoneNumber", data.phoneNumber);
+      localStorage.setItem("yearOfGraduation", data.yearOfGraduation);
+      localStorage.setItem("nameOfOrganisation", data.nameOfOrganisation);
+
+      alert("Profile updated successfully!");
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      alert(error.message || "Something went wrong. Please try again.");
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setUser((prevUser) => ({
+      ...prevUser,
+      [name]: value,
+    }));
   };
 
   if (!isAuthorized) {
@@ -62,14 +134,90 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" value={user.name} readOnly />
+                <Label htmlFor="firstName">First Name</Label>
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  value={user.firstName}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" value={user.email} readOnly />
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input
+                  id="lastName"
+                  name="lastName"
+                  value={user.lastName}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
               </div>
-              <div className="flex justify-end">
+              <div className="space-y-2">
+                <Label htmlFor="professionalTitle">Professional Title</Label>
+                <Input
+                  id="professionalTitle"
+                  name="professionalTitle"
+                  value={user.professionalTitle}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="currentLocation">Current Location</Label>
+                <Input
+                  id="currentLocation"
+                  name="currentLocation"
+                  value={user.currentLocation}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  value={user.phoneNumber}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="yearOfGraduation">Year of Graduation</Label>
+                <Input
+                  id="yearOfGraduation"
+                  name="yearOfGraduation"
+                  value={user.yearOfGraduation}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="nameOfOrganisation">Name of Organisation</Label>
+                <Input
+                  id="nameOfOrganisation"
+                  name="nameOfOrganisation"
+                  value={user.nameOfOrganisation}
+                  onChange={handleChange}
+                  readOnly={!isEditing}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                {isEditing ? (
+                  <>
+                    <Button onClick={() => setIsEditing(false)} variant="outline">
+                      Cancel
+                    </Button>
+                    <Button onClick={handleSave} variant="default">
+                      Save
+                    </Button>
+                  </>
+                ) : (
+                  <Button onClick={handleEdit} variant="default">
+                    Edit
+                  </Button>
+                )}
                 <Button onClick={handleLogout} variant="destructive">
                   Logout
                 </Button>
