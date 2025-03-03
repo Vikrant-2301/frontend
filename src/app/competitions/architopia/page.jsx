@@ -13,7 +13,7 @@ export default function page() {
       <PageTwo />
       <PageThree />
       <PageFour />
-      <Jury />
+      {/* <Jury /> */}
       <Faq />
     </div>
   );

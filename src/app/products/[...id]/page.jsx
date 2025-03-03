@@ -17,7 +17,7 @@ import {
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
-  const product = products.find((prod) => prod.id === parseInt(id));
+  const product = products.find((prod) => String(prod.id) === String(id));
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [copySuccess, setCopySuccess] = useState(""); // State to track copy success

@@ -3,7 +3,6 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { FaInfoCircle } from "react-icons/fa"; // Import the info circle icon
-import { Lens } from "../ui/lens";
 
 const ProductCard = ({ product }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -11,14 +10,9 @@ const ProductCard = ({ product }) => {
   const handleMouseEnter = () => setIsHovered(true);
   const handleMouseLeave = () => setIsHovered(false);
 
-  const handleButtonClick = () => {
-    // Redirect to the product link
-    window.location.href = `/products/${product.id.toString()}`; // Ensure product.link is defined
-  };
-
   return (
     <Link
-      href={`/products/${product.id.toString()}`}
+      href={`/products/${product.id}`}
       className={`max-w-sm rounded-lg overflow-hidden shadow-lg transition-all duration-300 ${
         isHovered ? "shadow-xl transform -translate-y-1" : ""
       }`}
@@ -26,14 +20,12 @@ const ProductCard = ({ product }) => {
       onMouseLeave={handleMouseLeave}
     >
       <div className="relative">
-        {product.images ? (
-          <Lens zoomFactor={1.5} lensSize={170}>
-            <img
-              className="w-full h-64 object-cover"
-              src={product.images[0]}
-              alt={product.name}
-            />
-          </Lens>
+        {product.images && product.images.length > 0 ? (
+          <img
+            className="w-full h-64 object-cover"
+            src={product.images[0]}
+            alt={product.name || "Product Image"}
+          />
         ) : (
           <div className="w-full h-64 bg-gray-200 flex items-center justify-center">
             <FaInfoCircle className="text-gray-400 text-4xl" />
@@ -41,16 +33,15 @@ const ProductCard = ({ product }) => {
         )}
         {product.label && (
           <div
-            className={`absolute top-0 right-0 text-white px-2 py-1 m-2 rounded-md text-sm font-bold ${product.labelColor}`}
+            className={`absolute top-0 right-0 text-white px-2 py-1 m-2 rounded-md text-sm font-bold ${
+              product.labelColor || "bg-gray-500"
+            }`}
           >
             {product.label}
           </div>
         )}
         {isHovered && (
-          <div
-            className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-opacity"
-            onClick={handleButtonClick}
-          >
+          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-opacity">
             <button
               className="bg-blue-500 hover:bg-green-500 text-white font-bold py-2 px-6 rounded focus:outline-none transition duration-300 ease-in-out flex items-center"
               aria-label="Get"

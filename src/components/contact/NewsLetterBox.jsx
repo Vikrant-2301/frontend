@@ -26,9 +26,6 @@ const NewsLetterBox = () => {
           value="Subscribe"
           className="duration-80 mb-4 w-full cursor-pointer rounded-full border border-transparent bg-blue-900 py-3 px-6 text-center text-base font-medium text-white outline-none transition ease-in-out hover:bg-black hover:shadow-signUp focus-visible:shadow-none"
         />
-        <p className="text-center text-base font-medium leading-relaxed text-body-color">
-          No spam guaranteed, So please do not send any spam mail.
-        </p>
       </form>
 
       {/* SVG Background */}

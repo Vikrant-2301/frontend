@@ -2,11 +2,12 @@ import Image from "next/image";
 
 const PageFour = () => {
   return (
-    <div className="px-2 py-4 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div>
+    <div className="px-5 py-10 mx-auto max-w-screen-xl md:px-10 lg:px-14">
+      <div className="grid gap-10 lg:grid-cols-2 items-center">
+        {/* Image Section */}
+        <div className="flex justify-center lg:justify-start">
           <Image
-            className="object-cover w-auto h-full rounded sm:h-96"
+            className="object-cover w-full max-w-sm sm:max-w-md lg:max-w-lg rounded-md"
             src="/assets/ui/rules.svg"
             alt="Rules"
             width={600}

@@ -41,26 +41,31 @@ const navItems = [
 function Navbar() {
   return (
     <nav className="flex items-center justify-center">
-      <div className=" flex justify-between items-center fixed top-0 z-50 w-[85%] bg-[#f9fcff] rounded-full mt-2 px-4 ">
+      <div
+        className="flex justify-between items-center fixed top-0 z-50 w-[85%] bg-[#f9fcff] rounded-full mt-2 px-4 
+         shadow-lg shadow-black-200/40 transition-all duration-300"
+      >
         <div className="flex space-x-8">
-          <Link href="/" className=" flex items-center " id="logo">
+          <Link href="/" className="flex items-center" id="logo">
             <Image
-              src={"/assets/ui/logo_gif.gif"} // Changed from .png to .gif
+              src={"/assets/ui/logo_gif.gif"}
               alt="logo"
               className="p-1.5"
               width={50}
               height={50}
+              priority
             />
             <p className="font-semibold"> DiscoverArch</p>
           </Link>
         </div>
-        {/* Only Visible at PC */}
-        <div className="hidden md:block">
+
+        {/* Hide on Mobile & Tablet, Show on Larger Screens */}
+        <div className="hidden lg:block">
           <NavigationItems />
         </div>
 
-        {/* Only Visible at PC  */}
-        <div className="hidden space-x-2 lg:block">
+        {/* Hide on Mobile & Tablet, Show on Larger Screens */}
+        <div className="hidden lg:flex space-x-2">
           <Link href="/auth/login">
             <button
               type="button"
@@ -79,7 +84,8 @@ function Navbar() {
           </Link>
         </div>
 
-        <div className="md:hidden flex justify-center items-center">
+        {/* Mobile & Tablet View */}
+        <div className="lg:hidden flex justify-center items-center">
           <MobileNav />
         </div>
       </div>

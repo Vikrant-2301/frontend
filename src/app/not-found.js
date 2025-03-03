@@ -12,7 +12,7 @@ const ErrorPage = () => {
             <div className="w-full px-4">
               <div className="mx-auto max-w-[530px] text-center">
                 <h3 className="mb-4 text-3xl font-bold text-black sm:text-4xl">
-                  Sorry, the page can’t be found
+                  Sorry, the page can not be found
                 </h3>
                 <p className="mb-10 text-base font-medium leading-relaxed text-body-color sm:text-lg sm:leading-relaxed">
                   The page you were looking for appears to have been moved,

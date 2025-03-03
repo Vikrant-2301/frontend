@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Lightbox from "react-image-lightbox";
 import "react-image-lightbox/style.css"; // Import the lightbox CSS
-import { AuroraBackground } from "../ui/aurora-background";
 
 const postData = [
   {
@@ -85,7 +84,7 @@ export default function Gallery() {
   const imageUrls = sortedPostData.map((item) => item.imgSrc);
 
   return (
-    <AuroraBackground className="bg-blue-100">
+    <div className="bg-blue-100">
       <div className="relative py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center relative z-10 mb-4">
@@ -139,6 +138,6 @@ export default function Gallery() {
           />
         )}
       </div>
-    </AuroraBackground>
+    </div>
   );
 }

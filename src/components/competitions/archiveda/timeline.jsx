@@ -96,8 +96,6 @@ export default function TimelineBar() {
                 <span
                   className={`text-xs md:text-sm md:block ${
                     isCurrent ? "text-blue-600 font-bold" : "text-black"
-                  } ${
-                    isCurrent ? "text-blue-600" : ""
                   } md:whitespace-nowrap md:max-w-none md:overflow-visible md:text-ellipsis hidden`}
                   style={{
                     maxWidth: "200px",
@@ -124,7 +122,11 @@ export default function TimelineBar() {
               <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 p-2 w-48 bg-white text-black border border-gray-300 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                 <p className="text-xs md:text-sm">{step.description}</p>
                 <p className="text-xs md:text-sm font-semibold">
-                  {step.date.toLocaleDateString()}
+                  {step.date.toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  })}
                 </p>
               </div>
             </div>

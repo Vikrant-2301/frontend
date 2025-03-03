@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import { AuroraBackground } from "@/components/ui/aurora-background";
 
 const postData = [
   {
@@ -89,7 +88,7 @@ export default function ArchitopiaFeatured() {
   };
 
   return (
-    <AuroraBackground>
+    <div className="bg-blue-900 bg-opacity-70">
       <div className="relative py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
@@ -166,6 +165,6 @@ export default function ArchitopiaFeatured() {
           </div>
         )}
       </div>
-    </AuroraBackground>
+    </div>
   );
 }

@@ -1,69 +1,83 @@
 import Image from "next/image";
 import Link from "next/link";
+import Head from "next/head";
 
 const MyTeam = () => {
   return (
-    <div id="myTeam-section">
-      <div className="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20">
-        <div className="max-w-xl mb-10 md:mx-auto sm:text-center lg:max-w-2xl md:mb-12">
-          <div>
-            <p className="inline-block px-3 py-px mb-4 text-xs font-semibold tracking-wider text-teal-900 uppercase rounded-full bg-teal-accent-400">
-              Our Team
-            </p>
-          </div>
-          <h2 className="text-center max-w-lg mb-6 font-sans text-3xl font-bold leading-none tracking-tight text-gray-900 sm:text-4xl md:mx-auto">
-            <span className="relative inline-block">
-              <svg
-                viewBox="0 0 52 24"
-                fill="currentColor"
-                className="absolute top-0 left-0 z-0 hidden w-32 -mt-8 -ml-20 text-blue-gray-100 lg:w-32 lg:-ml-28 lg:-mt-10 sm:block"
-              >
-                <defs>
-                  <pattern
-                    id="247432cb-6e6c-4bec-9766-564ed7c230dc"
-                    x="0"
-                    y="0"
-                    width=".135"
-                    height=".30"
-                  >
-                    <circle cx="1" cy="1" r=".7" />
-                  </pattern>
-                </defs>
-                <rect
-                  fill="url(#247432cb-6e6c-4bec-9766-564ed7c230dc)"
-                  width="52"
-                  height="24"
-                />
-              </svg>
-            </span>{" "}
+    <>
+      {/* SEO Meta Tags */}
+      <Head>
+        <title>Meet Our Team - DiscoverArch</title>
+        <meta
+          name="description"
+          content="Meet the passionate team behind DiscoverArch, dedicated to innovation in architecture and design."
+        />
+        <meta
+          name="keywords"
+          content="DiscoverArch Team, Architecture Team, Design Enthusiasts, Architecture Experts"
+        />
+        <meta name="author" content="DiscoverArch" />
+        <meta property="og:title" content="Meet Our Team - DiscoverArch" />
+        <meta
+          property="og:description"
+          content="Get to know the DiscoverArch team, a group of dedicated architects and designers shaping the future."
+        />
+        <meta property="og:type" content="website" />
+      </Head>
+
+      {/* Team Section */}
+      <section
+        id="myTeam-section"
+        className="px-6 py-16 mx-auto max-w-screen-xl md:px-12 lg:py-20"
+        aria-labelledby="team-heading"
+      >
+        <div className="max-w-xl mb-10 mx-auto text-center lg:max-w-2xl md:mb-12">
+          <p className="inline-block px-4 py-1 mb-4 text-xs font-semibold tracking-wider text-teal-900 uppercase rounded-full bg-teal-200">
+            Our Team
+          </p>
+          <h2
+            id="team-heading"
+            className="text-center max-w-lg mx-auto mb-6 font-sans text-3xl font-bold leading-tight text-gray-900 sm:text-4xl"
+          >
             Design Enthusiasts
           </h2>
         </div>
-        <div className="grid gap-10 row-gap-8 mx-auto sm:row-gap-10 lg:max-w-screen-lg sm:grid-cols-2 lg:grid-cols-4">
+
+        {/* Team Grid */}
+        <div className="grid grid-cols-2 gap-8 mx-auto sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 place-items-center">
           {teamMembers.map((member) => (
             <TeamMember key={member.name} member={member} />
           ))}
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* Structured Data for SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(generateStructuredData(teamMembers)),
+        }}
+      />
+    </>
   );
 };
 
+// Team Members Data
 const teamMembers = [
   {
     name: "Pratham Garg",
-    image: "/assets/team/Pratham.jpg",
+    image: "/assets/team/Pratham_1.jpg",
     link: "https://www.linkedin.com/in/pratham-garg-068138263/",
+  },
+  {
+    name: "Vikrant Yadav",
+    image: "/assets/team/VikrantYadav.png",
+    link: "https://www.linkedin.com/in/vikrantyadav1401/",
   },
   {
     name: "Rinku Pradhan",
     image: "/assets/team/Rinku.jpeg",
     link: "https://www.linkedin.com/in/rinku-pradhan-7149491b0/",
-  },
-  {
-    name: "Vikrant Yadav",
-    image: "/assets/team/Vikrant.png",
-    link: "https://www.linkedin.com/in/vikrantyadav1401/",
   },
   {
     name: "Omm Dhal Mahapatra",
@@ -92,23 +106,47 @@ const teamMembers = [
   },
 ];
 
+// Team Member Component
 const TeamMember = ({ member }) => {
   return (
-    <Link href={member.link}>
-      <div className="flex transition-transform transform hover:scale-105 duration-300">
+    <Link
+      href={member.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`View ${member.name}'s LinkedIn`}
+    >
+      <div className="flex flex-col items-center text-center transition-transform transform hover:scale-105 duration-300">
         <Image
-          className="object-cover w-20 h-20 mr-4 rounded-full shadow"
+          className="object-cover w-24 h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-gray-200"
           src={member.image}
-          alt={member.name}
+          alt={`${member.name} - DiscoverArch Team`}
           width={200}
           height={200}
+          loading="lazy"
         />
-        <div className="flex flex-col justify-center">
-          <p className="text-lg font-bold">{member.name}</p>
+        <div className="mt-4">
+          <h3 className="text-lg font-semibold text-gray-800">{member.name}</h3>
         </div>
       </div>
     </Link>
   );
+};
+
+// Generate JSON-LD Structured Data
+const generateStructuredData = (teamMembers) => {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "DiscoverArch",
+    url: "https://discoverarch.org",
+    description: "A community of passionate architects and designers.",
+    members: teamMembers.map((member) => ({
+      "@type": "Person",
+      name: member.name,
+      url: member.link,
+      image: `https://discoverarch.org${member.image}`,
+    })),
+  };
 };
 
 export default MyTeam;

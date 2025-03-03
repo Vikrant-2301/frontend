@@ -1,47 +1,55 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 const AboutSectionTwo = () => {
   return (
-    <section className="py-7 md:py-14 lg:py-14">
+    <section className="py-4 bg-gray-50">
       <div className="container mx-auto px-4 md:px-8 lg:px-16">
         <div className="flex flex-wrap items-center -mx-4">
-          <div className="w-full px-4 lg:w-1/2 ">
-            <div className="relative mx-auto mb-8 left-2 aspect-[25/24] max-w-[600px] lg:mx-0 hidden lg:block">
-              <Image src="/assets/about/about-2.svg" alt="about image" fill />
+          {/* Left Image */}
+          <div className="w-full px-4 lg:w-1/2 hidden lg:block">
+            <div className="relative mx-auto max-w-[600px]  overflow-hidden">
+              <Image
+                src="/assets/about/about-2.svg"
+                alt="Architectural workshops and webinars illustration"
+                width={600} // Set width
+                height={500} // Set height
+                className="mx-auto"
+              />
             </div>
           </div>
+          {/* Right Content */}
           <div className="w-full px-4 lg:w-1/2 lg:pl-8">
-            <div className="max-w-[470px] left-48 mx-auto lg:mx-0">
+            <div className="max-w-[500px] mx-auto lg:mx-0">
+              {/* Workshops and Webinars */}
               <div className="mb-9">
                 <h3 className="mb-4 text-xl font-bold text-black sm:text-2xl lg:text-xl xl:text-2xl">
-                  Workshops and Webinars
+                  Expert-Led Workshops & Webinars
                 </h3>
-                <p className="text-base leading-relaxed text-body-color sm:text-lg sm:leading-relaxed">
-                  Join our expert-led webinars to sharpen your skills and stay
-                  up-to-date with the latest trends in architecture.
+                <p className="text-base leading-relaxed text-gray-700 sm:text-lg">
+                  Stay ahead with industry insights from leading professionals
+                  through our interactive and informative sessions.
                 </p>
               </div>
+              {/* Seamless Participation */}
               <div className="mb-9">
                 <h3 className="mb-4 text-xl font-bold text-black sm:text-2xl lg:text-xl xl:text-2xl">
-                  Seamless Participation
+                  Hassle-Free Participation
                 </h3>
-                <p className="text-base leading-relaxed text-body-color sm:text-lg sm:leading-relaxed">
-                  Our platform guarantees an effortless and enjoyable experience
-                  for all participants, ensuring that technical hiccups never
-                  stand in the way of your creativity.
+                <p className="text-base leading-relaxed text-gray-700 sm:text-lg">
+                  Our platform ensures a smooth experience, removing technical
+                  barriers so you can focus solely on your creativity.
                 </p>
               </div>
+              {/* Cutting-Edge Design */}
               <div className="mb-1">
                 <h3 className="mb-4 text-xl font-bold text-black sm:text-2xl lg:text-xl xl:text-2xl">
-                  Cutting-Edge Design
+                  Innovative Architectural Competitions
                 </h3>
-                <p className="text-base leading-relaxed text-body-color sm:text-lg sm:leading-relaxed">
-                  Take part in competitions that emphasize modern,
-                  forward-thinking architectural designs, encouraging
-                  participants to push the envelope and innovate.
+                <p className="text-base leading-relaxed text-gray-700 sm:text-lg">
+                  Push the boundaries of design with our competitions,
+                  emphasizing futuristic and sustainable architecture.
                 </p>
               </div>
             </div>
