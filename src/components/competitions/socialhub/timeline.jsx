@@ -5,7 +5,7 @@ import { FaInfoCircle } from "react-icons/fa";
 const timelineSteps = [
   {
     label: "Competition Start",
-    date: new Date("2025-03-05"),
+    date: new Date("2025-03-10"),
     id: "start",
     description: "The competition officially starts.",
   },

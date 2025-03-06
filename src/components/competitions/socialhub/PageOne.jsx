@@ -7,7 +7,7 @@ const PageOne = () => {
   const router = useRouter();
 
   // Registration start date
-  const registrationStartDate = new Date("2025-03-05T19:00:00");
+  const registrationStartDate = new Date("2025-03-10T19:00:00");
   const currentDate = new Date();
 
   const handleRegister = () => {
