@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { Spotlight } from "@/components/ui/Spotlight"; // Import Spotlight component
+import { Spotlight } from "@/components/ui/spotlight";
 import Head from "next/head";
 
 const Banner = () => {
