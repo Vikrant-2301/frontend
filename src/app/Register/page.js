@@ -1,5 +1,5 @@
 
-import RegistrationForm from "@/components/register";
+import RegistrationForm from "../../components/register/index";
 import React from "react";
 
 export default function page() {
