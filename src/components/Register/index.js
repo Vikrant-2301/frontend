@@ -126,7 +126,7 @@ const RegistrationForm = () => {
             orderStatus: "paid", // Payment is completed
           };
 
-          const apiResponse = await fetch("http://localhost:8000/api/v1/orders/orders", {
+          const apiResponse = await fetch("https://backend-09d7.onrender.com/api/v1/orders/orders", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -189,7 +189,7 @@ const RegistrationForm = () => {
       console.log("🚀🚀🚀 ~ handleSubmit ~ totalPrice:", totalPrice)
 
       // Fetch course details (if needed)
-      const courseResponse = await fetch(`http://localhost:8000/api/v1/courses/all`);
+      const courseResponse = await fetch(`https://backend-09d7.onrender.com/api/v1/courses/all`);
       console.log("🚀🚀🚀 ~ handleSubmit ~ courseResponse:", courseResponse)
       if (!courseResponse.ok) throw new Error("Failed to fetch course price");
 

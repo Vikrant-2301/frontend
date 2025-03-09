@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -39,12 +45,14 @@ export default function Dashboard() {
       // Fetch user data by email
       const fetchUserData = async () => {
         try {
-          const response = await fetch(`http://localhost:8000/api/v1/auth/users/${userEmail}`);
+          const response = await fetch(
+            `https://backend-09d7.onrender.com/api/v1/auth/users/${userEmail}`
+          );
           if (!response.ok) {
             throw new Error("Failed to fetch user data");
           }
           const userData = await response.json();
-          console.log("🚀🚀🚀 ~ fetchUserData ~ userData:", userData)
+          console.log("🚀🚀🚀 ~ fetchUserData ~ userData:", userData);
 
           setUser({
             name: `${userData.firstName} ${userData.lastName}`,
@@ -65,7 +73,10 @@ export default function Dashboard() {
           localStorage.setItem("currentLocation", userData.currentLocation);
           localStorage.setItem("phoneNumber", userData.phoneNumber);
           localStorage.setItem("yearOfGraduation", userData.yearOfGraduation);
-          localStorage.setItem("nameOfOrganisation", userData.nameOfOrganisation);
+          localStorage.setItem(
+            "nameOfOrganisation",
+            userData.nameOfOrganisation
+          );
         } catch (error) {
           console.error("Error fetching user data:", error);
         }
@@ -88,14 +99,20 @@ export default function Dashboard() {
     try {
       const userEmailLocal = localStorage.getItem("email");
 
-      const updatedUser = { ...user, name: `${user.firstName} ${user.lastName}`.trim() };
-      const response = await fetch(`http://localhost:8000/api/v1/auth/edit/users?email=${userEmailLocal}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updatedUser),
-      });
+      const updatedUser = {
+        ...user,
+        name: `${user.firstName} ${user.lastName}`.trim(),
+      };
+      const response = await fetch(
+        `https://backend-09d7.onrender.com/api/v1/auth/edit/users?email=${userEmailLocal}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedUser),
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -145,17 +162,26 @@ export default function Dashboard() {
         <Card className="w-full max-w-2xl mx-auto mt-8">
           <CardHeader>
             <CardTitle>Profile</CardTitle>
-            <CardDescription>View and manage your profile information.</CardDescription>
+            <CardDescription>
+              View and manage your profile information.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="flex items-center space-x-4">
                 <Avatar>
-                  <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-                  <AvatarFallback>{user.name ? user.name.charAt(0) : ""}</AvatarFallback>
+                  <AvatarImage
+                    src="https://github.com/shadcn.png"
+                    alt="@shadcn"
+                  />
+                  <AvatarFallback>
+                    {user.name ? user.name.charAt(0) : ""}
+                  </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-medium leading-none">{user.name}</p>
+                  <p className="text-sm font-medium leading-none">
+                    {user.name}
+                  </p>
                   <p className="text-sm text-muted-foreground">{user.email}</p>
                 </div>
               </div>
@@ -232,7 +258,10 @@ export default function Dashboard() {
               <div className="flex justify-end gap-2">
                 {isEditing ? (
                   <>
-                    <Button onClick={() => setIsEditing(false)} variant="outline">
+                    <Button
+                      onClick={() => setIsEditing(false)}
+                      variant="outline"
+                    >
                       Cancel
                     </Button>
                     <Button onClick={handleSave} variant="default">

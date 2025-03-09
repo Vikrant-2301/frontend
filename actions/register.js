@@ -12,7 +12,7 @@ export const register = async (values) => {
             error: "Invalid fields!"
         }
     }
-    const response = await fetch("http://localhost:8000/api/v1/auth/signup", {
+    const response = await fetch("https://backend-09d7.onrender.com/api/v1/auth/signup", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
