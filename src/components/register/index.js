@@ -113,8 +113,8 @@ const RegistrationForm = () => {
       key: "rzp_live_8oRm9OX8RCbPFd", // Your Razorpay key
       amount: price * 100, // Amount in paise
       currency: "INR",
-      name: "Your Organization Name",
-      description: "Course Registration Fee",
+      name: "DISCOVERARCH",
+      description: "THE SOCIAL HUB REGISTRATION FEES",
       handler: async function (response) {
         try {
           // Payment successful, create the order
