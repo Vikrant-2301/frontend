@@ -8,7 +8,7 @@ const CountdownTimer = () => {
 
   useEffect(() => {
     const calculateTimeLeft = () => {
-      const targetDate = new Date("2025-03-10T19:00:00"); // 7 PM IST
+      const targetDate = new Date("2025-03-11T19:00:00"); // 7 PM IST
       const currentDate = new Date();
       const difference = targetDate.getTime() - currentDate.getTime();
 

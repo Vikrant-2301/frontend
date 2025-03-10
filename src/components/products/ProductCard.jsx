@@ -13,7 +13,7 @@ const ProductCard = ({ product }) => {
   return (
     <Link
       href={`/products/${product.id}`}
-      className={`max-w-sm rounded-lg overflow-hidden shadow-lg transition-all duration-300 ${
+      className={`max-w-sm rounded-lg overflow-hidden shadow-lg transition-all duration-300 flex flex-col h-full ${
         isHovered ? "shadow-xl transform -translate-y-1" : ""
       }`}
       onMouseEnter={handleMouseEnter}
@@ -52,11 +52,11 @@ const ProductCard = ({ product }) => {
           </div>
         )}
       </div>
-      <div className="px-6 py-4">
-        <div className="font-bold text-xl mb-2">
+      <div className="px-6 py-4 flex flex-col justify-between flex-grow">
+        <div className="font-bold text-xl">
           {product.name || "Product Name Unavailable"}
         </div>
-        <p className="text-gray-700 text-base">
+        <p className="text-gray-700 text-base flex-grow">
           {product.description
             ? product.description.length > 100
               ? product.description.slice(0, 100) + "..."
@@ -64,7 +64,7 @@ const ProductCard = ({ product }) => {
             : "No description available"}
         </p>
       </div>
-      <div className="px-6 pt-4 pb-2 flex justify-between items-center">
+      <div className="px-6 pt-4 pb-4 mt-auto flex justify-between items-center border-t">
         {product.isFree ? (
           <>
             <span className="text-xl font-normal text-gray-900 line-through">

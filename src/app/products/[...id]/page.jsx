@@ -12,6 +12,7 @@ import {
   FaTwitter,
   FaInstagram,
   FaLink,
+  FaWhatsapp,
   FaThumbsUp,
 } from "react-icons/fa";
 
@@ -99,6 +100,33 @@ export default function ProductDetailsPage() {
     }
   };
 
+  const encodedUrl = encodeURIComponent(window.location.href);
+  const encodedText = encodeURIComponent(
+    `Check out this amazing product: ${product.name}\n${product.description}\n`
+  );
+  const encodedImage = encodeURIComponent(product.images[0]); // First image of the product
+
+  const shareOnFacebook = () => {
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    window.open(url, "_blank");
+  };
+
+  const shareOnTwitter = () => {
+    const url = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}`;
+    window.open(url, "_blank");
+  };
+
+  const shareOnWhatsApp = () => {
+    const url = `https://api.whatsapp.com/send?text=${encodedText}${encodedUrl}`;
+    window.open(url, "_blank");
+  };
+
+  const shareOnInstagram = () => {
+    alert(
+      "Instagram does not support direct web sharing. Please copy the link and share manually."
+    );
+  };
+
   // Handle wishlist functionality with localStorage
   useEffect(() => {
     const savedWishlist = localStorage.getItem(`wishlist-${product.id}`);
@@ -163,7 +191,44 @@ export default function ProductDetailsPage() {
             <h1 className="text-3xl font-bold">{product.name}</h1>
           </div>
 
-          <p className="text-xl font-bold mb-6">₹{product.price}</p>
+          {/* Price Section */}
+          <div className="text-xl font-bold mb-6">
+            <span className="text-gray-900 line-through mr-2">
+              ₹{product.price ? product.price.toFixed(2) : "Price Unavailable"}
+            </span>
+
+            {product.isFree ? (
+              <>
+                <span className="text-green-600">FREE</span>
+                {product.price > 0 && (
+                  <span className="text-sm text-red-600 ml-2">
+                    ({Math.round((product.price / product.price) * 100)}% OFF)
+                  </span>
+                )}
+              </>
+            ) : product.discountPrice ? (
+              <>
+                <span className="text-red-600">
+                  ₹{product.discountPrice.toFixed(2)}
+                </span>
+                <span className="text-sm text-red-600 ml-2">
+                  (
+                  {Math.round(
+                    ((product.price - product.discountPrice) / product.price) *
+                      100
+                  )}
+                  % OFF)
+                </span>
+              </>
+            ) : (
+              <span className="text-gray-900">
+                ₹
+                {product.price ? product.price.toFixed(2) : "Price Unavailable"}
+              </span>
+            )}
+          </div>
+
+          {/* Description */}
           <p className="text-gray-600 mb-4">{product.description}</p>
 
           {/* Product Features */}
@@ -183,18 +248,28 @@ export default function ProductDetailsPage() {
           <div className="flex items-center space-x-4 pt-4">
             <div className="flex space-x-2">
               <button
+                onClick={shareOnFacebook}
                 aria-label="Share on Facebook"
                 className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700"
               >
                 <FaFacebookF />
               </button>
               <button
+                onClick={shareOnTwitter}
                 aria-label="Share on Twitter"
                 className="p-2 bg-sky-500 text-white rounded-full hover:bg-sky-600"
               >
                 <FaTwitter />
               </button>
               <button
+                onClick={shareOnWhatsApp}
+                aria-label="Share on WhatsApp"
+                className="p-2 bg-green-500 text-white rounded-full hover:bg-green-600"
+              >
+                <FaWhatsapp />
+              </button>
+              <button
+                onClick={shareOnInstagram}
                 aria-label="Share on Instagram"
                 className="p-2 bg-pink-600 text-white rounded-full hover:bg-pink-700"
               >
@@ -268,37 +343,67 @@ export default function ProductDetailsPage() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {recommendedProducts.map((product) => (
-            <div
+            <Link
               key={product.id}
-              className="bg-white p-6 shadow-lg rounded-lg hover:shadow-xl transition-shadow"
+              href={`/products/${product.id}`}
+              className="h-full"
             >
-              {/* Ensure images are loading and take up correct space */}
-              <div className="w-full h-60 overflow-hidden mb-4">
-                <img
-                  src={product.images}
-                  alt={product.name}
-                  className="w-full h-full object-cover rounded-lg"
-                  loading="lazy"
-                />
+              <div className="bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow flex flex-col h-full">
+                {/* Image Section */}
+                <div className="relative w-full h-64">
+                  {product.images ? (
+                    <img
+                      src={product.images}
+                      alt={product.name}
+                      className="w-full h-full object-cover rounded-t-lg"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                      <FaInfoCircle className="text-gray-400 text-4xl" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Content Section */}
+                <div className="px-6 py-4 flex flex-col flex-grow">
+                  <h3 className="text-lg font-semibold mb-2">{product.name}</h3>
+
+                  {/* Description with flex-grow to push price section to bottom */}
+                  <p className="text-gray-500 mb-4 flex-grow">
+                    {product.description
+                      ? product.description.length > 100
+                        ? `${product.description.substring(0, 100)}...`
+                        : product.description
+                      : "No description available"}
+                  </p>
+                </div>
+
+                {/* Price Section (Aligned to Bottom) */}
+                <div className="px-6 pt-4 pb-4 mt-auto flex justify-between items-center border-t">
+                  {product.isFree ? (
+                    <>
+                      <span className="text-xl font-normal text-gray-900 line-through">
+                        ₹
+                        {product.price
+                          ? product.price.toFixed(2)
+                          : "Price Unavailable"}
+                      </span>
+                      <span className="text-xl font-bold text-gray-900 -ml-24">
+                        FREE
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-xl font-bold text-gray-900">
+                      ₹
+                      {product.price
+                        ? product.price.toFixed(2)
+                        : "Price Unavailable"}
+                    </span>
+                  )}
+                </div>
               </div>
-
-              <h3 className="text-lg font-semibold">{product.name}</h3>
-
-              {/* Truncate description for recommended products */}
-              <p className="text-gray-500 mb-2">
-                {product.description.length > 100
-                  ? `${product.description.substring(0, 100)}...`
-                  : product.description}
-              </p>
-
-              <p className="text-xl font-bold">₹{product.price}</p>
-
-              <Link href={`/products/${product.id}`}>
-                <button className="w-full mt-4 bg-black text-white py-2 rounded-lg hover:bg-gray-800">
-                  View Product
-                </button>
-              </Link>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

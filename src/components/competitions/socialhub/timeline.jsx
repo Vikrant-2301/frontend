@@ -5,37 +5,37 @@ import { FaInfoCircle } from "react-icons/fa";
 const timelineSteps = [
   {
     label: "Competition Start",
-    date: new Date("2025-03-10"),
+    date: new Date("2025-03-11T19:00:00"), // 7:00 PM
     id: "start",
-    description: "The competition officially starts.",
+    description: "Competition officially starts.",
   },
   {
     label: "Early Registration End",
-    date: new Date("2025-04-15"),
+    date: new Date("2025-04-15T23:59:00"), // Midnight
     id: "earlyRegEnd",
     description: "Last day for early registration.",
   },
   {
     label: "Standard Registration End",
-    date: new Date("2025-06-01"),
+    date: new Date("2025-06-01T23:59:00"), // Midnight
     id: "standardRegEnd",
-    description: "Last day for standard registration.",
+    description: "Standard registration ends.",
   },
   {
     label: "Late Registration End",
-    date: new Date("2025-06-15"),
+    date: new Date("2025-06-15T23:59:00"), // Midnight
     id: "lateRegEnd",
     description: "Last day for late registration.",
   },
   {
     label: "Submission",
-    date: new Date("2025-06-25"),
+    date: new Date("2025-06-25T23:59:00"), // 5:00 PM
     id: "submission",
-    description: "Deadline for project submission.",
+    description: "Submission Deadline.",
   },
   {
     label: "Result",
-    date: new Date("2025-07-30"),
+    date: new Date("2025-07-30T15:00:00"), // 12:00 PM
     id: "result",
     description: "Announcement of results.",
   },
@@ -119,13 +119,21 @@ export default function TimelineBar() {
               </div>
 
               {/* Tooltip */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 p-2 w-48 bg-white text-black border border-gray-300 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+              <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 p-2 w-56 bg-white text-black border border-gray-300 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                 <p className="text-xs md:text-sm">{step.description}</p>
                 <p className="text-xs md:text-sm font-semibold">
                   {step.date.toLocaleDateString("en-GB", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
+                  })}
+                </p>
+                {/* Displaying Time in AM/PM format */}
+                <p className="text-xs md:text-sm font-semibold text-gray-700">
+                  {step.date.toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
                   })}
                 </p>
               </div>
