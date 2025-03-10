@@ -25,6 +25,8 @@
     "@radix-ui/react-toast": "^1.2.2",
     "@radix-ui/react-tooltip": "^1.1.6",
     "@types/canvas-confetti": "^1.6.4",
+    "@vercel/analytics": "^1.5.0",
+    "@vercel/speed-insights": "^1.2.0",
     "apexcharts": "^4.3.0",
     "axios": "^1.7.7",
     "canvas-confetti": "^1.9.3",
