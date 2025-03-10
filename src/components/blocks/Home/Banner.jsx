@@ -68,7 +68,7 @@ const Banner = () => {
               <h2 className="mb-6 mt-4 text-white text-lg md:text-xl leading-[1.8] font-inter max-w-[48rem] text-center drop-shadow-md">
                 Elevate your passion for architecture and design. Join our{" "}
                 <span className="text-indigo-300 font-semibold">
-                  vibrant competitions
+                  exciting competitions
                 </span>
                 ,{" "}
                 <span className="text-indigo-300 font-semibold">
