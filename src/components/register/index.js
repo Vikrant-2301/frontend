@@ -118,6 +118,15 @@ const RegistrationForm = () => {
       handler: async function (response) {
         try {
           // Payment successful, create the order
+
+          const apiRegisterResponse = await fetch("https://backend-09d7.onrender.com/api/v1/register/create-team", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+          
           const orderData = {
             orderBy: formData.registrationType === "team" 
               ? formData.teamMembers[0].fullName 
