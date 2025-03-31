@@ -1,21 +1,28 @@
 "use client";
-import React from "react";
+import React, { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 
 const RegistrationSuccess = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <RegistrationSuccessContent />
+    </Suspense>
+  );
+};
+
+const RegistrationSuccessContent = () => {
   const searchParams = useSearchParams();
   const paymentId = searchParams.get("paymentid");
 
-  // Function to format the Team Unique Identification Number
   const formatTeamId = (id) => {
     if (!id) return "";
     const cleanedId = id.replace(/^pay_/, ""); // Remove "pay_" prefix
     return `archi_${cleanedId}`;
   };
 
-  const teamId = formatTeamId(paymentId); // Get formatted team ID
+  const teamId = formatTeamId(paymentId);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 px-6">
@@ -34,9 +41,9 @@ const RegistrationSuccess = () => {
 
         <p className="text-gray-600 mt-4 text-sm">
           Please check your email for the confirmation mail and your team unique identification number.
-          If you do not see it, check your spam folder.  
+          If you do not see it, check your spam folder.
           <br />
-          In case you have not received the mail, reach out to us at  
+          In case you have not received the mail, reach out to us at
           <a href="mailto:contact.discoverarch@gmail.com" className="text-blue-600 font-semibold hover:underline">
             {" "}contact.discoverarch@gmail.com
           </a>.
