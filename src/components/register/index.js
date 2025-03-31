@@ -226,7 +226,7 @@ const RegistrationForm = () => {
     try {
       const key = "rzp_live_8oRm9OX8RCbPFd";
       const numStudents = formData.registrationType === "individual" ? 1 : formData.teamMembers.length;
-      const totalAmount = numStudents * 200;
+      const totalAmount = numStudents * 15000;
   
       setLoadingPayment(true);
   
