@@ -5,7 +5,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
-import AboutStats from "@/components/About/AboutStats";
+import AboutStats from "./AboutStats";
 import MyTeam from "../blocks/Home/team";
 
 const mediaPartners = [

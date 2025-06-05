@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import Loader from "./Loader";
+import Loader from "./loader";
 
 const LoaderLayout = ({ children }) => {
   const pathname = usePathname();
