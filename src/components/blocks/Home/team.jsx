@@ -1,11 +1,153 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import Head from "next/head";
 
+// Core Team Data
+const coreTeamMembers = [
+  {
+    name: "Pratham Garg",
+    image: "/assets/team/Pratham_1.jpg",
+  },
+  {
+    name: "Vikrant Yadav",
+    image: "/assets/team/Vikrant_1.png",
+  },
+  {
+    name: "Rinku Pradhan",
+    image: "/assets/team/Rinku.jpg",
+  },
+  {
+    name: "Tania Rajput",
+    image: "/assets/team/Tania_1.jpg",
+  },
+  {
+    name: "Omm Dhal Mahapatra",
+    image: "/assets/team/Omm.jpg",
+  },
+  {
+    name: "Gaurav Pal",
+    image: "/assets/team/gaurav (2).jpeg",
+  },
+  {
+    name: "Raghav Bamral",
+    image: "/assets/team/Raghav.jpg",
+  },
+];
+
+// College Representatives
+const collegeReps = [
+  {
+    name: "Madhan Raj",
+    image: "/assets/team/dcr/Madhan Raj.jpg",
+    link: "http://www.linkedin.com/in/madhan-raj-b79811266",
+  },
+  {
+    name: "Garv Gupta",
+    image: "/assets/team/dcr/Garv Gupta.jpg",
+    link: "https://www.linkedin.com/in/garv-gupta-125b282b5",
+  },
+  {
+    name: "Mini Praba",
+    image: "/assets/team/dcr/Mini Praba.jpg",
+    link: "https://in.linkedin.com/in/minipraba-g-a84231277",
+  },
+  {
+    name: "Ishika Saxena",
+    image: "/assets/team/dcr/Ishika Saxena.jpg",
+    link: "https://www.linkedin.com/in/ishika-saxena-79596a332",
+  },
+  {
+    name: "Nikita Bagoria",
+    image: "/assets/team/dcr/Nikita Bagoria.jpeg",
+    link: "https://www.linkedin.com/in/nikita-bagoria-075866240",
+  },
+  {
+    name: "Jiya Ghai",
+    image: "/assets/team/dcr/Jiya Ghai.jpg",
+    link: "https://www.linkedin.com/in/jiya-ghai-31ba742a9",
+  },
+  {
+    name: "Mehar sultana",
+    image: "/assets/team/dcr/Mehar sultana.jpg",
+    link: "",
+  },
+  {
+    name: "Saransh Sharma",
+    image: "/assets/team/dcr/Saransh Sharma.png",
+    link: "https://www.linkedin.com/in/saransh-sharma-a5a296218/",
+  },
+  {
+    name: "Priyanshu",
+    image: "/assets/team/dcr/Priyanshu.jpg",
+    link: "",
+  },
+  {
+    name: "Mohammad Fouad Akkad ",
+    image: "/assets/team/dcr/Mohammad Fouad.jpg",
+    link: "https://www.linkedin.com/in/mohammad-fouad-akkad-028754279/",
+  },
+  {
+    name: "Modeshzwar S ",
+    image: "/assets/team/dcr/Modeshzwar.jpeg",
+    link: "https://www.linkedin.com/in/modeshzwar-s-986893310/",
+  },
+];
+
+// JSON-LD for SEO
+const generateStructuredData = (members) => ({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "DiscoverArch",
+  url: "https://discoverarch.org",
+  description: "A community of passionate architects and designers.",
+  member: members.map((member) => ({
+    "@type": "Person",
+    name: member.name,
+    url: member.link || "",
+    image: `https://discoverarch.org${member.image}`,
+  })),
+});
+
+// Core Team Card (No link)
+const CoreTeamCard = ({ member }) => (
+  <div className="relative group aspect-square overflow-hidden shadow-sm">
+    <Image
+      src={member.image}
+      alt={member.name}
+      fill
+      className="object-cover grayscale"
+    />
+    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <p className="text-white text-sm font-medium">{member.name}</p>
+    </div>
+  </div>
+);
+
+// College Rep Card (Linked to LinkedIn)
+const CollegeRepCard = ({ member }) => (
+  <Link
+    href={member.link}
+    target="_blank"
+    rel="noopener noreferrer"
+    title={`View ${member.name}'s LinkedIn`}
+    className="relative group aspect-square overflow-hidden shadow-sm"
+  >
+    <Image
+      src={member.image}
+      alt={member.name}
+      fill
+      className="object-cover grayscale"
+    />
+    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <p className="text-white text-sm font-medium">{member.name}</p>
+    </div>
+  </Link>
+);
 const MyTeam = () => {
   return (
     <>
-      {/* SEO Meta Tags */}
       <Head>
         <title>Meet Our Team - DiscoverArch</title>
         <meta
@@ -22,131 +164,53 @@ const MyTeam = () => {
           property="og:description"
           content="Get to know the DiscoverArch team, a group of dedicated architects and designers shaping the future."
         />
+        <meta
+          property="og:image"
+          content="https://discoverarch.org/og-team-image.jpg"
+        />
+        <meta property="og:url" content="https://discoverarch.org/team" />
         <meta property="og:type" content="website" />
       </Head>
 
-      {/* Team Section */}
-      <section
-        id="myTeam-section"
-        className="px-6 py-16 mx-auto max-w-screen-xl md:px-12 lg:py-20"
-        aria-labelledby="team-heading"
-      >
-        <div className="max-w-xl mb-10 mx-auto text-center lg:max-w-2xl md:mb-12">
-          <p className="inline-block px-4 py-1 mb-4 text-xs font-semibold tracking-wider text-teal-900 uppercase rounded-full bg-teal-200">
+      <section className="px-2 py-16 mx-auto max-w-screen-xl sm:px-4 lg:px-6 lg:py-24">
+        {/* Core Team */}
+        <div className="mb-16">
+          <h3 className="text-3xl font-bold text-gray-800 mb-8 text-center">
             Our Team
-          </p>
-          <h2
-            id="team-heading"
-            className="text-center max-w-lg mx-auto mb-6 font-sans text-3xl font-bold leading-tight text-gray-900 sm:text-4xl"
-          >
-            Design Enthusiasts
-          </h2>
+          </h3>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
+            {coreTeamMembers.map((member) => (
+              <CoreTeamCard key={member.name} member={member} />
+            ))}
+          </div>
         </div>
 
-        {/* Team Grid */}
-        <div className="grid grid-cols-2 gap-8 mx-auto sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 place-items-center">
-          {teamMembers.map((member) => (
-            <TeamMember key={member.name} member={member} />
-          ))}
-        </div>
+        {/* College Representatives */}
+        {collegeReps.length > 0 && (
+          <div>
+            <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+              College Representatives
+            </h3>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
+              {collegeReps.map((member) => (
+                <CollegeRepCard key={member.name} member={member} />
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Structured Data for SEO */}
+      {/* SEO Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(generateStructuredData(teamMembers)),
+          __html: JSON.stringify(
+            generateStructuredData([...coreTeamMembers, ...collegeReps])
+          ),
         }}
       />
     </>
   );
-};
-
-// Team Members Data
-const teamMembers = [
-  {
-    name: "Pratham Garg",
-    image: "/assets/team/Pratham_1.jpg",
-    link: "https://www.linkedin.com/in/pratham-garg-068138263/",
-  },
-  {
-    name: "Vikrant Yadav",
-    image: "/assets/team/VikrantYadav.png",
-    link: "https://www.linkedin.com/in/vikrantyadav1401/",
-  },
-  {
-    name: "Rinku Pradhan",
-    image: "/assets/team/Rinku.jpeg",
-    link: "https://www.linkedin.com/in/rinku-pradhan-7149491b0/",
-  },
-  {
-    name: "Omm Dhal Mahapatra",
-    image: "/assets/team/Omm.jpeg",
-    link: "https://www.linkedin.com/in/omm-dhal-mahapatra-333640228/",
-  },
-  {
-    name: "Gaurav Pal",
-    image: "/assets/team/Gaurav.jpeg",
-    link: "https://www.linkedin.com/in/gaurav-pal-5a1984270/",
-  },
-  {
-    name: "Raghav Bamral",
-    image: "/assets/team/Raghav.jpg",
-    link: "https://www.linkedin.com/in/raghav-bamral-4243a722a/",
-  },
-  {
-    name: "Tania Rajput",
-    image: "/assets/team/Tania_1.jpg",
-    link: "https://www.linkedin.com/in/tania-rajput-5babb123b/",
-  },
-  {
-    name: "Saksham Srivastava",
-    image: "/assets/team/Saksham.jpeg",
-    link: "https://www.linkedin.com/in/saksham1612/",
-  },
-];
-
-// Team Member Component
-const TeamMember = ({ member }) => {
-  return (
-    <Link
-      href={member.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`View ${member.name}'s LinkedIn`}
-    >
-      <div className="flex flex-col items-center text-center transition-transform transform hover:scale-105 duration-300">
-        <Image
-          className="object-cover w-24 h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-gray-200"
-          src={member.image}
-          alt={`${member.name} - DiscoverArch Team`}
-          width={200}
-          height={200}
-          loading="lazy"
-        />
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold text-gray-800">{member.name}</h3>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
-// Generate JSON-LD Structured Data
-const generateStructuredData = (teamMembers) => {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "DiscoverArch",
-    url: "https://discoverarch.org",
-    description: "A community of passionate architects and designers.",
-    members: teamMembers.map((member) => ({
-      "@type": "Person",
-      name: member.name,
-      url: member.link,
-      image: `https://discoverarch.org${member.image}`,
-    })),
-  };
 };
 
 export default MyTeam;

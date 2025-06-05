@@ -1,85 +1,184 @@
 "use client";
 
 import Image from "next/image";
-import SectionTitle from "@/components/ui/sectionTitle";
+import Head from "next/head";
+import Link from "next/link";
+import { motion } from "framer-motion";
 
-const checkIcon = (
-  <svg
-    width="20"
-    height="16"
-    viewBox="0 0 16 13"
-    className="fill-current text-white"
-    aria-hidden="true"
-  >
-    <path d="M5.8535 12.6631C5.65824 12.8584 5.34166 12.8584 5.1464 12.6631L0.678505 8.1952C0.483242 7.99994 0.483242 7.68336 0.678505 7.4881L2.32921 5.83739C2.52467 5.64193 2.84166 5.64216 3.03684 5.83791L5.14622 7.95354C5.34147 8.14936 5.65859 8.14952 5.85403 7.95388L13.3797 0.420561C13.575 0.22513 13.8917 0.225051 14.087 0.420383L15.7381 2.07143C15.9333 2.26669 15.9333 2.58327 15.7381 2.77854L5.8535 12.6631Z" />
-  </svg>
-);
+import AboutStats from "@/components/About/AboutStats";
+import MyTeam from "../blocks/Home/team";
 
-const List = ({ text }) => (
-  <li className="group mb-5 flex items-center text-lg font-medium transition-all duration-300 hover:text-blue-600">
-    <span className="mr-4 flex h-[30px] w-[30px] items-center justify-center rounded-md bg-blue-900 text-blue">
-      {checkIcon}
-    </span>
-    {text}
-  </li>
-);
+const mediaPartners = [
+  "/assets/about/1.png",
+  "/assets/about/2.png",
+  "/assets/about/3.png",
+  "/assets/about/4.png",
+  "/assets/about/5.png",
+  "/assets/about/6.png",
+  "/assets/about/8.png",
+  "/assets/about/9.png",
+  "/assets/about/10.png",
+  "/assets/about/11.png",
+];
 
-const AboutSectionOne = () => {
+export default function AboutSectionOne() {
   return (
-    <section
-      id="about"
-      className="pt-16 md:pt-20 lg:pt-20 bg-gray-50"
-      aria-labelledby="about-heading"
-    >
-      <div className="container mx-auto px-4 md:px-8 lg:px-16">
-        <div className="md:pb-4 lg:pb-4 lg:py-8">
-          <div className="flex flex-wrap items-center -mx-4">
-            {/* Left Content */}
-            <article className="w-full px-4 sm:px-6 md:px-8 lg:px-16 lg:w-1/2">
-              <SectionTitle
-                title="Empowering Future Architects through Competitions"
-                paragraph="At DiscoverArch, we provide a competitive yet collaborative environment where students can test their architectural skills. Join our innovative challenges, get expert feedback, and refine your designs in a community that values creativity and excellence."
-                mb="44px"
-              />
+    <>
+      <Head>
+        <title>About Us - DiscoverArch</title>
+        <meta
+          name="description"
+          content="DiscoverArch is a global community for architectural innovation, learning, and collaboration."
+        />
+        <meta
+          name="keywords"
+          content="DiscoverArch, Architecture, About, Architecture Students, Competitions"
+        />
+      </Head>
 
-              {/* Feature List */}
-              <ul className="mb-2 max-w-[570px] lg:mb-0" data-wow-delay=".15s">
-                <div className="flex flex-wrap -mx-3">
-                  <div className="w-full px-3 sm:w-1/2 lg:w-full xl:w-1/2">
-                    <List text="Innovative Challenges" />
-                    <List text="Expert Judging Panels" />
-                    <List text="Collaborative Projects" />
-                  </div>
-
-                  <div className="w-full px-3 sm:w-1/2 lg:w-full xl:w-1/2">
-                    <List text="Diverse Categories" />
-                    <List text="Student-Friendly " />
-                    <List text="Future-Oriented " />
-                  </div>
-                </div>
-              </ul>
-            </article>
-
-            {/* Right Image */}
-            <div className="w-full px-4 lg:w-1/2 hidden lg:block">
-              <div
-                id="about-image"
-                className="relative mx-auto aspect-[25/24] max-w-[600px] overflow-hidden"
-                data-wow-delay=".2s"
-              >
-                <Image
-                  src="/assets/about/about.svg"
-                  alt="A group of students collaborating on an architectural design project at DiscoverArch"
-                  fill
-                  className="mx-auto max-w-full lg:mr-0"
-                />
-              </div>
-            </div>
+      {/* Section 1: Vision */}
+      <section className="py-20 px-6 bg-white text-gray-800">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 className="text-4xl md:text-5xl font-bold text-black mb-8 leading-tight">
+              A Global Collective for <br /> Architectural Empowerment
+            </h2>
+            <ul className="space-y-5 text-lg text-gray-700">
+              {[
+                "Connecting architectural minds globally",
+                "Enabling learning through competitions & mentorship",
+                "Empowering creativity and innovation in design",
+              ].map((text, i) => (
+                <li key={i} className="flex items-start">
+                  <svg
+                    className="w-6 h-6 text-blue-900 mr-3 mt-1 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/career">
+              <button className="mt-8 bg-blue-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-300">
+                Join Us Now!
+              </button>
+            </Link>
+          </div>
+          <div className="flex justify-center md:justify-end">
+            <Image
+              src="/assets/about/about.gif"
+              alt="Architectural Collaboration"
+              width={500}
+              height={400}
+              className="object-cover"
+            />
           </div>
         </div>
-      </div>
-    </section>
-  );
-};
+      </section>
 
-export default AboutSectionOne;
+      {/* Stats Section */}
+      <AboutStats />
+
+      {/* What We Do */}
+      <section className="bg-blue-900 text-white rounded-3xl py-20 px-6 mx-4 md:mx-12 lg:mx-24">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold mb-6">What We Do</h2>
+          <p className="text-lg md:text-xl text-blue-100 leading-relaxed">
+            DiscoverArch is an ecosystem built for architectural learners and
+            dreamers. We conduct global competitions, mentorship programs,
+            webinars with top architects, and provide resources that support
+            skill development, creativity, and career growth.
+          </p>
+        </div>
+      </section>
+
+      {/* Who We Are */}
+      <section className="py-20 px-6 bg-gray-50">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 className="text-4xl font-bold mb-6 text-black">Who We Are</h2>
+            <p className="text-lg text-gray-700 leading-relaxed">
+              DiscoverArch was founded by a collective of architects and
+              educators who believe in accessible and inclusive design
+              education. From hosting one of India's biggest student design
+              competitions to building a thriving online learning platform, we
+              are driven by a passion for architecture and community. Today, we
+              serve a network of 2,000+ users in over 50 countries.
+            </p>
+          </div>
+          <div className="flex justify-center md:justify-start">
+            <Image
+              src="/assets/about/about-us.svg"
+              alt="DiscoverArch Team"
+              width={550}
+              height={420}
+              className="object-cover w-full max-w-md md:max-w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Why We Do This */}
+      <section className="py-20 px-6 bg-white">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          {/* Image on left now */}
+          <div className="flex justify-center md:justify-start md:order-first">
+            <Image
+              src="/assets/about/one.svg"
+              alt="Our Mission"
+              width={550}
+              height={420}
+              className="object-cover w-full max-w-md md:max-w-full"
+            />
+          </div>
+          {/* Text on right now */}
+          <div className="md:order-last">
+            <h2 className="text-4xl font-bold mb-6 text-black">
+              Why We Do This
+            </h2>
+            <p className="text-lg text-gray-700 leading-relaxed">
+              Architecture education often lacks exposure, mentorship, and
+              global reach. DiscoverArch exists to bridge this gap. We aim to
+              democratize design education, amplify young voices, and create
+              opportunities where creativity can thrive beyond boundaries.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Media Partners */}
+      <section className="bg-slate-50 py-20 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold mb-16 text-center text-black">
+            Trusted by Leading Architecture Platforms
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-12 items-center">
+            {mediaPartners.map((src, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-center filter grayscale hover:grayscale-0 opacity-70 hover:opacity-100 transition-all duration-300"
+              >
+                <Image
+                  src={src}
+                  alt={`Media Partner ${i + 1}`}
+                  width={150}
+                  height={90}
+                  className="object-contain"
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <MyTeam />
+    </>
+  );
+}

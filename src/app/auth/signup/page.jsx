@@ -1,7 +1,7 @@
-import { RegisterForm } from "@/components/auth/register-form";
+// src/app/auth/signup/page.jsx
 
-const RegisterPage = () => {
-  return <RegisterForm />;
-};
+import AuthForm from "@/components/auth/authForm";
 
-export default RegisterPage;
+export default function SignupPage() {
+  return <AuthForm isRegistering={true} />;
+}

@@ -226,7 +226,11 @@ const RegistrationForm = () => {
     try {
       const key = "rzp_live_8oRm9OX8RCbPFd";
       const numStudents = formData.registrationType === "individual" ? 1 : formData.teamMembers.length;
+<<<<<<< Updated upstream
       const totalAmount = numStudents * 30000;
+=======
+      const totalAmount = numStudents * 50000;
+>>>>>>> Stashed changes
   
       setLoadingPayment(true);
   
@@ -246,7 +250,7 @@ const RegistrationForm = () => {
         name: "DiscoverArch",
         currency: "INR",
         amount: totalAmount,
-        description: "Understanding RazorPay Integration",
+        description: "Discoverarch Registration Fees",
         order_id: order.id,
         handler: async function (response) {
           const paymentData = {

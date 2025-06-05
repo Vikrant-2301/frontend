@@ -1,13 +1,22 @@
 "use client";
-import React, { useState } from "react";
-import Link from "next/link";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { HamburgerMenuIcon } from "@radix-ui/react-icons";
 
+import { useState, useRef, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import gsap from "gsap";
+import Link from "next/link";
+import { createPortal } from "react-dom";
+import {
+  HamburgerMenuIcon,
+  Cross1Icon,
+  ChevronDownIcon,
+} from "@radix-ui/react-icons";
+
+// Navigation data
 const currentCompetitions = [
   {
     title: "The Social Hub: Reimagining Community Spaces",
     href: "/competitions/socialhub",
+    isLive: true,
   },
 ];
 
@@ -33,126 +42,227 @@ const featured = [
   },
 ];
 
+const more = [
+  { title: "Certificate", href: "/competitions/get-certificate" },
+  { title: "Gallery", href: "/gallery" },
+  { title: "Career", href: "/career" },
+];
+
 const navItems = [
   { title: "Home", href: "/" },
   { title: "About", href: "/about" },
   { title: "Resources", href: "/products" },
-  { title: "Certificate", href: "/competitions/get-certificate" },
-  { title: "Gallery", href: "/gallery" },
+  {
+    title: "Competitions",
+    children: [...currentCompetitions, ...pastCompetitions],
+  },
+  { title: "Featured", children: featured },
   { title: "Contact", href: "/contact" },
+  { title: "More", children: more },
 ];
 
-function MobileNav() {
+export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showCompetitions, setShowCompetitions] = useState(false);
-  const [showFeatured, setShowFeatured] = useState(false);
-  const closeSheet = () => setIsOpen(false);
+  const [expanded, setExpanded] = useState(null);
+  const overlayRef = useRef(null);
+  const startTouchY = useRef(0);
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        <button aria-label="Open Navigation Menu">
-          <HamburgerMenuIcon className="w-6 h-6 mx-2" />
-        </button>
-      </SheetTrigger>
-      <SheetContent>
-        <div className="flex flex-col h-full">
-          {/* Scrollable Navigation Section */}
-          <div className="flex flex-col my-auto justify-center items-center w-full px-4 space-y-4 overflow-y-auto">
-            {navItems.map((item, index) => (
-              <div key={index} className="w-full">
-                <div className="py-2 px-4 text-left w-full text-xl text-gray-800">
-                  <Link href={item.href} onClick={closeSheet}>
-                    {item.title}
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const body = document.body;
+    if (isOpen) {
+      gsap.fromTo(
+        overlayRef.current,
+        { y: "-100%", opacity: 0 },
+        { y: "0%", opacity: 1, duration: 0.6, ease: "power4.out" }
+      );
+      body.style.overflow = "hidden";
+    } else {
+      gsap.to(overlayRef.current, {
+        y: "-100%",
+        opacity: 0,
+        duration: 0.5,
+        ease: "power4.inOut",
+      });
+      body.style.overflow = "";
+    }
+
+    return () => {
+      body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  const toggleExpand = (title) => {
+    setExpanded((prev) => (prev === title ? null : title));
+  };
+
+  const handleTouchStart = (e) => {
+    startTouchY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchMove = (e) => {
+    const currentY = e.touches[0].clientY;
+    const diffY = currentY - startTouchY.current;
+
+    if (diffY > 100) {
+      setIsOpen(false);
+    }
+  };
+
+  const renderOverlay = mounted
+    ? createPortal(
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              ref={overlayRef}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[9999] bg-zinc-900 text-white flex flex-col overflow-y-auto"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+            >
+              {/* Close Button */}
+              <motion.button
+                onClick={() => setIsOpen(false)}
+                aria-label="Close menu"
+                className="absolute top-5 right-5 text-white"
+                whileTap={{ scale: 0.9 }}
+              >
+                <motion.div
+                  initial={{ rotate: 0 }}
+                  animate={{ rotate: 180 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <Cross1Icon width={28} height={28} />
+                </motion.div>
+              </motion.button>
+
+              {/* Content */}
+              <div className="w-full flex flex-col px-4 pt-20 pb-10 sm:px-6 md:px-8 gap-6">
+                {navItems.map((item, index) => (
+                  <div key={index}>
+                    <button
+                      onClick={() =>
+                        item.children
+                          ? toggleExpand(item.title)
+                          : setIsOpen(false)
+                      }
+                      className="w-full text-center text-4xl font-semibold hover:text-blue-400 transition"
+                    >
+                      {item.href ? (
+                        <Link
+                          href={item.href}
+                          className="w-full flex justify-between items-center"
+                        >
+                          <span className="text-4xl sm:text-4xl font-semibold">
+                            {item.title}
+                          </span>
+                          {item.children && (
+                            <motion.span
+                              animate={{
+                                rotate: expanded === item.title ? 180 : 0,
+                              }}
+                              transition={{ duration: 0.3 }}
+                              className="ml-2"
+                            >
+                              <ChevronDownIcon width={28} height={28} />
+                            </motion.span>
+                          )}
+                        </Link>
+                      ) : (
+                        <div className="flex justify-between items-center">
+                          <span className="text-4xl sm:text-4xl font-semibold">
+                            {item.title}
+                          </span>
+                          {item.children && (
+                            <motion.span
+                              animate={{
+                                rotate: expanded === item.title ? 180 : 0,
+                              }}
+                              transition={{ duration: 0.3 }}
+                              className="ml-2"
+                            >
+                              <ChevronDownIcon width={28} height={28} />
+                            </motion.span>
+                          )}
+                        </div>
+                      )}
+                    </button>
+
+                    <AnimatePresence>
+                      {item.children && expanded === item.title && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="ml-2 mt-2 pl-2 flex flex-col gap-4 max-h-60 overflow-y-auto border-l border-white/20"
+                        >
+                          {item.children.map((child, i) => (
+                            <Link
+                              key={i}
+                              href={child.href}
+                              onClick={() => setIsOpen(false)}
+                              className="text-lg sm:text-2xl hover:text-blue-400 transition flex items-center"
+                            >
+                              {child.title}
+                              {child.isLive && (
+                                <span className="ml-3 px-2 py-0.5 text-sm bg-red-600 rounded-full">
+                                  LIVE
+                                </span>
+                              )}
+                            </Link>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+
+                {/* Auth Buttons */}
+                <div className="mt-20 flex flex-col gap-4 w-full">
+                  <Link href="/auth/login">
+                    <button className="w-full py-3 rounded-full bg-white text-black text-lg font-semibold hover:bg-gray-200 transition">
+                      Login
+                    </button>
+                  </Link>
+                  <Link href="/auth/signup">
+                    <button className="w-full py-3 rounded-full bg-blue-700 text-white text-lg font-semibold hover:bg-blue-800 transition">
+                      Sign Up
+                    </button>
                   </Link>
                 </div>
+
+                {/* Footer */}
+                <p className="mt-8 text-base sm:text-lg text-center text-gray-400">
+                  © {new Date().getFullYear()} DiscoverArch. All Rights
+                  Reserved.
+                </p>
               </div>
-            ))}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.getElementById("mobile-nav-root")
+      )
+    : null;
 
-            <div className="w-full">
-              <div
-                className="py-2 px-4 text-left w-full text-xl text-gray-800 cursor-pointer"
-                onClick={() => setShowCompetitions(!showCompetitions)}
-              >
-                Competition
-              </div>
-              {showCompetitions && (
-                <div className="pl-6 space-y-2">
-                  {currentCompetitions.map((competition, index) => (
-                    <div
-                      key={index}
-                      className="py-1 text-lg text-gray-600 hover:text-blue-950"
-                    >
-                      <Link href={competition.href} onClick={closeSheet}>
-                        {competition.title}{" "}
-                        <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-                          LIVE
-                        </span>
-                      </Link>
-                    </div>
-                  ))}
-                  {pastCompetitions.map((competition, index) => (
-                    <div
-                      key={index}
-                      className="py-1 text-lg text-gray-600 hover:text-blue-950"
-                    >
-                      <Link href={competition.href} onClick={closeSheet}>
-                        {competition.title}
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+  return (
+    <>
+      <motion.button
+        onClick={() => setIsOpen(true)}
+        aria-label="Open menu"
+        className="text-black"
+        whileTap={{ scale: 0.9 }}
+      >
+        <HamburgerMenuIcon width={28} height={28} />
+      </motion.button>
 
-            <div className="w-full">
-              <div
-                className="py-2 px-4 text-left w-full text-xl text-gray-800 cursor-pointer"
-                onClick={() => setShowFeatured(!showFeatured)}
-              >
-                Featured
-              </div>
-              {showFeatured && (
-                <div className="pl-6 space-y-2">
-                  {featured.map((item, index) => (
-                    <div
-                      key={index}
-                      className="py-1 text-lg text-gray-600 hover:text-blue-950"
-                    >
-                      <Link href={item.href} onClick={closeSheet}>
-                        {item.title}
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Login & Signup Buttons */}
-            <div className="w-full flex flex-col items-center space-y-2 mt-4">
-              <Link
-                href="/auth/login"
-                className="px-4 py-2 bg-blue-950 text-white rounded-lg w-full text-center"
-              >
-                Login
-              </Link>
-              <Link
-                href="/auth/signup"
-                className="px-4 py-2 bg-black text-white rounded-lg w-full text-center"
-              >
-                Signup
-              </Link>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <footer className="mt-auto text-center border-t py-2 text-sm text-gray-600">
-            © {new Date().getFullYear()} All Rights Reserved
-          </footer>
-        </div>
-      </SheetContent>
-    </Sheet>
+      {renderOverlay}
+    </>
   );
 }
-
-export default MobileNav;

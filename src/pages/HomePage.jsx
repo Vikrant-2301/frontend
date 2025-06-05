@@ -1,4 +1,6 @@
+import AboutPage from "@/app/about/page";
 import Aboutus from "@/app/about/page";
+import AboutSectionOne from "@/components/about/AboutSectionOne";
 import Articles from "@/components/blocks/Home/article";
 import Banner from "@/components/blocks/Home/Banner";
 import Partners from "@/components/blocks/Home/partner";
@@ -11,9 +13,9 @@ function HomePage() {
       {/* Main content */}
       <div className="relative z-10">
         <Banner />
-        <Aboutus />
+        <AboutSectionOne />
         {/* <Partners /> */}
-        <MyTeam />
+        {/* <MyTeam /> */}
         <Testimonials />
         {/* <Articles className="hidden md:block" /> */}
       </div>
