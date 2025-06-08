@@ -21,6 +21,17 @@ const mediaPartners = [
   "/assets/about/11.png",
 ];
 
+// Animation variants for fade + slide up with a slight scale
+const fadeUp = {
+  hidden: { opacity: 0, y: 40, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.6, ease: "easeOut" },
+  },
+};
+
 export default function AboutSectionOne() {
   return (
     <>
@@ -37,9 +48,16 @@ export default function AboutSectionOne() {
       </Head>
 
       {/* Section 1: Vision */}
-      <section className="py-20 px-6 bg-white text-gray-800">
+      <motion.section
+        id="about-vision"
+        className="py-20 px-6 bg-white text-gray-800"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          <div>
+          <motion.div variants={fadeUp} custom={0.1}>
             <h2 className="text-4xl md:text-5xl font-bold text-black mb-8 leading-tight">
               A Global Collective for <br /> Architectural Empowerment
             </h2>
@@ -65,29 +83,52 @@ export default function AboutSectionOne() {
                 </li>
               ))}
             </ul>
-            <Link href="/career">
-              <button className="mt-8 bg-blue-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-300">
+            <Link href="/career" passHref>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="mt-8 bg-blue-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-300"
+              >
                 Join Us Now!
-              </button>
+              </motion.button>
             </Link>
-          </div>
-          <div className="flex justify-center md:justify-end">
+          </motion.div>
+          <motion.div
+            className="flex justify-center md:justify-end"
+            variants={fadeUp}
+            custom={0.2}
+          >
             <Image
               src="/assets/about/about.gif"
               alt="Architectural Collaboration"
               width={500}
               height={400}
-              className="object-cover"
+              className="object-cover rounded-lg shadow-lg"
             />
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Stats Section */}
-      <AboutStats />
+      <motion.div
+        id="about-stats"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
+        <AboutStats />
+      </motion.div>
 
       {/* What We Do */}
-      <section className="bg-blue-900 text-white rounded-3xl py-20 px-6 mx-4 md:mx-12 lg:mx-24">
+      <motion.section
+        id="about-what-we-do"
+        className="bg-blue-900 text-white rounded-3xl py-20 px-6 mx-4 md:mx-12 lg:mx-24"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">What We Do</h2>
           <p className="text-lg md:text-xl text-blue-100 leading-relaxed">
@@ -97,12 +138,19 @@ export default function AboutSectionOne() {
             skill development, creativity, and career growth.
           </p>
         </div>
-      </section>
+      </motion.section>
 
       {/* Who We Are */}
-      <section className="py-20 px-6 bg-gray-50">
+      <motion.section
+        id="about-who-we-are"
+        className="py-20 px-6 bg-gray-50"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          <div>
+          <motion.div variants={fadeUp} custom={0.1}>
             <h2 className="text-4xl font-bold mb-6 text-black">Who We Are</h2>
             <p className="text-lg text-gray-700 leading-relaxed">
               DiscoverArch was founded by a collective of architects and
@@ -112,34 +160,47 @@ export default function AboutSectionOne() {
               are driven by a passion for architecture and community. Today, we
               serve a network of 2,000+ users in over 50 countries.
             </p>
-          </div>
-          <div className="flex justify-center md:justify-start">
+          </motion.div>
+          <motion.div
+            className="flex justify-center md:justify-start"
+            variants={fadeUp}
+            custom={0.2}
+          >
             <Image
               src="/assets/about/about-us.svg"
               alt="DiscoverArch Team"
               width={550}
               height={420}
-              className="object-cover w-full max-w-md md:max-w-full"
+              className="object-cover w-full max-w-md md:max-w-full rounded-lg "
             />
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Why We Do This */}
-      <section className="py-20 px-6 bg-white">
+      <motion.section
+        id="about-why-we-do"
+        className="py-20 px-6 bg-white"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          {/* Image on left now */}
-          <div className="flex justify-center md:justify-start md:order-first">
+          <motion.div
+            className="flex justify-center md:justify-start md:order-first"
+            variants={fadeUp}
+            custom={0.1}
+          >
             <Image
               src="/assets/about/one.svg"
               alt="Our Mission"
               width={550}
               height={420}
-              className="object-cover w-full max-w-md md:max-w-full"
+              className="object-cover w-full max-w-md md:max-w-full rounded-lg "
             />
-          </div>
-          {/* Text on right now */}
-          <div className="md:order-last">
+          </motion.div>
+          <motion.div variants={fadeUp} custom={0.2} className="md:order-last">
             <h2 className="text-4xl font-bold mb-6 text-black">
               Why We Do This
             </h2>
@@ -149,21 +210,36 @@ export default function AboutSectionOne() {
               democratize design education, amplify young voices, and create
               opportunities where creativity can thrive beyond boundaries.
             </p>
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Media Partners */}
-      <section className="bg-slate-50 py-20 px-6">
+      <motion.section
+        id="media-partners"
+        className="bg-slate-50 py-20 px-6"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
         <div className="max-w-6xl mx-auto">
           <h2 className="text-4xl font-bold mb-16 text-center text-black">
             Trusted by Leading Architecture Platforms
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-12 items-center">
             {mediaPartners.map((src, i) => (
-              <div
+              <motion.div
                 key={i}
                 className="flex items-center justify-center filter grayscale hover:grayscale-0 opacity-70 hover:opacity-100 transition-all duration-300"
+                whileHover={{ scale: 1.1, opacity: 1 }}
+                whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.4, delay: i * 0.1 },
+                }}
               >
                 <Image
                   src={src}
@@ -173,12 +249,22 @@ export default function AboutSectionOne() {
                   className="object-contain"
                   loading="lazy"
                 />
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
-      <MyTeam />
+      </motion.section>
+
+      {/* Team */}
+      <motion.div
+        id="about-team"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={fadeUp}
+      >
+        <MyTeam />
+      </motion.div>
     </>
   );
 }

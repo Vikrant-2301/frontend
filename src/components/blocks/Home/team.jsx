@@ -3,37 +3,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import Head from "next/head";
+import { motion } from "framer-motion";
+
+// Animation Config
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i = 1) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.05,
+      duration: 0.4,
+      ease: "easeOut",
+    },
+  }),
+};
 
 // Core Team Data
 const coreTeamMembers = [
-  {
-    name: "Pratham Garg",
-    image: "/assets/team/Pratham_1.jpg",
-  },
-  {
-    name: "Vikrant Yadav",
-    image: "/assets/team/Vikrant_1.png",
-  },
-  {
-    name: "Rinku Pradhan",
-    image: "/assets/team/Rinku.jpg",
-  },
-  {
-    name: "Tania Rajput",
-    image: "/assets/team/Tania_1.jpg",
-  },
-  {
-    name: "Omm Dhal Mahapatra",
-    image: "/assets/team/Omm.jpg",
-  },
-  {
-    name: "Gaurav Pal",
-    image: "/assets/team/gaurav (2).jpeg",
-  },
-  {
-    name: "Raghav Bamral",
-    image: "/assets/team/Raghav.jpg",
-  },
+  { name: "Pratham Garg", image: "/assets/team/Pratham_1.jpg" },
+  { name: "Vikrant Yadav", image: "/assets/team/Vikrant_1.png" },
+  { name: "Rinku Pradhan", image: "/assets/team/rinku.jpg" },
+  { name: "Tania Rajput", image: "/assets/team/Tania_1.jpg" },
+  { name: "Omm Dhal Mahapatra", image: "/assets/team/omm.jpg" },
+  { name: "Gaurav Pal", image: "/assets/team/gaurav (2).jpeg" },
+  { name: "Raghav Bamral", image: "/assets/team/Raghav.jpg" },
 ];
 
 // College Representatives
@@ -50,7 +44,7 @@ const collegeReps = [
   },
   {
     name: "Mini Praba",
-    image: "/assets/team/dcr/Mini Praba.jpg",
+    image: "/assets/team/dcr/Mini Praba.JPG",
     link: "https://in.linkedin.com/in/minipraba-g-a84231277",
   },
   {
@@ -70,7 +64,7 @@ const collegeReps = [
   },
   {
     name: "Mehar sultana",
-    image: "/assets/team/dcr/Mehar sultana.jpg",
+    image: "/assets/team/dcr/Mehar Sultana.jpg",
     link: "",
   },
   {
@@ -78,24 +72,70 @@ const collegeReps = [
     image: "/assets/team/dcr/Saransh Sharma.png",
     link: "https://www.linkedin.com/in/saransh-sharma-a5a296218/",
   },
+  { name: "Priyanshu", image: "/assets/team/dcr/Priyanshu.jpg", link: "" },
   {
-    name: "Priyanshu",
-    image: "/assets/team/dcr/Priyanshu.jpg",
-    link: "",
-  },
-  {
-    name: "Mohammad Fouad Akkad ",
+    name: "Mohammad Fouad Akkad",
     image: "/assets/team/dcr/Mohammad Fouad.jpg",
     link: "https://www.linkedin.com/in/mohammad-fouad-akkad-028754279/",
   },
   {
-    name: "Modeshzwar S ",
+    name: "Modeshzwar S",
     image: "/assets/team/dcr/Modeshzwar.jpeg",
     link: "https://www.linkedin.com/in/modeshzwar-s-986893310/",
   },
 ];
 
-// JSON-LD for SEO
+// Core Team Card
+const CoreTeamCard = ({ member, index }) => (
+  <motion.div
+    className="relative group aspect-square overflow-hidden shadow-sm"
+    initial="hidden"
+    whileInView="visible"
+    viewport={{ once: true }}
+    custom={index}
+    variants={fadeInUp}
+  >
+    <Image
+      src={member.image}
+      alt={member.name}
+      fill
+      priority={index < 2} // Only first 2 images are priority
+      className="object-cover grayscale"
+    />
+    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <p className="text-white text-sm font-medium">{member.name}</p>
+    </div>
+  </motion.div>
+);
+
+// College Rep Card
+const CollegeRepCard = ({ member, index }) => (
+  <motion.a
+    href={member.link || "#"}
+    target="_blank"
+    rel="noopener noreferrer"
+    title={`View ${member.name}'s LinkedIn`}
+    className="relative group aspect-square overflow-hidden shadow-sm"
+    initial="hidden"
+    whileInView="visible"
+    viewport={{ once: true }}
+    custom={index}
+    variants={fadeInUp}
+  >
+    <Image
+      src={member.image}
+      alt={member.name}
+      fill
+      loading="lazy" // All reps are lazy, no priority
+      className="object-cover grayscale"
+    />
+    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <p className="text-white text-sm font-medium">{member.name}</p>
+    </div>
+  </motion.a>
+);
+
+// SEO Structured Data
 const generateStructuredData = (members) => ({
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -110,41 +150,6 @@ const generateStructuredData = (members) => ({
   })),
 });
 
-// Core Team Card (No link)
-const CoreTeamCard = ({ member }) => (
-  <div className="relative group aspect-square overflow-hidden shadow-sm">
-    <Image
-      src={member.image}
-      alt={member.name}
-      fill
-      className="object-cover grayscale"
-    />
-    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-      <p className="text-white text-sm font-medium">{member.name}</p>
-    </div>
-  </div>
-);
-
-// College Rep Card (Linked to LinkedIn)
-const CollegeRepCard = ({ member }) => (
-  <Link
-    href={member.link}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={`View ${member.name}'s LinkedIn`}
-    className="relative group aspect-square overflow-hidden shadow-sm"
-  >
-    <Image
-      src={member.image}
-      alt={member.name}
-      fill
-      className="object-cover grayscale"
-    />
-    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-      <p className="text-white text-sm font-medium">{member.name}</p>
-    </div>
-  </Link>
-);
 const MyTeam = () => {
   return (
     <>
@@ -152,17 +157,17 @@ const MyTeam = () => {
         <title>Meet Our Team - DiscoverArch</title>
         <meta
           name="description"
-          content="Meet the passionate team behind DiscoverArch, dedicated to innovation in architecture and design."
+          content="Meet the passionate team behind DiscoverArch."
         />
         <meta
           name="keywords"
-          content="DiscoverArch Team, Architecture Team, Design Enthusiasts, Architecture Experts"
+          content="DiscoverArch Team, Architecture, Designers, College Reps"
         />
         <meta name="author" content="DiscoverArch" />
         <meta property="og:title" content="Meet Our Team - DiscoverArch" />
         <meta
           property="og:description"
-          content="Get to know the DiscoverArch team, a group of dedicated architects and designers shaping the future."
+          content="Get to know the people behind DiscoverArch."
         />
         <meta
           property="og:image"
@@ -170,37 +175,33 @@ const MyTeam = () => {
         />
         <meta property="og:url" content="https://discoverarch.org/team" />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://discoverarch.org/team" />
       </Head>
 
       <section className="px-2 py-16 mx-auto max-w-screen-xl sm:px-4 lg:px-6 lg:py-24">
-        {/* Core Team */}
-        <div className="mb-16">
+        <section className="mb-16">
           <h3 className="text-3xl font-bold text-gray-800 mb-8 text-center">
             Our Team
           </h3>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
-            {coreTeamMembers.map((member) => (
-              <CoreTeamCard key={member.name} member={member} />
+            {coreTeamMembers.map((member, i) => (
+              <CoreTeamCard key={member.name} member={member} index={i} />
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* College Representatives */}
-        {collegeReps.length > 0 && (
-          <div>
-            <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-              College Representatives
-            </h3>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
-              {collegeReps.map((member) => (
-                <CollegeRepCard key={member.name} member={member} />
-              ))}
-            </div>
+        <section>
+          <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+            College Representatives
+          </h3>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
+            {collegeReps.map((member, i) => (
+              <CollegeRepCard key={member.name} member={member} index={i} />
+            ))}
           </div>
-        )}
+        </section>
       </section>
 
-      {/* SEO Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

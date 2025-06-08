@@ -6,7 +6,7 @@ const statsData = [
   { label: "Students Participated", count: 2000 },
   { label: "Colleges Worldwide", count: 250 },
   { label: "Countries Represented", count: 40 },
-  { label: "Renowned Architects as Jury", count: 100 },
+  { label: "Projects Featured", count: 21 },
 ];
 
 export default function AboutStats() {

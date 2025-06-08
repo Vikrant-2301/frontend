@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,53 @@ import {
   FaLinkedinIn,
   FaYoutube,
 } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubscribe() {
+    if (!email) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email to subscribe.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Subscription failed");
+      }
+
+      toast({
+        title: "Subscribed successfully!",
+        description: "Thanks for subscribing to DiscoverArch.",
+      });
+      setEmail("");
+    } catch (error) {
+      toast({
+        title: "Subscription failed",
+        description: error.message || "Something went wrong.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <footer className="bg-gray-900 text-gray-300 py-10 px-6 md:px-12 lg:px-20">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -27,7 +73,6 @@ export default function Footer() {
             We empower architecture enthusiasts to explore innovative designs,
             foster sustainable solutions, and shape the built environment.
           </p>
-          {/* Social Media Links */}
           <div className="mt-4 flex space-x-4 text-xl">
             <Link
               href="https://wa.me/+919877909808"
@@ -101,8 +146,37 @@ export default function Footer() {
               type="email"
               placeholder="Enter your email"
               className="bg-gray-800 text-gray-300 border-gray-600 focus:ring-2 focus:ring-white"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
             />
-            <Button className="bg-primary hover:bg-primary-dark text-white">
+            <Button
+              className="bg-primary hover:bg-primary-dark text-white flex items-center justify-center"
+              onClick={handleSubscribe}
+              disabled={loading}
+            >
+              {loading ? (
+                <svg
+                  className="w-5 h-5 mr-2 text-white animate-spin"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                  ></path>
+                </svg>
+              ) : null}
               Subscribe
             </Button>
           </div>
