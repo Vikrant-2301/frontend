@@ -52,7 +52,7 @@ const Navbar = () => {
         </div>
 
         {/* Desktop Auth/Profile Section */}
-        <div className="hidden lg:flex space-x-4 items-center">
+        <div className="hidden lg:flex space-x-4 items-center flex-nowrap">
           {session?.user ? (
             <Link href="/dashboard" className="flex items-center space-x-2">
               <Image
@@ -71,7 +71,7 @@ const Navbar = () => {
               <Link href="/auth/login">
                 <button
                   type="button"
-                  className="rounded-full px-3 py-2 text-sm font-semibold text-black shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  className="rounded-full px-3 py-2 text-sm font-semibold text-black shadow-sm whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                 >
                   Log In
                 </button>
@@ -79,7 +79,7 @@ const Navbar = () => {
               <Link href="/auth/signup">
                 <button
                   type="button"
-                  className="rounded-full bg-blue-900 px-3 py-2 text-sm font-semibold text-white hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  className="rounded-full bg-blue-900 px-3 py-2 text-sm font-semibold text-white hover:bg-black whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                 >
                   Sign Up
                 </button>
