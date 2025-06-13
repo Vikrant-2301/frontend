@@ -90,7 +90,7 @@ const NewsLetterBox = () => {
             exit={{ opacity: 0, scale: 0.9 }}
             className="text-center text-blue-900 font-semibold"
           >
-            <p>Thank you for subscribing!</p>
+            <p>Thank you for subscribing DiscoverArch!</p>
             <button
               onClick={() => {
                 setSubmitted(false);
