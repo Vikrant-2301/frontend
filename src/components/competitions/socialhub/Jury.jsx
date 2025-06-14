@@ -1,77 +1,136 @@
+"use client";
+
+import Head from "next/head";
 import Image from "next/image";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay } from "swiper/modules";
+import "swiper/css";
 
 export const Jury = () => {
   return (
-    <div className="py-2">
-      <div className="px-4 py-4 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-8">
-        <div className="mx-auto mb-10 lg:max-w-xl sm:text-center">
-          <p className="inline-block px-3 py-1 mb-4 text-2xl font-bold uppercase tracking-wider text-black rounded-full bg-teal-accent-400">
-            Jury Members
-          </p>
-          <p className="text-base text-gray-700 md:text-lg">
-            Accomplished and Respected Members of Our Distinguished Jury Panel
-          </p>
-        </div>
-        <div className="grid gap-10 mx-auto sm:grid-cols-2 lg:grid-cols-3 lg:max-w-screen-lg">
-          {/* Jury Member 1 */}
-          <div>
-            <div className="relative pb-56 mb-4 rounded-lg shadow-lg lg:pb-64">
-              <Image
-                className="absolute object-cover w-full h-full rounded-lg"
-                src="/assets/competitions/jury/UTSAV.jpg"
-                alt="Ar. Utsav Kamboj"
-                width={300}
-                height={300}
-              />
-            </div>
-            <div className="flex flex-col sm:text-center">
-              <p className="text-lg font-bold">Ar. Utsav Kamboj</p>
-              <p className="mb-5 text-xs text-gray-800">
-                Founder of Archea <br /> Co-founder of Upscale Architects.
-              </p>
-            </div>
+    <>
+      <Head>
+        <title>Jury Panel | DiscoverArch</title>
+        <meta
+          name="description"
+          content="Meet the accomplished and respected jury members of DiscoverArch's architectural competitions."
+        />
+        <meta property="og:title" content="DiscoverArch Jury Panel" />
+        <meta
+          property="og:description"
+          content="Distinguished architects serving as jury members at DiscoverArch."
+        />
+        <meta property="og:image" content="/assets/meta/jury-preview.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="robots" content="index, follow" />
+      </Head>
+
+      <section className="py-16 bg-white">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Heading */}
+          <header className="text-center mb-12">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight uppercase tracking-wide">
+              Jury Members
+            </h1>
+            <p className="mt-4 text-gray-700 text-base sm:text-lg">
+              Meet the experienced and distinguished professionals forming the
+              jury for DiscoverArch's design competitions.
+            </p>
+          </header>
+
+          {/* Mobile Carousel */}
+          <div className="lg:hidden">
+            <Swiper
+              spaceBetween={24}
+              slidesPerView={1.1}
+              centeredSlides
+              loop
+              autoplay={{ delay: 3500, disableOnInteraction: false }}
+              modules={[Autoplay]}
+            >
+              {juryData.map((member, index) => (
+                <SwiperSlide key={index}>
+                  <article
+                    className="bg-white rounded-xl shadow-lg p-4 mx-2 transform transition duration-500 ease-in-out hover:scale-105 animate-fade-in-up"
+                    role="region"
+                    aria-label={`Jury Member: ${member.name}`}
+                  >
+                    <div className="relative w-full aspect-[3/4] rounded-lg overflow-hidden mb-4">
+                      <Image
+                        src={member.image}
+                        alt={`${member.name} - Jury Member`}
+                        fill
+                        className={`object-cover w-full h-full ${member.opacity}`}
+                        priority
+                      />
+                    </div>
+                    <div className="text-center">
+                      <h2 className="text-lg font-bold text-gray-900">
+                        {member.name}
+                      </h2>
+                      <p className="text-sm text-gray-600 whitespace-pre-line mt-2">
+                        {member.description}
+                      </p>
+                    </div>
+                  </article>
+                </SwiperSlide>
+              ))}
+            </Swiper>
           </div>
 
-          {/* Jury Member 2 */}
-          <div>
-            <div className="relative pb-56 mb-4 rounded-lg shadow-lg lg:pb-64">
-              <Image
-                className="absolute object-cover w-full h-full rounded-lg"
-                src="/assets/competitions/jury/RUCHIPURNA.jpg"
-                alt="Ar. Ruchipurna Jena"
-                width={300}
-                height={300}
-              />
-            </div>
-            <div className="flex flex-col sm:text-center">
-              <p className="text-lg font-bold">Ar. Ruchipurna Jena</p>
-              <p className="mb-5 text-xs text-gray-800">
-                Principal Architect at Prakriti Architects, India &
-                Subcontinent.
-              </p>
-            </div>
-          </div>
-
-          {/* Jury Member 3 - To be announced */}
-          <div>
-            <div className="relative pb-56 mb-4 rounded-lg shadow-lg lg:pb-64 bg-gray-100">
-              <Image
-                className="absolute object-cover w-full h-full rounded-lg opacity-50"
-                src="/assets/competitions/jury/jury_3.svg"
-                alt="To Be Announced"
-                width={300}
-                height={300}
-              />
-            </div>
-            <div className="flex flex-col sm:text-center">
-              <p className="text-lg font-bold">To Be Announced</p>
-              <p className="mb-5 text-xs text-gray-800">
-                Stay tuned for updates
-              </p>
-            </div>
+          {/* Desktop Grid */}
+          <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+            {juryData.map((member, index) => (
+              <article
+                key={index}
+                className="bg-white rounded-xl shadow-md p-4 hover:shadow-lg transition-shadow animate-fade-in-up"
+                role="region"
+                aria-label={`Jury Member: ${member.name}`}
+              >
+                <div className="aspect-[3/4] relative rounded-lg overflow-hidden mb-4 bg-gray-100">
+                  <Image
+                    src={member.image}
+                    alt={`${member.name} - Jury Member`}
+                    fill
+                    className={`object-cover w-full h-full ${member.opacity}`}
+                  />
+                </div>
+                <div className="text-center">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {member.name}
+                  </h2>
+                  <p className="text-sm text-gray-600 whitespace-pre-line mt-1">
+                    {member.description}
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 };
+
+const juryData = [
+  {
+    name: "Ar. Utsav Kamboj",
+    image: "/assets/competitions/jury/UTSAV.jpg",
+    description: "Founder of Archea\nCo-founder of Upscale Architects.",
+    opacity: "",
+  },
+  {
+    name: "Ar. Ruchipurna Jena",
+    image: "/assets/competitions/jury/RUCHIPURNA.jpg",
+    description:
+      "Principal Architect at Prakriti Architects,\nIndia & Subcontinent.",
+    opacity: "",
+  },
+  {
+    name: "Ar. Jeet Kumar Gupta",
+    image: "/assets/competitions/jury/Jeet Kumar.jpg",
+    description:
+      "Former Chief Town Planner, Sharda Prime Ltd.\nFormer Director College of Architecture,\nIET Bhaddal, Punjab",
+    opacity: "",
+  },
+];

@@ -39,7 +39,7 @@ export async function POST(req) {
 
     <p>Warm regards,<br/>
     <strong>Team DiscoverArch</strong><br/>
-    <a href="https://discoverarch.org" target="_blank" style="color:#2563eb;">www.discoverarch.in</a></p>
+    <a href="https://discoverarch.org" target="_blank" style="color:#2563eb;">www.discoverarch.org</a></p>
   `,
 });
 

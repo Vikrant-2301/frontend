@@ -103,7 +103,8 @@ export default function AboutSectionOne() {
               alt="Architectural Collaboration"
               width={500}
               height={400}
-              className="object-cover rounded-lg shadow-lg"
+              className="object-cover rounded-lg"
+              unoptimized
             />
           </motion.div>
         </div>

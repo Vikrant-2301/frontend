@@ -1,8 +1,8 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import Lightbox from "react-image-lightbox";
-import "react-image-lightbox/style.css"; // Import the lightbox CSS
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
 
 const postData = [
   {
@@ -71,6 +71,7 @@ const postData = [
   },
 ];
 
+// Sort newest to oldest
 const sortedPostData = postData.sort((a, b) => {
   const getNumber = (str) =>
     parseInt(str.match(/discoverarch-(\d+)/)?.[1] || "0", 10);
@@ -81,63 +82,64 @@ export default function Gallery() {
   const [isOpen, setIsOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
-  const imageUrls = sortedPostData.map((item) => item.imgSrc);
+  const slides = sortedPostData.map((item) => ({
+    src: item.imgSrc,
+    alt: item.alt,
+  }));
 
   return (
-    <div className="bg-blue-100">
-      <div className="relative py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center relative z-10 mb-4">
-            <h1 className="text-4xl sm:text-5xl font-bold text-dark-blue mb-4 text-opacity-80">
-              Our Gallery
-            </h1>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 py-3">
-            {sortedPostData.map((item, index) => (
-              <figure
-                key={index}
-                className="flex flex-col items-center text-center"
-                itemScope
-                itemType="https://schema.org/ImageObject"
-              >
-                <Image
-                  src={item.imgSrc}
-                  alt={item.alt} // SEO and accessibility improvement
-                  width={800}
-                  height={800}
-                  className="cursor-pointer"
-                  {...(index === 0
-                    ? { priority: true } // First image above the fold
-                    : { loading: "lazy" })} // Lazy load others
-                  onClick={() => {
-                    setPhotoIndex(index);
-                    setIsOpen(true);
-                  }}
-                />
-              </figure>
-            ))}
-          </div>
-        </div>
+    <section className="bg-blue-100 py-20 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <header className="text-center mb-10">
+          <h1 className="text-4xl sm:text-5xl font-bold text-blue-900">
+            Our Gallery
+          </h1>
+          <p className="mt-4 text-gray-700 text-lg">
+            Experience glimpses from DiscoverArch
+          </p>
+        </header>
 
-        {isOpen && (
-          <Lightbox
-            mainSrc={imageUrls[photoIndex]}
-            nextSrc={imageUrls[(photoIndex + 1) % imageUrls.length]}
-            prevSrc={
-              imageUrls[(photoIndex + imageUrls.length - 1) % imageUrls.length]
-            }
-            onCloseRequest={() => setIsOpen(false)}
-            onMovePrevRequest={() =>
-              setPhotoIndex(
-                (photoIndex + imageUrls.length - 1) % imageUrls.length
-              )
-            }
-            onMoveNextRequest={() =>
-              setPhotoIndex((photoIndex + 1) % imageUrls.length)
-            }
-          />
-        )}
+        {/* Image Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {sortedPostData.map((item, index) => (
+            <figure
+              key={index}
+              className="group overflow-hidden rounded-lg shadow hover:shadow-lg transition"
+              itemScope
+              itemType="https://schema.org/ImageObject"
+            >
+              <Image
+                src={item.imgSrc}
+                alt={item.alt}
+                width={800}
+                height={800}
+                className="cursor-pointer group-hover:scale-105 duration-300"
+                onClick={() => {
+                  setPhotoIndex(index);
+                  setIsOpen(true);
+                }}
+                {...(index === 0 ? { priority: true } : { loading: "lazy" })}
+              />
+              <meta itemProp="name" content={item.alt} />
+              <meta itemProp="contentUrl" content={item.imgSrc} />
+            </figure>
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* Lightbox */}
+      {isOpen && (
+        <Lightbox
+          open={isOpen}
+          close={() => setIsOpen(false)}
+          slides={slides}
+          index={photoIndex}
+          carousel={{
+            finite: false,
+          }}
+        />
+      )}
+    </section>
   );
 }
