@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export default function RegistrationPopup({ onClose }) {
-  const deadline = new Date("2025-06-15T23:59:59");
+  const deadline = new Date("2025-06-28T23:59:59");
   const [timeLeft, setTimeLeft] = useState(null);
   const containerRef = useRef(null);
 
@@ -74,44 +74,45 @@ export default function RegistrationPopup({ onClose }) {
 
         {/* Badge */}
         <div className="flex justify-center">
-          <span className="text-sm font-semibold text-red-700 bg-red-100 px-3 py-1 rounded-full uppercase tracking-wide mb-2">
-            🔥 Closing Soon
+          <span className="text-sm font-semibold text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase tracking-wide mb-2">
+            📣 Deadline Extended
           </span>
         </div>
 
         <h2 className="text-center text-xl sm:text-2xl font-bold text-gray-800 mb-3">
-          Final Hours to Join <br />{" "}
+          Submit Your Work for <br />{" "}
           <span className="text-blue-600">The Social Hub</span>
         </h2>
 
         <p className="text-center text-sm sm:text-base font-medium text-red-600 mb-6 animate-pulse">
-          Registration closes in{" "}
+          Submission closes in{" "}
           <span className="font-bold text-black">
             {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m{" "}
             {timeLeft.seconds}s
           </span>
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-3 mb-2">
-          <Link href="/register" legacyBehavior>
-            <a
-              onClick={onClose}
-              className="w-full text-center rounded-md bg-gradient-to-r from-red-500 to-orange-500 px-4 py-2 font-bold text-white shadow-lg hover:from-red-600 hover:to-orange-600 transition"
-            >
-              Register Now
-            </a>
-          </Link>
-
+        <div className="flex flex-col gap-3 mb-2">
           <button
             onClick={handleSubmitNow}
-            className="w-full rounded-md border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-100 transition"
+            className="w-full rounded-md bg-gradient-to-r from-green-500 to-blue-500 px-4 py-2 font-bold text-white shadow-lg hover:from-green-600 hover:to-blue-600 transition"
           >
             Submit Work
           </button>
         </div>
 
-        <p className="text-xs text-center text-gray-400 mt-2">
-          Don’t miss your chance. Time is running out!
+        <p className="text-xs text-center text-gray-500 mt-4">
+          Have questions or need your unique ID?{" "}
+          <Link href="/contact" className="text-blue-600 underline">
+            Contact us
+          </Link>{" "}
+          or email{" "}
+          <a
+            href="mailto:contact.discoverarch@gmail.com"
+            className="text-blue-600 underline"
+          >
+            contact.discoverarch@gmail.com
+          </a>
         </p>
       </div>
 
