@@ -7,7 +7,8 @@ import { useSession } from "next-auth/react";
 import { NavigationItems } from "./NaviagtionItems";
 import MobileNav from "@/components/MobileNav/page";
 
-const SUBMISSION_DEADLINE = new Date("2025-06-28T23:59:00");
+// 11:59 PM IST on 28 June 2025 = 2025-06-28T17:29:59Z (UTC)
+const deadline = new Date("2025-06-28T17:29:59Z");
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -25,18 +26,23 @@ const Navbar = () => {
   useEffect(() => {
     const updateCountdown = () => {
       const now = new Date();
-      const diff = SUBMISSION_DEADLINE - now;
+      const diff = deadline - now;
 
       if (diff <= 0) {
         setTimeLeft("Deadline Passed");
         return;
       }
 
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const minutes = Math.floor((diff / (1000 * 60)) % 60);
       const seconds = Math.floor((diff / 1000) % 60);
 
-      setTimeLeft(`${hours}h ${minutes}m ${seconds}s remaining`);
+      const formatted =
+        (days > 0 ? `${days}d ` : "") +
+        `${hours}h ${minutes}m ${seconds}s remaining`;
+
+      setTimeLeft(formatted);
     };
 
     updateCountdown();
@@ -126,13 +132,14 @@ const Navbar = () => {
             rel="noopener noreferrer"
             className="block group cursor-pointer relative"
           >
-            {/* Marquee Text */}
             <div
               className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
               style={{ animation: "marquee 20s linear infinite" }}
             >
-              Submission Deadline Extended · {timeLeft} · Click here to submit ·
-              Submission Deadline Extended · {timeLeft} &nbsp;&nbsp;&nbsp;
+              📣 Submission Deadline Extended · {timeLeft} · Deadline: 28 June
+              2025, 11:59 PM IST (UTC+5:30) · Click here to submit · {timeLeft}{" "}
+              · Deadline: 28 June 2025, 11:59 PM IST (UTC+5:30)
+              &nbsp;&nbsp;&nbsp;
             </div>
           </a>
         </div>
