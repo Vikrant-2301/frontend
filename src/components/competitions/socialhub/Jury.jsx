@@ -10,15 +10,18 @@ export const Jury = () => {
   return (
     <>
       <Head>
-        <title>Jury Panel | DiscoverArch</title>
+        <title>The Social Hub Jury | DiscoverArch</title>
         <meta
           name="description"
-          content="Meet the accomplished and respected jury members of DiscoverArch's architectural competitions."
+          content="Meet the accomplished jury panel evaluating designs for The Social Hub competition by DiscoverArch."
         />
-        <meta property="og:title" content="DiscoverArch Jury Panel" />
+        <meta
+          property="og:title"
+          content="The Social Hub Jury | DiscoverArch"
+        />
         <meta
           property="og:description"
-          content="Distinguished architects serving as jury members at DiscoverArch."
+          content="Renowned architects serving as jury members for The Social Hub competition hosted by DiscoverArch."
         />
         <meta property="og:image" content="/assets/meta/jury-preview.jpg" />
         <meta property="og:type" content="website" />
@@ -30,11 +33,14 @@ export const Jury = () => {
           {/* Section Heading */}
           <header className="text-center mb-12">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight uppercase tracking-wide">
-              Jury Members
+              Jury for The Social Hub
             </h1>
             <p className="mt-4 text-gray-700 text-base sm:text-lg">
-              Meet the experienced and distinguished professionals forming the
-              jury for DiscoverArch's design competitions.
+              Meet the distinguished professionals forming the jury panel for{" "}
+              <strong>The Social Hub</strong> — a national-level design
+              competition organized by DiscoverArch. These experienced
+              architects will evaluate your submissions based on creativity,
+              context, and community impact.
             </p>
           </header>
 
@@ -68,6 +74,9 @@ export const Jury = () => {
                       <h2 className="text-lg font-bold text-gray-900">
                         {member.name}
                       </h2>
+                      <p className="text-xs text-blue-600 font-medium mt-1">
+                        Jury – The Social Hub
+                      </p>
                       <p className="text-sm text-gray-600 whitespace-pre-line mt-2">
                         {member.description}
                       </p>
@@ -99,6 +108,9 @@ export const Jury = () => {
                   <h2 className="text-lg font-semibold text-gray-900">
                     {member.name}
                   </h2>
+                  <p className="text-xs text-blue-600 font-medium mt-1">
+                    Jury – The Social Hub
+                  </p>
                   <p className="text-sm text-gray-600 whitespace-pre-line mt-1">
                     {member.description}
                   </p>

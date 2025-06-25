@@ -82,7 +82,7 @@ export function NavigationItems() {
                         key={competition.title}
                         title={competition.title}
                         href={competition.href}
-                        isLive
+                        isEndingSoon
                       />
                     ))}
                   </ul>
@@ -170,8 +170,42 @@ export function NavigationItems() {
 }
 
 // ✅ ListItem with optional children and live tag
+// const ListItem = React.forwardRef(function ListItem(props, ref) {
+//   const { className, title, href, isLive, children, ...rest } = props;
+//   return (
+//     <li>
+//       <NavigationMenuLink asChild>
+//         <Link
+//           ref={ref}
+//           href={href}
+//           className={cn(
+//             "block select-none rounded-md p-3 leading-tight no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+//             className
+//           )}
+//           {...rest}
+//         >
+//           <div className="flex items-center justify-between">
+//             <div>
+//               <div className="mb-1 text-sm font-medium">{title}</div>
+//               {children && (
+//                 <p className="text-sm text-muted-foreground">{children}</p>
+//               )}
+//             </div>
+//             {isLive && (
+//               <span className="ml-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+//                 LIVE
+//               </span>
+//             )}
+//           </div>
+//         </Link>
+//       </NavigationMenuLink>
+//     </li>
+//   );
+// });
+
+// ✅ Updated ListItem with isEndingSoon
 const ListItem = React.forwardRef(function ListItem(props, ref) {
-  const { className, title, href, isLive, children, ...rest } = props;
+  const { className, title, href, isEndingSoon, children, ...rest } = props;
   return (
     <li>
       <NavigationMenuLink asChild>
@@ -191,9 +225,9 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
                 <p className="text-sm text-muted-foreground">{children}</p>
               )}
             </div>
-            {isLive && (
-              <span className="ml-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-                LIVE
+            {isEndingSoon && (
+              <span className="ml-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">
+                Ending Soon
               </span>
             )}
           </div>
