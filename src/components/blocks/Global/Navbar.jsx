@@ -7,18 +7,19 @@ import { useSession } from "next-auth/react";
 import { NavigationItems } from "./NaviagtionItems";
 import MobileNav from "@/components/MobileNav/page";
 
-// 11:59 PM IST on 28 June 2025 = 2025-06-28T17:29:59Z (UTC)
+// Submission Deadline: 11:59 PM IST on 28 June 2025 = 2025-06-28T17:29:59Z
 const deadline = new Date("2025-06-28T17:29:59Z");
+// Switch message at 7:00 AM IST on 29 June 2025 = 2025-06-29T01:30:00Z
+const messageSwitchTime = new Date("2025-06-29T01:30:00Z");
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const { data: session } = useSession();
   const [timeLeft, setTimeLeft] = useState("");
+  const [afterDeadline, setAfterDeadline] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -26,6 +27,12 @@ const Navbar = () => {
   useEffect(() => {
     const updateCountdown = () => {
       const now = new Date();
+
+      if (now >= messageSwitchTime) {
+        setAfterDeadline(true);
+        return;
+      }
+
       const diff = deadline - now;
 
       if (diff <= 0) {
@@ -57,8 +64,7 @@ const Navbar = () => {
       {/* Navbar */}
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed top-0 z-50 flex justify-between items-center bg-[#f9fcff] px-4 shadow-md
-          ${
+          className={`fixed top-0 z-50 flex justify-between items-center bg-[#f9fcff] px-4 shadow-md ${
             scrolled
               ? "w-full left-0 right-0 h-20 rounded-none"
               : "w-[85%] mt-2 rounded-full transition-all duration-500 ease-in-out"
@@ -126,22 +132,35 @@ const Navbar = () => {
       {/* Submission Banner */}
       {scrolled && (
         <div className="fixed top-20 left-0 w-full z-40 bg-gradient-to-r from-blue-600/80 via-green-500/80 to-blue-600/80 py-2 backdrop-blur-sm">
-          <a
-            href="https://docs.google.com/forms/d/e/1FAIpQLSddhb7eXAt__0KT8hli3-_NNqnupjeqVQx3uqHct7EbNbk9Tg/viewform?usp=header"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block group cursor-pointer relative"
-          >
+          {afterDeadline ? (
             <div
               className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
               style={{ animation: "marquee 20s linear infinite" }}
             >
-              📣 Submission Deadline Extended · {timeLeft} · Deadline: 28 June
-              2025, 11:59 PM IST (UTC+5:30) · Click here to submit · {timeLeft}{" "}
-              · Deadline: 28 June 2025, 11:59 PM IST (UTC+5:30)
+              🎉 Thank you for your incredible submissions to The Social Hub ·
+              Submissions are now closed · Final Jury on 12th July 2025, live on
+              YouTube · Shortlisted participants will be contacted via email ·
+              Follow us on Instagram and YouTube @discoverarch for updates! 🎉
               &nbsp;&nbsp;&nbsp;
             </div>
-          </a>
+          ) : (
+            <a
+              href="https://docs.google.com/forms/d/e/1FAIpQLSddhb7eXAt__0KT8hli3-_NNqnupjeqVQx3uqHct7EbNbk9Tg/viewform?usp=header"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block group cursor-pointer relative"
+            >
+              <div
+                className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
+                style={{ animation: "marquee 20s linear infinite" }}
+              >
+                📣 Submission Deadline Extended · {timeLeft} · Deadline: 28 June
+                2025, 11:59 PM IST (UTC+5:30) · Click here to submit ·{" "}
+                {timeLeft} · Deadline: 28 June 2025, 11:59 PM IST (UTC+5:30)
+                &nbsp;&nbsp;&nbsp;
+              </div>
+            </a>
+          )}
         </div>
       )}
 
