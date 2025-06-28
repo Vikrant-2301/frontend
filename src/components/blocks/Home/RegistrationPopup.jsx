@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 // 11:59 PM IST = 2025-06-28T17:29:59Z (UTC)
-const deadline = new Date("2025-06-28T17:29:59Z");
+const deadline = new Date("2025-06-28T18:29:59Z"); // 11:59 PM IST
 
 export default function RegistrationPopup({ onClose }) {
   const [timeLeft, setTimeLeft] = useState(null);
