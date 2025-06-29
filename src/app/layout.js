@@ -7,6 +7,9 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 
+// ✅ Import WhatsAppButton
+import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
+
 const inter = Inter({ subsets: ["latin"], preload: true });
 
 export const metadata = {
@@ -24,6 +27,9 @@ export default function RootLayout({ children }) {
             <AppWrapper>{children}</AppWrapper>
           </LoaderLayout>
         </SessionWrapper>
+
+        {/* ✅ Floating WhatsApp Button */}
+        <WhatsAppButton />
 
         <Analytics />
         <SpeedInsights />

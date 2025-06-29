@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
+  images: {
     domains: [
       "raw.githubusercontent.com",
-      // add other domains if needed
+      "ui-avatars.com", // ✅ Add this line
     ],
   },
 };
