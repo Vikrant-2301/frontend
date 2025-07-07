@@ -243,6 +243,8 @@ export default function RegistrationPopup({ onClose }) {
           uid: "archi_QLa2055QpM3zd9",
         },
       ],
+    },
+    {
       team: "Team 14",
       members: [
         {
@@ -266,6 +268,8 @@ export default function RegistrationPopup({ onClose }) {
           uid: "archi_QJ0ToAzvpbEpx7",
         },
       ],
+    },
+    {
       team: "Team 15",
       members: [
         {
