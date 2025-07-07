@@ -87,11 +87,6 @@ export default function RegistrationPopup({ onClose }) {
           college: "School of Planning and Architecture, Bhopal",
           uid: "archi_QCCkp9bdc74uNa",
         },
-        {
-          name: "Pihu Diwan",
-          college: "School of Planning and Architecture, Bhopal",
-          uid: "archi_QXneB4p6qN5W8B",
-        },
       ],
     },
     {
@@ -101,11 +96,6 @@ export default function RegistrationPopup({ onClose }) {
           name: "Laya Mariya Jose",
           college: "SPA New Delhi",
           uid: "archi_QJPn48z2OHvhmh",
-        },
-        {
-          name: "Akanksha Dulloo",
-          college: "SPA New Delhi",
-          uid: "archi_QbdkZkVQLdVXJs",
         },
       ],
     },
@@ -188,6 +178,16 @@ export default function RegistrationPopup({ onClose }) {
       team: "Team 8",
       members: [
         {
+          name: "Pihu Diwan",
+          college: "School of Planning and Architecture, Bhopal",
+          uid: "archi_QXneB4p6qN5W8B",
+        },
+      ],
+    },
+    {
+      team: "Team 9",
+      members: [
+        {
           name: "Harshitha N Kumar",
           college: "SPA Vijayawada",
           uid: "archi_QYkJZIz5oJXoK8",
@@ -195,7 +195,7 @@ export default function RegistrationPopup({ onClose }) {
       ],
     },
     {
-      team: "Team 9",
+      team: "Team 10",
       members: [
         {
           name: "Kushvanth Kumar",
@@ -205,7 +205,17 @@ export default function RegistrationPopup({ onClose }) {
       ],
     },
     {
-      team: "Team 10",
+      team: "Team 11",
+      members: [
+        {
+          name: "Akanksha Dulloo",
+          college: "SPA New Delhi",
+          uid: "archi_QbdkZkVQLdVXJs",
+        },
+      ],
+    },
+    {
+      team: "Team 12",
       members: [
         {
           name: "Stuti Agarwal",
@@ -215,7 +225,7 @@ export default function RegistrationPopup({ onClose }) {
       ],
     },
     {
-      team: "Team 11",
+      team: "Team 13",
       members: [
         {
           name: "Eekshitha S",
@@ -233,9 +243,7 @@ export default function RegistrationPopup({ onClose }) {
           uid: "archi_QLa2055QpM3zd9",
         },
       ],
-    },
-    {
-      team: "Team 12",
+      team: "Team 14",
       members: [
         {
           name: "Simran Sinha",
@@ -258,9 +266,7 @@ export default function RegistrationPopup({ onClose }) {
           uid: "archi_QJ0ToAzvpbEpx7",
         },
       ],
-    },
-    {
-      team: "Team 13",
+      team: "Team 15",
       members: [
         {
           name: "Yash Krupashankar Kature",

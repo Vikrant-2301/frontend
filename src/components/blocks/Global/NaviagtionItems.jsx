@@ -13,14 +13,21 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 
+// 🔹 Competitions
 const currentCompetitions = [
   {
-    title: "The Social Hub: Reimagining Community Spaces",
-    href: "/competitions/socialhub",
+    title: "Student Project Awards",
+    href: "/",
+    isUpcoming: true,
   },
 ];
 
 const pastCompetitions = [
+  {
+    title: "The Social Hub: Reimagining Community Spaces",
+    href: "/competitions/socialhub",
+    tag: "Jury on 12 July",
+  },
   {
     title: "ARCHIVEDA: Design Beyond Books",
     href: "/competitions/archiveda",
@@ -31,6 +38,7 @@ const pastCompetitions = [
   },
 ];
 
+// 🔹 Featured
 const featured = [
   {
     title: "ARCHIVEDA: Design Beyond Books",
@@ -42,6 +50,7 @@ const featured = [
   },
 ];
 
+// 🔹 NavigationItems Component
 export function NavigationItems() {
   return (
     <div className="relative">
@@ -71,6 +80,7 @@ export function NavigationItems() {
             </Link>
           </NavigationMenuItem>
 
+          {/* 🔹 Competitions Dropdown */}
           <NavigationMenuItem>
             <NavigationMenuTrigger>Competition</NavigationMenuTrigger>
             <NavigationMenuContent className="bg-white p-4 md:w-[450px] lg:w-[550px] rounded-lg shadow-md">
@@ -82,7 +92,7 @@ export function NavigationItems() {
                         key={competition.title}
                         title={competition.title}
                         href={competition.href}
-                        isEndingSoon
+                        isUpcoming={competition.isUpcoming}
                       />
                     ))}
                   </ul>
@@ -95,6 +105,7 @@ export function NavigationItems() {
                         key={competition.title}
                         title={competition.title}
                         href={competition.href}
+                        tag={competition.tag}
                       />
                     ))}
                   </ul>
@@ -103,6 +114,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
+          {/* 🔹 Featured Dropdown */}
           <NavigationMenuItem>
             <NavigationMenuTrigger>Featured</NavigationMenuTrigger>
             <NavigationMenuContent className="bg-white p-4 md:w-[400px] lg:w-[500px] rounded-lg shadow-md">
@@ -118,7 +130,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          {/* ✅ More dropdown with added Career link */}
+          {/* 🔹 More Dropdown */}
           <NavigationMenuItem>
             <NavigationMenuTrigger>More</NavigationMenuTrigger>
             <NavigationMenuContent>
@@ -156,6 +168,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
+          {/* 🔹 Contact Link */}
           <NavigationMenuItem>
             <Link href="/contact" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
@@ -169,43 +182,44 @@ export function NavigationItems() {
   );
 }
 
-// ✅ ListItem with optional children and live tag
-// const ListItem = React.forwardRef(function ListItem(props, ref) {
-//   const { className, title, href, isLive, children, ...rest } = props;
-//   return (
-//     <li>
-//       <NavigationMenuLink asChild>
-//         <Link
-//           ref={ref}
-//           href={href}
-//           className={cn(
-//             "block select-none rounded-md p-3 leading-tight no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-//             className
-//           )}
-//           {...rest}
-//         >
-//           <div className="flex items-center justify-between">
-//             <div>
-//               <div className="mb-1 text-sm font-medium">{title}</div>
-//               {children && (
-//                 <p className="text-sm text-muted-foreground">{children}</p>
-//               )}
-//             </div>
-//             {isLive && (
-//               <span className="ml-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
-//                 LIVE
-//               </span>
-//             )}
-//           </div>
-//         </Link>
-//       </NavigationMenuLink>
-//     </li>
-//   );
-// });
-
-// ✅ Updated ListItem with isEndingSoon
+// 🔹 ListItem component with support for isUpcoming, isEndingSoon, and custom tag
 const ListItem = React.forwardRef(function ListItem(props, ref) {
-  const { className, title, href, isEndingSoon, children, ...rest } = props;
+  const {
+    className,
+    title,
+    href,
+    isEndingSoon,
+    isUpcoming,
+    tag,
+    children,
+    ...rest
+  } = props;
+
+  const getBadge = () => {
+    if (isUpcoming) {
+      return (
+        <span className="ml-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded">
+          Upcoming
+        </span>
+      );
+    }
+    if (isEndingSoon) {
+      return (
+        <span className="ml-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">
+          Ending Soon
+        </span>
+      );
+    }
+    if (tag) {
+      return (
+        <span className="ml-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded">
+          {tag}
+        </span>
+      );
+    }
+    return null;
+  };
+
   return (
     <li>
       <NavigationMenuLink asChild>
@@ -225,11 +239,7 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
                 <p className="text-sm text-muted-foreground">{children}</p>
               )}
             </div>
-            {isEndingSoon && (
-              <span className="ml-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">
-                Ending Soon
-              </span>
-            )}
+            {getBadge()}
           </div>
         </Link>
       </NavigationMenuLink>
