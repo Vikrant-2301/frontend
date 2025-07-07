@@ -9,23 +9,29 @@ const RegistrationClosedPage = () => {
         <h1 className="text-3xl md:text-4xl font-bold text-red-600 mb-4">
           Registrations are Closed
         </h1>
-        <p className="text-lg text-gray-800 mb-3">
+
+        <p className="text-lg text-gray-800 mb-6">
           Thank you for the overwhelming participation.
         </p>
-        <p className="text-gray-600 mb-6">
-          You can still submit your design entries until{" "}
-          <span className="font-semibold">25th June 2025, 11:59 PM</span>.
-        </p>
 
-        <a
-          href="https://docs.google.com/forms/d/e/1FAIpQLSddhb7eXAt__0KT8hli3-_NNqnupjeqVQx3uqHct7EbNbk9Tg/viewform?usp=header"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 bg-blue-700 text-white px-6 py-3 rounded-lg shadow-md hover:bg-black transition duration-200"
-        >
-          Submit Your Entry
-          <ArrowRight className="w-5 h-5" />
-        </a>
+        {/* Final Jury Announcement */}
+        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-5 text-blue-900 text-sm">
+          <p className="font-semibold mb-1 text-base">📢 Final Jury Announcement</p>
+          <p>
+            The final jury of <strong>DiscoverArch – The Social Hub</strong> will be held on{" "}
+            <span className="font-semibold">12th July 2025, from 2:00 PM to 5:00 PM IST</span>. 
+            Join us live on{" "}
+            <a
+              href="https://www.youtube.com/@discoverarch"
+              className="text-blue-700 underline hover:text-blue-900"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              YouTube
+            </a>{" "}
+            to witness the best design presentations.
+          </p>
+        </div>
 
         <p className="mt-8 text-sm text-gray-500">
           Follow us on{" "}
@@ -37,7 +43,7 @@ const RegistrationClosedPage = () => {
           >
             @discoverarch
           </a>{" "}
-          for updates and announcements.
+          for more updates and announcements.
         </p>
       </div>
     </div>
@@ -45,6 +51,7 @@ const RegistrationClosedPage = () => {
 };
 
 export default RegistrationClosedPage;
+
 
 
 

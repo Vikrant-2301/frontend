@@ -72,7 +72,7 @@ export default function WhatsAppBotWidget() {
         text: "You will get an email if you are selected.",
       };
     } else if (msg.includes("jury")) {
-      return { from: "bot", text: "The jury is scheduled on 12 June." };
+      return { from: "bot", text: "The jury is scheduled on 12 July." };
     } else if (msg.includes("submission")) {
       return {
         from: "bot",
