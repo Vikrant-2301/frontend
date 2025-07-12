@@ -26,7 +26,6 @@ const pastCompetitions = [
   {
     title: "The Social Hub: Reimagining Community Spaces",
     href: "/competitions/socialhub",
-    tag: "Jury on 12 July",
   },
   {
     title: "ARCHIVEDA: Design Beyond Books",

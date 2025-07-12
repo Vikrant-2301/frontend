@@ -1,56 +1,58 @@
 "use client";
+
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { Youtube } from "lucide-react";
 
 const RegistrationClosedPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white via-gray-100 to-blue-50 px-6 py-12">
-      <div className="bg-white shadow-xl rounded-2xl p-10 max-w-xl w-full text-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-red-600 mb-4">
-          Registrations are Closed
-        </h1>
-
-        <p className="text-lg text-gray-800 mb-6">
-          Thank you for the overwhelming participation.
-        </p>
-
-        {/* Final Jury Announcement */}
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-5 text-blue-900 text-sm">
-          <p className="font-semibold mb-1 text-base">📢 Final Jury Announcement</p>
-          <p>
-            The final jury of <strong>DiscoverArch – The Social Hub</strong> will be held on{" "}
-            <span className="font-semibold">12th July 2025, from 2:00 PM to 5:00 PM IST</span>. 
-            Join us live on{" "}
+    <main className="min-h-screen w-full bg-gradient-to-b from-white via-blue-50 to-white px-4 py-16 flex items-center justify-center">
+      <div className="w-full max-w-3xl text-center space-y-10">
+        {/* Final Jury Section */}
+        <div className="bg-white rounded-3xl shadow-md border border-gray-200 p-6 md:p-10 space-y-4">
+          <h2 className="text-xl md:text-2xl font-bold text-blue-800">
+            Final Jury Successfully Conducted
+          </h2>
+          <p className="text-gray-700 text-base leading-relaxed">
+            The final jury for <strong>DiscoverArch – The Social Hub</strong> was held on{" "}
+            <span className="text-blue-900 font-semibold">
+              12th July 2025, 2:00–5:00 PM IST
+            </span>. We extend our heartfelt thanks to all participants and jury members for their
+            contributions.
+          </p>
+          <p className="text-blue-600 text-sm font-medium">
+            Missed it?{" "}
             <a
-              href="https://www.youtube.com/@discoverarch"
-              className="text-blue-700 underline hover:text-blue-900"
+              href="https://www.youtube.com/watch?v=OCSXf1m_WH8"
+              className="underline hover:text-blue-800 inline-flex items-center gap-1"
               target="_blank"
               rel="noopener noreferrer"
             >
-              YouTube
-            </a>{" "}
-            to witness the best design presentations.
+              Watch it on YouTube <Youtube className="w-4 h-4" />
+            </a>
           </p>
         </div>
 
-        <p className="mt-8 text-sm text-gray-500">
-          Follow us on{" "}
-          <a
-            href="https://www.instagram.com/discoverarch"
-            className="text-blue-600 underline hover:text-blue-800"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            @discoverarch
-          </a>{" "}
-          for more updates and announcements.
-        </p>
+        {/* Results Section */}
+        <div className="bg-yellow-50 rounded-3xl shadow-md border border-yellow-200 p-6 md:p-10 space-y-4">
+          <h2 className="text-xl md:text-2xl font-bold text-yellow-800">Results Announcement</h2>
+          <p className="text-gray-800 text-base leading-relaxed">
+            Results will be announced on{" "}
+            <span className="text-yellow-900 font-semibold underline underline-offset-2">
+              30th July 2025
+            </span>{" "}
+            via email to shortlisted participants and on our social media platforms.
+          </p>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 
 export default RegistrationClosedPage;
+
+
+
+
 
 
 

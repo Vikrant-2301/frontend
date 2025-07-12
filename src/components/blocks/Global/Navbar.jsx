@@ -132,35 +132,16 @@ const Navbar = () => {
       {/* Submission Banner */}
       {scrolled && (
         <div className="fixed top-20 left-0 w-full z-40 bg-gradient-to-r from-blue-600/80 via-green-500/80 to-blue-600/80 py-2 backdrop-blur-sm">
-          {afterDeadline ? (
-            <div
-              className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
-              style={{ animation: "marquee 20s linear infinite" }}
-            >
-              🎉 Thank you for your incredible submissions to The Social Hub ·
-              Submissions are now closed · Final Jury on 12th July 2025, live on
-              YouTube · Shortlisted participants will be contacted via email ·
-              Follow us on Instagram and YouTube @discoverarch for updates! 🎉
-              &nbsp;&nbsp;&nbsp;
-            </div>
-          ) : (
-            <a
-              href="https://docs.google.com/forms/d/e/1FAIpQLSddhb7eXAt__0KT8hli3-_NNqnupjeqVQx3uqHct7EbNbk9Tg/viewform?usp=header"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block group cursor-pointer relative"
-            >
-              <div
-                className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
-                style={{ animation: "marquee 20s linear infinite" }}
-              >
-                📣 Submission Deadline Extended · {timeLeft} · Deadline: 28 June
-                2025, 11:59 PM IST (UTC+5:30) · Click here to submit ·{" "}
-                {timeLeft} · Deadline: 28 June 2025, 11:59 PM IST (UTC+5:30)
-                &nbsp;&nbsp;&nbsp;
-              </div>
-            </a>
-          )}
+          <div
+            className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
+            style={{ animation: "marquee 20s linear infinite" }}
+          >
+            Final Jury for The Social Hub is now completed · Thank you to all
+            the participants and jury members · Results will be announced on{" "}
+            <span className="underline underline-offset-2">30th July 2025</span>{" "}
+            · Stay tuned on Instagram and YouTube @discoverarch for updates ·
+            &nbsp;&nbsp;&nbsp;
+          </div>
         </div>
       )}
 

@@ -14,13 +14,17 @@ import {
 // Navigation data
 const currentCompetitions = [
   {
-    title: "The Social Hub: Reimagining Community Spaces",
-    href: "/competitions/socialhub",
+    title: "Student Project Awards",
+    href: "/",
     isLive: true,
   },
 ];
 
 const pastCompetitions = [
+  {
+    title: "The Social Hub: Reimagining Community Spaces",
+    href: "/competitions/socialhub",
+  },
   {
     title: "ARCHIVEDA: Design Beyond Books",
     href: "/competitions/archiveda",
@@ -212,8 +216,8 @@ export default function MobileNav() {
                             >
                               {child.title}
                               {child.isLive && (
-                                <span className="ml-3 px-2 py-0.5 text-sm bg-red-600 rounded-full">
-                                  LIVE
+                                <span className="ml-3 px-2 py-0.5 text-sm bg-blue-500 rounded-full">
+                                  Upcoming
                                 </span>
                               )}
                             </Link>
