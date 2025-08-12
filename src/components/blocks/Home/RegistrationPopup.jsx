@@ -2,144 +2,156 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaInstagram, FaYoutube, FaTrophy, FaAward } from "react-icons/fa";
 
 export default function RegistrationPopup({ onClose }) {
   const [shouldShow, setShouldShow] = useState(false);
 
   useEffect(() => {
-    const showTime = new Date("2025-07-12T01:30:00Z");
-    const now = new Date();
-    if (now >= showTime) setShouldShow(true);
+    // Always show for demo; replace with time-based logic if needed
+    setShouldShow(true);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, []);
+
+  const handleClose = () => {
+    document.body.style.overflow = "auto";
+    onClose();
+  };
 
   if (!shouldShow) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-gray-200 animate-popup flex flex-col justify-between max-h-[90vh] overflow-hidden">
-        {/* Top Glow Bar */}
-        <div className="h-2 w-full bg-gradient-to-r from-indigo-600 via-pink-500 to-yellow-400 animate-glow rounded-t-2xl" />
-
-        {/* Main Content */}
-        <div className="p-6 md:p-8 flex flex-col gap-6 overflow-y-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl md:text-2xl font-semibold text-gray-900">
-              🎓 Final Jury Completed
-            </h2>
-          </div>
-
-          {/* Info */}
-          <div className="text-sm md:text-base text-gray-700 space-y-2 leading-relaxed">
-            <p>
-              Thank you to all teams and jury members for participating in{" "}
-              <strong>The Social Hub</strong>.
-            </p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>
-                <strong>Results Announcement:</strong>{" "}
-                <span className="inline-block text-xs font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                  30th July 2025
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Embedded Video */}
-          <div className="w-full rounded-lg overflow-hidden border shadow-md aspect-video">
-            <iframe
-              src="https://www.youtube.com/embed/OCSXf1m_WH8"
-              title="DiscoverArch Jury - The Social Hub"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
-            />
-          </div>
-
-          {/* Footer Buttons */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-t pt-4">
-            <div className="flex gap-3">
-              <a
-                href="https://instagram.com/discoverarch"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg text-sm font-medium transition"
-              >
-                <FaInstagram />
-                Instagram
-              </a>
-              <a
-                href="https://www.youtube.com/@discoverarch"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition"
-              >
-                <FaYoutube />
-                YouTube
-              </a>
-            </div>
-            <Link
-              href="/contact"
-              className="text-sm text-blue-600 hover:text-blue-800 underline"
-            >
-              Contact Us
-            </Link>
-          </div>
-
-          {/* Email Info */}
-          <p className="text-xs text-center text-gray-500">
-            Or email us at{" "}
-            <a
-              href="mailto:contact.discoverarch@gmail.com"
-              className="text-blue-600 underline"
-            >
-              contact.discoverarch@gmail.com
-            </a>
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+      {/* Main Card */}
+      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-slide-up grid md:grid-cols-12">
+        {/* Left Column - Visual */}
+        <div className="hidden md:flex md:col-span-5 flex-col justify-center items-center bg-gradient-to-br from-teal-700 to-teal-900 p-10 text-center">
+          <FaTrophy className="text-7xl text-amber-400 drop-shadow-lg mb-5" />
+          <h3 className="text-3xl font-semibold text-white leading-tight">
+            Results Are Live
+          </h3>
+          <p className="text-cyan-100 mt-2 text-sm">
+            Discover who shined in{" "}
+            <span className="italic">The Social Hub</span>.
           </p>
         </div>
 
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-4 text-2xl text-gray-400 hover:text-gray-700 transition"
-          aria-label="Close popup"
-        >
-          &times;
-        </button>
+        {/* Right Column - Content */}
+        <div className="col-span-12 md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+          {/* Close Button */}
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 text-2xl text-slate-400 hover:text-teal-600 transition-colors"
+            aria-label="Close popup"
+          >
+            &times;
+          </button>
 
-        {/* Animations */}
-        <style jsx>{`
-          @keyframes popup {
-            from {
-              transform: scale(0.95);
-              opacity: 0;
-            }
-            to {
-              transform: scale(1);
-              opacity: 1;
-            }
-          }
+          {/* Header */}
+          <h2 className="text-2xl sm:text-3xl font-bold text-teal-900 mb-4">
+            Winners Announced!
+          </h2>
 
-          .animate-popup {
-            animation: popup 0.25s ease-out forwards;
-          }
+          {/* Description */}
+          <p className="text-base text-slate-700 mb-5 leading-relaxed">
+            The official results for <strong>The Social Hub</strong> are now
+            available on our Instagram page.
+          </p>
 
-          @keyframes glowPulse {
-            0%,
-            100% {
-              box-shadow: 0 0 6px #6366f1, 0 0 12px #ec4899, 0 0 16px #fde047;
-            }
-            50% {
-              box-shadow: 0 0 10px #6366f1, 0 0 16px #ec4899, 0 0 22px #fde047;
-            }
-          }
+          {/* Awards Section */}
+          <div className="space-y-3 p-4 bg-teal-50 rounded-lg border border-teal-100">
+            <p className="text-teal-800">
+              <FaAward className="inline-block mr-2 text-amber-500" />
+              <span className="font-medium">Winners:</span> Congratulations!
+              Your work will be featured on our website soon.
+            </p>
+            <p className="text-teal-800">
+              <FaAward className="inline-block mr-2 text-amber-500" />
+              <span className="font-medium">All Participants:</span> Thank you
+              for your outstanding efforts. Certificates will be sent via email
+              shortly.
+            </p>
+          </div>
 
-          .animate-glow {
-            animation: glowPulse 2.5s ease-in-out infinite;
-          }
-        `}</style>
+          {/* Note */}
+          <p className="text-sm text-slate-600 mt-4">
+            Keep an eye on your inbox for further updates from our team.
+          </p>
+
+          {/* Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t border-slate-200">
+            <a
+              href="https://instagram.com/discoverarch"
+              target="_blank"
+              rel="noreferrer"
+              className="w-full sm:w-auto flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-base font-medium transition-all shadow hover:shadow-lg hover:-translate-y-0.5"
+            >
+              <FaInstagram />
+              View on Instagram
+            </a>
+            <a
+              href="https://www.youtube.com/@discoverarch"
+              target="_blank"
+              rel="noreferrer"
+              className="w-full sm:w-auto flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-white text-teal-700 rounded-lg text-base font-medium transition-all border border-slate-300 hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50"
+            >
+              <FaYoutube />
+              Watch on YouTube
+            </a>
+          </div>
+
+          {/* Contact Info */}
+          <div className="mt-4 text-center text-xs text-slate-500">
+            Need help?{" "}
+            <Link
+              href="/contact"
+              className="text-teal-700 hover:underline font-medium"
+            >
+              Contact Us
+            </Link>{" "}
+            or email{" "}
+            <a
+              href="mailto:contact.discoverarch@gmail.com"
+              className="text-teal-700 hover:underline font-medium"
+            >
+              contact.discoverarch@gmail.com
+            </a>
+          </div>
+        </div>
       </div>
+
+      {/* Animations */}
+      <style jsx>{`
+        @keyframes fade-in {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.3s ease-out forwards;
+        }
+
+        @keyframes slide-up {
+          from {
+            transform: translateY(20px) scale(0.98);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+          }
+        }
+        .animate-slide-up {
+          animation: slide-up 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+      `}</style>
     </div>
   );
 }

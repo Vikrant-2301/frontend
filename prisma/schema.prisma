@@ -12,3 +12,22 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  password           String
+  firstName          String?
+  lastName           String?
+  professionalTitle  String?
+  currentLocation    String?
+  phoneNumber        String?
+  yearOfGraduation   String?
+  nameOfOrganisation String?
+  profilePic         String?
+  role               String    @default("user") // Can be "user" or "admin"
+  resetToken         String?   // For password reset functionality
+  resetTokenExpiry   DateTime? // Token expiration timestamp
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}

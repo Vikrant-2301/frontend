@@ -24,17 +24,31 @@ export default function Dashboard() {
     phoneNumber: "",
     yearOfGraduation: "",
     nameOfOrganisation: "",
+    role: "",
+  });
+
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [adminData, setAdminData] = useState({
+    userEmailToPromote: "",
   });
 
   useEffect(() => {
     const role = localStorage.getItem("role");
     const userEmail = localStorage.getItem("email");
 
-    if (role !== "user") {
+    if (role !== "user" && role !== "admin") {
+      // Allow admins to access their dashboard too
       router.push("/");
     } else {
       setIsAuthorized(true);
-      fetchUserData(userEmail);
+      if (userEmail) {
+        fetchUserData(userEmail);
+      }
     }
   }, [router]);
 
@@ -43,10 +57,12 @@ export default function Dashboard() {
       const res = await fetch(
         `https://backend-09d7.onrender.com/api/v1/auth/users/${email}`
       );
+      if (!res.ok) throw new Error("Failed to fetch user data");
       const userData = await res.json();
       setUser({ ...userData });
     } catch (error) {
       console.error("Error fetching user:", error);
+      toast.error("Could not load user data.");
     }
   };
 
@@ -65,13 +81,14 @@ export default function Dashboard() {
           body: JSON.stringify(user),
         }
       );
+      if (!res.ok) throw new Error("Update failed");
       const data = await res.json();
       setUser(data);
       setIsEditing(false);
-      toast({ title: "Profile updated successfully!" });
+      toast.success("Profile updated successfully!");
     } catch (error) {
       console.error("Error updating profile:", error);
-      toast({ title: "Update failed!", variant: "destructive" });
+      toast.error("Update failed!");
     }
   };
 
@@ -85,17 +102,16 @@ export default function Dashboard() {
     if (!file) return;
 
     const formData = new FormData();
-    formData.append("profilePic", file); // must match multer field name
+    formData.append("profilePic", file);
 
     try {
-      const token = localStorage.getItem("token"); // if auth required
-
+      const token = localStorage.getItem("token");
       const res = await fetch(
         "https://backend-09d7.onrender.com/api/v1/auth/upload-profile-picture",
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`, // optional, if your API is protected
+            Authorization: `Bearer ${token}`,
           },
           body: formData,
         }
@@ -112,7 +128,83 @@ export default function Dashboard() {
     }
   };
 
-  if (!isAuthorized) return null;
+  const handlePasswordUpdate = async () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast.error("New passwords don't match!");
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        "https://backend-09d7.onrender.com/api/v1/auth/update-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.email,
+            currentPassword: passwordData.currentPassword,
+            newPassword: passwordData.newPassword,
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update password");
+      }
+
+      toast.success("Password updated successfully!");
+      setPasswordData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (error) {
+      toast.error(error.message || "Failed to update password");
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    try {
+      const res = await fetch(
+        "https://backend-09d7.onrender.com/api/v1/auth/reset-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: user.email }),
+        }
+      );
+
+      if (!res.ok) throw new Error("Failed to send reset email");
+      toast.success("Password reset email sent!");
+    } catch (error) {
+      toast.error("Failed to send reset email");
+    }
+  };
+
+  const handleAssignAdmin = async () => {
+    try {
+      const res = await fetch(
+        "https://backend-09d7.onrender.com/api/v1/auth/assign-admin",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ userEmail: adminData.userEmailToPromote }),
+        }
+      );
+
+      if (!res.ok) throw new Error("Failed to assign admin role");
+      toast.success("Admin role assigned successfully!");
+      setAdminData({ userEmailToPromote: "" });
+    } catch (error) {
+      toast.error("Failed to assign admin role");
+    }
+  };
+
+  if (!isAuthorized) return null; // Or a loading spinner
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -141,7 +233,7 @@ export default function Dashboard() {
               <Button onClick={handleSave}>Save</Button>
             </>
           ) : (
-            <Button onClick={() => setIsEditing(true)}>Edit</Button>
+            <Button onClick={() => setIsEditing(true)}>Edit Profile</Button>
           )}
           <Button variant="ghost" onClick={handleLogout}>
             Logout
@@ -150,10 +242,14 @@ export default function Dashboard() {
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="mb-6">
+        <TabsList className="mb-4">
           <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="submission">Submission</TabsTrigger>
-          <TabsTrigger value="products">Products</TabsTrigger>
+          <TabsTrigger value="products">My Products</TabsTrigger>
+          {user.role === "admin" && (
+            <TabsTrigger value="admin">Admin Panel</TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="profile">
@@ -192,6 +288,63 @@ export default function Dashboard() {
           )}
         </TabsContent>
 
+        <TabsContent value="security">
+          <div className="space-y-4 max-w-sm">
+            <div>
+              <Label htmlFor="currentPassword">Current Password</Label>
+              <Input
+                type="password"
+                id="currentPassword"
+                value={passwordData.currentPassword}
+                onChange={(e) =>
+                  setPasswordData((prev) => ({
+                    ...prev,
+                    currentPassword: e.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div>
+              <Label htmlFor="newPassword">New Password</Label>
+              <Input
+                type="password"
+                id="newPassword"
+                value={passwordData.newPassword}
+                onChange={(e) =>
+                  setPasswordData((prev) => ({
+                    ...prev,
+                    newPassword: e.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div>
+              <Label htmlFor="confirmPassword">Confirm New Password</Label>
+              <Input
+                type="password"
+                id="confirmPassword"
+                value={passwordData.confirmPassword}
+                onChange={(e) =>
+                  setPasswordData((prev) => ({
+                    ...prev,
+                    confirmPassword: e.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div className="flex gap-4 pt-2">
+              <Button onClick={handlePasswordUpdate}>Update Password</Button>
+              <Button
+                variant="link"
+                onClick={handleForgotPassword}
+                className="px-0"
+              >
+                Forgot Password?
+              </Button>
+            </div>
+          </div>
+        </TabsContent>
+
         <TabsContent value="submission">
           <div className="h-[75vh] border rounded-lg overflow-hidden">
             <iframe
@@ -202,6 +355,7 @@ export default function Dashboard() {
               marginHeight={0}
               marginWidth={0}
               className="rounded-lg"
+              title="Submission Form"
             />
           </div>
         </TabsContent>
@@ -210,8 +364,33 @@ export default function Dashboard() {
           <div>
             <h2 className="text-xl font-semibold mb-2">Your Products</h2>
             <p className="text-gray-600">Download your purchased items here.</p>
+            {/* Product list would be mapped and rendered here */}
           </div>
         </TabsContent>
+
+        {user.role === "admin" && (
+          <TabsContent value="admin">
+            <div className="space-y-4 max-w-sm">
+              <div>
+                <Label htmlFor="userEmailToPromote">
+                  User Email to Promote to Admin
+                </Label>
+                <Input
+                  type="email"
+                  id="userEmailToPromote"
+                  value={adminData.userEmailToPromote}
+                  onChange={(e) =>
+                    setAdminData((prev) => ({
+                      ...prev,
+                      userEmailToPromote: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+              <Button onClick={handleAssignAdmin}>Assign Admin Role</Button>
+            </div>
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );
