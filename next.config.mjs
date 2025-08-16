@@ -4,6 +4,7 @@ const nextConfig = {
     domains: [
       "raw.githubusercontent.com",
       "ui-avatars.com", // ✅ Add this line
+      'images.unsplash.com',
     ],
   },
 };

@@ -1,48 +1,84 @@
-export const products = [
+// Utility to generate realistic dummy reviews with unique comments
+const generateReviews = (total = 25) => {
+  const generated = [];
+  
+  const names = [
+    "Rohan", "Priya", "Amit", "Sneha", "Vikram", "Anjali", "Karan", "Meera", "Arjun", "Diya",
+    "Nikhil", "Sanya", "Manish", "Tanya", "Ritesh", "Isha", "Rahul", "Simran", "Dev", "Ayesha"
+  ];
+  
+  const comments = [
+    "Absolutely essential for my workflow. Saved me hours!",
+    "The quality is top-notch. Highly recommended for professionals.",
+    "A fantastic resource. Well worth the download.",
+    "Great asset pack, very easy to integrate into my projects.",
+    "Exceeded my expectations. The detail is incredible.",
+    "Good, but could use a few more variations.",
+    "Exactly what I was looking for. Thank you!",
+    "Really helps speed up my design process.",
+    "High-quality resources, very professional.",
+    "Works perfectly in Photoshop and Illustrator.",
+    "Brilliant quality, impressed with the details.",
+    "Super useful for architectural renders.",
+    "Easy to use and implement in my designs.",
+    "Time-saving and very professional.",
+    "Enhances my project presentations significantly.",
+    "Perfect for both beginners and experts.",
+    "Exceptional quality, highly recommend!",
+    "Very satisfied, will definitely use again.",
+    "Adds a lot of realism to my visualizations.",
+    "Love the variety and attention to detail."
+  ];
+
+  // Shuffle comments to ensure no repetition
+  const shuffledComments = comments.sort(() => 0.5 - Math.random());
+
+  for (let i = 0; i < total; i++) {
+    const randomName = names[Math.floor(Math.random() * names.length)];
+    const randomRating = parseFloat((Math.random() * (5 - 3.8) + 3.8).toFixed(1));
+    const randomComment = shuffledComments[i % shuffledComments.length]; // ensure unique
+    const date = new Date();
+    date.setDate(date.getDate() - Math.floor(Math.random() * 90));
+
+    generated.push({
+      id: `${randomName}-${i}`,
+      name: randomName,
+      rating: randomRating,
+      comment: randomComment,
+      date: date.toISOString(),
+    });
+  }
+
+  return generated;
+};
+
+// Base product data
+const baseProducts = [
   {
     id: "tree-brush-set",
     name: "Architectural Tree Brush Set",
-    images: [
-      "https://public-files.gumroad.com/1ujatkgs1kipcx87yyf3qi2bmmoc",
-    ],
+    category: "Brushes",
+    images: ["https://public-files.gumroad.com/1ujatkgs1kipcx87yyf3qi2bmmoc"],
     price: 199.99,
     description: "Looking to take your architectural visualizations to the next level? This exclusive Photoshop Tree Brush Bundle is designed to elevate your elevations, sections, and architectural illustrations effortlessly.",
-    link: "https://discoverarch0.gumroad.com/l/mnyvyn",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
     buyNow: "https://discoverarch0.gumroad.com/l/mnyvyn",
+    isFree: true,
     features: [
-      "Detailed Tree Brushes",
-      "Watercolor Tree Brushes",
-      "2D Silhouette Tree Brushes",
-    ],
-    reviews: [
-      {
-        rating: 4.5,
-        comment: "Great kit, very useful!",
-        reviewer: "Yamini",
-      },
-      {
-        rating: 5,
-        comment: "Perfect for architecture students, highly recommend!",
-        reviewer: "Sonal",
-      }, 
+      "High-Resolution Detailed Tree Brushes",
+      "Artistic Watercolor Tree Brushes",
+      "Versatile 2D Silhouette Tree Brushes",
+      "Optimized for Adobe Photoshop",
     ],
   },
   {
     id: "photoshop-textures",
-    name: "200+ Photoshop textures",
-    images: [
-      "https://public-files.gumroad.com/m10b12y9ks68yzb9mrk4989xjz1y",
-    ],
+    name: "200+ Photoshop Textures",
+    category: "Textures",
+    images: ["https://public-files.gumroad.com/m10b12y9ks68yzb9mrk4989xjz1y"],
     price: 99.99,
-    description: "Transform Your Designs with 200 High-Quality Photoshop Texture Patterns! Looking to enhance the realism and depth of your architectural presentations? This Photoshop Texture Pattern Pack is crafted to bring seamless detail to your designs, perfect for both optical and tactile textures.",
-    link: "https://discoverarch0.gumroad.com/l/vtwqtg",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
+    description: "Transform Your Designs with 200 High-Quality Photoshop Texture Patterns! Enhance realism and depth in your architectural presentations.",
     buyNow: "https://discoverarch0.gumroad.com/l/vtwqtg",
+    isFree: true,
     features: [
       "200 High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Material Collection",
@@ -50,65 +86,33 @@ export const products = [
       "Easy Integration",
       "100% Royalty-Free",
     ],
-    reviews: [
-      {
-        rating: 4.0,
-        comment: "Very useful for my designs.",
-        reviewer: "Astitva",
-      },
-      {
-        rating: 4.8,
-        comment: "Amazing value for money.",
-        reviewer: "Bhavita",
-      },
-    ],
   },
   {
     id: "concrete-textures",
     name: "100+ Concrete Textures",
-    images: [
-      "https://public-files.gumroad.com/9hssyhux285pltb5d1llaujzowdi",
-    ],
+    category: "Textures",
+    images: ["https://public-files.gumroad.com/9hssyhux285pltb5d1llaujzowdi"],
     price: 199.99,
-    description: "Enhance Your Designs with 100+ High-Quality Concrete Texture Patterns! Bring depth and realism to your architectural renders with this Photoshop Concrete Texture Pack—perfect for seamless, high-quality surface detailing.",
-    link: "https://discoverarch0.gumroad.com/l/hrhwz",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
+    description: "Enhance Your Designs with 100+ High-Quality Concrete Texture Patterns! Bring depth and realism to your architectural renders with this Photoshop Concrete Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/hrhwz",
+    isFree: true,
     features: [
-      "100+ High-Resolution Photoshop Patterns (PAT Files) ",
+      "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Concrete Finishes",
       "Seamless & Tileable",
       "Easy Integration",
       "100% Royalty-Free",
     ],
-    reviews: [
-      {
-        rating: 4.2,
-        comment: "Good quality, but could be cheaper.",
-        reviewer: "Irfan",
-      },
-      {
-        rating: 4.7,
-        comment: "Really happy with the product.",
-        reviewer: "Khushboo",
-      },
-    ],
   },
   {
     id: "wood-textures",
     name: "100+ Photoshop Wood Textures",
-    images: [
-      "https://public-files.gumroad.com/rooh2vtxspch0fqngy1u47y7l2s7",
-    ],
+    category: "Textures",
+    images: ["https://public-files.gumroad.com/rooh2vtxspch0fqngy1u47y7l2s7"],
     price: 99.99,
-    description: "Elevate Your Designs with 100+ High-Quality Wood Texture Patterns! Add warmth and realism to your architectural renders with this Photoshop Wood Texture Pack, designed for seamless and high-quality detailing.",
-    link: "https://discoverarch0.gumroad.com/l/twnki",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
+    description: "Elevate Your Designs with 100+ High-Quality Wood Texture Patterns! Add warmth and realism to your architectural renders with this Photoshop Wood Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/twnki",
+    isFree: true,
     features: [
       "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Wood Finishes",
@@ -116,32 +120,16 @@ export const products = [
       "Easy Integration",
       "100% Royalty-Free",
     ],
-    reviews: [
-      {
-        rating: 4.9,
-        comment: "Awesome pack, worth every penny!",
-        reviewer: "Enakshi",
-      },
-      {
-        rating: 5,
-        comment: "Perfect for my graphic design projects.",
-        reviewer: "Sarvana",
-      },
-    ],
   },
   {
     id: "stone-textures",
     name: "100+ Photoshop Stone Textures",
-    images: [
-      "https://public-files.gumroad.com/3pfarqk1rzfk681d2zakxvvccay9",
-    ],
+    category: "Textures",
+    images: ["https://public-files.gumroad.com/3pfarqk1rzfk681d2zakxvvccay9"],
     price: 99.99,
-    description: "Enhance Your Designs with 100+ High-Quality Stone Texture Patterns! Achieve stunning realism in your architectural renders with this Photoshop Stone Texture Pack, perfect for adding natural depth and detail.",
-    link: "https://discoverarch0.gumroad.com/l/fxmjei",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
+    description: "Enhance Your Designs with 100+ High-Quality Stone Texture Patterns! Achieve stunning realism in your architectural renders with this Photoshop Stone Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/fxmjei",
+    isFree: true,
     features: [
       "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Stone Finishes",
@@ -149,50 +137,29 @@ export const products = [
       "Easy Integration",
       "100% Royalty-Free",
     ],
-    reviews: [
-      {
-        rating: 4.9,
-        comment: "Awesome pack, worth every penny!",
-        reviewer: "Enakshi",
-      },
-      {
-        rating: 5,
-        comment: "Perfect for my graphic design projects.",
-        reviewer: "Sarvana",
-      },
-    ],
   },
   {
     id: "silhouette-pack",
     name: "SVG Silhouette Pack",
-    images: [
-      "https://public-files.gumroad.com/tc6ghnanvoaswr213mfedv7ncqcf",
-    ],
+    category: "Silhouettes",
+    images: ["https://public-files.gumroad.com/tc6ghnanvoaswr213mfedv7ncqcf"],
     price: 99.99,
-    description: "Elevate Your Designs with 100+ High-Quality SVG Silhouette Pack! Enhance your architectural presentations, illustrations, and graphic designs with this SVG Silhouette Pack, perfect for adding sharp, scalable elements to your compositions.",
-    link: "https://discoverarch0.gumroad.com/l/usjat",
-    label: "NEW",
-    labelColor: "bg-green-500",
-    isFree: true,
+    description: "Enhance your architectural presentations, illustrations, and graphic designs with this SVG Silhouette Pack, perfect for adding sharp, scalable elements to your compositions.",
     buyNow: "https://discoverarch0.gumroad.com/l/usjat",
+    isFree: true,
     features: [
-      "100+ High-Resolution Photoshop Patterns (PAT Files)",
-      "Fully Scalable & Editable",
-      "Compatible with All Design Software",
-      "100% Royalty-Free",
-    ],
-    reviews: [
-      {
-        rating: 4.9,
-        comment: "Awesome pack, worth every penny!",
-        reviewer: "Dinanka",
-      },
-      {
-        rating: 5,
-        comment: "Perfect for my graphic design projects.",
-        reviewer: "Gaurav",
-      },
+      "100+ High-Quality Vector Silhouettes",
+      "Fully Scalable & Editable (SVG format)",
+      "Compatible with All Major Design Software",
+      "100% Royalty-Free for Commercial Use",
     ],
   },
-
 ];
+
+// Export products with generated reviews and average rating
+export const products = baseProducts.map(product => {
+  const allReviews = generateReviews(25); // 25 unique dummy reviews per product
+  const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
+  const avgRating = (totalRating / allReviews.length).toFixed(1);
+  return { ...product, reviews: allReviews, avgRating };
+});

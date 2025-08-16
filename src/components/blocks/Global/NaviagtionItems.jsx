@@ -40,6 +40,10 @@ const pastCompetitions = [
 // 🔹 Featured
 const featured = [
   {
+    title: "The Social Hub: Reimagining Community Spaces",
+    href: "/featured/socialhub",
+  },
+  {
     title: "ARCHIVEDA: Design Beyond Books",
     href: "/featured/archiveda",
   },

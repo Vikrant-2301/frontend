@@ -1,289 +1,185 @@
+// src/app/featured/archiveda/page.jsx
 "use client";
-import React, { useState } from "react";
+
+import Link from "next/link";
 import Image from "next/image";
-
-const postData = [
-  {
-    heading: "FIRST PRIZE WINNER",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/w1.png",
-      "/assets/competitions/archiveda/winner/w1-2.png",
-      "/assets/competitions/archiveda/winner/w1-3.png",
-    ],
-    description: "First prize winning project in ArchiVeda 2024.",
-    studentName: "Diksha Sharma, Hriday Sharma",
-    college: "SMEF's BRICK School OF Architecture",
-  },
-  {
-    heading: "SECOND PRIZE WINNER",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/w2.png",
-      "/assets/competitions/archiveda/winner/w2-2.png",
-      "/assets/competitions/archiveda/winner/w2-3.png",
-      "/assets/competitions/archiveda/winner/w2-4.png",
-    ],
-    description: "Second prize winning project in ArchiVeda 2024.",
-    studentName: "Jeslin Jossy",
-    college: "Lovely Professional University, Punjab",
-  },
-  {
-    heading: "THIRD PRIZE WINNER",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/w3.png",
-      "/assets/competitions/archiveda/winner/w3-2.png",
-      "/assets/competitions/archiveda/winner/w3-3.png",
-    ],
-    description: "Third prize winning project in ArchiVeda 2024.",
-    studentName: "Kiruthika N",
-    college: "School of Planning and Architecture, New Delhi",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s1.png",
-      "/assets/competitions/archiveda/winner/s1-2.png",
-      "/assets/competitions/archiveda/winner/s1-3.png",
-      "/assets/competitions/archiveda/winner/s1-4.png",
-    ],
-    description: "Special mention project 1 in ArchiVeda 2024.",
-    studentName: "Aditya Gupta, Pallavi Dhandekar, Kanan Kori, Shreya Singh",
-    college: "School of Planning and Architecture, Bhopal",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s2.png",
-      "/assets/competitions/archiveda/winner/s2-2.png",
-      "/assets/competitions/archiveda/winner/s2-3.png",
-      "/assets/competitions/archiveda/winner/s2-4.png",
-    ],
-    description: "Special mention project 2 in ArchiVeda 2024.",
-    studentName: "Sushen Goutham, Nandini challa",
-    college: "Lovely Professional University, Punjab",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s3.png",
-      "/assets/competitions/archiveda/winner/s3-2.png",
-      "/assets/competitions/archiveda/winner/s3-3.png",
-      "/assets/competitions/archiveda/winner/s3-4.png",
-    ],
-    description: "Special mention project 3 in ArchiVeda 2024.",
-    studentName: "Ayesha Samra",
-    college: (
-      <>
-        School of Planning and Architecture, Bhopal
-        <br />
-        School of Architecture D.Y.P.C.E.T
-      </>
-    ),
-  },
-
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s4.png",
-      "/assets/competitions/archiveda/winner/s4-2.png",
-      "/assets/competitions/archiveda/winner/s4-3.png",
-    ],
-    description: "Special mention project 4 in ArchiVeda 2024.",
-    studentName: "Apurv Mirgule, Siddhartha Paul",
-    college: "IIEST, Shibpur",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s5.png",
-      "/assets/competitions/archiveda/winner/s5-2.png",
-      "/assets/competitions/archiveda/winner/s5-3.png",
-      "/assets/competitions/archiveda/winner/s5-4.png",
-    ],
-    description: "Special mention project 5 in ArchiVeda 2024.",
-    studentName: "Aayush chouhan, Andria joshy",
-    college: "Lovely Professional University, Punjab",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s6.png",
-      "/assets/competitions/archiveda/winner/s6-2.png",
-      "/assets/competitions/archiveda/winner/s6-3.png",
-      "/assets/competitions/archiveda/winner/s6-4.png",
-    ],
-    description: "Special mention project 6 in ArchiVeda 2024.",
-    studentName: "Dhruv Gupta, Gourab Das",
-    college: "School of Planning and Architecture, Bhopal",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s7.png",
-      "/assets/competitions/archiveda/winner/s7-2.png",
-      "/assets/competitions/archiveda/winner/s7-3.png",
-    ],
-    description: "Special mention project 7 in ArchiVeda 2024.",
-    studentName:
-      "Onkar Kathare, Nipun Kosare, Prathamesh Chaure, Siddhi Bhagat",
-    college: "S. B. Patil College of Architecture and Design",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s8.png",
-      "/assets/competitions/archiveda/winner/s8-2.png",
-      "/assets/competitions/archiveda/winner/s8-3.png",
-      "/assets/competitions/archiveda/winner/s8-4.png",
-    ],
-    description: "Special mention project 8 in ArchiVeda 2024.",
-    studentName: "Shivam Kashyap, Utkarsh Patel, MD Obaidullah",
-    college: "School of Planning and Architecture, Bhopal",
-  },
-  {
-    heading: "SPECIAL MENTION",
-    imgSrc: [
-      "/assets/competitions/archiveda/winner/s9.png",
-      "/assets/competitions/archiveda/winner/s9-2.png",
-      "/assets/competitions/archiveda/winner/s9-3.png",
-    ],
-    description: "Special mention project 9 in ArchiVeda 2024.",
-    studentName: "Pearl Gupta, Ritish Bhowmik",
-    college: "School of Planning and Architecture, Bhopal",
-  },
-];
+import featuredData from "@/components/featured/featuredData";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { useRef, useLayoutEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 
 export default function ArchivedaFeatured() {
-  const [selectedEntry, setSelectedEntry] = useState(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const posts = featuredData?.archiveda ?? [];
 
-  const openModal = (item) => {
-    setSelectedEntry(item);
-    setCurrentImageIndex(0);
-  };
+  // ===== Horizontal scroll logic (desktop only) =====
+  const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const [distance, setDistance] = useState(0);
+  const SCROLL_SPEED = 2.2;
 
-  const closeModal = () => {
-    setSelectedEntry(null);
-  };
+  useLayoutEffect(() => {
+    const measure = () => {
+      const section = sectionRef.current;
+      const track = trackRef.current;
+      if (!section || !track) return;
 
-  const handleClickOutside = (e) => {
-    if (e.target.classList.contains("modal-overlay")) {
-      closeModal();
-    }
-  };
+      const viewportW = window.innerWidth;
+      const totalX = Math.max(track.scrollWidth - viewportW, 0);
+      setDistance(totalX);
 
-  const prevImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      prevIndex === 0 ? selectedEntry.imgSrc.length - 1 : prevIndex - 1
-    );
-  };
+      const sectionHeight = totalX * SCROLL_SPEED + window.innerHeight;
+      section.style.height = `${Math.max(
+        sectionHeight,
+        window.innerHeight + 1
+      )}px`;
+    };
 
-  const nextImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      prevIndex === selectedEntry.imgSrc.length - 1 ? 0 : prevIndex + 1
-    );
-  };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+    };
+  }, [posts.length]);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  const progressToUnit = useTransform(scrollYProgress, [0, 1], [0, -1]);
+  const xRaw = useTransform(progressToUnit, (v) => v * distance);
+  const x = useSpring(xRaw, {
+    stiffness: 140,
+    damping: 30,
+    mass: 0.3,
+  });
 
   return (
-    <div className="bg-blue-900 bg-opacity-70">
-      <div className="relative py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="text-center relative z-10 mb-12">
-            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-              FEATURED WORKS
-            </h1>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white text-opacity-80">
-              ARCHIVEDA
-            </h2>
-          </div>
-
-          {/* Grid Display */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {postData.map((item, index) => (
-              <div
-                key={index}
-                className="relative text-center group cursor-pointer"
-                onClick={() => openModal(item)}
-              >
-                <Image
-                  src={item.imgSrc[0]}
-                  alt={item.heading}
-                  width={400}
-                  height={400}
-                  className="rounded-xl object-cover"
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-60 rounded-xl flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <h3 className="text-white text-lg font-semibold">
-                    {item.heading}
-                  </h3>
-                  <p className="text-white text-sm mt-2">{item.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Modal section */}
-        {selectedEntry && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 modal-overlay"
-            onClick={handleClickOutside}
+    <div className="bg-gradient-to-b from-blue-900 via-blue-950 to-black text-white">
+      {/* Hero */}
+      <section className="relative flex flex-col items-center justify-center min-h-[90vh] pt-32 pb-12 px-4 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: "easeOut" }}
+          className="max-w-3xl mx-auto"
+        >
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter text-white drop-shadow-lg">
+            FEATURED WORKS
+          </h1>
+          <h2 className="mt-4 text-3xl md:text-5xl font-bold text-blue-300">
+            ARCHIVEDA
+          </h2>
+          <p className="mt-6 text-lg md:text-xl text-blue-100/90 leading-relaxed">
+            Explore{" "}
+            <span className="font-semibold text-blue-400">
+              timeless architectural creations
+            </span>{" "}
+            that celebrate innovation, culture, and design brilliance.
+          </p>
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-12 text-blue-200/80 flex flex-col items-center"
           >
-            <div className="relative bg-white rounded-lg p-6 sm:p-8 w-11/12 max-w-lg mx-auto shadow-lg">
-              <button
-                className="absolute top-3 right-4 text-black text-2xl font-bold hover:text-gray-700"
-                onClick={closeModal}
+            <span>Scroll to Explore</span>
+            <div className="w-px h-8 bg-blue-400/40 mt-2" />
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* 🔹 Desktop Horizontal Showcase */}
+      <section ref={sectionRef} className="relative hidden lg:block">
+        <div className="sticky top-0 h-screen flex items-center overflow-hidden">
+          <motion.div
+            ref={trackRef}
+            style={{ x }}
+            className="flex items-stretch gap-6 md:gap-10 will-change-transform px-4 md:px-8"
+          >
+            {posts.map((item, idx) => (
+              <motion.div
+                key={item.slug ?? idx}
+                className="group relative h-[62vh] md:h-[66vh] flex-shrink-0 w-[85vw] sm:w-[70vw] md:w-[55vw] xl:w-[45vw] 2xl:w-[40vw]"
+                initial={{ opacity: 0, y: 80 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.6,
+                  ease: "easeOut",
+                  delay: idx * 0.05,
+                }}
+                viewport={{ root: sectionRef, amount: 0.2, once: true }}
               >
-                &times;
-              </button>
-              <div className="relative text-center">
-                {/* Image Display */}
-                <div className="relative w-full flex justify-center">
-                  <Image
-                    src={selectedEntry.imgSrc[currentImageIndex]}
-                    alt={selectedEntry.heading}
-                    width={600}
-                    height={600}
-                    className="rounded-lg object-contain"
-                  />
+                <Link
+                  href={`/featured/archiveda/${item.slug}`}
+                  className="block h-full"
+                >
+                  <div className="relative w-full h-full rounded-2xl overflow-hidden bg-blue-900/70 backdrop-blur-md border border-blue-400/20 shadow-[0_10px_30px_rgba(59,130,246,0.15)] transition-all duration-500 ease-out group-hover:shadow-[0_20px_60px_rgba(59,130,246,0.3)] group-hover:-translate-y-1">
+                    <Image
+                      src={item.imgSrc?.[0]}
+                      alt={item.heading ?? "Project"}
+                      fill
+                      className="object-cover md:object-[center_-20%] transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                      // 👆 This pushes the image content down only on md+ screens
+                      sizes="(max-width: 640px) 85vw, (max-width: 768px) 70vw, (max-width: 1280px) 55vw, (max-width: 1536px) 45vw, 40vw"
+                      priority={idx < 2}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7 text-white">
+                      <h3 className="text-2xl md:text-[1.65rem] font-bold leading-tight line-clamp-2">
+                        {item.heading}
+                      </h3>
+                      <div className="border-b border-blue-300/70 w-16 my-3" />
+                      <p className="text-[0.95rem] font-semibold line-clamp-1">
+                        {item.studentName}
+                      </p>
+                      <p className="text-sm text-blue-200/90 line-clamp-1">
+                        {item.college}
+                      </p>
+                      <div className="mt-5 flex items-center gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500 ease-out">
+                        <span className="text-blue-300 font-semibold">
+                          View Project
+                        </span>
+                        <ArrowRight className="w-5 h-5 text-blue-300" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
 
-                  {/* Previous & Next Image Buttons */}
-                  {selectedEntry.imgSrc.length > 1 && (
-                    <>
-                      <button
-                        onClick={prevImage}
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-20 text-white text-2xl px-3 py-2 rounded-full hover:bg-opacity-50 transition"
-                      >
-                        ❮
-                      </button>
-                      <button
-                        onClick={nextImage}
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-20 text-white text-2xl px-3 py-2 rounded-full hover:bg-opacity-50 transition"
-                      >
-                        ❯
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {/* Modal Details */}
-                <h3 className="mt-4 text-xl sm:text-xl font-bold text-gray-900">
-                  {selectedEntry.heading}
-                </h3>
-                <p className="mt-2 text-gray-700 text-sm sm:text-base">
-                  {selectedEntry.description}
-                </p>
-                <p className="mt-2 text-gray-500 text-sm">
-                  <strong>Student Name:</strong> {selectedEntry.studentName}
-                </p>
-                <p className="mt-2 text-gray-500 text-sm">
-                  <strong>College:</strong> {selectedEntry.college}
-                </p>
+      {/* 🔹 Mobile Vertical Grid */}
+      <section className="lg:hidden px-4 pb-16 grid grid-cols-1 gap-8">
+        {posts.map((item, idx) => (
+          <div
+            key={item.slug ?? idx}
+            className="bg-blue-900/70 backdrop-blur-md border border-blue-400/20 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500"
+          >
+            <Link href={`/featured/archiveda/${item.slug}`}>
+              <div className="relative w-full h-60 sm:h-72">
+                <Image
+                  src={item.imgSrc?.[0]}
+                  alt={item.heading ?? "Project"}
+                  fill
+                  className="object-cover object-[center_-20%]"
+                  // 👆 pushes image down for mobile too
+                  priority={idx < 2}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
               </div>
-            </div>
+              <div className="p-5">
+                <h3 className="text-xl font-bold">{item.heading}</h3>
+                <p className="text-blue-200/90 mt-2">{item.studentName}</p>
+                <p className="text-sm text-blue-300/80">{item.college}</p>
+              </div>
+            </Link>
           </div>
-        )}
-      </div>
+        ))}
+      </section>
     </div>
   );
 }

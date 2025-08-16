@@ -10,13 +10,17 @@ const PageOne = () => {
   const registrationStartDate = new Date("2025-03-11T19:00:00");
   const currentDate = new Date();
 
-  const handleRegister = () => {
-    if (currentDate < registrationStartDate) {
-      router.push("/competitions/countdown"); // Redirect to countdown page before registration starts
-    } else {
-      router.push("/register"); // Redirect to register page after timer is over
-    }
+  const handleWinners = () => {
+    router.push("/featured/socialhub");
   };
+
+  // const handleRegister = () => {
+  //   if (currentDate < registrationStartDate) {
+  //     router.push("/competitions/countdown"); // Redirect to countdown page before registration starts
+  //   } else {
+  //     router.push("/register"); // Redirect to register page after timer is over
+  //   }
+  // };
 
   // Function to trigger PDF download
   const handleDownloadBrief = () => {
@@ -69,10 +73,11 @@ const PageOne = () => {
               <div className="flex items-center">
                 <button
                   type="button"
-                  onClick={handleRegister}
-                  className="inline-flex items-center justify-center h-12 px-6 mr-6 font-semibold tracking-wide text-white bg-blue-900 transition duration-200 shadow-md rounded-full hover:bg-black focus:outline-none"
+                  onClick={handleWinners}
+                  // onClick={handleRegister}
+                  className="inline-flex items-center justify-center h-12 px-6 mr-6 font-semibold tracking-wide text-white bg-green-600 transition duration-200 shadow-md rounded-full hover:bg-green-500 focus:outline-none"
                 >
-                  Register Now
+                  View Winners
                 </button>
 
                 {/* Updated PDF Download Button for Next.js */}

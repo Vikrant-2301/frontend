@@ -7,54 +7,14 @@ import { useSession } from "next-auth/react";
 import { NavigationItems } from "./NaviagtionItems";
 import MobileNav from "@/components/MobileNav/page";
 
-// Submission Deadline: 11:59 PM IST on 28 June 2025 = 2025-06-28T17:29:59Z
-const deadline = new Date("2025-06-28T17:29:59Z");
-// Switch message at 7:00 AM IST on 29 June 2025 = 2025-06-29T01:30:00Z
-const messageSwitchTime = new Date("2025-06-29T01:30:00Z");
-
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const { data: session } = useSession();
-  const [timeLeft, setTimeLeft] = useState("");
-  const [afterDeadline, setAfterDeadline] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const updateCountdown = () => {
-      const now = new Date();
-
-      if (now >= messageSwitchTime) {
-        setAfterDeadline(true);
-        return;
-      }
-
-      const diff = deadline - now;
-
-      if (diff <= 0) {
-        setTimeLeft("Deadline Passed");
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      const formatted =
-        (days > 0 ? `${days}d ` : "") +
-        `${hours}h ${minutes}m ${seconds}s remaining`;
-
-      setTimeLeft(formatted);
-    };
-
-    updateCountdown();
-    const timer = setInterval(updateCountdown, 1000);
-    return () => clearInterval(timer);
   }, []);
 
   return (
@@ -64,10 +24,10 @@ const Navbar = () => {
       {/* Navbar */}
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed top-0 z-50 flex justify-between items-center bg-[#f9fcff] px-4 shadow-md ${
+          className={`fixed top-0 z-50 flex justify-between items-center bg-[#f9fcff] px-4 shadow-md transition-all duration-500 ease-in-out ${
             scrolled
               ? "w-full left-0 right-0 h-20 rounded-none"
-              : "w-[85%] mt-2 rounded-full transition-all duration-500 ease-in-out"
+              : "w-[85%] mt-2 rounded-full"
           }`}
         >
           {/* Logo */}
@@ -109,12 +69,12 @@ const Navbar = () => {
             ) : (
               <>
                 <Link href="/auth/login">
-                  <button className="rounded-full px-3 py-2 text-sm font-medium text-black bg-white border border-gray-300 hover:bg-gray-100">
+                  <button className="rounded-full px-3 py-2 text-sm font-medium text-black bg-white border border-gray-300 hover:bg-gray-100 transition">
                     Log In
                   </button>
                 </Link>
                 <Link href="/auth/signup">
-                  <button className="rounded-full bg-blue-900 px-3 py-2 text-sm font-medium text-white hover:bg-black">
+                  <button className="rounded-full bg-blue-900 px-3 py-2 text-sm font-medium text-white hover:bg-black transition">
                     Sign Up
                   </button>
                 </Link>
@@ -129,18 +89,30 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Submission Banner */}
+      {/* Elegant Ribbon / Marquee */}
       {scrolled && (
-        <div className="fixed top-20 left-0 w-full z-40 bg-gradient-to-r from-blue-600/80 via-green-500/80 to-blue-600/80 py-2 backdrop-blur-sm">
-          <div
-            className="relative text-sm sm:text-base text-white font-semibold whitespace-nowrap px-4 tracking-wide animate-marquee will-change-transform drop-shadow-md"
-            style={{ animation: "marquee 20s linear infinite" }}
-          >
-            Final Jury for The Social Hub is now completed · Thank you to all
-            the participants and jury members · Results will be announced on{" "}
-            <span className="underline underline-offset-2">30th July 2025</span>{" "}
-            · Stay tuned on Instagram and YouTube @discoverarch for updates ·
-            &nbsp;&nbsp;&nbsp;
+        <div className="fixed top-20 left-0 w-full z-40 bg-gradient-to-r from-blue-800/90 via-blue-600/90 to-blue-800/90 py-2 backdrop-blur-md shadow-md">
+          <div className="relative overflow-hidden">
+            {/* Gradient Fades at Edges */}
+            <div className="absolute left-0 top-0 w-10 h-full bg-gradient-to-r from-blue-800 via-blue-800/50 to-transparent z-10" />
+            <div className="absolute right-0 top-0 w-10 h-full bg-gradient-to-l from-blue-800 via-blue-800/50 to-transparent z-10" />
+
+            {/* Text Marquee */}
+            <div
+              className="flex text-sm sm:text-base text-white font-medium whitespace-nowrap tracking-wide animate-marquee px-4"
+              style={{ animation: "marquee 25s linear infinite" }}
+            >
+              🎉 The results for The Social Hub have been published! Check them
+              out in the{" "}
+              <Link
+                href="/featured"
+                className="underline underline-offset-2 font-bold hover:text-yellow-300 mx-1"
+              >
+                Featured Section
+              </Link>{" "}
+              · Thank you to all participants and jury members · Stay tuned on
+              Instagram and YouTube @discoverarch for updates · &nbsp;
+            </div>
           </div>
         </div>
       )}
@@ -154,6 +126,9 @@ const Navbar = () => {
           100% {
             transform: translateX(-100%);
           }
+        }
+        .animate-marquee {
+          display: inline-block;
         }
       `}</style>
     </>

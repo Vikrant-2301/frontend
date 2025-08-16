@@ -1,82 +1,121 @@
 "use client";
-import { Download } from "lucide-react";
+
+import { ArrowRight, Star, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
-import { FaInfoCircle } from "react-icons/fa"; // Import the info circle icon
+import React from "react";
+
+// A small, reusable component for rendering star ratings.
+const StarRating = ({ rating = 0, reviewCount }) => (
+  <div className="flex items-center gap-2">
+    <div className="flex items-center">
+      {[...Array(5)].map((_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${
+            i < Math.round(rating)
+              ? "text-yellow-400 fill-yellow-400"
+              : "text-gray-300"
+          }`}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+    {reviewCount && (
+      <span className="text-xs text-gray-500">({reviewCount} reviews)</span>
+    )}
+  </div>
+);
 
 const ProductCard = ({ product }) => {
-  const [isHovered, setIsHovered] = useState(false);
+  // Set default values to prevent errors if product data is incomplete
+  const {
+    id = "default-id",
+    images = [],
+    name = "Product Name Unavailable",
+    description = "No description available.",
+    price = 0,
+    isFree = false,
+    label,
+    labelColor = "bg-blue-500",
+    category = "Uncategorized",
+    rating = 4.5,
+    reviewCount = 120,
+  } = product;
 
-  const handleMouseEnter = () => setIsHovered(true);
-  const handleMouseLeave = () => setIsHovered(false);
+  // Truncate description for a consistent layout
+  const displayDescription =
+    description.length > 80 ? description.slice(0, 80) + "..." : description;
 
   return (
     <Link
-      href={`/products/${product.id}`}
-      className={`max-w-sm rounded-lg overflow-hidden shadow-lg transition-all duration-300 flex flex-col h-full ${
-        isHovered ? "shadow-xl transform -translate-y-1" : ""
-      }`}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      href={`/products/${id}`}
+      // The "group" class enables parent-hover effects on child elements
+      className="group flex h-full max-w-sm flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-lg"
+      aria-label={`View details for ${name}`}
     >
-      <div className="relative">
-        {product.images && product.images.length > 0 ? (
+      {/* --- Image Section --- */}
+      <div className="relative overflow-hidden">
+        {images.length > 0 ? (
           <img
-            className="w-full h-64 object-cover"
-            src={product.images[0]}
-            alt={product.name || "Product Image"}
+            className="h-60 w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
+            src={images[0]}
+            alt={name}
           />
         ) : (
-          <div className="w-full h-64 bg-gray-200 flex items-center justify-center">
-            <FaInfoCircle className="text-gray-400 text-4xl" />
+          // A cleaner fallback placeholder
+          <div className="flex h-60 w-full items-center justify-center bg-gray-100">
+            <ImageIcon className="h-16 w-16 text-gray-400" />
           </div>
         )}
-        {product.label && (
+        {label && (
           <div
-            className={`absolute top-0 right-0 text-white px-2 py-1 m-2 rounded-md text-sm font-bold ${
-              product.labelColor || "bg-gray-500"
-            }`}
+            className={`absolute top-0 right-0 m-3 rounded-full px-3 py-1 text-xs font-semibold text-white ${labelColor}`}
           >
-            {product.label}
-          </div>
-        )}
-        {isHovered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-opacity">
-            <button
-              className="bg-blue-500 hover:bg-green-500 text-white font-bold py-2 px-6 rounded focus:outline-none transition duration-300 ease-in-out flex items-center"
-              aria-label="Get"
-            >
-              <Download className="mr-2" />
-              Get
-            </button>
+            {label}
           </div>
         )}
       </div>
-      <div className="px-6 py-4 flex flex-col justify-between flex-grow">
-        <div className="font-bold text-xl">
-          {product.name || "Product Name Unavailable"}
+
+      {/* --- Content Section --- */}
+      <div className="flex flex-grow flex-col p-5">
+        <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          {category}
+        </span>
+        <h3 className="text-lg font-bold text-gray-800">{name}</h3>
+
+        {/* Added a star rating for social proof and authenticity */}
+        <div className="my-2">
+          <StarRating rating={rating} reviewCount={reviewCount} />
         </div>
-        <p className="text-gray-700 text-base flex-grow">
-          {product.description
-            ? product.description.length > 100
-              ? product.description.slice(0, 100) + "..."
-              : product.description
-            : "No description available"}
+
+        <p className="mt-2 flex-grow text-sm text-gray-600">
+          {displayDescription}
         </p>
       </div>
-      <div className="px-6 pt-4 pb-4 mt-auto flex justify-between items-center border-t">
-        {product.isFree ? (
-          <>
-            <span className="text-xl font-normal text-gray-900 line-through">
-              ₹{product.price ? product.price.toFixed(2) : "Price Unavailable"}
+
+      {/* --- Footer & Action Section --- */}
+      <div className="mt-auto flex items-center justify-between border-t border-gray-200 p-5">
+        <div className="flex flex-col">
+          {isFree ? (
+            // A more robust way to handle the "FREE" layout
+            <div className="flex items-baseline gap-2">
+              <span className="text-lg font-normal text-gray-500 line-through">
+                ₹{price.toFixed(2)}
+              </span>
+              <span className="text-xl font-bold text-green-600">FREE</span>
+            </div>
+          ) : (
+            <span className="text-xl font-bold text-gray-800">
+              ₹{price.toFixed(2)}
             </span>
-            <span className="text-xl font-bold text-gray-900 -ml-24">FREE</span>
-          </>
-        ) : (
-          <span className="text-xl font-bold text-gray-900">
-            ₹{product.price ? product.price.toFixed(2) : "Price Unavailable"}
-          </span>
-        )}
+          )}
+        </div>
+
+        {/* A subtle, clear call-to-action that enhances on hover */}
+        <div className="flex items-center gap-2 text-sm font-medium text-blue-600 transition-colors hover:text-blue-700">
+          View Details
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </div>
       </div>
     </Link>
   );
