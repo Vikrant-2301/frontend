@@ -80,7 +80,7 @@ export default function CertificateDisplayPage() {
     const awardText = getAwardText();
     const shareData = {
       title: 'DiscoverArch Certificate',
-      text: `I am excited to share that I won - ${awardText} on the Discover The Social Hub design competition.`,
+      text: `I am excited to share that I secured - ${awardText} in The Social Hub design competition 2025 organised by Discoverarch .`,
       url: window.location.href,
     };
     try {
@@ -144,7 +144,7 @@ export default function CertificateDisplayPage() {
                   <DetailItem icon={<FiAward />} label="Award" value={getAwardText()} />
                   <DetailItem icon={<FiBookOpen />} label="Competition" value="The Social Hub" />
                   <DetailItem icon={<FiHash />} label="Certificate ID" value={formatCertificateId(participant.certificateId)} />
-                  <DetailItem icon={<FiCalendar />} label="Issued On" value="July 30, 2025" />
+                  <DetailItem icon={<FiCalendar />} label="Issued On" value="August 25, 2025" />
                 </div>
               </div>
               <div className="mt-6 grid grid-cols-1 gap-4">

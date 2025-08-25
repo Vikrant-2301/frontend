@@ -103,13 +103,11 @@ import { useEffect, useState } from "react";
 
 const Banner = () => {
   const talkAbout = [
-    "Architecture Design",
-    "Sustainable Planning",
-    "Urban Concepts",
-    "3D Modelling",
-    "Portfolio Projects",
-    "Construction Studies",
-    "Visual Storytelling",
+    "Architecture Competitions",
+    "Design Masterclasses",
+    "Webinars & Workshops",
+    "Collaborative Challenges",
+    "Learning by Doing",
   ];
 
   const [animate, setAnimate] = useState(false);

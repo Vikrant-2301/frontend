@@ -6,7 +6,7 @@ const createCertificate = (type, data) => ({ ...data, type });
 const winners = [
     createCertificate('winner', {
         name: "Neel Aniruddha Nafrey",
-        email: "1stnnafrey21@aoamumbai.in",
+        email: "nnafrey21@aoamumbai.in",
         teamId: "archi_QFmwDs2VnpfU0G",
         certificateId: "DAA23001",
         position: "1st"

@@ -16,7 +16,7 @@ import {
 // 🔹 Competitions
 const currentCompetitions = [
   {
-    title: "Student Project Awards",
+    title: "Student Project Awards 2025",
     href: "/",
     isUpcoming: true,
   },

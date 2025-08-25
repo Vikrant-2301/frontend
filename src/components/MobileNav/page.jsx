@@ -14,7 +14,7 @@ import {
 // Navigation data
 const currentCompetitions = [
   {
-    title: "Student Project Awards",
+    title: "Student Project Awards 2025",
     href: "/",
     isLive: true,
   },

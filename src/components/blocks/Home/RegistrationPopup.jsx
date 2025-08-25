@@ -2,16 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaInstagram, FaYoutube, FaTrophy, FaAward } from "react-icons/fa";
+import {
+  FaTrophy,
+  FaCertificate,
+  FaAward,
+  FaChevronRight,
+  FaTimes,
+} from "react-icons/fa";
 
-export default function RegistrationPopup({ onClose }) {
+export default function ModernResultsPopup({ onClose }) {
   const [shouldShow, setShouldShow] = useState(false);
 
   useEffect(() => {
-    // Always show for demo; replace with time-based logic if needed
     setShouldShow(true);
     document.body.style.overflow = "hidden";
-
     return () => {
       document.body.style.overflow = "auto";
     };
@@ -25,106 +29,110 @@ export default function RegistrationPopup({ onClose }) {
   if (!shouldShow) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
-      {/* Main Card */}
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-slide-up grid md:grid-cols-12">
-        {/* Left Column - Visual */}
-        <div className="hidden md:flex md:col-span-5 flex-col justify-center items-center bg-gradient-to-br from-teal-700 to-teal-900 p-10 text-center">
-          <FaTrophy className="text-7xl text-amber-400 drop-shadow-lg mb-5" />
-          <h3 className="text-3xl font-semibold text-white leading-tight">
-            Results Are Live
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
+      {/* Main Card Container */}
+      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-slide-up grid md:grid-cols-5">
+        {/* === Left Column: Visual/Branding (Visible on MD screens and up) === */}
+        <div className="hidden md:flex md:col-span-2 flex-col justify-center items-center bg-gradient-to-br from-gray-900 to-slate-800 p-10 text-center relative overflow-hidden">
+          {/* Subtle background pattern */}
+          <div
+            className="absolute inset-0 bg-[radial-gradient(#ffffff1a_1px,transparent_1px)] [background-size:24px_24px]"
+            style={{
+              maskImage:
+                "radial-gradient(ellipse at center, white 20%, transparent 70%)",
+            }}
+          ></div>
+
+          <FaAward className="relative text-7xl text-amber-400 drop-shadow-[0_4px_10px_rgba(251,191,36,0.4)] mb-5" />
+          <h3 className="relative text-3xl font-semibold text-white leading-tight z-10">
+            Excellence Rewarded
           </h3>
-          <p className="text-cyan-100 mt-2 text-sm">
-            Discover who shined in{" "}
-            <span className="italic">The Social Hub</span>.
+          <p className="relative text-slate-300 mt-2 text-sm z-10">
+            The results for <span className="italic">The Social Hub</span> are
+            here.
           </p>
         </div>
 
-        {/* Right Column - Content */}
-        <div className="col-span-12 md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-          {/* Close Button */}
+        {/* === Right Column: Content/Actions === */}
+        <div className="col-span-5 md:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 text-2xl text-slate-400 hover:text-teal-600 transition-colors"
+            className="absolute top-4 right-4 h-9 w-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 hover:text-slate-800 transition-all"
             aria-label="Close popup"
           >
-            &times;
+            <FaTimes />
           </button>
 
-          {/* Header */}
-          <h2 className="text-2xl sm:text-3xl font-bold text-teal-900 mb-4">
-            Winners Announced!
-          </h2>
-
-          {/* Description */}
-          <p className="text-base text-slate-700 mb-5 leading-relaxed">
-            The official results for <strong>The Social Hub</strong> are now
-            available on our Instagram page.
-          </p>
-
-          {/* Awards Section */}
-          <div className="space-y-3 p-4 bg-teal-50 rounded-lg border border-teal-100">
-            <p className="text-teal-800">
-              <FaAward className="inline-block mr-2 text-amber-500" />
-              <span className="font-medium">Winners:</span> Congratulations!
-              Your work will be featured on our website soon.
-            </p>
-            <p className="text-teal-800">
-              <FaAward className="inline-block mr-2 text-amber-500" />
-              <span className="font-medium">All Participants:</span> Thank you
-              for your outstanding efforts. Certificates will be sent via email
-              shortly.
+          <div className="animate-reveal" style={{ animationDelay: "200ms" }}>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900">
+              Results are Live!
+            </h2>
+            <p className="text-base text-slate-600 mt-3 leading-relaxed">
+              A huge thank you to all participants for their incredible work. We
+              are excited to announce the winners and provide certificates for
+              all contributors.
             </p>
           </div>
 
-          {/* Note */}
-          <p className="text-sm text-slate-600 mt-4">
-            Keep an eye on your inbox for further updates from our team.
-          </p>
+          <div className="mt-8 space-y-4">
+            {/* Card 1: View Winners */}
+            <Link
+              href="/featured"
+              onClick={handleClose}
+              className="group flex items-center justify-between p-5 bg-white rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50 transition-all animate-reveal"
+              style={{ animationDelay: "350ms" }}
+            >
+              <div className="flex items-center gap-4">
+                <FaTrophy className="text-2xl text-teal-500" />
+                <div>
+                  <h4 className="font-semibold text-slate-800">
+                    View Winning Projects
+                  </h4>
+                  <p className="text-sm text-slate-500">
+                    A showcase of talent on our featured page.
+                  </p>
+                </div>
+              </div>
+              <FaChevronRight className="text-slate-400 group-hover:text-teal-600 transition-transform group-hover:translate-x-1" />
+            </Link>
 
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t border-slate-200">
-            <a
-              href="https://instagram.com/discoverarch"
-              target="_blank"
-              rel="noreferrer"
-              className="w-full sm:w-auto flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-base font-medium transition-all shadow hover:shadow-lg hover:-translate-y-0.5"
+            {/* Card 2: Download Certificate */}
+            <Link
+              href="/competitions/get-certificate"
+              onClick={handleClose}
+              className="group flex items-center justify-between p-5 bg-white rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50 transition-all animate-reveal"
+              style={{ animationDelay: "500ms" }}
             >
-              <FaInstagram />
-              View on Instagram
-            </a>
-            <a
-              href="https://www.youtube.com/@discoverarch"
-              target="_blank"
-              rel="noreferrer"
-              className="w-full sm:w-auto flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-white text-teal-700 rounded-lg text-base font-medium transition-all border border-slate-300 hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50"
-            >
-              <FaYoutube />
-              Watch on YouTube
-            </a>
+              <div className="flex items-center gap-4">
+                <FaCertificate className="text-2xl text-amber-500" />
+                <div>
+                  <h4 className="font-semibold text-slate-800">
+                    Download Certificate
+                  </h4>
+                  <p className="text-sm text-slate-500">
+                    Your contribution recognized.
+                  </p>
+                </div>
+              </div>
+              <FaChevronRight className="text-slate-400 group-hover:text-amber-600 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
-          {/* Contact Info */}
-          <div className="mt-4 text-center text-xs text-slate-500">
+          <div
+            className="mt-8 text-center text-xs text-slate-500 animate-reveal"
+            style={{ animationDelay: "600ms" }}
+          >
             Need help?{" "}
             <Link
               href="/contact"
-              className="text-teal-700 hover:underline font-medium"
+              className="font-medium text-teal-700 hover:underline"
             >
-              Contact Us
-            </Link>{" "}
-            or email{" "}
-            <a
-              href="mailto:contact.discoverarch@gmail.com"
-              className="text-teal-700 hover:underline font-medium"
-            >
-              contact.discoverarch@gmail.com
-            </a>
+              Contact our team
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* Animations */}
       <style jsx>{`
         @keyframes fade-in {
           from {
@@ -140,7 +148,7 @@ export default function RegistrationPopup({ onClose }) {
 
         @keyframes slide-up {
           from {
-            transform: translateY(20px) scale(0.98);
+            transform: translateY(30px) scale(0.97);
             opacity: 0;
           }
           to {
@@ -149,7 +157,23 @@ export default function RegistrationPopup({ onClose }) {
           }
         }
         .animate-slide-up {
-          animation: slide-up 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+          animation: slide-up 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes reveal {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-reveal {
+          animation: reveal 0.5s ease-out forwards;
+          opacity: 0; /* Start hidden */
+          animation-fill-mode: forwards; /* Stay visible after animation */
         }
       `}</style>
     </div>
