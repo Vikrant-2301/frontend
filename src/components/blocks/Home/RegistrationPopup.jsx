@@ -57,7 +57,7 @@ export default function ModernResultsPopup({ onClose }) {
         <div className="col-span-5 md:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 h-9 w-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 hover:text-slate-800 transition-all"
+            className="absolute top-4 right-4 z-10 h-9 w-9 flex items-center justify-center bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 hover:text-slate-800 transition-all"
             aria-label="Close popup"
           >
             <FaTimes />

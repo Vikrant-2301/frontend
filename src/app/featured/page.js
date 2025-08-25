@@ -33,7 +33,7 @@ const competitionsData = {
       status: 'Upcoming',
     },
     {
-      slug: 'social-hub',
+      slug: 'socialhub',
       title: 'The Social Hub',
       description: 'Reimagine public spaces to foster community interaction and social connection.',
       status: 'Completed',
