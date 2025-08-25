@@ -1,3 +1,4 @@
+// src/components/about/AboutSectionOne.jsx
 "use client";
 
 import Image from "next/image";
@@ -7,6 +8,8 @@ import { motion } from "framer-motion";
 
 import AboutStats from "./AboutStats";
 import MyTeam from "../blocks/Home/team";
+import { WorldMapDemo } from "./worldMap";
+import { BackgroundBeams } from "@/components/ui/background-beams";
 
 const mediaPartners = [
   "/assets/about/1.png",
@@ -21,13 +24,11 @@ const mediaPartners = [
   "/assets/about/11.png",
 ];
 
-// Animation variants for fade + slide up with a slight scale
 const fadeUp = {
-  hidden: { opacity: 0, y: 40, scale: 0.95 },
+  hidden: { opacity: 0, y: 40 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: { duration: 0.6, ease: "easeOut" },
   },
 };
@@ -46,10 +47,8 @@ export default function AboutSectionOne() {
           content="DiscoverArch, Architecture, About, Architecture Students, Competitions"
         />
       </Head>
-
-      {/* Section 1: Vision */}
+      {/* Section 1: Our Vision */}
       <motion.section
-        id="about-vision"
         className="py-20 px-6 bg-white text-gray-800"
         initial="hidden"
         whileInView="visible"
@@ -57,14 +56,14 @@ export default function AboutSectionOne() {
         variants={fadeUp}
       >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          <motion.div variants={fadeUp} custom={0.1}>
+          <div>
             <h2 className="text-4xl md:text-5xl font-bold text-black mb-8 leading-tight">
-              A Global Collective for <br /> Architectural Empowerment
+              A Global Collective for Architectural Empowerment
             </h2>
             <ul className="space-y-5 text-lg text-gray-700">
               {[
                 "Connecting architectural minds globally",
-                "Enabling learning through competitions & mentorship",
+                "Fostering learning through competitions & mentorship",
                 "Empowering creativity and innovation in design",
               ].map((text, i) => (
                 <li key={i} className="flex items-start">
@@ -92,56 +91,46 @@ export default function AboutSectionOne() {
                 Join Us Now!
               </motion.button>
             </Link>
-          </motion.div>
+          </div>
           <motion.div
             className="flex justify-center md:justify-end"
             variants={fadeUp}
-            custom={0.2}
           >
             <Image
-              src="/assets/about/about.gif"
+              src="/assets/about/about-us.svg"
               alt="Architectural Collaboration"
               width={500}
               height={400}
               className="object-cover rounded-lg"
-              unoptimized
             />
           </motion.div>
         </div>
       </motion.section>
 
-      {/* Stats Section */}
-      <motion.div
-        id="about-stats"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={fadeUp}
-      >
-        <AboutStats />
-      </motion.div>
+      {/* Stats & World Map Section */}
+      <AboutStats />
 
-      {/* What We Do */}
+      {/* What We Do Section */}
       <motion.section
-        id="about-what-we-do"
-        className="bg-blue-900 text-white rounded-3xl py-20 px-6 mx-4 md:mx-12 lg:mx-24"
+        className="relative rounded-3xl bg-blue-900 text-white py-20 px-6 overflow-hidden mx-4 md:mx-12 lg:mx-24"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
         variants={fadeUp}
       >
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-4xl mx-auto text-center relative z-10">
           <h2 className="text-4xl font-bold mb-6">What We Do</h2>
           <p className="text-lg md:text-xl text-blue-100 leading-relaxed">
-            DiscoverArch is an ecosystem built for architectural learners and
-            dreamers. We conduct global competitions, mentorship programs,
-            webinars with top architects, and provide resources that support
-            skill development, creativity, and career growth.
+            DiscoverArch is an ecosystem for architectural learners and
+            dreamers. We host global competitions, mentorship programs, and
+            webinars with top architects, providing resources that fuel skill
+            development, creativity, and career growth.
           </p>
         </div>
+        <BackgroundBeams />
       </motion.section>
 
-      {/* Who We Are */}
+      {/* Why We Do This Section */}
       <motion.section
         id="about-who-we-are"
         className="py-20 px-6 bg-gray-50"
@@ -159,7 +148,7 @@ export default function AboutSectionOne() {
               education. From hosting one of India's biggest student design
               competitions to building a thriving online learning platform, we
               are driven by a passion for architecture and community. Today, we
-              serve a network of 2,000+ users in over 50 countries.
+              serve a network of 2,000+ users in over 20+ countries.
             </p>
           </motion.div>
           <motion.div
@@ -177,10 +166,7 @@ export default function AboutSectionOne() {
           </motion.div>
         </div>
       </motion.section>
-
-      {/* Why We Do This */}
       <motion.section
-        id="about-why-we-do"
         className="py-20 px-6 bg-white"
         initial="hidden"
         whileInView="visible"
@@ -189,19 +175,18 @@ export default function AboutSectionOne() {
       >
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
           <motion.div
-            className="flex justify-center md:justify-start md:order-first"
+            className="flex justify-center md:justify-start"
             variants={fadeUp}
-            custom={0.1}
           >
             <Image
               src="/assets/about/one.svg"
               alt="Our Mission"
               width={550}
               height={420}
-              className="object-cover w-full max-w-md md:max-w-full rounded-lg "
+              className="object-cover w-full max-w-md md:max-w-full rounded-lg"
             />
           </motion.div>
-          <motion.div variants={fadeUp} custom={0.2} className="md:order-last">
+          <div>
             <h2 className="text-4xl font-bold mb-6 text-black">
               Why We Do This
             </h2>
@@ -211,13 +196,12 @@ export default function AboutSectionOne() {
               democratize design education, amplify young voices, and create
               opportunities where creativity can thrive beyond boundaries.
             </p>
-          </motion.div>
+          </div>
         </div>
       </motion.section>
 
-      {/* Media Partners */}
+      {/* Media Partners Section */}
       <motion.section
-        id="media-partners"
         className="bg-slate-50 py-20 px-6"
         initial="hidden"
         whileInView="visible"
@@ -233,8 +217,7 @@ export default function AboutSectionOne() {
               <motion.div
                 key={i}
                 className="flex items-center justify-center filter grayscale hover:grayscale-0 opacity-70 hover:opacity-100 transition-all duration-300"
-                whileHover={{ scale: 1.1, opacity: 1 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.1 }}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{
                   opacity: 1,
@@ -256,16 +239,8 @@ export default function AboutSectionOne() {
         </div>
       </motion.section>
 
-      {/* Team */}
-      <motion.div
-        id="about-team"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-        variants={fadeUp}
-      >
-        <MyTeam />
-      </motion.div>
+      {/* Team Section */}
+      <MyTeam />
     </>
   );
 }

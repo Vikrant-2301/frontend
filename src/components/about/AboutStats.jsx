@@ -1,21 +1,26 @@
+// src/components/about/AboutStats.jsx
 "use client";
 
 import CountUp from "react-countup";
+import { Users, School, Globe, Award } from "lucide-react";
 
 const statsData = [
-  { label: "Students Participated", count: 2000 },
-  { label: "Colleges Worldwide", count: 250 },
-  { label: "Countries Represented", count: 40 },
-  { label: "Projects Featured", count: 21 },
+  { icon: Users, label: "Students Participated", count: 2000 },
+  { icon: School, label: "Colleges Worldwide", count: 250 },
+  { icon: Globe, label: "Countries Represented", count: 20 },
+  { icon: Award, label: "Projects Featured", count: 40 },
 ];
 
 export default function AboutStats() {
   return (
     <section className="py-20 bg-white">
       <div className="max-w-6xl mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
-          {statsData.map(({ label, count }, i) => (
-            <div key={i}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
+          {statsData.map(({ icon: Icon, label, count }, i) => (
+            <div key={i} className="flex flex-col items-center">
+              <div className="p-4 bg-blue-100 rounded-full mb-4 text-blue-800">
+                <Icon className="w-8 h-8" />
+              </div>
               <h2 className="text-5xl font-bold text-blue-800 mb-2">
                 <CountUp
                   end={count}

@@ -5,7 +5,7 @@ import Articles from "@/components/blocks/Home/article";
 import Banner from "@/components/blocks/Home/Banner";
 import Partners from "@/components/blocks/Home/partner";
 import MyTeam from "@/components/blocks/Home/team";
-import { Testimonials } from "@/components/blocks/Home/testimonials";
+import Testimonials from "@/components/blocks/Home/testimonials";
 
 function HomePage() {
   return (
@@ -14,6 +14,7 @@ function HomePage() {
       <div className="relative z-10">
         <Banner />
         <AboutSectionOne />
+        {/* <JoinUs /> */}
         {/* <Partners /> */}
         {/* <MyTeam /> */}
         <Testimonials />

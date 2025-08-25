@@ -1,73 +1,68 @@
+// src/components/about/MediaPartners.jsx
 "use client";
 
 import Image from "next/image";
 import { motion } from "framer-motion";
+import Marquee from "@/components/ui/marquee";
 
-// Partner list
 const mediaPartners = [
-  { image: "/assets/about/1.png" },
-  { image: "/assets/about/2.png" },
-  { image: "/assets/about/3.png" },
-  { image: "/assets/about/4.png" },
-  { image: "/assets/about/5.png" },
-  { image: "/assets/about/6.png" },
-  { image: "/assets/about/8.png" },
-  { image: "/assets/about/9.png" },
-  { image: "/assets/about/10.png" },
-  { image: "/assets/about/11.png" },
+  "/assets/about/1.png",
+  "/assets/about/2.png",
+  "/assets/about/3.png",
+  "/assets/about/4.png",
+  "/assets/about/5.png",
+  "/assets/about/6.png",
+  "/assets/about/8.png",
+  "/assets/about/9.png",
+  "/assets/about/10.png",
+  "/assets/about/11.png",
 ];
 
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.2,
-    },
-  },
-};
+const PartnerLogo = ({ src, index }) => (
+  <div className="flex items-center justify-center mx-8">
+    <Image
+      src={src}
+      alt={`Media Partner ${index + 1}`}
+      width={150}
+      height={90}
+      className="object-contain filter grayscale hover:grayscale-0 transition-all duration-300 ease-in-out"
+    />
+  </div>
+);
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0 },
-};
-
-export default function MediaPartners() {
+export function MediaPartners() {
   return (
-    <section
-      id="media-partners"
-      className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 py-4 px-4 flex flex-col items-center justify-center"
-    >
-      <h1 className="text-center max-w-lg mb-6 font-sans text-3xl font-bold leading-none tracking-tight text-gray-900 sm:text-4xl md:mx-auto">
-        Our Media Partners
-      </h1>
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 w-full max-w-5xl px-2"
-      >
-        {mediaPartners.map((partner, index) => (
-          <motion.div
-            key={index}
-            variants={itemVariants}
-            className="flex items-center justify-center p-2"
-          >
-            <Image
-              src={partner.image}
-              alt={`Media Partner ${index + 1}`}
-              width={160}
-              height={100}
-              loading="lazy"
-              className="object-contain h-24 w-auto filter grayscale hover:grayscale-0 transition duration-300 ease-in-out"
-            />
-          </motion.div>
-        ))}
-      </motion.div>
+    <section className="py-24 bg-white">
+      <div className="max-w-7xl mx-auto text-center">
+        <motion.h2
+          className="text-3xl font-bold text-zinc-900 mb-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          Trusted by Leading Platforms
+        </motion.h2>
+        <motion.p
+          className="text-zinc-600 mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          Our initiatives are recognized and supported by key players in the
+          architectural community.
+        </motion.p>
+        <div className="relative">
+          <Marquee pauseOnHover className="[--duration:50s]">
+            {mediaPartners.map((src, i) => (
+              <PartnerLogo key={`marquee-1-${i}`} src={src} index={i} />
+            ))}
+          </Marquee>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-white"></div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-white"></div>
+        </div>
+      </div>
     </section>
   );
 }
