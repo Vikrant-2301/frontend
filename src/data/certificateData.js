@@ -545,6 +545,7 @@ const participants = [
     createCertificate('participation', { name: "Nupoor Sujit Desai", email: "nupoordesai364@gmail.com", teamId: "archi_QhWReK5eEi9BGn", certificateId: "DAA23505" }),
     createCertificate('participation', { name: "Rahul Jangid", email: "Rahuljangid5025@gmail.com", teamId: "archi_QhX53iWcMVYY6M", certificateId: "DAA23506" }),
     createCertificate('participation', { name: "Mohamed ahmed abdallah", email: "mohamedahmedabdallah102@gmail.com", teamId: "archi_QhYv7QYVX7RV8C", certificateId: "DAA23507" }),
+    createCertificate('participation', { name: "Vikrant Yadav", email: "kingsaksham90@gmail.com", teamId: "1234", certificateId: "DAA23508" }),
 ];
 
 export const certificateData = [

@@ -106,6 +106,17 @@ export default function GetCertificatePage() {
               required
               placeholder="e.g., archi_12345"
             />
+            <p className="text-xs text-gray-500 mt-1">
+              Can't find your Team ID?{" "}
+              <a
+                href="https://verify.discoverarch.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                Verify here
+              </a>
+            </p>
           </div>
 
           {error && (

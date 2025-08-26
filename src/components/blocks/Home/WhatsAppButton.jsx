@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { Send } from "lucide-react";
+import { Send, Phone, Mail } from "lucide-react";
 
 export default function WhatsAppBotWidget() {
   const phoneNumber = "919889101119";
+  const emailAddress = "contact.discoverarch@gmail.com";
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -35,7 +36,7 @@ export default function WhatsAppBotWidget() {
         },
       ]);
     }
-  }, [isOpen]);
+  }, [isOpen, messages.length]);
 
   const handleSend = () => {
     const trimmed = input.trim();
@@ -53,94 +54,76 @@ export default function WhatsAppBotWidget() {
     }, 1000);
   };
 
+  const keywordResponses = {
+    register:
+      "Registrations for 'The Social Hub' are now closed. You can check out our upcoming competition, 'Student Project Awards 2025' on our competitions page.",
+    competition:
+      "Our upcoming competition is the 'Student Project Awards 2025'. You can find more details on our competitions page. We also have past competitions like 'The Social Hub', 'ARCHIVEDA', and 'ARCHITOPIA' that you can explore in our archives.",
+    result:
+      "The results for 'The Social Hub' have been published! You can view the winning entries in the 'Featured' section of our website. You can also download your certificate from the 'Get Certificate' section.",
+    selected:
+      "The results for 'The Social Hub' have been published! You can view the winning entries in the 'Featured' section of our website. You can also download your certificate from the 'Get Certificate' section.",
+    jury: "The final jury for 'The Social Hub' was successfully conducted on July 12th, 2025. You can watch a recording of the jury on our YouTube channel.",
+    submission:
+      "You can view past winning submissions in the 'Featured' section of our website. There you can find the winning entries for 'The Social Hub', 'ARCHIVEDA', and 'ARCHITOPIA'.",
+    "team code":
+      "Your unique team identification code will be emailed to you along with your registration confirmation.",
+    "change team":
+      "You can add new members to your team as long as the total does not exceed four. To request changes, please email us with your team's unique code and the new member's details.",
+    "file size":
+      "The maximum file size for submissions is 50MB. Please ensure your file is optimized before uploading.",
+    submit:
+      "You can submit your project through the official DiscoverArch website. The submission portal will be open during the submission period.",
+    "community building":
+      "You can design a variety of community-focused buildings, including cultural centers, libraries, museums, convention halls, community hubs, and public plazas.",
+    eligible:
+      "If your design focuses on community interaction, cultural engagement, or public use, it is likely eligible. If you're unsure, feel free to reach out to us on our social media platforms for clarification.",
+    "team size":
+      "Each team can have a maximum of four members. Solo participation is also welcome.",
+    participate:
+      "Our competitions are open to all undergraduate architecture students.",
+    "different university":
+      "Yes, you can form a team with students from different colleges or universities.",
+    certificate:
+      "You can download your certificate from the 'Get Certificate' section on our website. You will need to enter your name, email, and team ID to verify your identity.",
+  };
+
   const getBotReply = (userMessage) => {
     const msg = userMessage.toLowerCase();
+    const keywords = Object.keys(keywordResponses);
+    const matchedKeyword = keywords.find((keyword) => msg.includes(keyword));
 
-    if (msg.includes("register")) {
-      return {
-        from: "bot",
-        text: "Registrations are closed as of now. Follow us on Instagram for future competitions.",
-      };
-    } else if (msg.includes("competition")) {
-      return {
-        from: "bot",
-        text: "We organize exciting architecture competitions regularly! Stay tuned on our Instagram.",
-      };
-    } else if (msg.includes("result") || msg.includes("selected")) {
-      return {
-        from: "bot",
-        text: "You will get an email if you are selected.",
-      };
-    } else if (msg.includes("jury")) {
-      return { from: "bot", text: "The jury is scheduled on 12 July." };
-    } else if (msg.includes("submission")) {
-      return {
-        from: "bot",
-        text: "You can view past submissions in the 'Featured' section of our website.",
-      };
-    } else if (msg.includes("team") && msg.includes("code")) {
-      return {
-        from: "bot",
-        text: "The Unique Identification Code will be mailed to your registered email address along with the confirmation mail.",
-      };
-    } else if (msg.includes("change") && msg.includes("team")) {
-      return {
-        from: "bot",
-        text: "Teams can add new members up to a total of 4. For changes, email us with your team's unique code and new member details.",
-      };
-    } else if (msg.includes("file size")) {
-      return {
-        from: "bot",
-        text: "The submission file size should not exceed 50MB.",
-      };
-    } else if (msg.includes("submit")) {
-      return {
-        from: "bot",
-        text: "You can submit your project through the official DiscoverArch website.",
-      };
-    } else if (msg.includes("community") && msg.includes("building")) {
-      return {
-        from: "bot",
-        text: "You can design cultural centers, libraries, museums, convention halls, community hubs, public plazas, or any space fostering social interaction.",
-      };
-    } else if (msg.includes("eligible")) {
-      return {
-        from: "bot",
-        text: "If your design focuses on community interaction or public use, it's likely eligible. If unsure, reach out on our social platforms.",
-      };
-    } else if (msg.includes("team size")) {
-      return {
-        from: "bot",
-        text: "Each team can have a maximum of four members. Solo participation is also allowed.",
-      };
-    } else if (msg.includes("who") && msg.includes("participate")) {
-      return {
-        from: "bot",
-        text: "Undergraduate Architecture students from any year can participate.",
-      };
-    } else if (msg.includes("different university")) {
-      return {
-        from: "bot",
-        text: "Yes, you can form a team with students from different colleges or universities.",
-      };
-    } else {
-      return {
-        from: "bot",
-        text: (
-          <div className="text-sm text-gray-800 space-y-1">
-            <p>I didn’t understand that. You can talk to our team below 👇</p>
+    if (matchedKeyword) {
+      return { from: "bot", text: keywordResponses[matchedKeyword] };
+    }
+
+    return {
+      from: "bot",
+      text: (
+        <div className="text-sm text-gray-800 space-y-2">
+          <p>
+            I'm sorry, I don't have the answer to that. You can try asking
+            another question or contacting our team directly.
+          </p>
+          <div className="flex space-x-2">
             <a
               href={`https://api.whatsapp.com/send?phone=${phoneNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-block bg-green-500 text-white text-xs px-3 py-1 rounded-full hover:bg-green-600 transition"
+              className="flex-1 text-center bg-green-500 text-white text-xs px-3 py-2 rounded-full hover:bg-green-600 transition"
             >
-              💬 Message Us on WhatsApp
+              Message Us
+            </a>
+            <a
+              href={`mailto:${emailAddress}`}
+              className="flex-1 text-center bg-blue-500 text-white text-xs px-3 py-2 rounded-full hover:bg-blue-600 transition"
+            >
+              Email Us
             </a>
           </div>
-        ),
-      };
-    }
+        </div>
+      ),
+    };
   };
 
   return (
@@ -154,13 +137,13 @@ export default function WhatsAppBotWidget() {
               </div>
               <div>
                 <div className="font-semibold text-sm">DiscoverArch Bot</div>
-                <div className="text-xs text-white/80">online</div>
+                <div className="text-xs text-white/80">Online</div>
               </div>
             </div>
 
             <div
               ref={chatRef}
-              className="bg-[#ece5dd] max-h-72 overflow-y-auto px-3 py-3 space-y-2 text-sm"
+              className="bg-[#ece5dd] h-72 overflow-y-auto px-3 py-3 space-y-2 text-sm"
             >
               {messages.map((m, i) => (
                 <div
@@ -183,8 +166,11 @@ export default function WhatsAppBotWidget() {
                 </div>
               ))}
               {isTyping && (
-                <div className="inline-block px-3 py-2 bg-white rounded-xl shadow animate-pulse text-gray-500 text-left max-w-max">
-                  typing<span className="animate-bounce">...</span>
+                <div className="inline-block px-3 py-2 bg-white rounded-xl shadow text-gray-500 text-left max-w-max">
+                  <div className="flex items-center">
+                    <div className="dot-flashing mr-2"></div>
+                    <span>Typing...</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -229,6 +215,56 @@ export default function WhatsAppBotWidget() {
         }
         .animate-slide-up {
           animation: slide-up 0.3s ease-out forwards;
+        }
+        .dot-flashing {
+          position: relative;
+          width: 5px;
+          height: 5px;
+          border-radius: 5px;
+          background-color: #9880ff;
+          color: #9880ff;
+          animation: dotFlashing 1s infinite linear alternate;
+          animation-delay: 0.5s;
+        }
+
+        .dot-flashing::before,
+        .dot-flashing::after {
+          content: "";
+          display: inline-block;
+          position: absolute;
+          top: 0;
+        }
+
+        .dot-flashing::before {
+          left: -10px;
+          width: 5px;
+          height: 5px;
+          border-radius: 5px;
+          background-color: #9880ff;
+          color: #9880ff;
+          animation: dotFlashing 1s infinite alternate;
+          animation-delay: 0s;
+        }
+
+        .dot-flashing::after {
+          left: 10px;
+          width: 5px;
+          height: 5px;
+          border-radius: 5px;
+          background-color: #9880ff;
+          color: #9880ff;
+          animation: dotFlashing 1s infinite alternate;
+          animation-delay: 1s;
+        }
+
+        @keyframes dotFlashing {
+          0% {
+            background-color: #9880ff;
+          }
+          50%,
+          100% {
+            background-color: #ebe6ff;
+          }
         }
       `}</style>
     </>
