@@ -63,6 +63,8 @@ const baseProducts = [
     description: "Looking to take your architectural visualizations to the next level? This exclusive Photoshop Tree Brush Bundle is designed to elevate your elevations, sections, and architectural illustrations effortlessly.",
     buyNow: "https://discoverarch0.gumroad.com/l/mnyvyn",
     isFree: true,
+    productType: 'digital', // Added product type
+    status: 'available',    // Added status
     features: [
       "High-Resolution Detailed Tree Brushes",
       "Artistic Watercolor Tree Brushes",
@@ -79,6 +81,8 @@ const baseProducts = [
     description: "Transform Your Designs with 200 High-Quality Photoshop Texture Patterns! Enhance realism and depth in your architectural presentations.",
     buyNow: "https://discoverarch0.gumroad.com/l/vtwqtg",
     isFree: true,
+    productType: 'digital',
+    status: 'available',
     features: [
       "200 High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Material Collection",
@@ -96,6 +100,8 @@ const baseProducts = [
     description: "Enhance Your Designs with 100+ High-Quality Concrete Texture Patterns! Bring depth and realism to your architectural renders with this Photoshop Concrete Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/hrhwz",
     isFree: true,
+    productType: 'digital',
+    status: 'available',
     features: [
       "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Concrete Finishes",
@@ -113,6 +119,8 @@ const baseProducts = [
     description: "Elevate Your Designs with 100+ High-Quality Wood Texture Patterns! Add warmth and realism to your architectural renders with this Photoshop Wood Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/twnki",
     isFree: true,
+    productType: 'digital',
+    status: 'available',
     features: [
       "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Wood Finishes",
@@ -130,6 +138,8 @@ const baseProducts = [
     description: "Enhance Your Designs with 100+ High-Quality Stone Texture Patterns! Achieve stunning realism in your architectural renders with this Photoshop Stone Texture Pack.",
     buyNow: "https://discoverarch0.gumroad.com/l/fxmjei",
     isFree: true,
+    productType: 'digital',
+    status: 'available',
     features: [
       "100+ High-Resolution Photoshop Patterns (PAT Files)",
       "Diverse Stone Finishes",
@@ -147,6 +157,8 @@ const baseProducts = [
     description: "Enhance your architectural presentations, illustrations, and graphic designs with this SVG Silhouette Pack, perfect for adding sharp, scalable elements to your compositions.",
     buyNow: "https://discoverarch0.gumroad.com/l/usjat",
     isFree: true,
+    productType: 'digital',
+    status: 'available',
     features: [
       "100+ High-Quality Vector Silhouettes",
       "Fully Scalable & Editable (SVG format)",
@@ -154,12 +166,30 @@ const baseProducts = [
       "100% Royalty-Free for Commercial Use",
     ],
   },
+  // {
+  //   id: "social-hub-book",
+  //   name: "DiscoverArch Social Hub Featured Entries Book",
+  //   category: "Books",
+  //   images: ["/assets/competitions/socialhub/winner/w1.png"],
+  //   price: 249.99,
+  //   description: "A compiled book of the most innovative and inspiring featured entries from the DiscoverArch Social Hub competition.",
+  //   buyNow: "https://discoverarch0.gumroad.com/l/socialhub-book",
+  //   isFree: false,
+  //   productType: 'physical', // This is a deliverable product
+  //   status: 'preorder',     // This is a pre-order item
+  //   features: [
+  //     "High-quality print and digital formats",
+  //     "In-depth analysis of winning projects",
+  //     "Interviews with the designers",
+  //     "Perfect for students and professionals",
+  //   ],
+  // },
 ];
 
-// Export products with generated reviews and average rating
+// ... (export logic remains the same)
 export const products = baseProducts.map(product => {
-  const allReviews = generateReviews(25); // 25 unique dummy reviews per product
-  const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
-  const avgRating = (totalRating / allReviews.length).toFixed(1);
-  return { ...product, reviews: allReviews, avgRating };
+    const allReviews = generateReviews(25);
+    const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
+    const avgRating = (totalRating / allReviews.length).toFixed(1);
+    return { ...product, reviews: allReviews, avgRating };
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
 import { products } from "@/components/products/ProductData"; // Make sure path is correct
@@ -332,6 +332,7 @@ const ProductCard = ({ product }) => {
 // --- 5. Main Page Component ---
 export default function ProductDetailsPage() {
   const { id } = useParams();
+  const router = useRouter();
   const product = products.find((prod) => String(prod.id) === String(id));
 
   const [reviewSort, setReviewSort] = useState("newest");
@@ -464,19 +465,31 @@ export default function ProductDetailsPage() {
               </motion.div>
 
               <motion.div variants={fadeInUp} className="mt-8">
-                <a
-                  href={product.buyNow}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
-                >
-                  Download for Free{" "}
-                  <span className="text-slate-400">
-                    {" "}
-                    (was ₹{product.price.toFixed(2)})
-                  </span>
-                  <FaArrowRight />
-                </a>
+                {product.isFree ? (
+                  <a
+                    href={product.buyNow}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
+                  >
+                    Download for Free
+                    <span className="text-slate-400">
+                      (was ₹{product.price.toFixed(2)})
+                    </span>
+                    <FaArrowRight />
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => router.push(`/checkout/${product.id}`)}
+                    className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
+                  >
+                    {product.status === "preorder"
+                      ? "Pre-order Now"
+                      : "Proceed to Checkout"}{" "}
+                    for ₹{product.price.toFixed(2)}
+                    <FaArrowRight />
+                  </button>
+                )}
               </motion.div>
             </div>
           </motion.div>
