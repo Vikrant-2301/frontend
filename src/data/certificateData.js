@@ -86,7 +86,7 @@ const top50 = [
     createCertificate('top50', { name: "Nguyễn Phạm Minh Thư", email: "nguyenphamminhthu2606@gmail.com", teamId: "archi_QZ1SfNKlzgF23O", certificateId: "DAA23050" }),
     createCertificate('top50', { name: "Anant Verma", email: "anantve01@gmail.com", teamId: "archi_QFR8rIQfJGavlF", certificateId: "DAA23051" }),
     createCertificate('top50', { name: "Kushwaha Harsh Vijaykumar", email: "kushwahaharsh3103@gmail.com", teamId: "archi_QFR8rIQfJGavlF", certificateId: "DAA23052" }),
-    createCertificate('top50', { name: "Riyal Wanmode", email: "2021barc061@spab.ac.in", teamId: "archi_QE9GQtwCDIjVzr", certificateId: "DAA23053" }),
+    createCertificate('top50', { name: "Priyal Wanmode", email: "2021barc061@spab.ac.in", teamId: "archi_QE9GQtwCDIjVzr", certificateId: "DAA23053" }),
     createCertificate('top50', { name: "Disha Oza", email: "2021barc081@spab.ac.in", teamId: "archi_QE9GQtwCDIjVzr", certificateId: "DAA23054" }),
     createCertificate('top50', { name: "Dhanushree Y", email: "2022barc078@spab.ac.in", teamId: "archi_QE9GQtwCDIjVzr", certificateId: "DAA23055" }),
     createCertificate('top50', { name: "Ananya Agrawal", email: "ananyaagrawal2022@mbsarchitecture.org.in", teamId: "archi_QQODN3Hgmh1TTy", certificateId: "DAA23056" }),
