@@ -1,216 +1,154 @@
+// src/components/blocks/Home/team.jsx
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import Head from "next/head";
 import { motion } from "framer-motion";
+import { coreTeam, collegeReps } from "@/data/teamData";
+import TeamMemberCard from "./TeamMemberCard";
 
-// Animation Config
 const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i = 1) => ({
+  hidden: { opacity: 0, y: 30 },
+  visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      delay: i * 0.05,
-      duration: 0.4,
-      ease: "easeOut",
-    },
-  }),
+    transition: { duration: 0.6, ease: "easeOut" },
+  },
 };
 
-// Core Team Data
-const coreTeamMembers = [
-  { name: "Pratham Garg", image: "/assets/team/Pratham_1.jpg" },
-  { name: "Vikrant Yadav", image: "/assets/team/Vikrant_1.png" },
-  { name: "Rinku Pradhan", image: "/assets/team/rinku.jpg" },
-  { name: "Tania Rajput", image: "/assets/team/Tania_1.jpg" },
-  { name: "Omm Dhal Mahapatra", image: "/assets/team/omm.jpg" },
-  { name: "Gaurav Pal", image: "/assets/team/gaurav (2).jpeg" },
-  { name: "Raghav Bamral", image: "/assets/team/Raghav.jpg" },
-];
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
 
-// College Representatives
-const collegeReps = [
-  {
-    name: "Madhan Raj",
-    image: "/assets/team/dcr/Madhan Raj.jpg",
-    link: "http://www.linkedin.com/in/madhan-raj-b79811266",
-  },
-  {
-    name: "Garv Gupta",
-    image: "/assets/team/dcr/Garv Gupta.jpg",
-    link: "https://www.linkedin.com/in/garv-gupta-125b282b5",
-  },
-  {
-    name: "Mini Praba",
-    image: "/assets/team/dcr/Mini Praba.JPG",
-    link: "https://in.linkedin.com/in/minipraba-g-a84231277",
-  },
-  {
-    name: "Ishika Saxena",
-    image: "/assets/team/dcr/Ishika Saxena.jpg",
-    link: "https://www.linkedin.com/in/ishika-saxena-79596a332",
-  },
-  {
-    name: "Nikita Bagoria",
-    image: "/assets/team/dcr/Nikita Bagoria.jpeg",
-    link: "https://www.linkedin.com/in/nikita-bagoria-075866240",
-  },
-  {
-    name: "Jiya Ghai",
-    image: "/assets/team/dcr/Jiya Ghai.jpg",
-    link: "https://www.linkedin.com/in/jiya-ghai-31ba742a9",
-  },
-  {
-    name: "Mehar sultana",
-    image: "/assets/team/dcr/Mehar Sultana.jpg",
-    link: "",
-  },
-  {
-    name: "Saransh Sharma",
-    image: "/assets/team/dcr/Saransh Sharma.png",
-    link: "https://www.linkedin.com/in/saransh-sharma-a5a296218/",
-  },
-  { name: "Priyanshu", image: "/assets/team/dcr/Priyanshu.jpg", link: "" },
-  {
-    name: "Mohammad Fouad Akkad",
-    image: "/assets/team/dcr/Mohammad Fouad.jpg",
-    link: "https://www.linkedin.com/in/mohammad-fouad-akkad-028754279/",
-  },
-  {
-    name: "Modeshzwar S",
-    image: "/assets/team/dcr/Modeshzwar.jpeg",
-    link: "https://www.linkedin.com/in/modeshzwar-s-986893310/",
-  },
-];
-
-// Core Team Card
-const CoreTeamCard = ({ member, index }) => (
-  <motion.div
-    className="relative group aspect-square overflow-hidden shadow-sm"
-    initial="hidden"
-    whileInView="visible"
-    viewport={{ once: true }}
-    custom={index}
-    variants={fadeInUp}
+const GridPattern = () => (
+  <svg
+    aria-hidden="true"
+    className="absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30 [mask-image:radial-gradient(100%_100%_at_top_right,white,transparent)]"
   >
-    <Image
-      src={member.image}
-      alt={member.name}
-      fill
-      priority={index < 2} // Only first 2 images are priority
-      className="object-cover grayscale"
+    <defs>
+      <pattern
+        id="grid-pattern"
+        width="80"
+        height="80"
+        patternUnits="userSpaceOnUse"
+        x="100%"
+        y="-1"
+        patternTransform="translate(0 -1)"
+      >
+        <path d="M.5 80V.5H80" fill="none" />
+      </pattern>
+    </defs>
+    <rect
+      width="100%"
+      height="100%"
+      strokeWidth={0}
+      fill="url(#grid-pattern)"
     />
-    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-      <p className="text-white text-sm font-medium">{member.name}</p>
-    </div>
-  </motion.div>
+  </svg>
 );
-
-// College Rep Card
-const CollegeRepCard = ({ member, index }) => (
-  <motion.a
-    href={member.link || "#"}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={`View ${member.name}'s LinkedIn`}
-    className="relative group aspect-square overflow-hidden shadow-sm"
-    initial="hidden"
-    whileInView="visible"
-    viewport={{ once: true }}
-    custom={index}
-    variants={fadeInUp}
-  >
-    <Image
-      src={member.image}
-      alt={member.name}
-      fill
-      loading="lazy" // All reps are lazy, no priority
-      className="object-cover grayscale"
-    />
-    <div className="absolute bottom-0 w-full bg-black bg-opacity-50 py-2 px-1 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-      <p className="text-white text-sm font-medium">{member.name}</p>
-    </div>
-  </motion.a>
-);
-
-// SEO Structured Data
-const generateStructuredData = (members) => ({
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "DiscoverArch",
-  url: "https://discoverarch.org",
-  description: "A community of passionate architects and designers.",
-  member: members.map((member) => ({
-    "@type": "Person",
-    name: member.name,
-    url: member.link || "",
-    image: `https://discoverarch.org${member.image}`,
-  })),
-});
 
 const MyTeam = () => {
   return (
-    <>
-      <Head>
-        <title>Meet Our Team - DiscoverArch</title>
-        <meta
-          name="description"
-          content="Meet the passionate team behind DiscoverArch."
-        />
-        <meta
-          name="keywords"
-          content="DiscoverArch Team, Architecture, Designers, College Reps"
-        />
-        <meta name="author" content="DiscoverArch" />
-        <meta property="og:title" content="Meet Our Team - DiscoverArch" />
-        <meta
-          property="og:description"
-          content="Get to know the people behind DiscoverArch."
-        />
-        <meta
-          property="og:image"
-          content="https://discoverarch.org/og-team-image.jpg"
-        />
-        <meta property="og:url" content="https://discoverarch.org/team" />
-        <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://discoverarch.org/team" />
-      </Head>
-
-      <section className="px-2 py-16 mx-auto max-w-screen-xl sm:px-4 lg:px-6 lg:py-24">
-        <section className="mb-16">
-          <h3 className="text-3xl font-bold text-gray-800 mb-8 text-center">
-            Our Team
-          </h3>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
-            {coreTeamMembers.map((member, i) => (
-              <CoreTeamCard key={member.name} member={member} index={i} />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-            College Representatives
-          </h3>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2">
-            {collegeReps.map((member, i) => (
-              <CollegeRepCard key={member.name} member={member} index={i} />
-            ))}
-          </div>
-        </section>
+    <main className="bg-white font-sans">
+      <section className="relative bg-slate-900 text-white py-28 md:py-40 text-center overflow-hidden">
+        <GridPattern />
+        <div className="container mx-auto px-6 relative z-10">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.h1
+              variants={fadeInUp}
+              className="text-4xl md:text-6xl font-extrabold tracking-tight"
+            >
+              The Minds Behind the Mission
+            </motion.h1>
+            <motion.p
+              variants={fadeInUp}
+              className="mt-6 text-lg md:text-xl text-slate-300 max-w-3xl mx-auto"
+            >
+              A fusion of creativity, strategy, and passion, our team is
+              dedicated to building a global stage for architectural talent.
+            </motion.p>
+          </motion.div>
+        </div>
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            generateStructuredData([...coreTeamMembers, ...collegeReps])
-          ),
-        }}
-      />
-    </>
+      <section className="py-20 md:py-28 bg-white">
+        <div className="container mx-auto px-6">
+          <motion.div
+            className="text-center mb-16"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
+              Our Core Team
+            </h2>
+            <p className="mt-4 text-slate-600 max-w-2xl mx-auto">
+              The architects of our vision, driving the platform forward with
+              expertise and dedication.
+            </p>
+          </motion.div>
+
+          {/* UPDATED GRID for Core Team */}
+          <motion.div
+            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-x-8 gap-y-12"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+          >
+            {coreTeam.map((member, i) => (
+              <TeamMemberCard
+                key={member.name}
+                member={member}
+                index={i}
+                showRole={false}
+              />
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="py-20 md:py-28 bg-slate-50 border-t border-slate-200">
+        <div className="container mx-auto px-6">
+          <motion.div
+            className="text-center mb-16"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
+              College Representatives
+            </h2>
+            <p className="mt-4 text-slate-600 max-w-2xl mx-auto">
+              Our enthusiastic ambassadors fostering the DiscoverArch spirit on
+              campuses worldwide.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-8 gap-y-12"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.05 }}
+          >
+            {collegeReps.map((member, i) => (
+              <TeamMemberCard
+                key={member.name}
+                member={member}
+                index={i}
+                showRole={true}
+              />
+            ))}
+          </motion.div>
+        </div>
+      </section>
+    </main>
   );
 };
 

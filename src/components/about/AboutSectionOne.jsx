@@ -10,6 +10,7 @@ import AboutStats from "./AboutStats";
 import MyTeam from "../blocks/Home/team";
 import { WorldMapDemo } from "./worldMap";
 import { BackgroundBeams } from "@/components/ui/background-beams";
+import TeamPage from "@/app/team/page";
 
 const mediaPartners = [
   "/assets/about/1.png",
