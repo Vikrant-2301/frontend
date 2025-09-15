@@ -1,195 +1,70 @@
+// src/components/dashboard/app-sidebar.jsx
 "use client";
 
-import * as React from "react";
-import {
-  AudioWaveform,
-  BookOpen,
-  Bot,
-  Brush,
-  Command,
-  FileDown,
-  Frame,
-  GalleryVerticalEnd,
-  Map,
-  PieChart,
-  Settings2,
-  SquareTerminal,
-  User2Icon,
-  Vote,
-} from "lucide-react";
-
-import { NavMain } from "@/components/dashboard/nav-main";
-import { NavProjects } from "@/components/dashboard/nav-projects";
-import { NavUser } from "@/components/dashboard/nav-user";
-import { TeamSwitcher } from "@/components/dashboard/team-switcher";
+import { useAuth } from "@/hooks/useAuth";
+import { LogOut } from "lucide-react";
+import { NavItems } from "@/components/dashboard/nav-projects";
+import { adminNavItems } from "@/data/navItems";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from "next/link";
+import Image from "next/image";
 
-// This is sample data.
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
-  navMain: [
-    {
-      title: "Playground",
-      url: "#",
-      icon: SquareTerminal,
-      isActive: true,
-      items: [
-        {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Models",
-      url: "#",
-      icon: Bot,
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Dashboard",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Customers",
-      url: "#",
-      icon: User2Icon,
-    },
-    {
-      name: "Estimate",
-      url: "#",
-      icon: Map,
-    },
-    {
-      name: "Competitions",
-      url: "#",
-      icon: Brush,
-    },
-    {
-      name: "Submissions",
-      url: "#",
-      icon: FileDown,
-    },
-    {
-      name: "Voting",
-      url: "#",
-      icon: Vote,
-    },
-  ],
-};
+export function AppSidebar({ currentView, setCurrentView }) {
+  const { user, logout } = useAuth();
+  const navItems = user?.role === "admin" ? adminNavItems : [];
+  const userInitials = (
+    user?.firstName?.charAt(0) ||
+    user?.email?.charAt(0) ||
+    "A"
+  ).toUpperCase();
 
-export function AppSidebar({ ...props }) {
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" variant="sidebar" side="left">
       <SidebarHeader>
-        {/* <TeamSwitcher teams={data.teams} /> */}
-        <div className="mt-10"></div>
+        <Link
+          href="/"
+          className="flex items-center gap-2 p-2 group-data-[collapsible=icon]:justify-center"
+        >
+          <Image
+            src="/assets/ui/logo_gif.gif"
+            alt="Logo"
+            width={32}
+            height={32}
+            unoptimized
+          />
+          <span className="font-bold text-lg group-data-[collapsible=icon]:hidden">
+            DiscoverArch
+          </span>
+        </Link>
       </SidebarHeader>
+
       <SidebarContent>
-        {/* <NavMain items={data.navMain} /> */}
-        <NavProjects projects={data.projects} />
+        <NavItems
+          items={navItems}
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+        />
       </SidebarContent>
+
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton tooltip="Logout" onClick={logout}>
+              <LogOut />
+              <span>Logout</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 }

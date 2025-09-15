@@ -1,8 +1,7 @@
-// app/auth/page.jsx
-"use client";
-
-import AuthForm from "@/components/auth/authForm";
+// src/app/auth/page.jsx
+import { redirect } from "next/navigation";
 
 export default function AuthPage() {
-  return <AuthForm />;
+  // This will permanently redirect any traffic from /auth to /auth/login
+  redirect("/auth/login");
 }
