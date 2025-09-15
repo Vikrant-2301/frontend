@@ -10,26 +10,16 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
-    // ... (rest of the state)
+    const [error, setError] = useState(null);
+    const router = useRouter();
 
-    // FIX: This logic now correctly switches between local and production backend URLs.
-    const isDevelopment = process.env.NODE_ENV === 'development';
-    const API_BASE_URL = isDevelopment 
-        ? 'http://localhost:8000/api/v1' 
-        : process.env.NEXT_PUBLIC_API_BASE_URL;
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
     const API_URL = `${API_BASE_URL}/auth`;
 
-    // ... (rest of the file is the same as the previous correct version)
-    // The useEffect, verifyToken, login, logout, etc., functions remain the same.
     useEffect(() => {
         const checkAuth = async () => {
             const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
-            const email = localStorage.getItem('email') || sessionStorage.getItem('email');
-            const role = localStorage.getItem('role') || sessionStorage.getItem('role');
-            const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
-            
-            if (token && email && role) {
-                setUser({ email, role, token, userId });
+            if (token) {
                 await verifyToken(token);
             } else {
                 setLoading(false);
@@ -37,21 +27,28 @@ export const AuthProvider = ({ children }) => {
         };
         checkAuth();
     }, []);
-    
+
     const verifyToken = async (token) => {
         try {
-            await axios.get(`${API_URL}/verify-token`, {
+            const response = await axios.get(`${API_URL}/verify-token`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-        } catch (err) {
-            console.error('Token verification failed:', err);
-            if (err.response && [401, 403, 404].includes(err.response.status)) {
+            if (response.data.valid) {
+                const email = localStorage.getItem('email') || sessionStorage.getItem('email');
+                const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+                const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
+                setUser({ email, role, token, userId });
+            } else {
                 logout();
             }
+        } catch (err) {
+            console.error('Token verification failed:', err);
+            logout();
         } finally {
             setLoading(false);
         }
     };
+
     const login = async (email, password, rememberMe = false) => {
         setLoading(true);
         try {
@@ -66,7 +63,7 @@ export const AuthProvider = ({ children }) => {
             setUser({ email: data.email, role: data.role, token: data.jwtToken, userId: data.userId });
             router.push(data.role === 'admin' ? '/admin/dashboard' : '/dashboard');
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Login failed');
+            toast.error(err.response?.data?.error?.message || 'Login failed. Please check your credentials.');
             throw err;
         } finally {
             setLoading(false);
@@ -100,7 +97,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const value = { user, loading, login, logout, signup, resetPassword };
+    const value = { user, loading, error, login, logout, signup, resetPassword };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

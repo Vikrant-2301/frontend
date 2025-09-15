@@ -1,10 +1,10 @@
 import axios from 'axios';
 
-// FIX: This logic now correctly switches between local and production backend URLs.
+// This logic correctly switches between local and production backend URLs.
 const isDevelopment = process.env.NODE_ENV === 'development';
 const API_BASE_URL = isDevelopment 
     ? 'http://localhost:8000/api/v1' 
-    : process.env.NEXT_PUBLIC_API_BASE_URL; // Your production URL goes in .env.production.local
+    : process.env.NEXT_PUBLIC_API_BASE_URL;
 
 const getAuthHeaders = () => {
     const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
@@ -27,7 +27,6 @@ api.interceptors.request.use(config => {
 export const fetchUsers = async () => (await api.get('/auth/users')).data;
 export const deleteUser = async (id) => api.delete(`/auth/users/${id}`);
 
-// FIX: Ensures profile data is sent correctly as JSON.
 export const updateUser = async (formData) => (await api.put('/auth/profile', formData, {
     headers: { 'Content-Type': 'application/json' },
 })).data;
