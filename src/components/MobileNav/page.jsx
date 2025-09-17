@@ -65,6 +65,7 @@ const navItems = [
     children: [...currentCompetitions, ...pastCompetitions],
   },
   { title: "Featured", children: featured },
+  { title: "Tools", href: "/tools" },
   { title: "Contact", href: "/contact" },
   { title: "More", children: more },
 ];

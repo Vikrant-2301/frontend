@@ -133,6 +133,15 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
+          {/* 🔹 Tools Link */}
+          <NavigationMenuItem>
+            <Link href="/tools" passHref legacyBehavior>
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Tools
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+
           {/* 🔹 More Dropdown */}
           <NavigationMenuItem>
             <NavigationMenuTrigger>More</NavigationMenuTrigger>
