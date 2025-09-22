@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "@/components/blocks/Global/loader";
 import UserDashboardContent from "@/components/dashboard/Index";
 import CompleteProfileModal from "@/components/dashboard/CompleteProfileModal";
 
-const DashboardPage = () => {
+function DashboardPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading } = useAuth();
@@ -31,7 +31,6 @@ const DashboardPage = () => {
 
   const handleProfileComplete = (updatedUser) => {
     // Optionally, you can update the user state here if needed
-    console.log("Profile updated:", updatedUser);
   };
 
   return (
@@ -43,6 +42,14 @@ const DashboardPage = () => {
         onProfileComplete={handleProfileComplete}
       />
     </>
+  );
+}
+
+const DashboardPage = () => {
+  return (
+    <Suspense fallback={<Loader />}>
+      <DashboardPageContent />
+    </Suspense>
   );
 };
 

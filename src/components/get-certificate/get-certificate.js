@@ -52,7 +52,7 @@ export default function GetCertificateForm() {
     const { email } = formData;
 
     try {
-      const response = await fetch(`https://backend-09d7.onrender.com/api/v1/certifications/email/${email}`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${email}`);
       const certificateData = await response.json();
 
       if (Array.isArray(certificateData) && certificateData.length > 0) {

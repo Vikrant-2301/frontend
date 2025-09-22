@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 
+export const dynamic = 'force-dynamic';
+
 // Helper function for the main descriptive text
 const getCertificateText = (type, position) => {
   const competitionName = "The Social Hub";
