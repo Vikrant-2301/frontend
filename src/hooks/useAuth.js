@@ -37,12 +37,18 @@ export const AuthProvider = ({ children }) => {
                 const email = localStorage.getItem('email') || sessionStorage.getItem('email');
                 const role = localStorage.getItem('role') || sessionStorage.getItem('role');
                 const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
-                setUser({ email, role, token, userId });
+                const isVerified = localStorage.getItem('isVerified') || sessionStorage.getItem('isVerified');
+                setUser({ 
+                    email, 
+                    role, 
+                    token, 
+                    userId,
+                    isVerified: isVerified === 'true'
+                });
             } else {
                 logout();
             }
         } catch (err) {
-            console.error('Token verification failed:', err);
             logout();
         } finally {
             setLoading(false);
@@ -55,16 +61,32 @@ export const AuthProvider = ({ children }) => {
             const { data } = await axios.post(`${API_URL}/login`, { email, password });
             
             const storage = rememberMe ? localStorage : sessionStorage;
-            storage.setItem('jwtToken', data.jwtToken);
+            storage.setItem('jwtToken', data.token);
             storage.setItem('email', data.email);
             storage.setItem('role', data.role);
             storage.setItem('userId', data.userId || '');
+            storage.setItem('isVerified', (data.isVerified || false).toString());
             
-            setUser({ email: data.email, role: data.role, token: data.jwtToken, userId: data.userId });
+            setUser({ 
+                email: data.email, 
+                role: data.role, 
+                token: data.token, 
+                userId: data.userId,
+                isVerified: data.isVerified
+            });
+            
+            if (!data.isVerified) {
+                toast("Login successful, but your account is not verified. Some features may be limited.", { icon: '⚠️' });
+            } else {
+                toast.success("Login successful! Redirecting...");
+            }
+            
             router.push(data.role === 'admin' ? '/admin/dashboard' : '/dashboard');
         } catch (err) {
-            toast.error(err.response?.data?.error?.message || 'Login failed. Please check your credentials.');
-            throw err;
+            // FIX: Improved error handling to provide more specific feedback to the user.
+            const errorMessage = err.response?.data?.error || err.message || 'Login failed. Please check your credentials.';
+            toast.error(errorMessage);
+            throw new Error(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -87,17 +109,17 @@ export const AuthProvider = ({ children }) => {
         }
     };
     
-    const resetPassword = async (email) => {
+    const forgotPassword = async (email) => {
         try {
-            await axios.post(`${API_URL}/reset-password`, { email });
-            toast.success('Password reset instructions sent to your email');
+            await axios.post(`${API_URL}/forgot-password`, { email });
+            toast.success('If an account exists, a reset link has been sent to your email.');
         } catch (err) {
             toast.error(err.response?.data?.error || 'Password reset request failed');
             throw err;
         }
     };
 
-    const value = { user, loading, error, login, logout, signup, resetPassword };
+    const value = { user, loading, error, login, logout, signup, forgotPassword };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

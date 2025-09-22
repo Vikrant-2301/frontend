@@ -16,6 +16,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import toast from "react-hot-toast";
 import {
   Loader2,
@@ -26,7 +27,9 @@ import {
   Package,
   ExternalLink,
   Download,
+  AlertTriangle,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import ComingSoon from "../ui/comingsoon";
 import Loader from "../blocks/Global/loader";
 import { updateUser, updatePassword } from "@/hooks/api";
@@ -339,6 +342,7 @@ export default function UserDashboardContent() {
   const [userData, setUserData] = useState(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [currentView, setCurrentView] = useState("profile");
+  const [showVerificationAlert, setShowVerificationAlert] = useState(false);
 
   const navItems = [
     { title: "Profile", view: "profile", icon: User },
@@ -366,6 +370,7 @@ export default function UserDashboardContent() {
           if (!res.ok) throw new Error("Failed to fetch user data");
           const data = await res.json();
           setUserData(data);
+          setShowVerificationAlert(data && data.isVerified === false);
         } catch (error) {
           toast.error("Could not load your profile data.");
         } finally {
@@ -384,6 +389,145 @@ export default function UserDashboardContent() {
     );
   }
 
+  // Verification alert component
+  const VerificationAlert = () => {
+    if (!showVerificationAlert) return null;
+
+    const [resendLoading, setResendLoading] = useState(false);
+    const [otpSent, setOtpSent] = useState(false);
+    const [otp, setOtp] = useState("");
+    const [verifyLoading, setVerifyLoading] = useState(false);
+
+    const handleResendVerification = async () => {
+      setResendLoading(true);
+      try {
+        const baseUrl =
+          process.env.NEXT_PUBLIC_API_BASE_URL ||
+          "http://localhost:8000/api/v1";
+        await fetch(`${baseUrl}/auth/resend-verification`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${
+              localStorage.getItem("jwtToken") ||
+              sessionStorage.getItem("jwtToken")
+            }`,
+          },
+          body: JSON.stringify({ email: userData.email }),
+        });
+        toast.success(
+          "Verification email has been resent to your inbox. Please enter the OTP below."
+        );
+        setOtpSent(true);
+      } catch (error) {
+        toast.error("Failed to resend verification email");
+      } finally {
+        setResendLoading(false);
+      }
+    };
+
+    const handleOtpVerification = async () => {
+      if (otp.length !== 6) {
+        toast.error("Please enter a valid 6-digit OTP.");
+        return;
+      }
+      setVerifyLoading(true);
+      try {
+        const baseUrl =
+          process.env.NEXT_PUBLIC_API_BASE_URL ||
+          "http://localhost:8000/api/v1";
+        const res = await fetch(`${baseUrl}/auth/verify-account`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${
+              localStorage.getItem("jwtToken") ||
+              sessionStorage.getItem("jwtToken")
+            }`,
+          },
+          body: JSON.stringify({ otp }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        toast.success(
+          "Account verified successfully! The page will now reload."
+        );
+        setShowVerificationAlert(false);
+        setTimeout(() => window.location.reload(), 2000);
+      } catch (error) {
+        toast.error(error.message || "OTP verification failed.");
+      } finally {
+        setVerifyLoading(false);
+      }
+    };
+
+    return (
+      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+        <div className="flex items-start">
+          <div className="flex-shrink-0">
+            <AlertTriangle className="h-5 w-5 text-yellow-400" />
+          </div>
+          <div className="ml-3 flex-grow">
+            <p className="text-sm text-yellow-700">
+              Your account is not verified. Please check your email for a
+              verification link or click below to resend it.
+            </p>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-yellow-700 hover:bg-yellow-100"
+                onClick={handleResendVerification}
+                disabled={resendLoading}
+              >
+                {resendLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Resend Verification Email"
+                )}
+              </Button>
+            </div>
+            {otpSent && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 flex flex-col sm:flex-row items-center gap-2"
+              >
+                <Input
+                  type="text"
+                  placeholder="Enter 6-digit OTP"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  maxLength={6}
+                  className="max-w-xs"
+                />
+                <Button
+                  size="sm"
+                  onClick={handleOtpVerification}
+                  disabled={verifyLoading}
+                >
+                  {verifyLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    "Verify Account"
+                  )}
+                </Button>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const userInitials =
     (userData.firstName?.charAt(0) || "") +
     (
@@ -399,7 +543,7 @@ export default function UserDashboardContent() {
       case "security":
         return <SecurityPanel />;
       case "submission":
-        return <ComingSoon />; // Placeholder
+        return <ComingSoon />;
       case "products":
         return <MyProductsPanel userId={authUser?.userId} />;
       default:
@@ -410,7 +554,6 @@ export default function UserDashboardContent() {
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        {/* Left Sidebar */}
         <aside className="lg:col-span-3">
           <div className="sticky top-28">
             <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl shadow-sm border">
@@ -455,9 +598,10 @@ export default function UserDashboardContent() {
             </nav>
           </div>
         </aside>
-
-        {/* Right Content Area */}
-        <main className="lg:col-span-9">{renderContent()}</main>
+        <main className="lg:col-span-9">
+          <VerificationAlert />
+          {renderContent()}
+        </main>
       </div>
     </div>
   );

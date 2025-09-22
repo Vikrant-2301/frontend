@@ -1,33 +1,49 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "@/components/blocks/Global/loader";
-import UserDashboardContent from "@/components/dashboard/Index"; // Import the correct dashboard content
+import UserDashboardContent from "@/components/dashboard/Index";
+import CompleteProfileModal from "@/components/dashboard/CompleteProfileModal";
 
 const DashboardPage = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading } = useAuth();
+  const [isProfileModalOpen, setProfileModalOpen] = useState(false);
 
   useEffect(() => {
-    // If loading is finished and there's no user, redirect to login.
     if (!loading && !user) {
       router.push("/auth/login");
-    }
-    // If the user is an admin, redirect them to the admin dashboard.
-    else if (!loading && user?.role === "admin") {
+    } else if (!loading && user?.role === "admin") {
       router.push("/admin/dashboard");
+    } else if (!loading && user && searchParams.get("new") === "true") {
+      setProfileModalOpen(true);
+      // Clean the URL
+      router.replace("/dashboard", undefined, { shallow: true });
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, searchParams]);
 
-  // Show a full-page loader while checking authentication or if redirection is occurring.
   if (loading || !user || user.role === "admin") {
     return <Loader />;
   }
 
-  // Once authenticated as a regular user, render the self-contained dashboard layout.
-  return <UserDashboardContent />;
+  const handleProfileComplete = (updatedUser) => {
+    // Optionally, you can update the user state here if needed
+    console.log("Profile updated:", updatedUser);
+  };
+
+  return (
+    <>
+      <UserDashboardContent />
+      <CompleteProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        onProfileComplete={handleProfileComplete}
+      />
+    </>
+  );
 };
 
 export default DashboardPage;
