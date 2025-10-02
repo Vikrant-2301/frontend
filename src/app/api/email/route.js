@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-function removePrefix(str) {
-  return str.replace(/^pay_/, "");
+function formatTeamId(paymentId) {
+    if(!paymentId) return "";
+    // Remove "pay_" prefix if it exists, otherwise use the whole string
+    const cleanedId = paymentId.startsWith('pay_') ? paymentId.substring(4) : paymentId;
+    return `archi_${cleanedId}`;
 }
+
 
 export async function POST(req) {
   try {
@@ -49,13 +53,13 @@ export async function POST(req) {
     <p style="font-size: 16px; color: #333;">Dear <strong>${name}</strong>,</p>
     
     <p style="font-size: 16px; color: #333;">
-      Congratulations! Your registration for <strong>The Social Hub: Reimagining Community Spaces</strong> has been successfully processed. 
+      Congratulations! Your registration for <strong>Student Project Awards 2025</strong> has been successfully processed. 
       We are thrilled to have you onboard for this exciting journey of architectural innovation and community transformation.
     </p>
 
     <div style="background-color: #eaf0ff; padding: 15px; margin: 20px 0; border-radius: 8px; text-align: center; border-left: 5px solid #1e3a8a;">
       <h4 style="margin: 0 0 10px; color: #1e3a8a;">Your Team Identification Number:</h4>
-      <p style="margin: 0; padding: 5px 0; font-size: 18px; font-weight: bold; color: #1e3a8a;">archi_${removePrefix(paymentId)}</p>
+      <p style="margin: 0; padding: 5px 0; font-size: 18px; font-weight: bold; color: #1e3a8a;">${formatTeamId(paymentId)}</p>
     </div>
     
     <p style="font-size: 16px; color: #333;">
@@ -81,7 +85,6 @@ export async function POST(req) {
   </footer>
 </div>
 
-<!-- Media Queries for Responsiveness -->
 <style>
   @media only screen and (max-width: 600px) {
     .email-container {
@@ -112,8 +115,6 @@ export async function POST(req) {
     }
   }
 </style>
-
-
       `;
 
       const mailOptions = {
@@ -130,12 +131,10 @@ export async function POST(req) {
       console.log(`✅ Email sent successfully to ${email}`);
     };
 
-    // ✅ If individual registration, send one email
     if (individual) {
       await sendEmail(individual.name, individual.email);
     }
 
-    // ✅ If team registration, send emails to all team members
     if (teamMembers && teamMembers.length > 0) {
       for (const member of teamMembers) {
         await sendEmail(member.name, member.email);

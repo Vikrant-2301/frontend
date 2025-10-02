@@ -9,18 +9,41 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { toast } from "react-toastify";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Mail,
+  Briefcase,
+  Calendar,
+  Trash2,
+  User,
+  Building,
+  GraduationCap,
+  Phone,
+  MapPin,
+} from "lucide-react";
+import { toast } from "react-hot-toast";
 
-function UsersTable({ usersData, fetchUsers, handleDeleteUser, loading }) {
+// A reusable component for displaying a piece of information
+const InfoLine = ({ icon, label, value }) => (
+  <div className="flex items-start gap-3 text-sm">
+    <div className="flex-shrink-0 text-gray-500">{icon}</div>
+    <div>
+      <p className="font-medium text-gray-800">{value || "Not provided"}</p>
+      <p className="text-xs text-gray-500">{label}</p>
+    </div>
+  </div>
+);
+
+function UsersTable({ usersData, handleDeleteUser, loading }) {
   const [deletingUserId, setDeletingUserId] = useState(null);
 
   const handleDelete = async (userId) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
+    if (window.confirm("Are you sure?")) {
+      setDeletingUserId(userId);
       try {
-        setDeletingUserId(userId);
         await handleDeleteUser(userId);
         toast.success("User deleted successfully");
-        fetchUsers();
       } catch (error) {
         toast.error(error.message || "Error deleting user");
       } finally {
@@ -29,102 +52,148 @@ function UsersTable({ usersData, fetchUsers, handleDeleteUser, loading }) {
     }
   };
 
-  const LoadingSpinner = () => (
-    <div className="flex justify-center items-center h-64">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-    </div>
-  );
-
-  if (loading) return <LoadingSpinner />;
+  if (loading) {
+    return (
+      <div className="text-center py-12">
+        <p>Loading users...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="overflow-x-auto bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">All Users</h1>
-        <div className="text-sm text-gray-500">
-          Total Users: {usersData.length}
-        </div>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>All Users ({usersData.length})</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {usersData.length > 0 ? (
+          <>
+            {/* --- Mobile Card View --- */}
+            <div className="lg:hidden space-y-4">
+              {usersData.map((user) => (
+                <div
+                  key={user._id}
+                  className="p-4 border rounded-lg bg-gray-50 space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="font-bold text-lg">
+                      {user.name || `${user.firstName} ${user.lastName}`}
+                    </p>
+                    <Badge
+                      variant={
+                        user.role === "admin" ? "destructive" : "secondary"
+                      }
+                    >
+                      {user.role}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <InfoLine
+                      icon={<Mail size={16} />}
+                      label="Email"
+                      value={user.email}
+                    />
+                    <InfoLine
+                      icon={<Phone size={16} />}
+                      label="Phone"
+                      value={user.phoneNumber}
+                    />
+                    <InfoLine
+                      icon={<Briefcase size={16} />}
+                      label="Title"
+                      value={user.professionalTitle}
+                    />
+                    <InfoLine
+                      icon={<MapPin size={16} />}
+                      label="Location"
+                      value={user.currentLocation}
+                    />
+                    <InfoLine
+                      icon={<Building size={16} />}
+                      label="Organisation"
+                      value={user.nameOfOrganisation}
+                    />
+                    <InfoLine
+                      icon={<GraduationCap size={16} />}
+                      label="Graduation Year"
+                      value={user.yearOfGraduation}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t mt-3">
+                    <p className="text-xs text-gray-500">
+                      Joined: {new Date(user.createdAt).toLocaleDateString()}
+                    </p>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleDelete(user._id)}
+                      disabled={deletingUserId === user._id}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {deletingUserId === user._id ? "..." : "Delete"}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-      {usersData.length > 0 ? (
-        <Table className="min-w-full">
-          <TableHeader className="bg-gray-50">
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>First Name</TableHead>
-              <TableHead>Last Name</TableHead>
-              <TableHead>Professional Title</TableHead>
-              <TableHead>Current Location</TableHead>
-              <TableHead>Phone Number</TableHead>
-              <TableHead>Year Of Graduation</TableHead>
-              <TableHead>Organisation</TableHead>
-              <TableHead>Created At</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {usersData.map((user) => (
-              <TableRow
-                key={user._id}
-                className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-              >
-                <TableCell>{user.name || "—"}</TableCell>
-                <TableCell>{user.email || "—"}</TableCell>
-                <TableCell>
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      user.role === "admin"
-                        ? "bg-purple-100 text-purple-800"
-                        : user.role === "instructor"
-                        ? "bg-blue-100 text-blue-800"
-                        : "bg-gray-100 text-gray-800"
-                    }`}
-                  >
-                    {user.role}
-                  </span>
-                </TableCell>
-                <TableCell>{user.firstName || "—"}</TableCell>
-                <TableCell>{user.lastName || "—"}</TableCell>
-                <TableCell>{user.professionalTitle || "—"}</TableCell>
-                <TableCell>{user.currentLocation || "—"}</TableCell>
-                <TableCell>{user.phoneNumber || "—"}</TableCell>
-                <TableCell>{user.yearOfGraduation || "—"}</TableCell>
-                <TableCell>{user.nameOfOrganisation || "—"}</TableCell>
-                <TableCell>
-                  {new Date(user.createdAt).toLocaleDateString()}
-                </TableCell>
-                <TableCell>
-                  <Button
-                    variant="destructive"
-                    onClick={() => handleDelete(user._id)}
-                    disabled={deletingUserId === user._id}
-                    className="flex items-center space-x-1"
-                  >
-                    {deletingUserId === user._id ? (
-                      <>
-                        <span className="animate-spin h-4 w-4 border-2 border-white rounded-full border-t-transparent"></span>
-                        <span>Deleting...</span>
-                      </>
-                    ) : (
-                      "Delete"
-                    )}
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-600 text-lg">No users found.</p>
-          <p className="text-gray-500 text-sm mt-2">
-            Users will appear here once they are added to the system.
-          </p>
-        </div>
-      )}
-    </div>
+            {/* --- Desktop Table View --- */}
+            <div className="hidden lg:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Professional</TableHead>
+                    <TableHead>Joined</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {usersData.map((user) => (
+                    <TableRow key={user._id}>
+                      <TableCell>
+                        <p className="font-bold">
+                          {user.name || `${user.firstName} ${user.lastName}`}
+                        </p>
+                        <p className="text-xs text-gray-600">{user.email}</p>
+                      </TableCell>
+                      <TableCell>
+                        <p>{user.phoneNumber || "N/A"}</p>
+                        <p className="text-xs text-gray-600">
+                          {user.currentLocation}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <p>{user.professionalTitle || "N/A"}</p>
+                        <p className="text-xs text-gray-600">
+                          {user.nameOfOrganisation}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="destructive"
+                          size="icon"
+                          onClick={() => handleDelete(user._id)}
+                          disabled={deletingUserId === user._id}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
+        ) : (
+          <p className="text-center py-12 text-gray-500">No users found.</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

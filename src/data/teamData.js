@@ -32,6 +32,10 @@ export const coreTeam = [
     name: "Raghav Bamral",
     image: "/assets/team/Raghav.jpg",
   },
+  {
+    name: "Ritika Padhi",
+    image: "/assets/team/reetika.jpg",
+  },
 ];
 
 export const collegeReps = [
@@ -124,5 +128,11 @@ export const collegeReps = [
     role: "College Representative",
     image: "/assets/team/dcr/Mir Madina.jpg",
     socialLink: null,
+  },
+   {
+    name: "Jasheen Sayed",
+    role: "College Representative",
+    image: "/assets/team/dcr/Jasheen.jpg",
+    socialLink:"https://www.linkedin.com/in/jasheen-sayed",
   },
 ];

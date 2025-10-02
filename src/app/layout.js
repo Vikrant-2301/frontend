@@ -1,4 +1,3 @@
-// src/app/layout.js
 import { Inter } from "next/font/google";
 import "./globals.css";
 import AppWrapper from "@/components/blocks/Global/AppWrapper";
@@ -39,6 +38,9 @@ export default function RootLayout({ children }) {
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="beforeInteractive"
         />
+        
+        {/* Add this line for the mobile navigation */}
+        <div id="mobile-nav-root"></div>
       </body>
     </html>
   );

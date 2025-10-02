@@ -34,6 +34,7 @@ import ComingSoon from "../ui/comingsoon";
 import Loader from "../blocks/Global/loader";
 import { updateUser, updatePassword } from "@/hooks/api";
 import { products } from "@/components/products/ProductData"; // Import products for the "My Products" section
+import UserDashboard from "./UserDashboard";
 
 // --- PROFILE EDITING PANEL ---
 const ProfilePanel = ({ user, setUserData }) => {
@@ -539,7 +540,7 @@ export default function UserDashboardContent() {
   const renderContent = () => {
     switch (currentView) {
       case "profile":
-        return <ProfilePanel user={userData} setUserData={setUserData} />;
+        return <UserDashboard />;
       case "security":
         return <SecurityPanel />;
       case "submission":

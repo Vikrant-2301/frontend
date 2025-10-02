@@ -1,3 +1,5 @@
+// src/hooks/useAuth.js
+
 "use client";
 
 import React, { useState, useEffect, useContext, createContext } from 'react';
@@ -10,50 +12,62 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const router = useRouter();
 
     const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
     const API_URL = `${API_BASE_URL}/auth`;
 
+    const fetchAndSetUser = async (token, email) => {
+        try {
+            const verifyRes = await axios.get(`${API_URL}/verify-token`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (!verifyRes.data.valid) {
+                logout();
+                return null;
+            }
+
+            const profileRes = await axios.get(`${API_URL}/users/${email}`, {
+                 headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const fullUser = {
+                ...profileRes.data,
+                token: token,
+                role: verifyRes.data.user.role,
+            };
+            
+            setUser(fullUser);
+            return fullUser;
+
+        } catch (err) {
+            console.error("Auth error:", err);
+            logout();
+            return null;
+        }
+    };
+
     useEffect(() => {
         const checkAuth = async () => {
+            setLoading(true);
             const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
-            if (token) {
-                await verifyToken(token);
-            } else {
-                setLoading(false);
+            const email = localStorage.getItem('email') || sessionStorage.getItem('email');
+            const role = localStorage.getItem('role') || sessionStorage.getItem('role');
+            
+            if (token && email) {
+                // If we already have the role in storage, set a temporary user object
+                // This helps with immediate redirects while the full user data is being fetched
+                if (role) {
+                    setUser({ email, token, role });
+                }
+                await fetchAndSetUser(token, email);
             }
+            setLoading(false);
         };
         checkAuth();
     }, []);
 
-    const verifyToken = async (token) => {
-        try {
-            const response = await axios.get(`${API_URL}/verify-token`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (response.data.valid) {
-                const email = localStorage.getItem('email') || sessionStorage.getItem('email');
-                const role = localStorage.getItem('role') || sessionStorage.getItem('role');
-                const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
-                const isVerified = localStorage.getItem('isVerified') || sessionStorage.getItem('isVerified');
-                setUser({ 
-                    email, 
-                    role, 
-                    token, 
-                    userId,
-                    isVerified: isVerified === 'true'
-                });
-            } else {
-                logout();
-            }
-        } catch (err) {
-            logout();
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const login = async (email, password, rememberMe = false) => {
         setLoading(true);
@@ -64,26 +78,23 @@ export const AuthProvider = ({ children }) => {
             storage.setItem('jwtToken', data.token);
             storage.setItem('email', data.email);
             storage.setItem('role', data.role);
-            storage.setItem('userId', data.userId || '');
-            storage.setItem('isVerified', (data.isVerified || false).toString());
             
-            setUser({ 
-                email: data.email, 
-                role: data.role, 
-                token: data.token, 
-                userId: data.userId,
-                isVerified: data.isVerified
-            });
-            
-            if (!data.isVerified) {
-                toast("Login successful, but your account is not verified. Some features may be limited.", { icon: '⚠️' });
-            } else {
+            const fullUser = await fetchAndSetUser(data.token, data.email);
+
+            if (fullUser) {
                 toast.success("Login successful! Redirecting...");
+                
+                // **THIS IS THE CENTRAL REDIRECT LOGIC**
+                if (fullUser.role === 'admin') {
+                    router.replace('/admin/dashboard');
+                } else {
+                    router.replace('/dashboard');
+                }
+            } else {
+                 throw new Error("Could not fetch user profile after login.");
             }
-            
-            router.push(data.role === 'admin' ? '/admin/dashboard' : '/dashboard');
+
         } catch (err) {
-            // FIX: Improved error handling to provide more specific feedback to the user.
             const errorMessage = err.response?.data?.error || err.message || 'Login failed. Please check your credentials.';
             toast.error(errorMessage);
             throw new Error(errorMessage);
@@ -96,7 +107,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.clear();
         sessionStorage.clear();
         setUser(null);
-        router.push('/auth/login');
+        router.replace('/auth/login');
     };
     
     const signup = async (userData) => {
@@ -119,7 +130,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const value = { user, loading, error, login, logout, signup, forgotPassword };
+    const value = { user, loading, login, logout, signup, forgotPassword, setUser };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

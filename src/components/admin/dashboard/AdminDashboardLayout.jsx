@@ -16,21 +16,25 @@ import {
   addCertification,
   deleteCertification,
   fetchRegistrations,
+  fetchUserByEmail,
+  updateUser,
 } from "@/hooks/api";
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarFooter,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/dashboard/app-sidebar";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
+import AdminSidebar from "@/components/admin/dashboard/AdminSidebar";
 import UsersTable from "@/components/admin/tables/UsersTable";
 import RegistrationsTable from "@/components/admin/tables/RegistrationsTable";
+import CoursesTable from "@/components/admin/tables/CoursesTable";
+import PostsTable from "@/components/admin/tables/PostsTable";
+import CertificationsTable from "@/components/admin/tables/CertificationsTable";
 import TeamMembersModal from "@/components/admin/modals/TeamMembersModal";
+import AddCourseModal from "@/components/admin/modals/AddCourseModal";
+import AddCertificationModal from "@/components/admin/modals/AddCertificationModal";
+import ProfileHeader from "@/components/dashboard/profile-widgets/ProfileHeader";
+import DetailedInfoCard from "@/components/dashboard/profile-widgets/DetailedInfoCard";
+import EditProfileModal from "@/components/dashboard/profile-widgets/EditProfileModal";
+import SecurityPanel from "@/components/dashboard/SecurityPanel";
+import StatCard from "@/components/dashboard/StatCard"; // Import the updated StatCard
+
 import {
   Loader2,
   Users,
@@ -38,7 +42,10 @@ import {
   FileText,
   Award,
   BadgeCheck,
+  Menu,
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
 
 // The content area that switches between different views
 const AdminContentArea = ({ currentView, data, handlers, loading }) => {
@@ -67,6 +74,48 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
           loading={loading}
         />
       );
+    case "courses":
+      return (
+        <CoursesTable
+          coursesData={data.courses}
+          handleDeleteCourse={handlers.handleDeleteCourse}
+          onEdit={handlers.handleOpenEditCourseModal}
+          handleOpenAddCourseModal={handlers.handleOpenAddCourseModal}
+          loading={loading}
+        />
+      );
+    case "posts":
+      return (
+        <PostsTable
+          postsData={data.posts}
+          handleDeletePost={handlers.handleDeletePost}
+          loading={loading}
+        />
+      );
+    case "certifications":
+      return (
+        <CertificationsTable
+          certificationsData={data.certifications}
+          handleDeleteCertification={handlers.handleDeleteCertification}
+          handleOpenAddCertificationModal={
+            handlers.handleOpenAddCertificationModal
+          }
+          loading={loading}
+        />
+      );
+    case "profile":
+      if (!data.adminProfile) return <Loader2 className="animate-spin" />;
+      return (
+        <div className="space-y-6">
+          <ProfileHeader user={data.adminProfile} />
+          <DetailedInfoCard
+            user={data.adminProfile}
+            onEdit={handlers.handleOpenEditProfileModal}
+          />
+        </div>
+      );
+    case "settings":
+      return <SecurityPanel />;
     case "home":
     default:
       return <AdminHomeStats stats={data.stats} loading={loading} />;
@@ -75,6 +124,8 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
 
 // The main layout for the admin dashboard
 export default function AdminDashboardLayout() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [currentView, setCurrentView] = useState("home");
   const [data, setData] = useState({
     users: [],
@@ -83,27 +134,36 @@ export default function AdminDashboardLayout() {
     certifications: [],
     registrations: [],
     stats: {},
+    adminProfile: null,
   });
   const [loading, setLoading] = useState(true);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState([]);
+  const [isAddCourseModalOpen, setIsAddCourseModalOpen] = useState(false);
+  const [isAddCertModalOpen, setIsAddCertModalOpen] = useState(false);
+  const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
+  const [courseForm, setCourseForm] = useState({ mode: "add", data: null });
 
   const fetchData = useCallback(async () => {
+    if (!user?.email) return;
     setLoading(true);
     try {
-      const [users, courses, posts, certs, regs] = await Promise.all([
-        fetchUsers(),
-        fetchCourses(),
-        fetchPosts(),
-        fetchCertifications(),
-        fetchRegistrations(),
-      ]);
+      const [users, courses, posts, certs, regs, adminProfile] =
+        await Promise.all([
+          fetchUsers(),
+          fetchCourses(),
+          fetchPosts(),
+          fetchCertifications(),
+          fetchRegistrations(),
+          fetchUserByEmail(user.email),
+        ]);
       setData({
         users,
         courses,
         posts,
         certifications: certs,
         registrations: regs,
+        adminProfile,
         stats: {
           users: users.length,
           courses: courses.length,
@@ -117,18 +177,26 @@ export default function AdminDashboardLayout() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (!authLoading) {
+      if (!user) {
+        router.replace("/auth/login");
+      } else if (user.role !== "admin") {
+        router.replace("/dashboard");
+      } else {
+        fetchData();
+      }
+    }
+  }, [user, authLoading, router, fetchData]);
 
-  const handleDeleteUser = async (id) => {
-    if (window.confirm("Are you sure?")) {
-      await toast.promise(deleteUser(id), {
-        loading: "Deleting user...",
-        success: "User deleted!",
-        error: "Failed to delete user.",
+  const createDeleteHandler = (deleteFunc, itemName) => async (id) => {
+    if (window.confirm(`Are you sure you want to delete this ${itemName}?`)) {
+      await toast.promise(deleteFunc(id), {
+        loading: `Deleting ${itemName}...`,
+        success: `${itemName} deleted!`,
+        error: `Failed to delete ${itemName}.`,
       });
       fetchData();
     }
@@ -139,81 +207,178 @@ export default function AdminDashboardLayout() {
     setIsTeamModalOpen(true);
   };
 
-  const handlers = { handleDeleteUser, handleViewTeam };
+  const handleCourseSubmit = async (formData) => {
+    const action =
+      courseForm.mode === "add"
+        ? addCourse(formData)
+        : updateCourse(courseForm.data.courseId, formData);
+    await toast.promise(action, {
+      loading: `${courseForm.mode === "add" ? "Adding" : "Updating"} course...`,
+      success: `Course ${courseForm.mode === "add" ? "added" : "updated"}!`,
+      error: `Failed to ${courseForm.mode} course.`,
+    });
+    setIsAddCourseModalOpen(false);
+    fetchData();
+  };
+
+  const handleCertSubmit = async (formData) => {
+    await toast.promise(addCertification(formData), {
+      loading: "Adding certificate...",
+      success: "Certificate added!",
+      error: "Failed to add certificate.",
+    });
+    setIsAddCertModalOpen(false);
+    fetchData();
+  };
+
+  const handleProfileUpdate = (updatedAdminData) => {
+    setData((prev) => ({ ...prev, adminProfile: updatedAdminData }));
+  };
+
+  const handlers = {
+    handleDeleteUser: createDeleteHandler(deleteUser, "user"),
+    handleDeleteCourse: createDeleteHandler(deleteCourse, "course"),
+    handleDeletePost: createDeleteHandler(deletePost, "post"),
+    handleDeleteCertification: createDeleteHandler(
+      deleteCertification,
+      "certificate"
+    ),
+    handleViewTeam,
+    handleOpenAddCertificationModal: () => setIsAddCertModalOpen(true),
+    handleOpenEditCourseModal: (course) => {
+      setCourseForm({ mode: "edit", data: course });
+      setIsAddCourseModalOpen(true);
+    },
+    handleOpenAddCourseModal: () => {
+      setCourseForm({ mode: "add", data: null });
+      setIsAddCourseModalOpen(true);
+    },
+    handleOpenEditProfileModal: () => setIsEditProfileModalOpen(true),
+  };
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (authLoading || !user || user.role !== "admin") {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  const NAVBAR_HEIGHT = "80px";
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen lg:flex">
-        <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
-        <SidebarInset className="min-h-[calc(100vh-80px)] w-full p-4 md:p-6 lg:p-8">
-          <header className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold capitalize">{currentView}</h1>
-            <SidebarTrigger className="lg:hidden" />
-          </header>
+    <div
+      className="min-h-screen bg-gray-50 pt-[--navbar-height]"
+      style={{ "--navbar-height": NAVBAR_HEIGHT }}
+    >
+      <div className="container mx-auto flex flex-row items-start gap-8 px-4 py-8">
+        <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-[calc(var(--navbar-height)_+_2rem)] h-[calc(100vh_-_var(--navbar-height)_-_4rem)]">
+          <AdminSidebar
+            user={user}
+            currentView={currentView}
+            setCurrentView={setCurrentView}
+            isOpen={sidebarOpen}
+            setIsOpen={setSidebarOpen}
+          />
+        </aside>
+
+        <div className="flex-1 min-w-0">
+          <div className="lg:hidden mb-4">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="flex items-center gap-2 text-gray-600 font-semibold p-2 rounded-md hover:bg-gray-100"
+            >
+              <Menu size={20} />
+              Admin Menu
+            </button>
+          </div>
           <AdminContentArea
             currentView={currentView}
             data={data}
             handlers={handlers}
             loading={loading}
           />
-        </SidebarInset>
+        </div>
       </div>
+
       <TeamMembersModal
         isOpen={isTeamModalOpen}
         onClose={() => setIsTeamModalOpen(false)}
         teamMembers={selectedTeam}
       />
-    </SidebarProvider>
+      <AddCourseModal
+        isOpen={isAddCourseModalOpen}
+        onClose={() => setIsAddCourseModalOpen(false)}
+        onSubmit={handleCourseSubmit}
+        initialData={courseForm.data}
+        mode={courseForm.mode}
+      />
+      <AddCertificationModal
+        isOpen={isAddCertModalOpen}
+        onClose={() => setIsAddCertModalOpen(false)}
+        onSubmit={handleCertSubmit}
+      />
+      {data.adminProfile && (
+        <EditProfileModal
+          isOpen={isEditProfileModalOpen}
+          onClose={() => setIsEditProfileModalOpen(false)}
+          user={data.adminProfile}
+          onProfileUpdate={handleProfileUpdate}
+        />
+      )}
+    </div>
   );
 }
 
-// The stats component for the dashboard home
+// The stats component for the dashboard home, now using the StatCard component
 const AdminHomeStats = ({ stats, loading }) => {
   const statCards = [
-    { title: "Total Users", key: "users", icon: Users, color: "text-blue-500" },
+    { title: "Total Users", key: "users", icon: "Users", color: "blue" },
     {
       title: "Total Courses",
       key: "courses",
-      icon: BookOpen,
-      color: "text-green-500",
+      icon: "BookOpen",
+      color: "green",
     },
-    {
-      title: "Total Posts",
-      key: "posts",
-      icon: FileText,
-      color: "text-yellow-500",
-    },
+    { title: "Total Posts", key: "posts", icon: "FileText", color: "yellow" },
     {
       title: "Total Certifications",
       key: "certs",
-      icon: Award,
-      color: "text-purple-500",
+      icon: "Award",
+      color: "purple",
     },
     {
       title: "Total Registrations",
       key: "regs",
-      icon: BadgeCheck,
-      color: "text-pink-500",
+      icon: "BadgeCheck",
+      color: "pink",
     },
   ];
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {statCards.map(({ key, title, icon: Icon, color }) => (
-        <Card key={key}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{title}</CardTitle>
-            <Icon className={`h-5 w-5 ${color}`} />
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="h-8 w-1/2 animate-pulse rounded-md bg-gray-200" />
-            ) : (
-              <div className="text-2xl font-bold">{stats[key]}</div>
-            )}
-          </CardContent>
-        </Card>
-      ))}
+      {statCards.map(({ key, title, icon, color }) =>
+        loading ? (
+          <div
+            key={key}
+            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 animate-pulse"
+          >
+            <div className="h-4 w-2/3 bg-gray-200 rounded mb-4"></div>
+            <div className="h-8 w-1/2 bg-gray-200 rounded"></div>
+            <div className="h-4 w-full bg-gray-200 rounded mt-4"></div>
+          </div>
+        ) : (
+          <StatCard
+            key={key}
+            title={title}
+            value={stats[key] || 0}
+            icon={icon}
+            color={color}
+          />
+        )
+      )}
     </div>
   );
 };

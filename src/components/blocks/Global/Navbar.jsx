@@ -1,16 +1,38 @@
-// src/components/blocks/Global/Navbar.jsx
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/hooks/useAuth"; // Use your custom hook
+import { useAuth } from "@/hooks/useAuth";
 import { NavigationItems } from "./NaviagtionItems";
 import MobileNav from "@/components/MobileNav/page";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  User,
+  LogOut,
+  LayoutDashboard,
+  Settings,
+  ChevronDown,
+} from "lucide-react";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const { user } = useAuth(); // Get user state from your AuthContext
+  const { user, logout } = useAuth();
+
+  const fullName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+      user.name ||
+      user.email
+    : "";
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -23,103 +45,123 @@ const Navbar = () => {
       {scrolled && <div className="h-[40px]" />}
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed top-0 z-50 flex justify-between items-center bg-[#f9fcff] px-4 shadow-md transition-all duration-500 ease-in-out ${
+          className={`fixed top-0 z-50 flex w-full justify-between items-center bg-[#f9fcff] px-4 shadow-md transition-all duration-500 ease-in-out ${
             scrolled
-              ? "w-full left-0 right-0 h-20 rounded-none"
-              : "w-[85%] mt-2 rounded-full"
+              ? "left-0 right-0 h-20 rounded-none"
+              : "w-[95%] md:w-[85%] mt-2 rounded-full"
           }`}
         >
-          {/* Logo */}
-          <div className="flex space-x-8">
-            <Link href="/" className="flex items-center" id="logo">
-              <Image
-                src="/assets/ui/logo_gif.gif"
-                alt="logo"
-                className="p-1.5"
-                width={50}
-                height={50}
-                priority
-                unoptimized
-              />
-              <p className="font-semibold text-gray-800">DiscoverArch</p>
-            </Link>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:block">
-            <NavigationItems />
-          </div>
-
-          {/* Auth/Profile */}
-          <div className="hidden lg:flex space-x-4 items-center">
-            {user ? (
-              <Link href="/dashboard" className="flex items-center space-x-2">
-                <div className="w-9 h-9 rounded-full bg-blue-800 text-white flex items-center justify-center font-bold border border-gray-300 hover:border-blue-600 transition">
-                  {user.email ? user.email.charAt(0).toUpperCase() : "U"}
-                </div>
-                <span className="text-sm text-gray-700">Dashboard</span>
+          {/* Left Group: Logo and Desktop Navigation */}
+          <div className="flex items-center">
+            <div className="flex-shrink-0">
+              <Link href="/" className="flex items-center" id="logo">
+                <Image
+                  src="/assets/ui/logo_gif.gif"
+                  alt="logo"
+                  className="p-1.5"
+                  width={50}
+                  height={50}
+                  priority
+                  unoptimized
+                />
+                <p className="font-semibold text-gray-800 hidden md:block">
+                  DiscoverArch
+                </p>
               </Link>
-            ) : (
-              <>
-                <Link href="/auth/login">
-                  <button className="rounded-full px-3 py-2 text-sm font-medium text-black bg-white border border-gray-300 hover:bg-gray-100 transition">
-                    Log In
-                  </button>
-                </Link>
-                <Link href="/auth/signup">
-                  <button className="rounded-full bg-blue-900 px-3 py-2 text-sm font-medium text-white hover:bg-black transition">
-                    Sign Up
-                  </button>
-                </Link>
-              </>
-            )}
+            </div>
+            <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
+              <NavigationItems />
+            </div>
           </div>
 
-          {/* Mobile Nav */}
-          <div className="lg:hidden flex justify-center items-center z-50">
-            <MobileNav />
-          </div>
-        </div>
-      </nav>
-
-      {/* Ribbon Marquee */}
-      {scrolled && (
-        <div className="fixed top-20 left-0 w-full z-40 bg-gradient-to-r from-blue-800/90 via-blue-600/90 to-blue-800/90 py-2 backdrop-blur-md shadow-md">
-          <div className="relative overflow-hidden">
-            <div className="absolute left-0 top-0 w-10 h-full bg-gradient-to-r from-blue-800 via-blue-800/50 to-transparent z-10" />
-            <div className="absolute right-0 top-0 w-10 h-full bg-gradient-to-l from-blue-800 via-blue-800/50 to-transparent z-10" />
-            <div
-              className="flex text-sm sm:text-base text-white font-medium whitespace-nowrap tracking-wide animate-marquee px-4"
-              style={{ animation: "marquee 25s linear infinite" }}
-            >
-              🎉 The results for The Social Hub have been published! Check them
-              out in the{" "}
-              <Link
-                href="/featured"
-                className="underline underline-offset-2 font-bold hover:text-yellow-300 mx-1"
-              >
-                Featured Section
-              </Link>{" "}
-              · Thank you to all participants and jury members · Stay tuned on
-              Instagram and YouTube @discoverarch for updates · &nbsp;
+          {/* Right Group: Auth/Profile and Mobile Nav */}
+          <div className="flex items-center">
+            <div className="hidden xl:flex items-center gap-2">
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="relative h-10 w-auto flex items-center gap-2 px-2 group"
+                    >
+                      <Avatar className="h-9 w-9">
+                        <AvatarImage
+                          src={`https://avatar.vercel.sh/${user.email}`}
+                          alt={fullName}
+                        />
+                        {/* Fallback is now an icon overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-full">
+                          <User className="h-5 w-5 text-white/80" />
+                        </div>
+                      </Avatar>
+                      <span className="font-semibold text-gray-800 hidden xl:inline truncate max-w-[150px]">
+                        {fullName}
+                      </span>
+                      <ChevronDown className="h-4 w-4 text-gray-500 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none truncate">
+                          {fullName}
+                        </p>
+                        <p className="text-xs leading-none text-muted-foreground truncate">
+                          {user.email}
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <Link href="/dashboard">
+                      <DropdownMenuItem>
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
+                      </DropdownMenuItem>
+                    </Link>
+                    <Link href="/dashboard/profile">
+                      <DropdownMenuItem>
+                        <User className="mr-2 h-4 w-4" />
+                        <span>Profile</span>
+                      </DropdownMenuItem>
+                    </Link>
+                    <Link href="/dashboard/settings">
+                      <DropdownMenuItem>
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                      </DropdownMenuItem>
+                    </Link>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={logout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <>
+                  <Link href="/auth/login">
+                    <Button
+                      variant="ghost"
+                      className="rounded-full px-4 py-2 text-sm font-medium text-black hover:bg-gray-100 transition"
+                    >
+                      Log In
+                    </Button>
+                  </Link>
+                  <Link href="/auth/signup">
+                    <Button className="rounded-full bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-black transition">
+                      Sign Up
+                    </Button>
+                  </Link>
+                </>
+              )}
+            </div>
+            {/* Switched from lg:hidden to xl:hidden */}
+            <div className="xl:hidden flex justify-center items-center z-50">
+              <MobileNav />
             </div>
           </div>
         </div>
-      )}
-
-      <style jsx>{`
-        @keyframes marquee {
-          0% {
-            transform: translateX(100%);
-          }
-          100% {
-            transform: translateX(-100%);
-          }
-        }
-        .animate-marquee {
-          display: inline-block;
-        }
-      `}</style>
+      </nav>
     </>
   );
 };

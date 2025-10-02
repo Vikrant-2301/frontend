@@ -1,10 +1,7 @@
 // src/components/dashboard/app-sidebar.jsx
 "use client";
 
-import { useAuth } from "@/hooks/useAuth";
 import { LogOut } from "lucide-react";
-import { NavItems } from "@/components/dashboard/nav-projects";
-import { adminNavItems } from "@/data/navItems";
 import {
   Sidebar,
   SidebarContent,
@@ -14,18 +11,12 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import Image from "next/image";
+import { useAuth } from "@/hooks/useAuth";
 
-export function AppSidebar({ currentView, setCurrentView }) {
-  const { user, logout } = useAuth();
-  const navItems = user?.role === "admin" ? adminNavItems : [];
-  const userInitials = (
-    user?.firstName?.charAt(0) ||
-    user?.email?.charAt(0) ||
-    "A"
-  ).toUpperCase();
+export function AppSidebar({ navItems, currentView, setCurrentView }) {
+  const { logout } = useAuth();
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left">
@@ -48,11 +39,20 @@ export function AppSidebar({ currentView, setCurrentView }) {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavItems
-          items={navItems}
-          currentView={currentView}
-          setCurrentView={setCurrentView}
-        />
+        <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.view}>
+              <SidebarMenuButton
+                onClick={() => setCurrentView(item.view)}
+                isActive={currentView === item.view}
+                tooltip={item.title}
+              >
+                <item.icon />
+                <span>{item.title}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
       </SidebarContent>
 
       <SidebarFooter>

@@ -1,4 +1,4 @@
-// components/tables/RegistrationsTable.jsx
+// src/components/admin/tables/RegistrationsTable.jsx
 import React from "react";
 import {
   Table,
@@ -9,111 +9,156 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { UsersIcon, CalendarIcon, AcademicCapIcon } from "@heroicons/react/24/outline";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Users as TeamIcon,
+  Mail,
+  Phone,
+  Calendar,
+  GraduationCap,
+  Building,
+} from "lucide-react";
 
-function RegistrationsTable({
-  registrationsData,
-  fetchRegistrations,
-  handleOpenTeamMembersModal,
-  loading
-}) {
-  const LoadingSpinner = () => (
-    <div className="flex justify-center items-center h-64">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-    </div>
-  );
-
-  if (loading) return <LoadingSpinner />;
-
+function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
   const formatDate = (dateString) => {
-    const options = { year: 'numeric', month: 'long', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
+    if (!dateString || isNaN(new Date(dateString))) return "N/A";
+    return new Date(dateString).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
-  return (
-    <div className="overflow-x-auto bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">All Registrations</h1>
-        <div className="flex items-center space-x-4">
-          <div className="text-sm text-gray-500">
-            Total Registrations: {registrationsData.length}
-          </div>
-        </div>
+  if (loading) {
+    return (
+      <div className="text-center py-12">
+        <p>Loading registrations...</p>
       </div>
+    );
+  }
 
-      {registrationsData.length > 0 ? (
-        <div className="max-h-[600px] overflow-y-auto overflow-x-auto whitespace-nowrap rounded-lg border border-gray-200">
-          <Table className="min-w-full">
-            <TableHeader className="bg-gray-50 sticky top-0 z-10">
-              <TableRow>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Full Name</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Email</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Phone Number</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Date of Birth</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Course</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Academic Year</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">College Name</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Registration Type</TableHead>
-                <TableHead className="py-3 px-4 text-left font-semibold text-gray-900">Team Members</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>All Registrations ({registrationsData.length})</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {registrationsData.length > 0 ? (
+          <>
+            {/* --- Mobile Card View --- */}
+            <div className="lg:hidden space-y-4">
               {registrationsData.map((reg) => (
-                <TableRow
+                <div
                   key={reg._id}
-                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                  className="p-4 border rounded-lg bg-gray-50 space-y-3"
                 >
-                  <TableCell className="py-3 px-4 font-medium text-gray-900">{reg.fullName}</TableCell>
-                  <TableCell className="py-3 px-4 text-gray-600">{reg.email}</TableCell>
-                  <TableCell className="py-3 px-4 font-mono text-sm">{reg.phoneNumber}</TableCell>
-                  <TableCell className="py-3 px-4">
-                    <div className="flex items-center space-x-1 text-gray-600">
-                      <CalendarIcon className="h-4 w-4" />
-                      <span>{formatDate(reg.dob)}</span>
+                  <p className="font-bold text-lg">{reg.fullName}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+                    <div className="flex items-center gap-2">
+                      <Mail size={14} /> {reg.email}
                     </div>
-                  </TableCell>
-                  <TableCell className="py-3 px-4">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      {reg.course}
-                    </span>
-                  </TableCell>
-                  <TableCell className="py-3 px-4">
-                    <div className="flex items-center space-x-1">
-                      <AcademicCapIcon className="h-4 w-4 text-gray-500" />
-                      <span>{reg.academicYear}</span>
+                    <div className="flex items-center gap-2">
+                      <Phone size={14} /> {reg.phoneNumber}
                     </div>
-                  </TableCell>
-                  <TableCell className="py-3 px-4 text-gray-600">{reg.collegeName}</TableCell>
-                  <TableCell className="py-3 px-4">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    <div className="flex items-center gap-2">
+                      <Building size={14} /> {reg.collegeName}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <GraduationCap size={14} /> {reg.course} -{" "}
+                      {reg.academicYear}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t mt-3">
+                    <Badge
+                      variant={
+                        reg.registrationType === "team"
+                          ? "default"
+                          : "secondary"
+                      }
+                    >
                       {reg.registrationType}
-                    </span>
-                  </TableCell>
-                  <TableCell className="py-3 px-4">
-                    {reg.teamMembers && reg.teamMembers.length > 0 ? (
+                    </Badge>
+                    {reg.teamMembers?.length > 0 && (
                       <Button
-                        onClick={() => handleOpenTeamMembersModal(reg.teamMembers)}
-                        className="flex items-center space-x-1 bg-purple-600 hover:bg-purple-700"
+                        size="sm"
+                        onClick={() => onViewTeam(reg.teamMembers)}
                       >
-                        <UsersIcon className="h-4 w-4" />
-                        <span>View Team</span>
+                        <TeamIcon className="h-4 w-4 mr-2" /> View Team
                       </Button>
-                    ) : (
-                      <span className="text-gray-500 italic">Individual</span>
                     )}
-                  </TableCell>
-                </TableRow>
+                  </div>
+                </div>
               ))}
-            </TableBody>
-          </Table>
-        </div>
-      ) : (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-600 text-lg">No registrations found.</p>
-          <p className="text-gray-500 text-sm mt-2">Registration data will appear here once students start registering for courses.</p>
-        </div>
-      )}
-    </div>
+            </div>
+
+            {/* --- Desktop Table View --- */}
+            <div className="hidden lg:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Participant</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Academics</TableHead>
+                    <TableHead>Details</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {registrationsData.map((reg) => (
+                    <TableRow key={reg._id}>
+                      <TableCell>
+                        <p className="font-bold">{reg.fullName}</p>
+                        <p className="text-xs text-gray-600">
+                          {reg.nationality}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <p>{reg.email}</p>
+                        <p className="text-xs text-gray-600">
+                          {reg.phoneNumber}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <p>{reg.collegeName}</p>
+                        <p className="text-xs text-gray-600">
+                          {reg.course} - {reg.academicYear}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-4">
+                          <Badge
+                            variant={
+                              reg.registrationType === "team"
+                                ? "default"
+                                : "secondary"
+                            }
+                          >
+                            {reg.registrationType}
+                          </Badge>
+                          {reg.teamMembers?.length > 0 && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => onViewTeam(reg.teamMembers)}
+                            >
+                              <TeamIcon className="h-4 w-4 mr-2" /> View Team
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
+        ) : (
+          <p className="text-center py-12 text-gray-500">
+            No registrations found.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

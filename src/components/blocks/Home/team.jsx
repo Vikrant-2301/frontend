@@ -94,7 +94,7 @@ const MyTeam = () => {
 
           {/* UPDATED GRID for Core Team */}
           <motion.div
-            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-x-8 gap-y-12"
+            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-x-8 gap-y-12"
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"

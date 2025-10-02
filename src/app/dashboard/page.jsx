@@ -1,48 +1,20 @@
+// src/app/dashboard/page.jsx
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { Suspense } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "@/components/blocks/Global/loader";
-import UserDashboardContent from "@/components/dashboard/Index";
-import CompleteProfileModal from "@/components/dashboard/CompleteProfileModal";
+import UserDashboard from "@/components/dashboard/UserDashboard";
 
 function DashboardPageContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, loading } = useAuth();
-  const [isProfileModalOpen, setProfileModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/auth/login");
-    } else if (!loading && user?.role === "admin") {
-      router.push("/admin/dashboard");
-    } else if (!loading && user && searchParams.get("new") === "true") {
-      setProfileModalOpen(true);
-      // Clean the URL
-      router.replace("/dashboard", undefined, { shallow: true });
-    }
-  }, [user, loading, router, searchParams]);
-
-  if (loading || !user || user.role === "admin") {
+  if (loading || !user) {
     return <Loader />;
   }
 
-  const handleProfileComplete = (updatedUser) => {
-    // Optionally, you can update the user state here if needed
-  };
-
-  return (
-    <>
-      <UserDashboardContent />
-      <CompleteProfileModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setProfileModalOpen(false)}
-        onProfileComplete={handleProfileComplete}
-      />
-    </>
-  );
+  // This page is now only for regular users. Admins are redirected by the layout.
+  return <UserDashboard />;
 }
 
 const DashboardPage = () => {

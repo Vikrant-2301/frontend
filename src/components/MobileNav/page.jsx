@@ -10,8 +10,11 @@ import {
   Cross1Icon,
   ChevronDownIcon,
 } from "@radix-ui/react-icons";
+import { useAuth } from "@/hooks/useAuth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
-// Navigation data
+// --- Navigation Data ---
 const currentCompetitions = [
   {
     title: "Student Project Awards 2025",
@@ -19,7 +22,6 @@ const currentCompetitions = [
     isLive: true,
   },
 ];
-
 const pastCompetitions = [
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -70,56 +72,53 @@ const navItems = [
   { title: "More", children: more },
 ];
 
+// --- MobileNav Component ---
 export default function MobileNav() {
+  const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const overlayRef = useRef(null);
-  const startTouchY = useRef(0);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const body = document.body;
     if (isOpen) {
       gsap.fromTo(
         overlayRef.current,
-        { y: "-100%", opacity: 0 },
-        { y: "0%", opacity: 1, duration: 0.6, ease: "power4.out" }
+        { y: "-100%" },
+        { y: "0%", duration: 0.7, ease: "power3.out" }
       );
       body.style.overflow = "hidden";
     } else {
       gsap.to(overlayRef.current, {
         y: "-100%",
-        opacity: 0,
-        duration: 0.5,
-        ease: "power4.inOut",
+        duration: 0.6,
+        ease: "power3.inOut",
+        onComplete: () => (body.style.overflow = ""),
       });
-      body.style.overflow = "";
     }
-
     return () => {
       body.style.overflow = "";
     };
   }, [isOpen]);
 
+  const getInitials = (name) => {
+    if (!name) return "U";
+    const names = name.split(" ");
+    return names.length > 1
+      ? `${names[0][0]}${names[names.length - 1][0]}`
+      : name[0];
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsOpen(false);
+  };
+
   const toggleExpand = (title) => {
     setExpanded((prev) => (prev === title ? null : title));
-  };
-
-  const handleTouchStart = (e) => {
-    startTouchY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchMove = (e) => {
-    const currentY = e.touches[0].clientY;
-    const diffY = currentY - startTouchY.current;
-
-    if (diffY > 100) {
-      setIsOpen(false);
-    }
   };
 
   const renderOverlay = mounted
@@ -128,130 +127,143 @@ export default function MobileNav() {
           {isOpen && (
             <motion.div
               ref={overlayRef}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] bg-zinc-900 text-white flex flex-col overflow-y-auto"
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
+              className="fixed inset-0 z-[9999] bg-black text-white flex flex-col"
             >
-              {/* Close Button */}
               <motion.button
                 onClick={() => setIsOpen(false)}
                 aria-label="Close menu"
-                className="absolute top-5 right-5 text-white"
+                className="absolute top-6 right-6 text-white z-10"
                 whileTap={{ scale: 0.9 }}
               >
-                <motion.div
-                  initial={{ rotate: 0 }}
-                  animate={{ rotate: 180 }}
-                  transition={{ duration: 0.4 }}
-                >
-                  <Cross1Icon width={28} height={28} />
-                </motion.div>
+                <Cross1Icon width={28} height={28} />
               </motion.button>
 
-              {/* Content */}
-              <div className="w-full flex flex-col px-4 pt-20 pb-10 sm:px-6 md:px-8 gap-6">
-                {navItems.map((item, index) => (
-                  <div key={index}>
-                    <button
-                      onClick={() =>
-                        item.children
-                          ? toggleExpand(item.title)
-                          : setIsOpen(false)
-                      }
-                      className="w-full text-center text-4xl font-semibold hover:text-blue-400 transition"
-                    >
-                      {item.href ? (
-                        <Link
-                          href={item.href}
-                          className="w-full flex justify-between items-center"
-                        >
-                          <span className="text-4xl sm:text-4xl font-semibold">
-                            {item.title}
-                          </span>
-                          {item.children && (
-                            <motion.span
-                              animate={{
-                                rotate: expanded === item.title ? 180 : 0,
-                              }}
-                              transition={{ duration: 0.3 }}
-                              className="ml-2"
-                            >
-                              <ChevronDownIcon width={28} height={28} />
-                            </motion.span>
-                          )}
-                        </Link>
-                      ) : (
-                        <div className="flex justify-between items-center">
-                          <span className="text-4xl sm:text-4xl font-semibold">
-                            {item.title}
-                          </span>
-                          {item.children && (
-                            <motion.span
-                              animate={{
-                                rotate: expanded === item.title ? 180 : 0,
-                              }}
-                              transition={{ duration: 0.3 }}
-                              className="ml-2"
-                            >
-                              <ChevronDownIcon width={28} height={28} />
-                            </motion.span>
-                          )}
-                        </div>
-                      )}
-                    </button>
+              {/* Vertical Brand Text on Left */}
+              <div className="absolute top-1/2 left-6 -translate-y-1/2 pointer-events-none">
+                <span
+                  className="text-xl font-bold tracking-[0.2em] uppercase text-gray-500"
+                  style={{ writingMode: "vertical-rl" }}
+                >
+                  DiscoverArch
+                </span>
+              </div>
 
-                    <AnimatePresence>
-                      {item.children && expanded === item.title && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3 }}
-                          className="ml-2 mt-2 pl-2 flex flex-col gap-4 max-h-60 overflow-y-auto border-l border-white/20"
+              <div className="flex-1 flex flex-col items-center justify-center gap-5 overflow-y-auto pt-20 pb-10 px-4">
+                {(navItems || []).map((item) => (
+                  <div
+                    key={item.title}
+                    className="text-3xl font-light w-full max-w-xs flex flex-col items-center"
+                  >
+                    {item.href ? (
+                      <Link
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        className="hover:text-gray-300 transition-colors block py-1"
+                      >
+                        {item.title}
+                      </Link>
+                    ) : (
+                      <div className="w-full text-center">
+                        <button
+                          onClick={() => toggleExpand(item.title)}
+                          className="flex items-center justify-center w-full gap-2 hover:text-gray-300 transition-colors py-1"
                         >
-                          {item.children.map((child, i) => (
-                            <Link
-                              key={i}
-                              href={child.href}
-                              onClick={() => setIsOpen(false)}
-                              className="text-lg sm:text-2xl hover:text-blue-400 transition flex items-center"
+                          <span>{item.title}</span>
+                          <motion.span
+                            animate={{
+                              rotate: expanded === item.title ? 180 : 0,
+                            }}
+                            transition={{ duration: 0.3 }}
+                          >
+                            <ChevronDownIcon />
+                          </motion.span>
+                        </button>
+                        <AnimatePresence>
+                          {item.children && expanded === item.title && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.4, ease: "easeInOut" }}
+                              className="mt-3 flex flex-col gap-3 text-lg text-gray-400"
                             >
-                              {child.title}
-                              {child.isLive && (
-                                <span className="ml-3 px-2 py-0.5 text-sm bg-blue-500 rounded-full">
-                                  Upcoming
-                                </span>
-                              )}
-                            </Link>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                              {item.children.map((child) => (
+                                <Link
+                                  key={child.title}
+                                  href={child.href}
+                                  onClick={() => setIsOpen(false)}
+                                  className="hover:text-white transition-colors flex items-center justify-center gap-2"
+                                >
+                                  {child.title}
+                                  {child.isLive && (
+                                    <span className="px-2 py-0.5 text-xs bg-blue-500 text-white rounded-full">
+                                      Live
+                                    </span>
+                                  )}
+                                </Link>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )}
                   </div>
                 ))}
+              </div>
 
-                {/* Auth Buttons */}
-                <div className="mt-20 flex flex-col gap-4 w-full">
-                  <Link href="/auth/login">
-                    <button className="w-full py-3 rounded-full bg-white text-black text-lg font-semibold hover:bg-gray-200 transition">
-                      Login
-                    </button>
-                  </Link>
-                  <Link href="/auth/signup">
-                    <button className="w-full py-3 rounded-full bg-blue-700 text-white text-lg font-semibold hover:bg-blue-800 transition">
-                      Sign Up
-                    </button>
-                  </Link>
-                </div>
-
-                {/* Footer */}
-                <p className="mt-8 text-base sm:text-lg text-center text-gray-400">
-                  © {new Date().getFullYear()} DiscoverArch. All Rights
-                  Reserved.
-                </p>
+              <div className="px-6 py-6 border-t border-gray-800">
+                {user ? (
+                  <div className="flex items-center justify-between">
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center gap-3"
+                    >
+                      <Avatar>
+                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                        <AvatarFallback>
+                          {getInitials(user.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-semibold text-sm">{user.name}</p>
+                        <p className="text-xs text-gray-400">{user.email}</p>
+                      </div>
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLogout}
+                      className="text-red-500 hover:text-red-400"
+                    >
+                      Logout
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/auth/login"
+                      className="w-full"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <Button
+                        variant="outline"
+                        className="w-full bg-transparent text-white border-gray-700 hover:bg-gray-900"
+                      >
+                        Log In
+                      </Button>
+                    </Link>
+                    <Link
+                      href="/auth/signup"
+                      className="w-full"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <Button variant="default" className="w-full">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
@@ -270,7 +282,6 @@ export default function MobileNav() {
       >
         <HamburgerMenuIcon width={28} height={28} />
       </motion.button>
-
       {renderOverlay}
     </>
   );
