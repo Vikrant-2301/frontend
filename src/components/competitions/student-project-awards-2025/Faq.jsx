@@ -83,7 +83,7 @@ const contentVariants = {
 
 // --- MAIN COMPONENT ---
 const FAQ = () => {
-  const [activeIndex, setActiveIndex] = useState(1); // Set first question open by default
+  const [activeIndex, setActiveIndex] = useState(null); // Set first question open by default
   const itemRefs = useRef([]);
 
   // This effect handles the smooth scrolling
