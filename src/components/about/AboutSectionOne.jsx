@@ -87,7 +87,7 @@ export default function AboutSectionOne() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="mt-8 bg-blue-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-300"
+                className="mt-8 bg-slate-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-300"
               >
                 Join Us Now!
               </motion.button>
@@ -113,7 +113,7 @@ export default function AboutSectionOne() {
 
       {/* What We Do Section */}
       <motion.section
-        className="relative rounded-3xl bg-blue-900 text-white py-20 px-6 overflow-hidden mx-4 md:mx-12 lg:mx-24"
+        className="relative rounded-3xl bg-slate-900 text-white py-20 px-6 overflow-hidden mx-4 md:mx-12 lg:mx-24"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}

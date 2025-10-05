@@ -24,7 +24,32 @@ export default function RootLayout({ children }) {
         className={`${inter.className} custom-scrollbar overflow-x-hidden scroll-smooth`}
       >
         <AuthProvider>
-          <Toaster />
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              duration: 4000,
+              style: {
+                background: '#1f2937', // Dark background
+                color: '#f9fafb',      // Light text
+                border: 'none',
+                borderRadius: '0.75rem', // 12px
+                padding: '1rem', // 16px
+                boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2)',
+              },
+              success: {
+                iconTheme: {
+                  primary: '#4ade80',   // Green-400
+                  secondary: '#1f2937', // Dark background
+                },
+              },
+              error: {
+                iconTheme: {
+                  primary: '#f87171',   // Red-400
+                  secondary: '#1f2937', // Dark background
+                },
+              },
+            }}
+          />
           <LoaderLayout>
             <AppWrapper>{children}</AppWrapper>
           </LoaderLayout>

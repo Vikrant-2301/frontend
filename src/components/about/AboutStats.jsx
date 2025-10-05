@@ -18,10 +18,10 @@ export default function AboutStats() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
           {statsData.map(({ icon: Icon, label, count }, i) => (
             <div key={i} className="flex flex-col items-center">
-              <div className="p-4 bg-blue-100 rounded-full mb-4 text-blue-800">
+              <div className="p-4 bg-blue-100 rounded-full mb-4 text-slate-800">
                 <Icon className="w-8 h-8" />
               </div>
-              <h2 className="text-5xl font-bold text-blue-800 mb-2">
+              <h2 className="text-5xl font-bold text-slate-800 mb-2">
                 <CountUp
                   end={count}
                   duration={3}

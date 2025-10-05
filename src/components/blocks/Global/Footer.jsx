@@ -1,205 +1,264 @@
+// src/components/blocks/Global/Footer.jsx
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  FaWhatsapp,
   FaInstagram,
   FaLinkedinIn,
   FaYoutube,
+  FaWhatsapp,
+  FaArrowRight,
 } from "react-icons/fa";
 import toast from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
 
-export default function Footer() {
+const Footer = () => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubscribe() {
-    if (!email) {
-      toast({
-        title: "Email required",
-        description: "Please enter your email to subscribe.",
-        variant: "destructive",
-      });
+  const socialLinks = [
+    {
+      href: "https://instagram.com/discoverarch",
+      icon: <FaInstagram />,
+      label: "Instagram",
+    },
+    {
+      href: "https://www.linkedin.com/company/discoverarch/",
+      icon: <FaLinkedinIn />,
+      label: "LinkedIn",
+    },
+    {
+      href: "https://www.youtube.com/@discoverarch",
+      icon: <FaYoutube />,
+      label: "YouTube",
+    },
+    {
+      href: "https://wa.me/+919839101119",
+      icon: <FaWhatsapp />,
+      label: "WhatsApp",
+    },
+  ];
+
+  const footerLinkGroups = [
+    {
+      title: "Company",
+      links: [
+        { href: "/about", label: "About" },
+        { href: "/team", label: "Our Team" },
+        { href: "/contact", label: "Contact" },
+        { href: "/career", label: "Careers" },
+      ],
+    },
+    {
+      title: "Engage",
+      links: [
+        { href: "/competitions", label: "Competitions" },
+        { href: "/featured", label: "Featured" },
+        { href: "/gallery", label: "Gallery" },
+        { href: "/competitions/get-certificate", label: "Certificate" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { href: "/privacy-policy", label: "Privacy Policy" },
+        { href: "/terms-conditions", label: "Terms & Conditions" },
+        { href: "/refund-policy", label: "Refund Policy" },
+      ],
+    },
+  ];
+
+  const marqueeText = "DiscoverArch • ".repeat(16);
+
+  async function handleSubscribe(e) {
+    e.preventDefault();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Please enter a valid email address.");
       return;
     }
-
     setLoading(true);
-
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Subscription failed");
-      }
-
-      toast({
-        title: "Subscribed successfully!",
-        description: "Thanks for subscribing to DiscoverArch.",
-      });
+      if (!res.ok)
+        throw new Error("Subscription failed. You may already be subscribed.");
+      toast.success("Subscribed successfully! Welcome to the community.");
       setEmail("");
     } catch (error) {
-      toast({
-        title: "Subscription failed",
-        description: error.message || "Something went wrong.",
-        variant: "destructive",
-      });
+      toast.error(error.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
   }
 
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { type: "spring", stiffness: 100, damping: 20 },
+    },
+  };
+
   return (
-    <footer className="bg-gray-900 text-gray-300 py-10 px-6 md:px-12 lg:px-20">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Logo & Description */}
-        <div>
-          <Image
-            src="/assets/ui/discoverarch.svg"
-            alt="Discover Arch"
-            width={150}
-            height={50}
-          />
-          <p className="mt-4 text-sm text-gray-400">
-            We empower architecture enthusiasts to explore innovative designs,
-            foster sustainable solutions, and shape the built environment.
-          </p>
-          <div className="mt-4 flex space-x-4 text-xl">
-            <Link
-              href="https://wa.me/+919877909808"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-            >
-              <FaWhatsapp />
-            </Link>
-            <Link
-              href="https://instagram.com/discoverarch"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-            >
-              <FaInstagram />
-            </Link>
-            <Link
-              href="https://www.linkedin.com/company/discoverarch/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-            >
-              <FaLinkedinIn />
-            </Link>
-            <Link
-              href="https://www.youtube.com/@discoverarch"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-            >
-              <FaYoutube />
-            </Link>
-          </div>
-        </div>
+    <footer className="relative bg-slate-950 text-slate-300 font-sans overflow-hidden">
+      {/* Animated Aurora Background */}
+      <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <div className="absolute bottom-0 left-[-20%] right-[-20%] top-[-10%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(56,189,248,0.15),rgba(255,255,255,0))]"></div>
+        <div className="absolute bottom-0 right-[-20%] top-[-10%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(56,189,248,0.15),rgba(255,255,255,0))]"></div>
+      </div>
 
-        {/* Quick Links */}
-        <div>
-          <h2 className="text-lg font-semibold text-white">Quick Links</h2>
-          <ul className="mt-4 space-y-2">
-            <li>
-              <Link href="/about" className="hover:text-white">
-                About Us
-              </Link>
-            </li>
-            <li>
-              <Link href="/competitions/socialhub" className="hover:text-white">
-                Competitions
-              </Link>
-            </li>
-            <li>
-              <Link href="/featured/archiveda" className="hover:text-white">
-                Featured
-              </Link>
-            </li>
-            <li>
-              <Link href="/products" className="hover:text-white">
-                Resources
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Newsletter */}
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            Subscribe to our Newsletter
+      <motion.div
+        className="relative z-10 container mx-auto px-6 pt-24 pb-12"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ staggerChildren: 0.15 }}
+      >
+        {/* === Top Section: Newsletter CTA === */}
+        <motion.div
+          variants={sectionVariants}
+          className="text-center bg-black/20 border border-white/10 rounded-2xl p-8 md:p-12 mb-20 backdrop-blur-sm"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            Join the Architectural Vanguard
           </h2>
-          <div className="mt-4 flex space-x-2">
+          <p className="max-w-2xl mx-auto text-slate-400 mb-8">
+            Subscribe to our newsletter for the latest competitions, featured
+            projects, and insights shaping the future of design.
+          </p>
+          <form
+            onSubmit={handleSubscribe}
+            className="flex flex-col sm:flex-row items-center justify-center max-w-lg mx-auto gap-3"
+          >
             <Input
               type="email"
-              placeholder="Enter your email"
-              className="bg-gray-800 text-gray-300 border-gray-600 focus:ring-2 focus:ring-white"
+              placeholder="Enter your email address..."
+              className="bg-white/5 text-white border-slate-700 placeholder:text-slate-500 rounded-full focus:ring-2 focus:ring-white/50 focus:border-white h-12 px-5 flex-grow w-full"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
+              required
             />
             <Button
-              className="bg-primary hover:bg-primary-dark text-white flex items-center justify-center"
-              onClick={handleSubscribe}
+              type="submit"
+              className="bg-white text-black rounded-full hover:bg-slate-200 h-12 px-6 w-full sm:w-auto flex items-center gap-2 group"
               disabled={loading}
+              aria-label="Subscribe"
             >
               {loading ? (
-                <svg
-                  className="w-5 h-5 mr-2 text-white animate-spin"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path>
-                </svg>
-              ) : null}
-              Subscribe
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  <span>Join Now</span>
+                  <FaArrowRight className="transition-transform group-hover:translate-x-1" />
+                </>
+              )}
             </Button>
-          </div>
-        </div>
-      </div>
+          </form>
+        </motion.div>
 
-      {/* Bottom Section */}
-      <div className="mt-10 border-t border-gray-700 pt-6 text-center text-sm text-gray-400 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-        <p>
-          &copy; {new Date().getFullYear()} DiscoverArch. All Rights Reserved.
-        </p>
-        <div className="flex space-x-4">
-          <Link href="/terms-conditions" className="hover:text-white">
-            Terms & Conditions
-          </Link>
-          <Link href="/privacy-policy" className="hover:text-white">
-            Privacy Policy
-          </Link>
-          <Link href="/refund-policy" className="hover:text-white">
-            Refund Policy
-          </Link>
-        </div>
+        {/* === Middle Section: Links and Brand === */}
+        <motion.div
+          variants={sectionVariants}
+          className="grid grid-cols-1 md:grid-cols-12 gap-10 text-center md:text-left"
+        >
+          <div className="md:col-span-3 flex flex-col items-center md:items-start">
+            <Link href="/" className="inline-block mb-4">
+              <Image
+                src="/assets/ui/discoverarch.svg"
+                alt="Discover Arch Logo"
+                width={150}
+                height={50}
+              />
+            </Link>
+            <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
+              A global platform for showcasing and discovering architectural
+              talent.
+            </p>
+          </div>
+          <div className="md:col-span-9 grid grid-cols-2 lg:grid-cols-3 gap-8">
+            {footerLinkGroups.map((group) => (
+              <div key={group.title} className="text-sm">
+                <h3 className="font-semibold text-white mb-4 tracking-wider uppercase">
+                  {group.title}
+                </h3>
+                <ul className="space-y-3">
+                  {group.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-slate-400 transition-colors hover:text-white"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* === Bottom Bar: Copyright & Socials === */}
+        <motion.div
+          variants={sectionVariants}
+          className="mt-20 border-t border-white/10 pt-8 flex flex-col md:flex-row-reverse justify-between items-center text-sm text-slate-500 gap-6"
+        >
+          <div className="flex space-x-5">
+            {socialLinks.map((social) => (
+              <motion.a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                className="text-slate-400 hover:text-white transition-colors text-xl"
+                whileHover={{ scale: 1.2, y: -2 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                {social.icon}
+              </motion.a>
+            ))}
+          </div>
+          <p className="text-xs">
+            Copyright © {new Date().getFullYear()} DiscoverArch. All Rights
+            Reserved.
+          </p>
+        </motion.div>
+      </motion.div>
+
+      {/* === Seamless Animated Marquee === */}
+      <div className="relative w-full overflow-hidden mt-8 pointer-events-none">
+        <motion.div
+          className="flex whitespace-nowrap"
+          initial={{ x: "0%" }}
+          animate={{ x: "-50%" }}
+          transition={{
+            duration: 40, // UPDATED: Changed from 60 to 40 for a faster scroll
+            repeat: Infinity,
+            repeatType: "loop",
+            ease: "linear",
+          }}
+        >
+          <div className="font-sans font-black text-[15vw] leading-none bg-clip-text text-transparent bg-gradient-to-r from-white/10 via-white/20 to-white/10 select-none pr-8">
+            {marqueeText}
+          </div>
+          <div className="font-sans font-black text-[15vw] leading-none bg-clip-text text-transparent bg-gradient-to-r from-white/10 via-white/20 to-white/10 select-none pr-8">
+            {marqueeText}
+          </div>
+        </motion.div>
       </div>
     </footer>
   );
-}
+};
+
+export default Footer;

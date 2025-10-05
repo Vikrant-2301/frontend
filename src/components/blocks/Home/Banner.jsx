@@ -187,7 +187,7 @@ const Banner = () => {
                   />
                   <span>
                     Your platform for{" "}
-                    <span className="text-blue-800">Architecture</span> and
+                    <span className="text-blue-900">Architecture</span> and
                     Design.
                   </span>
                 </h1>

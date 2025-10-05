@@ -64,9 +64,7 @@ const Navbar = () => {
                   priority
                   unoptimized
                 />
-                <p className="font-semibold text-gray-800 hidden md:block">
-                  DiscoverArch
-                </p>
+                <p className="font-semibold text-gray-800 ">DiscoverArch</p>
               </Link>
             </div>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">

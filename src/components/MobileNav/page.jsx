@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 const currentCompetitions = [
   {
     title: "Student Project Awards 2025",
-    href: "/",
+    href: "/competitions/student-project-awards-2025",
     isLive: true,
   },
 ];

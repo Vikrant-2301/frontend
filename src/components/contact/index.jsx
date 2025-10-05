@@ -403,7 +403,7 @@ export default function LightFuturisticContactPage() {
       icon: <Building size={20} />,
       title: "Partnerships",
       description: "Collaborations & media inquiries.",
-      href: "mailto:business.discoverarch@gmail.com",
+      href: "mailto:contact.discoverarch@gmail.com",
       cta: "Email Us",
       delay: 0.2,
     },
