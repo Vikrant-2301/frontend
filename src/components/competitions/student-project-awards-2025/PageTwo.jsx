@@ -8,25 +8,25 @@ const cashPrizes = [
   {
     title: "1st Prize",
     prize: "20000 Rs",
-    img: "/assets/ui/prizes/1s.png",
+    img: "/assets/ui/1.svg",
     category: "Jury Choice",
   },
   {
     title: "2nd Prize",
     prize: "15000 Rs",
-    img: "/assets/ui/prizes/2s.png",
+    img: "/assets/ui/2.svg",
     category: "Jury Choice",
   },
   {
     title: "3rd Prize",
     prize: "10000 Rs",
-    img: "/assets/ui/prizes/3s.png",
+    img: "/assets/ui/3.svg",
     category: "Jury Choice",
   },
   {
     title: "Public Choice Award",
     prize: "10000 Rs",
-    img: "/assets/ui/prizes/1s.png",
+    img: "/assets/ui/1.svg",
     category: "Public Choice",
   },
 ];

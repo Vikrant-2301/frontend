@@ -63,7 +63,7 @@ export async function POST(req) {
     </div>
     
     <p style="font-size: 16px; color: #333;">
-      Stay tuned for important updates, exclusive webinars, and valuable resources designed to help you excel in <strong>The Social Hub</strong>.
+      Stay tuned for important updates, exclusive webinars, and valuable resources designed to help you excel in <strong>Student Project Awards 2025</strong>.
     </p>
 
     <div style="text-align: center; margin-top: 20px;">

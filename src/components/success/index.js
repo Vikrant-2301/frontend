@@ -175,7 +175,7 @@ const RegistrationSuccessContent = () => {
               <p>
                 Status:{" "}
                 <span className="font-semibold text-green-600 bg-green-100 py-0.5 px-2 rounded-full">
-                  CONFIRMED
+                  Registered
                 </span>
               </p>
             </div>

@@ -17,8 +17,8 @@ import {
 const hardcodedCompetition = {
   _id: "spa-2025-static",
   name: "Student Project Awards 2025",
-  startDate: "2025-03-11T19:00:00",
-  endDate: "2025-06-25T23:59:00",
+  startDate: "2025-10-12T03:00:00",
+  endDate: "2026-04-10T23:59:00",
 };
 
 const UserDashboard = () => {

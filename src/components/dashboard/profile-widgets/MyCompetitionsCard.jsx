@@ -16,7 +16,7 @@ const ProjectItem = ({
     : `${daysLeft} Days Left`;
 
   const formattedTeamId = teamId
-    ? `archi_${teamId.replace("pay_", "")}`
+    ? `archi_${teamId.replace(/^(pay_|free_reg_)/, "")}`
     : "N/A";
   const submissionLink = "/dashboard/submissions";
 

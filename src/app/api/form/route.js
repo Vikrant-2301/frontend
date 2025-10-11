@@ -1,129 +1,133 @@
+// src/app/api/form/route.js
 import { google } from "googleapis";
 import { NextResponse } from "next/server";
+import dbConnect from "@/lib/mongodb";
+import Coupon from "@/lib/models/Coupon";
+// CORRECTED IMPORT PATH:
+import FailedRegistration from "@/lib/models/FailedRegistration"; 
+import nodemailer from "nodemailer";
 
+// mapFormDataToStudents function remains the same...
 const mapFormDataToStudents = (formData, couponCode) => {
     const commonData = {
         howDidYouKnow: formData.howDidYouKnow || 'N/A',
         couponCode: couponCode || 'N/A',
+        mentorName: formData.hasMentor ? formData.mentor.mentorName : 'N/A',
+        mentorEmail: formData.hasMentor ? formData.mentor.mentorEmail : 'N/A',
+        mentorCollege: formData.hasMentor ? formData.mentor.mentorCollege : 'N/A',
+        mentorPosition: formData.hasMentor ? formData.mentor.mentorPosition : 'N/A',
+        mentorPhoneNumber: formData.hasMentor ? `${formData.mentor.mentorDialCode} ${formData.mentor.mentorPhoneNumber}` : 'N/A',
     };
+    const getCourseValue = (participant) => participant.course === 'Other' && participant.otherCourse ? `Other: ${participant.otherCourse}` : participant.course;
 
     if (formData.registrationType === "individual") {
-        return [{
-            email: formData.email,
-            name: formData.fullName,
-            phone: `${formData.dialCode} ${formData.phoneNumber}`,
-            academicYear: formData.academicYear,
-            dob: formData.dob,
-            collegeName: formData.collegeName,
-            course: formData.course,
-            nationality: formData.nationality,
-            ...commonData
-        }];
+        return [{ email: formData.email, name: formData.fullName, phone: `${formData.dialCode} ${formData.phoneNumber}`, academicYear: formData.academicYear, dob: formData.dob, collegeName: formData.collegeName, course: getCourseValue(formData), nationality: formData.nationality, ...commonData }];
     } else if (formData.registrationType === "team" && Array.isArray(formData.teamMembers)) {
-        const incompleteMembers = formData.teamMembers.some((member) =>
-            !member.fullName || !member.email || !member.phoneNumber || !member.academicYear ||
-            !member.dob || !member.collegeName || !member.course || !member.nationality
-        );
-
-        if (incompleteMembers) {
-            throw new Error("All team members must have complete details");
-        }
-
-        return formData.teamMembers.map((member) => ({
-            email: member.email,
-            name: member.fullName,
-            phone: `${member.dialCode} ${member.phoneNumber}`,
-            academicYear: member.academicYear,
-            dob: member.dob,
-            collegeName: member.collegeName,
-            course: member.course,
-            nationality: member.nationality,
-            ...commonData
-        }));
+        if (formData.teamMembers.some(m => !m.fullName || !m.email)) throw new Error("All team members must have complete details");
+        return formData.teamMembers.map(member => ({ email: member.email, name: member.fullName, phone: `${member.dialCode} ${member.phoneNumber}`, academicYear: member.academicYear, dob: member.dob, collegeName: member.collegeName, course: getCourseValue(member), nationality: member.nationality, ...commonData }));
     }
     return [];
 };
 
+// Function to send an alert email to the admin
+const sendAdminAlert = async (paymentId, errorDetails) => {
+    const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS,
+        },
+    });
+
+    await transporter.sendMail({
+        from: process.env.SMTP_USER,
+        to: process.env.NOTIFY_EMAIL,
+        subject: "🚨 CRITICAL: Failed to Save Registration to Google Sheets",
+        html: `
+            <p><strong>A new registration failed to save to Google Sheets after a successful payment.</strong></p>
+            <p>The data has been saved to the 'failedregistrations' collection in MongoDB as a fallback.</p>
+            <p><strong>Payment ID:</strong> ${paymentId}</p>
+            <p><strong>Error Details:</strong></p>
+            <pre style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${errorDetails}</pre>
+            <p><strong>Action Required:</strong> Please manually add this entry to the Google Sheet from the database to ensure the user is correctly registered.</p>
+        `,
+    });
+};
+
+
 export async function POST(request) {
+    await dbConnect();
+    const body = await request.json();
+    const { formData, paymentData, couponCode } = body;
+
     try {
-        const body = await request.json();
-        const { formData, paymentData, couponCode } = body;
-
-        if (!formData) {
-            return NextResponse.json({ msg: "Missing form data" }, { status: 400 });
+        if (!formData || !paymentData?.razorpay_payment_id) {
+            return NextResponse.json({ msg: "Missing form or payment data" }, { status: 400 });
         }
-
-        const students = mapFormDataToStudents(formData, couponCode);
-
-        if (students.length === 0) {
-            return NextResponse.json({ msg: "No valid student data provided" }, { status: 400 });
+        
+        if (couponCode) {
+            const updatedCoupon = await Coupon.findOneAndUpdate(
+                { 
+                    code: couponCode.toUpperCase(), 
+                    isActive: true,
+                    $expr: { $lt: [ "$timesUsed", "$totalUses" ] } 
+                },
+                { $inc: { timesUsed: 1 } },
+                { new: true }
+            );
+            if (!updatedCoupon) {
+                console.warn(`Coupon ${couponCode} could not be incremented.`);
+            }
         }
+        
+        try {
+            const students = mapFormDataToStudents(formData, couponCode);
+            if (students.length === 0) throw new Error("No valid student data to process.");
 
-        if (!paymentData?.razorpay_payment_id) {
-            return NextResponse.json({ msg: "Missing payment ID" }, { status: 400 });
+            const auth = new google.auth.GoogleAuth({
+                credentials: { client_email: process.env.GOOGLE_CLIENT_EMAIL, private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") },
+                scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+            });
+            const sheets = google.sheets({ auth, version: "v4" });
+            const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+            
+            const getRows = await sheets.spreadsheets.values.get({ spreadsheetId, range: "A:A" });
+            const rowCount = getRows.data.values ? getRows.data.values.length : 1;
+            
+            const studentValues = students.map((student, index) => [
+                rowCount + index, student.email, student.name, student.phone, student.academicYear, `'${student.dob}`,
+                student.collegeName, student.course, student.nationality, student.mentorName, student.mentorEmail,
+                student.mentorCollege, student.mentorPosition, student.mentorPhoneNumber, paymentData.razorpay_payment_id,
+                student.howDidYouKnow, student.couponCode, new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+            ]);
+
+            await sheets.spreadsheets.values.append({
+                spreadsheetId, range: "Sheet1!A2:R", valueInputOption: "USER_ENTERED",
+                requestBody: { values: studentValues },
+            });
+
+            console.log("✅ Google Sheets update successful.");
+
+        } catch (sheetsError) {
+            console.error("❌ Google Sheets API Error:", sheetsError.message);
+            
+            const failedEntry = new FailedRegistration({
+                formData,
+                paymentData,
+                couponCode,
+                errorDetails: sheetsError.message || 'Unknown error during Google Sheets operation.',
+            });
+            await failedEntry.save();
+            console.log("✅ Fallback: Saved registration to MongoDB.");
+
+            await sendAdminAlert(paymentData.razorpay_payment_id, sheetsError.message);
+            console.log("✅ Fallback: Admin alert email sent.");
         }
-
-        if (!process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
-            console.error("Missing Google API credentials");
-            return NextResponse.json({ msg: "Server misconfiguration" }, { status: 500 });
-        }
-
-        const auth = new google.auth.GoogleAuth({
-            credentials: {
-                client_email: process.env.GOOGLE_CLIENT_EMAIL,
-                private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n"),
-            },
-            scopes: [
-                "https://www.googleapis.com/auth/drive",
-                "https://www.googleapis.com/auth/drive.file",
-                "https://www.googleapis.com/auth/spreadsheets",
-            ],
-        });
-
-        const sheets = google.sheets({ auth, version: "v4" });
-
-        const spreadsheetId = process.env.GOOGLE_SHEET_ID;
-        const range = "Sheet1!A2:M"; // Extended range to include column M
-
-        const getRows = await sheets.spreadsheets.values.get({
-            spreadsheetId,
-            range: "A:A",
-        });
-
-        const rowCount = getRows.data.values ? getRows.data.values.length : 1;
-
-        const studentValues = students.map((student, index) => [
-            rowCount + index,
-            student.email,
-            student.name,
-            student.phone,
-            student.academicYear,
-            student.dob,
-            student.collegeName,
-            student.course,
-            student.nationality,
-            paymentData.razorpay_payment_id,
-            new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
-            student.howDidYouKnow,
-            student.couponCode, // Add coupon code to the array
-        ]);
-
-        if (studentValues.length === 0) {
-            return NextResponse.json({ msg: "No valid data to save" }, { status: 400 });
-        }
-
-        const response = await sheets.spreadsheets.values.append({
-            spreadsheetId,
-            range,
-            valueInputOption: "USER_ENTERED",
-            insertDataOption: "INSERT_ROWS",
-            requestBody: { values: studentValues },
-        });
-
-        console.log("✅ Google Sheets update successful:", response.data);
+        
         return NextResponse.json({ msg: "success" }, { status: 200 });
+
     } catch (error) {
-        console.error("❌ Error:", error);
+        console.error("❌ Top-Level Error in /api/form:", error);
         return NextResponse.json({ msg: "failed", error: error.message }, { status: 500 });
     }
 }

@@ -14,12 +14,12 @@ const awardCategories = [
   {
     title: "Jury Choice Award",
     description:
-      "Projects are evaluated by a distinguished panel of architects and educators. A shortlist of the Top 25 projects will be invited to present their work live to the final jury in an online session.",
+      "Projects are evaluated by a distinguished panel of architects and educators. Shortlisted projects will be invited to present their work live to the final jury in an online session.",
   },
   {
     title: "Public Choice Award",
     description:
-      "This award celebrates projects that resonate with the wider community. The Top 30 projects are showcased online for a global audience to register and cast a vote for their favorite entry.",
+      "This award celebrates projects that resonate with the wider community. The Top 30 projects are showcased online for a global audience to register and cast a vote for their favourite entry.",
   },
 ];
 
@@ -127,7 +127,7 @@ const sectionVariants = {
 
 // --- MAIN COMPONENT ---
 const PageThree = () => {
-  const [openAccordion, setOpenAccordion] = useState(null); // ✅ FIXED HERE
+  const [openAccordion, setOpenAccordion] = useState(0); // Set first accordion open by default
 
   return (
     <div className="w-full bg-[#F8B700] py-16 md:py-24 px-4 sm:px-6 lg:px-8 font-inter">
@@ -325,11 +325,13 @@ const PageThree = () => {
               <h3 className="text-3xl font-bold text-black/80 mb-8">
                 Judging Criteria
               </h3>
-              <div className="relative border-l-2 border-dashed border-black/20 ml-4 pl-10 py-2">
+              {/* ✅ FIX: Removed pl-10 from the container */}
+              <div className="relative border-l-2 border-dashed border-black/20 ml-4 py-2">
                 {judgingCriteria.map((item, index) => (
+                  // ✅ FIX: Added pl-10 to each timeline item instead
                   <motion.div
                     key={index}
-                    className="relative mb-8"
+                    className="relative mb-8 pl-10"
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{
                       opacity: 1,
@@ -338,8 +340,9 @@ const PageThree = () => {
                     }}
                     viewport={{ once: true, amount: 0.6 }}
                   >
+                    {/* ✅ FIX: Replaced magic number with robust centering classes */}
                     <motion.div
-                      className="absolute -left-[49px] top-1 flex items-center justify-center w-8 h-8 bg-black/80 rounded-full text-white font-bold text-sm"
+                      className="absolute left-0 top-1 -translate-x-1/2 flex items-center justify-center w-8 h-8 bg-black/80 rounded-full text-white font-bold text-sm"
                       whileHover={{ scale: 1.2, rotate: 15 }}
                     >
                       {index + 1}

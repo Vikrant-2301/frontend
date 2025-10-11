@@ -25,7 +25,7 @@ export async function GET() {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: process.env.GOOGLE_SHEET_ID,
-      range: 'Sheet1!A:N', // This range is correct and includes the 'Notifications' column
+      range: 'Sheet1!A:O', // Updated range from A:N to A:O
     });
 
     const rows = response.data.values;
