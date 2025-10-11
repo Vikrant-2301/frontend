@@ -22,7 +22,66 @@ import {
   LayoutDashboard,
   Settings,
   ChevronDown,
+  Megaphone,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+// --- Enhanced Moving Ribbon with Dynamic Text ---
+const MovingRibbon = () => {
+  const [ribbonText, setRibbonText] = useState(
+    "Registrations for the Student Project Awards 2025 are opening soon! Don't miss out!"
+  );
+
+  useEffect(() => {
+    // Set the exact launch date and time
+    const targetDate = new Date("2025-10-12T15:00:00+05:30");
+    const now = new Date();
+
+    // Check if the current date is past the launch date
+    if (now >= targetDate) {
+      setRibbonText(
+        "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
+      );
+    }
+  }, []);
+
+  const marqueeText = Array(4).fill(ribbonText).join(" \u00A0 • \u00A0 ");
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ y: "-100%", opacity: 0 }}
+        animate={{ y: "0%", opacity: 1 }}
+        exit={{ y: "-100%", opacity: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-20 left-0 w-full h-12 bg-gradient-to-r from-blue-900/90 via-slate-900 to-blue-900/90 text-white flex items-center z-40 overflow-hidden shadow-lg"
+      >
+        <motion.div
+          className="flex items-center whitespace-nowrap"
+          initial={{ x: "0%" }}
+          animate={{ x: "-100%" }}
+          transition={{
+            duration: 80,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        >
+          <span className="flex items-center text-sm font-semibold px-24">
+            <Megaphone className="w-5 h-5 mr-4 flex-shrink-0" />
+            {marqueeText}
+          </span>
+          <span
+            className="flex items-center text-sm font-semibold px-24"
+            aria-hidden="true"
+          >
+            <Megaphone className="w-5 h-5 mr-4 flex-shrink-0" />
+            {marqueeText}
+          </span>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -87,7 +146,6 @@ const Navbar = () => {
                           src={`https://avatar.vercel.sh/${user.email}`}
                           alt={fullName}
                         />
-                        {/* Fallback is now an icon overlay */}
                         <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-full">
                           <User className="h-5 w-5 text-white/80" />
                         </div>
@@ -153,13 +211,15 @@ const Navbar = () => {
                 </>
               )}
             </div>
-            {/* Switched from lg:hidden to xl:hidden */}
             <div className="xl:hidden flex justify-center items-center z-50">
               <MobileNav />
             </div>
           </div>
         </div>
       </nav>
+
+      {/* Conditionally render the ribbon when scrolled */}
+      {scrolled && <MovingRibbon />}
     </>
   );
 };

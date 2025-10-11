@@ -174,7 +174,7 @@ const CreativeCountdown = ({ targetDate }) => {
               style={{ textShadow: "2px 2px 8px rgba(0,0,0,0.3)" }}
             >
               Choose the <br />
-              <span className="text-yellow-400">Winning Vision.</span>
+              <span className="text-yellow-400">Winning Project.</span>
             </h2>
             <p className="mt-3 text-base text-blue-100/90 max-w-md">
               Public choice voting begins soon. Get ready to support the next

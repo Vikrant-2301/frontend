@@ -15,13 +15,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
 // --- Navigation Data ---
-const currentCompetitions = [
-  {
-    title: "Student Project Awards 2025",
-    href: "/competitions/student-project-awards-2025",
-    isLive: true,
-  },
-];
 const pastCompetitions = [
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -58,20 +51,6 @@ const more = [
   { title: "Career", href: "/career" },
 ];
 
-const navItems = [
-  { title: "Home", href: "/" },
-  { title: "About", href: "/about" },
-  { title: "Resources", href: "/products" },
-  {
-    title: "Competitions",
-    children: [...currentCompetitions, ...pastCompetitions],
-  },
-  { title: "Featured", children: featured },
-  { title: "Tools", href: "/tools" },
-  { title: "Contact", href: "/contact" },
-  { title: "More", children: more },
-];
-
 // --- MobileNav Component ---
 export default function MobileNav() {
   const { user, logout } = useAuth();
@@ -79,6 +58,71 @@ export default function MobileNav() {
   const [expanded, setExpanded] = useState(null);
   const overlayRef = useRef(null);
   const [mounted, setMounted] = useState(false);
+
+  // --- DYNAMIC COMPETITION STATUS LOGIC ---
+  const [competitionStatus, setCompetitionStatus] = useState({
+    isUpcoming: true,
+    isLiveSoon: false,
+    isLive: false,
+  });
+
+  useEffect(() => {
+    const targetDate = new Date("2025-10-12T15:00:00+05:30"); // 3 PM IST
+
+    const updateStatus = () => {
+      const now = new Date();
+      const diff = targetDate.getTime() - now.getTime();
+      const hoursUntilLaunch = diff / (1000 * 60 * 60);
+
+      if (diff <= 0) {
+        setCompetitionStatus({
+          isUpcoming: false,
+          isLiveSoon: false,
+          isLive: true,
+        });
+        if (timer) clearInterval(timer);
+      } else if (hoursUntilLaunch <= 24) {
+        setCompetitionStatus({
+          isUpcoming: false,
+          isLiveSoon: true,
+          isLive: false,
+        });
+      } else {
+        setCompetitionStatus({
+          isUpcoming: true,
+          isLiveSoon: false,
+          isLive: false,
+        });
+      }
+    };
+
+    updateStatus();
+    const timer = setInterval(updateStatus, 60000); // Check every minute
+
+    return () => clearInterval(timer);
+  }, []);
+
+  // Combine static and dynamic data for the nav items
+  const navItems = [
+    { title: "Home", href: "/" },
+    { title: "About", href: "/about" },
+    { title: "Resources", href: "/products" },
+    {
+      title: "Competitions",
+      children: [
+        {
+          title: "Student Project Awards 2025",
+          href: "/competitions/student-project-awards-2025",
+          ...competitionStatus, // Add dynamic status here
+        },
+        ...pastCompetitions,
+      ],
+    },
+    { title: "Featured", children: featured },
+    { title: "Tools", href: "/tools" },
+    { title: "Contact", href: "/contact" },
+    { title: "More", children: more },
+  ];
 
   useEffect(() => setMounted(true), []);
 
@@ -121,6 +165,32 @@ export default function MobileNav() {
     setExpanded((prev) => (prev === title ? null : title));
   };
 
+  // --- Badge component for status ---
+  const Badge = ({ isLive, isLiveSoon, isUpcoming }) => {
+    if (isLive) {
+      return (
+        <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">
+          Live
+        </span>
+      );
+    }
+    if (isLiveSoon) {
+      return (
+        <span className="px-2 py-0.5 text-xs bg-yellow-500 text-white rounded-full">
+          Soon
+        </span>
+      );
+    }
+    if (isUpcoming) {
+      return (
+        <span className="px-2 py-0.5 text-xs bg-blue-500 text-white rounded-full">
+          Upcoming
+        </span>
+      );
+    }
+    return null;
+  };
+
   const renderOverlay = mounted
     ? createPortal(
         <AnimatePresence>
@@ -138,7 +208,6 @@ export default function MobileNav() {
                 <Cross1Icon width={28} height={28} />
               </motion.button>
 
-              {/* Vertical Brand Text on Left */}
               <div className="absolute top-1/2 left-6 -translate-y-1/2 pointer-events-none">
                 <span
                   className="text-xl font-bold tracking-[0.2em] uppercase text-gray-500"
@@ -149,7 +218,7 @@ export default function MobileNav() {
               </div>
 
               <div className="flex-1 flex flex-col items-center justify-center gap-5 overflow-y-auto pt-20 pb-10 px-4">
-                {(navItems || []).map((item) => (
+                {navItems.map((item) => (
                   <div
                     key={item.title}
                     className="text-3xl font-light w-full max-w-xs flex flex-col items-center"
@@ -195,11 +264,7 @@ export default function MobileNav() {
                                   className="hover:text-white transition-colors flex items-center justify-center gap-2"
                                 >
                                   {child.title}
-                                  {child.isLive && (
-                                    <span className="px-2 py-0.5 text-xs bg-blue-500 text-white rounded-full">
-                                      Live
-                                    </span>
-                                  )}
+                                  <Badge {...child} />
                                 </Link>
                               ))}
                             </motion.div>
