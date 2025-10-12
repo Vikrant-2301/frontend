@@ -75,9 +75,12 @@ export default function LaunchPopup({ onClose }) {
   const [isLive, setIsLive] = useState(false);
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false); // FIX: Added mounted state
   const targetDate = new Date("2025-10-12T15:00:00+05:30");
 
   useEffect(() => {
+    setHasMounted(true); // FIX: Set to true once mounted on the client
+
     document.body.style.overflow = "hidden";
     const timer = setInterval(() => {
       const diff = +targetDate - +new Date();
@@ -99,7 +102,7 @@ export default function LaunchPopup({ onClose }) {
       document.body.style.overflow = "auto";
       clearInterval(timer);
     };
-  }, []);
+  }, []); // targetDate is constant, so empty array is fine
 
   const handleClose = () => {
     document.body.style.overflow = "auto";
@@ -127,6 +130,11 @@ export default function LaunchPopup({ onClose }) {
       setIsSubmitting(false);
     }
   };
+
+  // FIX: Prevent rendering on server and during initial client hydration
+  if (!hasMounted) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
