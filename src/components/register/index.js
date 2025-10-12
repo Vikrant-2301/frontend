@@ -33,7 +33,8 @@ const CollegeInput = memo(({ value, onChange, onBlur, error, index = null, count
             return;
         }
         setIsLoading(true);
-        const searchURL = `http://universities.hipolabs.com/search?name=${encodeURIComponent(query)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
+        // FIX: Changed http:// to https:// to prevent mixed content errors on deployment.
+        const searchURL = `https://universities.hipolabs.com/search?name=${encodeURIComponent(query)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
         
         fetch(searchURL)
             .then(res => res.json())

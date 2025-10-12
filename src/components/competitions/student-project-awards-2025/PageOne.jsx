@@ -274,7 +274,6 @@ const PageOne = () => {
     link.download = "Brief-Student-project-awards-2025.pdf";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
   };
 
   const votingStartDate = "2026-03-08T00:00:00";
