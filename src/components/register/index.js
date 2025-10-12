@@ -33,8 +33,8 @@ const CollegeInput = memo(({ value, onChange, onBlur, error, index = null, count
             return;
         }
         setIsLoading(true);
-        // FIX: Changed http:// to https:// to prevent mixed content errors on deployment.
-        const searchURL = `https://universities.hipolabs.com/search?name=${encodeURIComponent(query)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
+        // Using our server-side proxy to avoid CORS issues
+        const searchURL = `/api/proxy-universities?name=${encodeURIComponent(query)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
         
         fetch(searchURL)
             .then(res => res.json())
