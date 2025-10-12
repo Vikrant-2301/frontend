@@ -59,48 +59,13 @@ export default function MobileNav() {
   const overlayRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
-  // --- DYNAMIC COMPETITION STATUS LOGIC ---
-  const [competitionStatus, setCompetitionStatus] = useState({
-    isUpcoming: true,
+  // --- DYNAMIC COMPETITION STATUS LOGIC (FIXED) ---
+  // The timer logic has been removed and the status is set directly.
+  const competitionStatus = {
+    isUpcoming: false,
     isLiveSoon: false,
-    isLive: false,
-  });
-
-  useEffect(() => {
-    const targetDate = new Date("2025-10-12T15:00:00+05:30"); // 3 PM IST
-
-    const updateStatus = () => {
-      const now = new Date();
-      const diff = targetDate.getTime() - now.getTime();
-      const hoursUntilLaunch = diff / (1000 * 60 * 60);
-
-      if (diff <= 0) {
-        setCompetitionStatus({
-          isUpcoming: false,
-          isLiveSoon: false,
-          isLive: true,
-        });
-        if (timer) clearInterval(timer);
-      } else if (hoursUntilLaunch <= 24) {
-        setCompetitionStatus({
-          isUpcoming: false,
-          isLiveSoon: true,
-          isLive: false,
-        });
-      } else {
-        setCompetitionStatus({
-          isUpcoming: true,
-          isLiveSoon: false,
-          isLive: false,
-        });
-      }
-    };
-
-    updateStatus();
-    const timer = setInterval(updateStatus, 60000); // Check every minute
-
-    return () => clearInterval(timer);
-  }, []);
+    isLive: true,
+  };
 
   // Combine static and dynamic data for the nav items
   const navItems = [

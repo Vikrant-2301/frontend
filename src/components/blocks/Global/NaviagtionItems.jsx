@@ -44,49 +44,22 @@ const featured = [
   },
 ];
 
+const more = [
+  { title: "Certificate", href: "/competitions/get-certificate" },
+  { title: "Gallery", href: "/gallery" },
+  { title: "Career", href: "/career" },
+];
+
 // --- NavigationItems Component ---
 export function NavigationItems() {
-  const [competitionStatus, setCompetitionStatus] = React.useState({
-    isUpcoming: true,
+  // FIX: Removed the entire useEffect and timer logic.
+  // Since the competition launch date has passed, we can directly set the status to "Live".
+  // This resolves both the timer scope error and any potential for hydration mismatches.
+  const competitionStatus = {
+    isUpcoming: false,
     isLiveSoon: false,
-    isLive: false,
-  });
-
-  React.useEffect(() => {
-    const targetDate = new Date("2025-10-12T15:00:00+05:30"); // 3 PM IST
-
-    const updateStatus = () => {
-      const now = new Date();
-      const diff = targetDate.getTime() - now.getTime();
-      const hoursUntilLaunch = diff / (1000 * 60 * 60);
-
-      if (diff <= 0) {
-        setCompetitionStatus({
-          isUpcoming: false,
-          isLiveSoon: false,
-          isLive: true,
-        });
-        clearInterval(timer); // Stop checking once it's live
-      } else if (hoursUntilLaunch <= 24) {
-        setCompetitionStatus({
-          isUpcoming: false,
-          isLiveSoon: true,
-          isLive: false,
-        });
-      } else {
-        setCompetitionStatus({
-          isUpcoming: true,
-          isLiveSoon: false,
-          isLive: false,
-        });
-      }
-    };
-
-    updateStatus(); // Initial check
-    const timer = setInterval(updateStatus, 60000); // Check every minute
-
-    return () => clearInterval(timer);
-  }, []);
+    isLive: true,
+  };
 
   const currentCompetition = {
     title: "Student Project Awards 2025",
@@ -98,7 +71,6 @@ export function NavigationItems() {
     <div className="relative">
       <NavigationMenu>
         <NavigationMenuList>
-          {/* ... other nav items ... */}
           <NavigationMenuItem>
             <Link href="/" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>

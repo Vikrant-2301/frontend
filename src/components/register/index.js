@@ -15,103 +15,6 @@ import { isValidPhoneNumber } from 'libphonenumber-js';
 
 // --- UI & Utility Components ---
 
-const CollegeInput = memo(({ value, onChange, onBlur, error, index = null, country, name = "collegeName" }) => {
-    const [inputValue, setInputValue] = useState(value);
-    const [suggestions, setSuggestions] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const debounceTimeout = useRef(null);
-
-    useEffect(() => {
-        if (value !== inputValue) {
-            setInputValue(value);
-        }
-    }, [value]);
-
-    const fetchSuggestions = useCallback((query) => {
-        if (query.length < 3) {
-            setSuggestions([]);
-            return;
-        }
-        setIsLoading(true);
-        // Using our server-side proxy to avoid CORS issues
-        const searchURL = `/api/proxy-universities?name=${encodeURIComponent(query)}${country ? `&country=${encodeURIComponent(country)}` : ''}`;
-        
-        fetch(searchURL)
-            .then(res => res.json())
-            .then(data => {
-                const uniqueSuggestions = Array.from(
-                    new Set(
-                        data.map(item => {
-                            const location = item['state-province'] || item.country;
-                            return location ? `${item.name}, ${location}` : item.name;
-                        })
-                    )
-                );
-                setSuggestions(uniqueSuggestions.slice(0, 15));
-            })
-            .catch(err => console.error("Failed to fetch universities:", err))
-            .finally(() => setIsLoading(false));
-    }, [country]);
-
-    const handleInputChange = useCallback((e) => {
-        const newValue = e.target.value;
-        setInputValue(newValue);
-
-        if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
-        debounceTimeout.current = setTimeout(() => {
-            fetchSuggestions(newValue);
-        }, 300);
-    }, [fetchSuggestions]);
-
-    const handleSelectSuggestion = (suggestionValue) => {
-        setInputValue(suggestionValue);
-        setSuggestions([]);
-        const event = { target: { name, value: suggestionValue } };
-        onChange(event);
-        onBlur(event);
-    };
-
-    const handleBlur = (e) => {
-        setTimeout(() => {
-          setSuggestions([]);
-        }, 150);
-        
-        const finalValue = e.target.value;
-        if (finalValue !== value) {
-            const event = { target: { name, value: finalValue } };
-            onChange(event);
-        }
-        onBlur({ target: { name, value: finalValue } });
-    };
-
-    return (
-        <div className="relative">
-            <Input
-                type="text"
-                id={index !== null ? `${name}_${index}` : name}
-                name={name}
-                value={inputValue}
-                onChange={handleInputChange}
-                onBlur={handleBlur}
-                className={error ? 'border-red-500' : ''}
-                autoComplete="off"
-                placeholder="Search for your college..."
-            />
-            {isLoading && <Loader2 className="absolute top-1/2 right-3 -translate-y-1/2 h-5 w-5 animate-spin text-gray-400" />}
-            {suggestions.length > 0 && (
-                <ul className="absolute z-[99] w-full bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto shadow-lg">
-                    {suggestions.map((suggestion, i) => (
-                        <li key={i} className="px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm" onMouseDown={() => handleSelectSuggestion(suggestion)}>
-                            {suggestion}
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    );
-});
-CollegeInput.displayName = 'CollegeInput';
-
 const Loader = ({ phase = 'creating_order' }) => {
     const messages = {
         creating_order: {
@@ -258,7 +161,7 @@ const ParticipantForm = memo(({ participant, onChange, onBlur, errors, isTeam = 
                     {getError('phoneNumber') && <p className="error-message">{getError('phoneNumber')}</p>}
                 </div>
             </div>
-            <div><Label htmlFor={`collegeName_${index}`}>College Name</Label><CollegeInput value={participant.collegeName} onChange={onChange} onBlur={onBlur} error={getError('collegeName')} index={isTeam ? index : null} country={participant.nationality} />{getError('collegeName') && <p className="error-message">{getError('collegeName')}</p>}</div>
+            <div><Label htmlFor={`collegeName_${index}`}>College Name</Label><Input type="text" id={isTeam ? `collegeName_${index}` : "collegeName"} name="collegeName" value={participant.collegeName || ''} onChange={onChange} onBlur={onBlur} className={getError('collegeName') ? 'border-red-500' : ''} placeholder="Enter your college name" />{getError('collegeName') && <p className="error-message">{getError('collegeName')}</p>}</div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div><Label htmlFor={`dob_${index}`}>Date of Birth</Label><Input id={`dob_${index}`} type="date" name="dob" value={participant.dob} onChange={onChange} onBlur={onBlur} className={getError('dob') ? 'border-red-500' : ''} />{getError('dob') && <p className="error-message">{getError('dob')}</p>}</div>
                 <div><Label htmlFor={`course_${index}`}>Course</Label>
@@ -376,13 +279,14 @@ const Step2_ParticipantDetails = ({ formData, handleInputChange, handleTeamMembe
                         </div>
                         <div>
                             <Label htmlFor="mentorCollege">College</Label>
-                            <CollegeInput 
+                            <Input type="text" 
+                                id="mentorCollege"
                                 value={formData.mentor.mentorCollege} 
                                 name="mentorCollege" 
                                 onChange={handleMentorChange} 
                                 onBlur={(e) => handleBlur(e, 'mentor')} 
-                                country={formData.mentor.mentorNationality}
-                                error={errors.mentormentorCollege} 
+                                className={errors.mentormentorCollege ? 'border-red-500' : ''}
+                                placeholder="Enter mentor's college name"
                             />
                             {errors.mentormentorCollege && <p className="error-message">{errors.mentormentorCollege}</p>}
                         </div>
