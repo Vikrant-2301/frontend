@@ -1,6 +1,9 @@
 // src/app/api/proxy-universities/route.js
 import { NextResponse } from 'next/server';
 
+// Add this export to make the route dynamic
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
   try {
     // Get the URL parameters
