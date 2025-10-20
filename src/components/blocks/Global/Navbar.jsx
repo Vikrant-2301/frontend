@@ -1,3 +1,4 @@
+// src/components/blocks/Global/Navbar.jsx
 "use client";
 
 import Image from "next/image";
@@ -24,20 +25,87 @@ import {
   ChevronDown,
   Megaphone,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion"; // Ensure motion is imported
 
-// --- Enhanced Moving Ribbon with Dynamic Text ---
+// --- Small Diya Component for Navbar ---
+const DiyaNav = ({ className }) => (
+  <motion.div
+    // FIX 2: Removed undefined 'size' variable from className
+    className={`inline-block mx-1 ${className}`}
+    initial={{ opacity: 0, scale: 0.6, y: 5 }}
+    animate={{ opacity: 1, scale: 1, y: 0 }}
+    transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
+    whileHover={{
+      scale: 1.2,
+      rotate: 3,
+      filter: "drop-shadow(0 0 6px rgba(251, 191, 36, 0.8))",
+    }} // Stronger hover glow
+  >
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full filter drop-shadow-[0_0_5px_rgba(251,191,36,0.6)]" // Consistent amber glow
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* Base with gradient */}
+      <defs>
+        <radialGradient
+          id="diyaBaseGradient"
+          cx="50%"
+          cy="100%"
+          r="70%"
+          fx="50%"
+          fy="100%"
+        >
+          <stop offset="0%" stopColor="#E8A317" /> {/* Darker inner */}
+          <stop offset="100%" stopColor="#FDB813" /> {/* Lighter outer */}
+        </radialGradient>
+        <linearGradient
+          id="flameGradientNavEnhanced"
+          x1="50%"
+          y1="0%"
+          x2="50%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#FFFACD" /> {/* Lighter yellow top */}
+          <stop offset="40%" stopColor="#FFD700" /> {/* Gold mid */}
+          <stop offset="80%" stopColor="#FFA500" /> {/* Orange base */}
+        </linearGradient>
+      </defs>
+      <path
+        d="M15 75 C 25 95, 75 95, 85 75 Q 50 105, 15 75 Z" // Slightly adjusted shape
+        fill="url(#diyaBaseGradient)"
+        stroke="#A0522D" // Added a subtle brown stroke
+        strokeWidth="1"
+      />
+      <ellipse cx="50" cy="75" rx="35" ry="9" fill="#8B4513" />{" "}
+      {/* Darker oil part */}
+      {/* Flame */}
+      <motion.path
+        d="M50 72 Q 58 50, 50 25 Q 42 50, 50 72 Z" // Slightly taller, thinner flame
+        fill="url(#flameGradientNavEnhanced)"
+        initial={{ scaleY: 0.7, y: 5 }}
+        animate={{ scaleY: [0.7, 1.15, 0.8, 1.1, 0.7], y: [5, 0, 3, -2, 5] }} // Add subtle Y movement
+        transition={{
+          duration: 1.4 + Math.random() * 0.4,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+    </svg>
+  </motion.div>
+);
+
+// --- Moving Ribbon Component (keep existing) ---
 const MovingRibbon = () => {
+  // ... (keep existing ribbon logic) ...
   const [ribbonText, setRibbonText] = useState(
     "Registrations for the Student Project Awards 2025 are opening soon! Don't miss out!"
   );
 
   useEffect(() => {
-    // Set the exact launch date and time
     const targetDate = new Date("2025-10-12T15:00:00+05:30");
     const now = new Date();
-
-    // Check if the current date is past the launch date
     if (now >= targetDate) {
       setRibbonText(
         "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
@@ -83,6 +151,15 @@ const MovingRibbon = () => {
   );
 };
 
+// FIX 1: Moved helper function above the Navbar component to prevent ReferenceError
+const getInitials = (name = "") => {
+  const names = name.split(" ");
+  if (names.length > 1) {
+    return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+};
+
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const { user, logout } = useAuth();
@@ -101,13 +178,15 @@ const Navbar = () => {
 
   return (
     <>
-      {scrolled && <div className="h-[40px]" />}
+      {/* FIX 4: Matched placeholder height 'h-12' to ribbon height */}
+      {scrolled && <div className="h-12" />} {/* Placeholder for ribbon */}
       <nav className="flex items-center justify-center">
         <div
           className={`fixed top-0 z-50 flex w-full justify-between items-center bg-[#f9fcff] px-4 shadow-md transition-all duration-500 ease-in-out ${
             scrolled
-              ? "left-0 right-0 h-20 rounded-none"
-              : "w-[95%] md:w-[85%] mt-2 rounded-full"
+              ? "left-0 right-0 h-20 rounded-none" // Height when scrolled
+              : // FIX 3: Added 'h-18' (72px) for non-scrolled state
+                "w-[95%] md:w-[85%] mt-2 rounded-full h-18" // Height when not scrolled
           }`}
         >
           {/* Left Group: Logo and Desktop Navigation */}
@@ -118,12 +197,15 @@ const Navbar = () => {
                   src="/assets/ui/logo_gif.gif"
                   alt="logo"
                   className="p-1.5"
-                  width={50}
-                  height={50}
+                  width={scrolled ? 50 : 44} // Adjust size on scroll
+                  height={scrolled ? 50 : 44} // Adjust size on scroll
                   priority
                   unoptimized
+                  style={{ transition: "width 0.3s ease, height 0.3s ease" }} // Smooth transition
                 />
                 <p className="font-semibold text-gray-800 ">DiscoverArch</p>
+                {/* *** ADDED DIYA HERE *** */}
+                <DiyaNav className="ml-1 inline-block w-6 h-6" />
               </Link>
             </div>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
@@ -133,6 +215,7 @@ const Navbar = () => {
 
           {/* Right Group: Auth/Profile and Mobile Nav */}
           <div className="flex items-center">
+            {/* --- Keep existing Auth/Profile Dropdown & Mobile Nav --- */}
             <div className="hidden xl:flex items-center gap-2">
               {user ? (
                 <DropdownMenu>
@@ -146,9 +229,14 @@ const Navbar = () => {
                           src={`https://avatar.vercel.sh/${user.email}`}
                           alt={fullName}
                         />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-full">
-                          <User className="h-5 w-5 text-white/80" />
-                        </div>
+                        {/* Fallback with initials or icon */}
+                        <AvatarFallback className="bg-slate-200 text-slate-600">
+                          {fullName ? (
+                            getInitials(fullName)
+                          ) : (
+                            <User size={18} />
+                          )}
+                        </AvatarFallback>
                       </Avatar>
                       <span className="font-semibold text-gray-800 hidden xl:inline truncate max-w-[150px]">
                         {fullName}
@@ -217,7 +305,6 @@ const Navbar = () => {
           </div>
         </div>
       </nav>
-
       {/* Conditionally render the ribbon when scrolled */}
       {scrolled && <MovingRibbon />}
     </>
