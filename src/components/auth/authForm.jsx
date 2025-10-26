@@ -129,7 +129,7 @@ export default function AuthForm({ isRegistering }) {
         fullName: form.fullName,
         email: form.email,
         password: form.password,
-      });
+      }, { timeout: 15000 });
       toast.success("OTP sent to your email!");
       setStep(2);
     } catch (err) {
