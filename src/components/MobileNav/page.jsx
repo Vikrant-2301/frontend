@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion"; // motion is already imported
+import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -51,71 +51,6 @@ const more = [
   { title: "Career", href: "/career" },
 ];
 
-// --- ADDITION 1: Copied DiyaNav component from Navbar ---
-const DiyaNav = ({ className }) => (
-  <motion.div
-    className={`inline-block ${className}`} // Removed mx-1 for flex-col centering
-    initial={{ opacity: 0, scale: 0.6, y: 5 }}
-    animate={{ opacity: 1, scale: 1, y: 0 }}
-    transition={{ duration: 0.6, delay: 0.8, ease: "easeOut" }} // Delayed for menu anim
-    whileHover={{
-      scale: 1.2,
-      rotate: 3,
-      filter: "drop-shadow(0 0 6px rgba(251, 191, 36, 0.8))",
-    }}
-  >
-    <svg
-      viewBox="0 0 100 100"
-      className="w-full h-full filter drop-shadow-[0_0_5px_rgba(251,191,36,0.6)]"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <radialGradient
-          id="diyaBaseGradient"
-          cx="50%"
-          cy="100%"
-          r="70%"
-          fx="50%"
-          fy="100%"
-        >
-          <stop offset="0%" stopColor="#E8A317" />
-          <stop offset="100%" stopColor="#FDB813" />
-        </radialGradient>
-        <linearGradient
-          id="flameGradientNavEnhanced"
-          x1="50%"
-          y1="0%"
-          x2="50%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#FFFACD" />
-          <stop offset="40%" stopColor="#FFD700" />
-          <stop offset="80%" stopColor="#FFA500" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M15 75 C 25 95, 75 95, 85 75 Q 50 105, 15 75 Z"
-        fill="url(#diyaBaseGradient)"
-        stroke="#A0522D"
-        strokeWidth="1"
-      />
-      <ellipse cx="50" cy="75" rx="35" ry="9" fill="#8B4513" />
-      <motion.path
-        d="M50 72 Q 58 50, 50 25 Q 42 50, 50 72 Z"
-        fill="url(#flameGradientNavEnhanced)"
-        initial={{ scaleY: 0.7, y: 5 }}
-        animate={{ scaleY: [0.7, 1.15, 0.8, 1.1, 0.7], y: [5, 0, 3, -2, 5] }}
-        transition={{
-          duration: 1.4 + Math.random() * 0.4,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-    </svg>
-  </motion.div>
-);
-
 // --- MobileNav Component ---
 export default function MobileNav() {
   const { user, logout } = useAuth();
@@ -124,14 +59,13 @@ export default function MobileNav() {
   const overlayRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
-  // --- DYNAMIC COMPETITION STATUS LOGIC (FIXED) ---
+  // Competition Dynamic Status
   const competitionStatus = {
     isUpcoming: false,
     isLiveSoon: false,
     isLive: true,
   };
 
-  // Combine static and dynamic data for the nav items
   const navItems = [
     { title: "Home", href: "/" },
     { title: "About", href: "/about" },
@@ -142,7 +76,7 @@ export default function MobileNav() {
         {
           title: "Student Project Awards 2025",
           href: "/competitions/student-project-awards-2025",
-          ...competitionStatus, // Add dynamic status here
+          ...competitionStatus,
         },
         ...pastCompetitions,
       ],
@@ -177,6 +111,7 @@ export default function MobileNav() {
     };
   }, [isOpen]);
 
+  // ✅ FIXED FUNCTION
   const getInitials = (name) => {
     if (!name) return "U";
     const names = name.split(" ");
@@ -194,29 +129,25 @@ export default function MobileNav() {
     setExpanded((prev) => (prev === title ? null : title));
   };
 
-  // --- Badge component for status ---
   const Badge = ({ isLive, isLiveSoon, isUpcoming }) => {
-    if (isLive) {
+    if (isLive)
       return (
         <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">
           Live
         </span>
       );
-    }
-    if (isLiveSoon) {
+    if (isLiveSoon)
       return (
         <span className="px-2 py-0.5 text-xs bg-yellow-500 text-white rounded-full">
           Soon
         </span>
       );
-    }
-    if (isUpcoming) {
+    if (isUpcoming)
       return (
         <span className="px-2 py-0.5 text-xs bg-blue-500 text-white rounded-full">
           Upcoming
         </span>
       );
-    }
     return null;
   };
 
@@ -237,16 +168,13 @@ export default function MobileNav() {
                 <Cross1Icon width={28} height={28} />
               </motion.button>
 
-              {/* --- ADDITION 2: Modified wrapper for Logo + Diya --- */}
-              <div className="absolute top-1/2 left-5 -translate-y-1/2 pointer-events-none flex flex-col items-center">
+              <div className="absolute top-1/2 left-6 -translate-y-1/2 pointer-events-none">
                 <span
                   className="text-xl font-bold tracking-[0.2em] uppercase text-gray-500"
                   style={{ writingMode: "vertical-rl" }}
                 >
                   DiscoverArch
                 </span>
-                {/* Added Diya component here */}
-                <DiyaNav className="w-8 h-8 mt-2" />
               </div>
 
               <div className="flex-1 flex flex-col items-center justify-center gap-5 overflow-y-auto pt-20 pb-10 px-4">
