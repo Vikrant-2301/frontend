@@ -157,7 +157,7 @@ export default function MobileNav() {
           {isOpen && (
             <motion.div
               ref={overlayRef}
-              className="fixed inset-0 z-[9999] bg-black text-white flex flex-col"
+              className="fixed inset-0 z-[9999] bg-slate-950 text-white flex flex-col"
             >
               <motion.button
                 onClick={() => setIsOpen(false)}
@@ -283,7 +283,10 @@ export default function MobileNav() {
                       className="w-full"
                       onClick={() => setIsOpen(false)}
                     >
-                      <Button variant="default" className="w-full">
+                      <Button
+                        variant="default"
+                        className="w-full bg-white text-black hover:bg-gray-100"
+                      >
                         Sign Up
                       </Button>
                     </Link>

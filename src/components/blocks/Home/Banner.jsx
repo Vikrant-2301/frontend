@@ -1,162 +1,203 @@
+// src/components/blocks/Home/Banner.jsx
+
 "use client";
 
-import Image from "next/image";
+import React from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import Link from "next/link";
-import { ShineBorder, TypeWriter } from "@/components/ui/hero-designali";
-import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+// Import the background component from asd.jsx
+// Renaming default import to avoid conflicts
+import AsdBanner from "@/components/ui/asd";
 
-const Banner = () => {
-  const talkAbout = [
-    "Architecture Competitions",
-    "Design Masterclasses",
-    "Webinars & Workshops",
-    "Collaborative Challenges",
-    "Learning by Doing",
-  ];
-
-  const [animate, setAnimate] = useState(false);
+function NavLink({ children, href, gradient }) {
+  const linkRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
-    setAnimate(true);
+    const link = linkRef.current;
+    if (!link) return;
+
+    const handleMouseEnter = () => {
+      setIsHovered(true);
+      gsap.to(link, {
+        scale: 1.05,
+        rotationX: -2,
+        z: 20,
+        filter: "brightness(1.2) saturate(1.3)",
+        textShadow: "0 5px 20px rgba(255,255,255,0.2)",
+        duration: 0.3,
+        ease: "power2.out",
+      });
+    };
+
+    const handleMouseLeave = () => {
+      setIsHovered(false);
+      gsap.to(link, {
+        scale: 1,
+        rotationX: 0,
+        z: 0,
+        filter: "brightness(1) saturate(1)",
+        textShadow: "0 0 0px rgba(255,255,255,0)",
+        duration: 0.3,
+        ease: "power2.out",
+      });
+    };
+
+    link.addEventListener("mouseenter", handleMouseEnter);
+    link.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      link.removeEventListener("mouseenter", handleMouseEnter);
+      link.removeEventListener("mouseleave", handleMouseLeave);
+    };
   }, []);
 
   return (
-    <>
-      <style>
-        {`
-          @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-          }
-        `}
-      </style>
-
-      <main className="overflow-hidden">
-        <section
-          id="home"
-          className="relative min-h-screen flex items-center justify-center px-6 text-center pt-0 md:pt-20"
-          aria-label="DiscoverArch Banner"
-        >
-          {/* Animated Grid Background */}
-          <div
-            className="absolute inset-0 max-md:hidden top-[400px] -z-10 h-[400px] w-full opacity-20"
-            style={{
-              background:
-                "linear-gradient(270deg, #57534e 25%, transparent 25%, transparent 50%, #57534e 50%, #57534e 75%, transparent 75%, transparent 100%), linear-gradient(to bottom, #57534e 1px, transparent 1px)",
-              backgroundSize: "600% 600%, 3rem 3rem",
-              animation: "gradientShift 20s ease infinite",
-              maskImage:
-                "radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 110%)",
-            }}
-          />
-
-          {/* Centered Content */}
-          <div
-            className={`flex flex-col items-center justify-center max-w-5xl transition-opacity duration-1000 ease-in-out ${
-              animate ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-          >
-            <div className="mb-4">
-              <div className="relative flex items-center rounded-full border bg-popover px-3 py-1 text-xs text-primary/60">
-                Introducing DiscoverArch.
-                <Link
-                  href="/competitions/student-project-awards-2025"
-                  rel="noreferrer"
-                  className="ml-1 flex items-center font-semibold hover:text-blue-900 transition"
-                >
-                  <span className="ml-1">Explore</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="mx-auto max-w-5xl">
-              <div className="relative mx-auto h-full bg-background border py-12 p-6 [mask-image:radial-gradient(800rem_96rem_at_center,white,transparent)]">
-                <h1 className="flex flex-col text-center text-5xl font-semibold leading-none tracking-tight md:flex-col md:text-8xl lg:flex-row lg:text-8xl">
-                  <Plus
-                    strokeWidth={4}
-                    className="text-blue-900 absolute -left-5 -top-5 h-10 w-10"
-                  />
-                  <Plus
-                    strokeWidth={4}
-                    className="text-blue-900 absolute -bottom-5 -left-5 h-10 w-10"
-                  />
-                  <Plus
-                    strokeWidth={4}
-                    className="text-blue-900 absolute -right-5 -top-5 h-10 w-10"
-                  />
-                  <Plus
-                    strokeWidth={4}
-                    className="text-blue-900 absolute -bottom-5 -right-5 h-10 w-10"
-                  />
-                  <span>
-                    Your platform for{" "}
-                    <span className="text-blue-900">Architecture</span> and
-                    Design.
-                  </span>
-                </h1>
-                <div className="flex items-center mt-4 justify-center gap-1">
-                  <span className="relative flex h-3 w-3 items-center justify-center">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-                  </span>
-                  <p className="text-xs text-green-500">Live Now</p>
-                </div>
-              </div>
-
-              <h2 className="mt-8 text-2xl md:text-2xl">
-                Welcome to{" "}
-                <span className="text-blue-900 font-bold">DiscoverArch</span>
-              </h2>
-
-              <p className="text-primary/60 py-4">
-                Participate in engaging competitions, masterclasses & community
-                challenges. We specialize in{" "}
-                <span className="text-red-500 font-semibold">
-                  <TypeWriter strings={talkAbout} />
-                </span>
-                .
-              </p>
-            </div>
-          </div>
-
-          {/* Scroll Down Bounce Indicator */}
-          <div
-            className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer"
-            aria-label="Scroll down indicator"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-8 w-8 text-indigo-500"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </div>
-
-          {/* Gradient Background Image */}
-          <Image
-            width={1512}
-            height={550}
-            className="absolute left-1/2 top-0 -z-10 -translate-x-1/2"
-            src="https://raw.githubusercontent.com/designali-in/designali/refs/heads/main/apps/www/public/images/gradient-background-top.png"
-            alt=""
-            role="presentation"
-            priority
-          />
-        </section>
-      </main>
-    </>
+    // --- MODIFICATION: Removed <a> tag, passHref, and legacyBehavior ---
+    // All props (ref, className, style) are now on the <Link> component
+    <Link
+      href={href}
+      ref={linkRef}
+      className={`block text-6xl sm:text-7xl md:text-8xl lg:text-8xl font-black leading-tight cursor-pointer transform-gpu mb-2`}
+      style={{
+        background: gradient,
+        WebkitBackgroundClip: "text",
+        backgroundClip: "text",
+        color: "transparent",
+      }}
+    >
+      {children}
+    </Link>
   );
-};
+}
+
+export function Banner() {
+  const heroTextRef = useRef(null);
+  const navRef = useRef(null);
+  const ctaRef = useRef(null);
+
+  const navLinks = [
+    {
+      text: "DESIGN",
+      href: "/competitions",
+      gradient: "linear-gradient(135deg, #ffffff, #cccccc)",
+    },
+    {
+      text: "SHOWCASE",
+      href: "/featured",
+      gradient: "linear-gradient(135deg, #ffffff, #cccccc)",
+    },
+    {
+      text: "LEARN",
+      href: "/products",
+      gradient: "linear-gradient(135deg, #ffffff, #cccccc)",
+    },
+    {
+      text: "CONNECT",
+      href: "/about",
+      gradient: "linear-gradient(135deg, #ffffff, #cccccc)",
+    },
+  ];
+
+  useEffect(() => {
+    const tl = gsap.timeline({
+      defaults: { duration: 1.2, ease: "power3.out" },
+    });
+    tl.to(heroTextRef.current, { opacity: 1, y: 0, delay: 0.2 })
+      .to(navRef.current, { opacity: 1, y: 0 }, "-=0.6")
+      .to(ctaRef.current, { opacity: 1, y: 0 }, "-=0.6");
+  }, []);
+
+  return (
+    <section className="relative h-screen overflow-hidden flex flex-col">
+      {/* Background */}
+      <div className="absolute inset-0 w-full h-full z-0">
+        <AsdBanner />
+      </div>
+
+      {/* Overlay */}
+      <div
+        className="absolute inset-0 z-[5] pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 35%, rgba(0,0,0,0.1) 65%, rgba(0,0,0,0.8) 100%)",
+        }}
+      ></div>
+
+      {/* ---
+            Main content wrapper
+            MODIFICATION: Replaced `md:justify-between` with `landscape:justify-between`
+            --- */}
+      <div className="relative z-10 flex flex-col h-full landscape:justify-between px-6 md:px-10 pt-24 md:pt-28 pb-6 md:pb-10 text-white">
+        {/* Child 1: Top Text */}
+        <div
+          ref={heroTextRef}
+          className="opacity-0 text-left"
+          style={{ transform: "translateY(30px)" }}
+        >
+          <p className="text-gray-100 text-sm md:text-base uppercase tracking-wider font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">
+            A GLOBAL PLATFORM FOR ARCHITECTURE
+          </p>
+        </div>
+
+        {/* ---
+              Child 2: Nav and CTA Wrapper
+              MODIFICATION: Replaced all `md:` prefixes with `landscape:`
+              This now handles the layout switch from portrait (stacked) to landscape (side-by-side)
+            --- */}
+        <div className="flex-grow flex flex-col justify-evenly landscape:flex-grow-0 landscape:flex-row landscape:justify-between landscape:items-end">
+          <nav
+            ref={navRef}
+            className="opacity-0 text-left"
+            style={{ transform: "translateY(30px)" }}
+          >
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.text}
+                href={link.href}
+                gradient={link.gradient}
+              >
+                {link.text}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* ---
+                  MODIFICATION: Removed stray `_BANNERS_` text from this div
+                  --- */}
+          <div
+            ref={ctaRef}
+            className="opacity-0 text-left landscape:text-right max-w-xs landscape:max-w-sm [text-shadow:0_1px_5px_rgba(0,0,0,0.9)]"
+            style={{ transform: "translateY(30px)" }}
+          >
+            <p className="mb-2 font-semibold text-white">
+              Join a global community
+            </p>
+            <p className="mb-2 font-semibold text-white">
+              of students and enthusiasts.
+            </p>
+            <p className="mb-4 text-gray-200">
+              Participate in design challenges, get your work featured, and grow
+              your skills.
+            </p>
+            <p className="mb-6 text-gray-200">
+              {/* --- MODIFICATION: Removed <a>, passHref, legacyBehavior, and stray text --- */}
+              <Link
+                href="/competitions/student-project-awards-2025"
+                className="font-bold text-white hover:text-cyan-300 transition-colors border-b border-cyan-300/50 hover:border-cyan-300"
+              >
+                Explore the Student Project Awards 2025
+              </Link>
+            </p>
+            <p className="text-transparent bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text font-bold">
+              www.discoverarch.org
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default Banner;

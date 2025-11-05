@@ -95,7 +95,7 @@ export function NavigationItems() {
 
           <NavigationMenuItem>
             <NavigationMenuTrigger>Competition</NavigationMenuTrigger>
-            <NavigationMenuContent className="bg-white p-4 md:w-[450px] lg:w-[550px] rounded-lg shadow-md">
+            <NavigationMenuContent className="  bg-gray-100/[0.99] p-4 md:w-[450px] lg:w-[550px] rounded-lg shadow-md">
               <div className="grid gap-4">
                 <div>
                   <ul className="space-y-2">
@@ -127,7 +127,7 @@ export function NavigationItems() {
 
           <NavigationMenuItem>
             <NavigationMenuTrigger>Featured</NavigationMenuTrigger>
-            <NavigationMenuContent className="bg-white p-4 md:w-[400px] lg:w-[500px] rounded-lg shadow-md">
+            <NavigationMenuContent className="  bg-gray-100/[0.99] p-4 md:w-[400px] lg:w-[500px] rounded-lg shadow-md">
               <ul className="grid gap-3">
                 {featured.map((item) => (
                   <ListItem
@@ -151,7 +151,7 @@ export function NavigationItems() {
           <NavigationMenuItem>
             <NavigationMenuTrigger>More</NavigationMenuTrigger>
             <NavigationMenuContent>
-              <ul className="grid bg-white gap-3 p-6 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
+              <ul className="grid   bg-gray-100/[0.99] gap-3 p-6 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
                 <li className="row-span-3">
                   <Link href="/gallery" legacyBehavior passHref>
                     <NavigationMenuLink

@@ -123,10 +123,10 @@ const Navbar = () => {
       {scrolled && <div className="h-[40px]" />}
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed top-0 z-50 flex w-full justify-between items-center bg-[#f9fcff] px-4 shadow-md transition-all duration-500 ease-in-out ${
+          className={`fixed top-0 z-50 flex w-full justify-between items-center bg-gray-100/[0.99] px-4 shadow-md transition-all duration-500 ease-in-out ${
             scrolled
               ? "left-0 right-0 h-20 rounded-none"
-              : "w-[95%] md:w-[85%] mt-2 rounded-full"
+              : "w-[90%] md:w-[95%] mt-4 rounded-lg h-16 mx-auto"
           }`}
         >
           {/* Left Group: Logo and Desktop Navigation */}
@@ -223,7 +223,7 @@ const Navbar = () => {
                     </Button>
                   </Link>
                   <Link href="/auth/signup">
-                    <Button className="rounded-full bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-black transition">
+                    <Button className="rounded-full bg-blue-950 px-4 py-2 text-sm font-medium text-white hover:bg-black transition">
                       Sign Up
                     </Button>
                   </Link>
