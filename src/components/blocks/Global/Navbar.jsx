@@ -29,20 +29,39 @@ import { motion, AnimatePresence } from "framer-motion";
 // --- Enhanced Moving Ribbon with Dynamic Text ---
 const MovingRibbon = () => {
   const [ribbonText, setRibbonText] = useState(
-    "Registrations for the Student Project Awards 2025 are opening soon! Don't miss out!"
+    "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
   );
 
   useEffect(() => {
-    // Set the exact launch date and time
-    const targetDate = new Date("2025-10-12T15:00:00+05:30");
-    const now = new Date();
+    // --- UPDATED LOGIC ---
+    // Set the exact Early Bird deadline: Nov 15, 2025 at 11:59 PM IST
+    const earlyBirdTargetDate = new Date("2025-11-15T23:59:00+05:30");
+    const now = new Date(); // Gets the user's current local time
 
-    // Check if the current date is past the launch date
-    if (now >= targetDate) {
+    // Calculate the difference in milliseconds
+    const diffTime = earlyBirdTargetDate.getTime() - now.getTime();
+
+    if (diffTime > 0) {
+      // If the deadline has not passed
+      // Calculate remaining days (rounding up to the nearest full day)
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        setRibbonText(
+          "Early Bird Registrations for the Student Project Awards 2025 end in 1 day! Register now!"
+        );
+      } else {
+        setRibbonText(
+          `Early Bird Registrations for the Student Project Awards 2025 end in ${diffDays} days! Register now!`
+        );
+      }
+    } else {
+      // It's after the early bird deadline
       setRibbonText(
         "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
       );
     }
+    // --- END OF UPDATED LOGIC ---
   }, []);
 
   const marqueeText = Array(4).fill(ribbonText).join(" \u00A0 • \u00A0 ");

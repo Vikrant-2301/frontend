@@ -56,6 +56,9 @@ const socialLinks = [
   },
 ];
 
+// --- Helper: Format time unit ---
+const formatTimeUnit = (value) => String(value).padStart(2, "0");
+
 // --- Main Component ---
 export default function LaunchPopup({ onClose }) {
   // isLive is now initialized to true and is constant since we removed the countdown
@@ -63,12 +66,54 @@ export default function LaunchPopup({ onClose }) {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // --- NEW: Countdown State ---
+  const [timeLeft, setTimeLeft] = useState({
+    days: "00",
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+  });
+  const [isEarlyBirdOver, setIsEarlyBirdOver] = useState(false);
+
   useEffect(() => {
     // Lock body scroll on mount
     document.body.style.overflow = "hidden";
-    // Unlock body scroll on unmount
+
+    // --- NEW: Countdown Timer Logic ---
+    const targetDate = new Date("2025-11-15T23:59:00+05:30"); // Nov 15, 2025, 11:59 PM IST
+
+    const calculateTimeLeft = () => {
+      const total = targetDate.getTime() - new Date().getTime();
+
+      if (total <= 0) {
+        setIsEarlyBirdOver(true);
+        setTimeLeft({ days: "00", hours: "00", minutes: "00", seconds: "00" });
+        return;
+      }
+
+      const seconds = Math.floor((total / 1000) % 60);
+      const minutes = Math.floor((total / 1000 / 60) % 60);
+      const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
+      const days = Math.floor(total / (1000 * 60 * 60 * 24));
+
+      setTimeLeft({
+        days: formatTimeUnit(days),
+        hours: formatTimeUnit(hours),
+        minutes: formatTimeUnit(minutes),
+        seconds: formatTimeUnit(seconds),
+      });
+    };
+
+    // Run once immediately
+    calculateTimeLeft();
+
+    // Run every second
+    const interval = setInterval(calculateTimeLeft, 1000);
+
+    // Unlock body scroll and clear interval on unmount
     return () => {
       document.body.style.overflow = "auto";
+      clearInterval(interval);
     };
   }, []);
 
@@ -214,6 +259,26 @@ export default function LaunchPopup({ onClose }) {
                 Register now to showcase your talent and compete for the top
                 prize. Good luck!
               </motion.p>
+
+              {/* --- NEW: COUNTDOWN TIMER UI --- */}
+              {!isEarlyBirdOver && (
+                <motion.div variants={fadeInUp} className="mb-6">
+                  <p className="text-sm font-medium text-slate-600 mb-3">
+                    Early Registration Ends In:
+                  </p>
+                  <div className="flex items-center justify-center gap-2 sm:gap-3">
+                    <CountdownUnit value={timeLeft.days} label="Days" />
+                    <CountdownSeparator />
+                    <CountdownUnit value={timeLeft.hours} label="Hours" />
+                    <CountdownSeparator />
+                    <CountdownUnit value={timeLeft.minutes} label="Minutes" />
+                    <CountdownSeparator />
+                    <CountdownUnit value={timeLeft.seconds} label="Seconds" />
+                  </div>
+                </motion.div>
+              )}
+              {/* --- END: COUNTDOWN TIMER UI --- */}
+
               <motion.div variants={fadeInUp} className="space-y-3">
                 <Link href="/register" onClick={handleClose}>
                   <Button
@@ -221,7 +286,7 @@ export default function LaunchPopup({ onClose }) {
                     className="w-full h-12 text-base font-bold bg-green-600 hover:bg-green-700 text-white group"
                   >
                     Register Now{" "}
-                    <FaArrowRight className="ml-2 transition-transform group-hover:translate-x-1" />
+                    <FaArrowRight className="ml-2 transition-transform group-hover:translatex-1" />
                   </Button>
                 </Link>
                 <Link href="/competitions/student-project-awards-2025" passHref>
@@ -242,3 +307,19 @@ export default function LaunchPopup({ onClose }) {
     </div>
   );
 }
+
+// --- NEW: Helper Components for Countdown ---
+const CountdownUnit = ({ value, label }) => (
+  <div className="flex flex-col items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-slate-100 rounded-lg">
+    <span className="text-2xl sm:text-3xl font-bold text-slate-900">
+      {value}
+    </span>
+    <span className="text-xs font-medium text-slate-500 uppercase">
+      {label}
+    </span>
+  </div>
+);
+
+const CountdownSeparator = () => (
+  <span className="text-2xl font-bold text-slate-400">:</span>
+);
