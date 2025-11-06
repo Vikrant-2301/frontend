@@ -6,14 +6,6 @@ import { motion } from "framer-motion";
 
 const tools = [
   {
-    name: "Estimation Calculator",
-    description:
-      "Calculate building quantities with the Long Wall-Short Wall method.",
-    href: "/tools/estimation-calculator",
-    icon: <HardHat className="h-8 w-8 text-white" />,
-    color: "from-green-500 to-green-700",
-  },
-  {
     name: "Scale Converter",
     description: "Convert measurements between different architectural scales.",
     href: "/tools/scale-converter",

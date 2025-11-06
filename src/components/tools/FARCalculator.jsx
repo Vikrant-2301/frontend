@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Building, Layers, Plus, X } from "lucide-react";
+import toast from "react-hot-toast";
 
 // --- DATA & CONFIGURATION ---
 const units = [
@@ -21,16 +22,6 @@ const units = [
   { value: "sqft", label: "ft²", factor: 0.092903 },
 ];
 const unitMap = new Map(units.map((u) => [u.value, u.factor]));
-const floorColors = [
-  "bg-sky-500",
-  "bg-teal-500",
-  "bg-emerald-500",
-  "bg-lime-500",
-  "bg-amber-500",
-  "bg-orange-500",
-  "bg-red-500",
-  "bg-fuchsia-500",
-];
 
 // --- HELPER FUNCTIONS ---
 const convertToSqM = (value, unit) =>
@@ -38,178 +29,6 @@ const convertToSqM = (value, unit) =>
 const formatNumber = (num) =>
   new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(num);
 const sanitizeInput = (value) => value.replace(/[^0-9.]/g, "");
-
-// --- NEW 3D VISUALIZATION COMPONENTS ---
-const FloorBlock = ({ index, dimension, color }) => {
-  const height = 20;
-  const yOffset = -(index * (height + 4)); // Add a 4px gap between floors
-
-  const faceStyle = `absolute border border-black/10 flex items-center justify-center ${color}`;
-
-  return (
-    <motion.div
-      className="absolute w-full h-full"
-      style={{ transformStyle: "preserve-3d" }}
-      initial={{ opacity: 0, z: -100, y: 50 }}
-      animate={{ opacity: 1, z: 0, y: yOffset }}
-      exit={{ opacity: 0, z: 100, y: -50 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      layout
-    >
-      {/* Top face */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height: dimension,
-          transform: `translate(-50%, -50%) rotateX(90deg) translateZ(${
-            height / 2
-          }px)`,
-        }}
-      />
-      {/* Bottom face */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height: dimension,
-          transform: `translate(-50%, -50%) rotateX(-90deg) translateZ(${
-            height / 2
-          }px)`,
-        }}
-      />
-      {/* Front */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height,
-          transform: `translate(-50%, -50%) translateZ(${dimension / 2}px)`,
-        }}
-      />
-      {/* Back */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height,
-          transform: `translate(-50%, -50%) rotateY(180deg) translateZ(${
-            dimension / 2
-          }px)`,
-        }}
-      />
-      {/* Right */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height,
-          transform: `translate(-50%, -50%) rotateY(90deg) translateZ(${
-            dimension / 2
-          }px)`,
-        }}
-      />
-      {/* Left */}
-      <div
-        className={faceStyle}
-        style={{
-          width: dimension,
-          height,
-          transform: `translate(-50%, -50%) rotateY(-90deg) translateZ(${
-            dimension / 2
-          }px)`,
-        }}
-      />
-    </motion.div>
-  );
-};
-
-const BuildingVisualizer = ({ plotAreaSqM, floorsSqM }) => {
-  const maxDimension = useMemo(() => {
-    const plotDim = Math.sqrt(plotAreaSqM);
-    const maxFloorDim = Math.max(...floorsSqM.map((f) => Math.sqrt(f.area)), 0);
-    return Math.max(plotDim, maxFloorDim, 1);
-  }, [plotAreaSqM, floorsSqM]);
-
-  const scaleFactor = 150 / maxDimension;
-
-  const plotDimension =
-    plotAreaSqM > 0 ? Math.sqrt(plotAreaSqM) * scaleFactor : 0;
-
-  const rotateX = useMotionValue(-25);
-  const rotateY = useMotionValue(35);
-
-  const [isDragging, setIsDragging] = useState(false);
-  const [lastPosition, setLastPosition] = useState({ x: 0, y: 0 });
-
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setLastPosition({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - lastPosition.x;
-    const deltaY = e.clientY - lastPosition.y;
-
-    rotateY.set(rotateY.get() + deltaX * 0.5);
-    rotateX.set(rotateX.get() - deltaY * 0.5);
-
-    setLastPosition({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseUp = () => setIsDragging(false);
-  const handleMouseLeave = () => setIsDragging(false);
-
-  return (
-    <div
-      className="w-full h-80 lg:h-full flex items-center justify-center bg-slate-100 rounded-2xl p-4 perspective-[1200px] cursor-grab active:cursor-grabbing"
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
-    >
-      <motion.div
-        className="relative"
-        style={{
-          transformStyle: "preserve-3d",
-          width: plotDimension,
-          height: plotDimension,
-          rotateX: rotateX,
-          rotateY: rotateY,
-        }}
-        transition={{ type: "spring", stiffness: 100, damping: 20 }}
-      >
-        {/* Plot Base */}
-        <div
-          className="absolute bg-slate-300/70 border border-slate-400"
-          style={{
-            width: "100%",
-            height: "100%",
-            transform: `translate(-50%, -50%) rotateX(90deg) translateZ(-10px)`,
-          }}
-        />
-
-        {/* Floors */}
-        <div
-          className="absolute w-full h-full top-1/2 left-1/2"
-          style={{ transformStyle: "preserve-3d" }}
-        >
-          <AnimatePresence>
-            {floorsSqM.map((floor, index) => (
-              <FloorBlock
-                key={floor.id}
-                index={index}
-                dimension={Math.sqrt(floor.area) * scaleFactor}
-                color={floorColors[index % floorColors.length]}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
-      </motion.div>
-    </div>
-  );
-};
 
 // --- MAIN CALCULATOR COMPONENT ---
 const ProfessionalFARCalculator = () => {
@@ -249,25 +68,42 @@ const ProfessionalFARCalculator = () => {
   const addFloor = () =>
     setFloors([...floors, { id: Date.now(), area: "", unit: "sqm" }]);
   const removeFloor = (id) => setFloors(floors.filter((f) => f.id !== id));
+
   const updateFloor = (id, newValues) => {
+    const currentFloor = floors.find((f) => f.id === id);
+    let newArea =
+      newValues.area !== undefined ? newValues.area : currentFloor.area;
+    let newUnit =
+      newValues.unit !== undefined ? newValues.unit : currentFloor.unit;
+
+    const newAreaSqM = convertToSqM(newArea, newUnit);
+
+    if (newAreaSqM > plotAreaSqM && plotAreaSqM > 0) {
+      toast.error(
+        "A single floor's area cannot be larger than the total plot area."
+      );
+      return; // Don't update the state
+    }
+
     setFloors(floors.map((f) => (f.id === id ? { ...f, ...newValues } : f)));
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 pt-24 md:pt-32 pb-16">
+      {/* --- Restored max-w-6xl for landscape layout --- */}
       <div className="w-full max-w-6xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-gray-800">
             Advanced FAR Calculator
           </h1>
           <p className="text-gray-500 mt-2">
-            An interactive tool for Floor Area Ratio analysis and 3D
-            visualization.
+            An interactive tool for Floor Area Ratio analysis.
           </p>
         </div>
 
+        {/* --- Restored 2-column grid for landscape --- */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Left: Inputs & Results */}
+          {/* --- Left Column: Inputs --- */}
           <div className="bg-white p-6 rounded-2xl shadow-md space-y-6">
             <div>
               <Label className="font-semibold text-gray-700">
@@ -319,20 +155,46 @@ const ProfessionalFARCalculator = () => {
                     id="plotArea"
                     type="text"
                     value={plotInput.area}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const newPlotArea = e.target.value;
+                      const newPlotAreaSqM = convertToSqM(
+                        newPlotArea,
+                        plotInput.unit
+                      );
+
+                      const largestFloor = Math.max(
+                        ...floors.map((f) => convertToSqM(f.area, f.unit))
+                      );
+                      if (newPlotAreaSqM > 0 && largestFloor > newPlotAreaSqM) {
+                        toast.error(
+                          "Plot area cannot be smaller than an existing floor's area."
+                        );
+                        return;
+                      }
+
                       setPlotInput({
                         ...plotInput,
-                        area: sanitizeInput(e.target.value),
-                      })
-                    }
+                        area: sanitizeInput(newPlotArea),
+                      });
+                    }}
                     placeholder="1000"
                   />
                 </div>
                 <Select
                   value={plotInput.unit}
-                  onValueChange={(val) =>
-                    setPlotInput({ ...plotInput, unit: val })
-                  }
+                  onValueChange={(val) => {
+                    const newPlotAreaSqM = convertToSqM(plotInput.area, val);
+                    const largestFloor = Math.max(
+                      ...floors.map((f) => convertToSqM(f.area, f.unit))
+                    );
+                    if (newPlotAreaSqM > 0 && largestFloor > newPlotAreaSqM) {
+                      toast.error(
+                        "Plot area cannot be smaller than an existing floor's area."
+                      );
+                      return;
+                    }
+                    setPlotInput({ ...plotInput, unit: val });
+                  }}
                 >
                   <SelectTrigger className="w-[80px]">
                     <SelectValue />
@@ -433,40 +295,47 @@ const ProfessionalFARCalculator = () => {
                 )}
               </AnimatePresence>
             </div>
+          </div>
 
-            {/* Results Display */}
-            <div className="bg-indigo-50 p-4 rounded-lg space-y-2">
-              <h3 className="font-semibold text-indigo-800">Results</h3>
+          {/* --- Right Column: Results (Sticky) --- */}
+          {/* --- FIX: Font sizes unified --- */}
+          <div className="lg:sticky top-28">
+            <div className="bg-indigo-50 p-6 rounded-lg space-y-4 shadow-md border border-indigo-100">
+              <h3 className="text-xl font-semibold text-indigo-800">Results</h3>
               {calculation.error ? (
                 <p className="text-red-600 text-sm">{calculation.error}</p>
               ) : (
-                <>
-                  <div className="flex justify-between text-sm">
+                <div className="space-y-3">
+                  <div className="flex justify-between text-base">
                     <span className="text-gray-600">Plot Area</span>
-                    <span>{formatNumber(plotAreaSqM)} m²</span>
+                    <span className="font-medium text-gray-800">
+                      {formatNumber(plotAreaSqM)} m²
+                    </span>
                   </div>
                   {mode === "calculateFAR" ? (
                     <>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between text-base">
                         <span className="text-gray-600">
                           Total Built-up Area
                         </span>
-                        <span>
+                        <span className="font-medium text-gray-800">
                           {formatNumber(calculation.totalBuiltUpAreaSqM)} m²
                         </span>
                       </div>
-                      <div className="flex justify-between items-baseline font-bold text-lg text-indigo-700">
+                      <div className="flex justify-between items-baseline font-bold text-3xl text-indigo-700 mt-4">
                         <span>FAR</span>
                         <span>{calculation.far.toFixed(3)}</span>
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="flex justify-between text-sm">
+                      <div className="flex justify-between text-base">
                         <span className="text-gray-600">Desired FAR</span>
-                        <span>{parseFloat(farInput) || 0}</span>
+                        <span className="font-medium text-gray-800">
+                          {parseFloat(farInput) || 0}
+                        </span>
                       </div>
-                      <div className="flex justify-between items-baseline font-bold text-lg text-indigo-700">
+                      <div className="flex justify-between items-baseline font-bold text-3xl text-indigo-700 mt-4">
                         <span>Max. Built-up Area</span>
                         <span>
                           {formatNumber(calculation.permissibleBuiltUpAreaSqM)}{" "}
@@ -475,17 +344,9 @@ const ProfessionalFARCalculator = () => {
                       </div>
                     </>
                   )}
-                </>
+                </div>
               )}
             </div>
-          </div>
-
-          {/* Right: Visualization */}
-          <div className="w-full lg:h-[600px] h-80 sticky top-24">
-            <BuildingVisualizer
-              plotAreaSqM={plotAreaSqM}
-              floorsSqM={calculation.floorsSqM || []}
-            />
           </div>
         </div>
       </div>

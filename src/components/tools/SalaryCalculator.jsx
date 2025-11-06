@@ -12,20 +12,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import {
-  Share2,
-  RotateCw,
-  Copy,
-  Wallet,
-  Sparkles,
-  Coffee,
-  Frown,
-} from "lucide-react";
+import { Share2, RotateCw, Copy, Wallet, Coffee, Frown } from "lucide-react";
 import html2canvas from "html2canvas";
-import { funnySalaryOutcomes } from "@/data/fortunes"; // <-- IMPORT THE NEW DATA FILE
+import { funnySalaryOutcomes } from "@/data/fortunes";
 
-// Funny messages for the loading state
+// Funny loading messages
 const calculatingMessages = [
   "Consulting the architectural spirits...",
   "Analyzing coffee-to-CAD-file ratio...",
@@ -34,15 +25,13 @@ const calculatingMessages = [
   "Asking the Magic 8-Ball...",
 ];
 
-// The main component
 const SalaryCalculator = () => {
-  const [step, setStep] = useState("welcome"); // welcome, form, calculating, result
+  const [step, setStep] = useState("form");
   const [form, setForm] = useState({
     location: "",
     experience: "0",
     degree: "",
     firmType: "",
-    allNighters: [5],
   });
   const [result, setResult] = useState(null);
   const [calculatingText, setCalculatingText] = useState(
@@ -57,7 +46,6 @@ const SalaryCalculator = () => {
     e.preventDefault();
     setStep("calculating");
 
-    // Simulate a funny calculation process
     let i = 0;
     const interval = setInterval(() => {
       i++;
@@ -77,96 +65,67 @@ const SalaryCalculator = () => {
     }, 800);
   };
 
-  const handleTryAgain = () => {
-    const randomIndex = Math.floor(Math.random() * funnySalaryOutcomes.length);
-    setResult((prev) => ({
-      ...prev,
-      outcome: funnySalaryOutcomes[randomIndex],
-    }));
-  };
-
-  const handleShare = () => {
+  const handleShare = async () => {
     const resultCard = document.getElementById("result-card");
-    if (resultCard) {
-      html2canvas(resultCard, { backgroundColor: null, scale: 2 }).then(
-        (canvas) => {
-          canvas.toBlob((blob) => {
-            if (
-              navigator.canShare &&
-              navigator.canShare({
-                files: [new File([blob], "salary.png", { type: "image/png" })],
-              })
-            ) {
-              navigator.share({
-                files: [new File([blob], "salary.png", { type: "image/png" })],
-                title: "My Funny Architect Salary Prediction!",
-                text: "Check out my hilarious (and totally not real) salary prediction from DiscoverArch! 😂",
-              });
-            } else {
-              const url = canvas.toDataURL("image/png");
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "my-architect-salary.png";
-              a.click();
-            }
-          });
-        }
-      );
+    if (!resultCard) return;
+
+    const canvas = await html2canvas(resultCard, {
+      backgroundColor: "#ffffff",
+      scale: 2,
+    });
+    const blob = await new Promise((res) => canvas.toBlob(res));
+
+    if (!blob) return;
+    const file = new File([blob], "salary.png", { type: "image/png" });
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "My Funny Architect Salary Prediction!",
+          text: "Check out my hilarious (and totally not real) salary prediction from DiscoverArch! 😂",
+        });
+      } else {
+        const url = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "my-architect-salary.png";
+        a.click();
+      }
+    } catch (err) {
+      console.error("Share failed:", err);
     }
   };
 
-  const handleCopyToClipboard = () => {
+  const handleCopyToClipboard = async () => {
     const resultCard = document.getElementById("result-card");
-    if (resultCard) {
-      html2canvas(resultCard, { backgroundColor: "#ffffff", scale: 2 }).then(
-        (canvas) => {
-          canvas.toBlob((blob) => {
-            navigator.clipboard
-              .write([new ClipboardItem({ "image/png": blob })])
-              .then(() => alert("Result card copied to clipboard!"))
-              .catch((err) =>
-                alert(
-                  "Failed to copy. Your browser may not support this feature."
-                )
-              );
-          });
-        }
-      );
+    if (!resultCard) return;
+
+    const canvas = await html2canvas(resultCard, {
+      backgroundColor: "#ffffff",
+      scale: 2,
+    });
+    const blob = await new Promise((res) => canvas.toBlob(res));
+
+    if (!blob) return;
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
+      alert("✅ Result card copied to clipboard!");
+    } catch (err) {
+      alert("❌ Copy failed. Your browser may not support this feature.");
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 pt-24 md:pt-32 pb-16 relative overflow-hidden">
+      {/* Subtle patterned background */}
       <div className="absolute inset-0 h-full w-full bg-slate-50 bg-[radial-gradient(#e2e8f0,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)]"></div>
-      <div className="w-full max-w-lg mx-auto relative z-10">
-        <AnimatePresence mode="wait">
-          {step === "welcome" && (
-            <motion.div
-              key="welcome"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="text-center"
-            >
-              <Wallet className="mx-auto h-16 w-16 text-indigo-500 mb-4" />
-              <h1 className="text-4xl font-bold text-gray-800">
-                The Architect's Fortune Teller
-              </h1>
-              <p className="text-gray-600 mt-4 mb-8">
-                Ready to uncover your financial destiny? (Disclaimer: We are not
-                liable for any resulting existential crises.)
-              </p>
-              <Button
-                onClick={() => setStep("form")}
-                size="lg"
-                className="text-lg py-7 px-8"
-              >
-                Let's Begin <Sparkles className="ml-2 h-5 w-5" />
-              </Button>
-            </motion.div>
-          )}
 
+      <div className="w-full max-w-xl mx-auto relative z-10">
+        <AnimatePresence mode="wait">
+          {/* Step 1: Form */}
           {step === "form" && (
             <motion.div
               key="form"
@@ -191,6 +150,7 @@ const SalaryCalculator = () => {
                       required
                     />
                   </div>
+
                   <div>
                     <Label htmlFor="experience">Years of Experience</Label>
                     <Input
@@ -202,13 +162,16 @@ const SalaryCalculator = () => {
                       onChange={(e) =>
                         handleChange("experience", e.target.value)
                       }
+                      placeholder="e.g., 5"
                       required
                     />
                   </div>
+
                   <div>
-                    <Label>Highest Degree</Label>
+                    <Label htmlFor="degree">Highest Degree</Label>
                     <Select
                       onValueChange={(value) => handleChange("degree", value)}
+                      value={form.degree}
                       required
                     >
                       <SelectTrigger>
@@ -221,10 +184,12 @@ const SalaryCalculator = () => {
                       </SelectContent>
                     </Select>
                   </div>
+
                   <div>
-                    <Label>Type of Firm</Label>
+                    <Label htmlFor="firmType">Type of Firm</Label>
                     <Select
                       onValueChange={(value) => handleChange("firmType", value)}
+                      value={form.firmType}
                       required
                     >
                       <SelectTrigger>
@@ -242,24 +207,19 @@ const SalaryCalculator = () => {
                     </Select>
                   </div>
                 </div>
-                <div>
-                  <Label>All-Nighters Last Month: {form.allNighters[0]}</Label>
-                  <Slider
-                    value={form.allNighters}
-                    onValueChange={(value) =>
-                      handleChange("allNighters", value)
-                    }
-                    max={30}
-                    step={1}
-                  />
-                </div>
-                <Button type="submit" className="w-full text-lg py-6">
+
+                <Button
+                  type="submit"
+                  className="w-full text-lg py-6 bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-indigo-300"
+                >
+                  <Wallet className="w-5 h-5 mr-2" />
                   Reveal My Fate
                 </Button>
               </form>
             </motion.div>
           )}
 
+          {/* Step 2: Loading */}
           {step === "calculating" && (
             <motion.div
               key="calculating"
@@ -276,6 +236,7 @@ const SalaryCalculator = () => {
             </motion.div>
           )}
 
+          {/* Step 3: Result */}
           {step === "result" && result && (
             <motion.div
               key="result"
@@ -301,6 +262,7 @@ const SalaryCalculator = () => {
                   *This is a joke. Your future is bright (probably).
                 </p>
               </div>
+
               <div className="mt-6 flex flex-wrap justify-center gap-4">
                 <Button onClick={() => setStep("form")} variant="outline">
                   <RotateCw className="mr-2 h-4 w-4" />
