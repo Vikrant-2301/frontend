@@ -316,7 +316,7 @@ const Step2_ParticipantDetails = ({ formData, handleInputChange, handleTeamMembe
 
 const Step3_Payment = ({ formData, couponCode, setCouponCode, handleApplyCoupon, couponMessage, discountInfo, calculateTotal, makePayment, loading }) => {
     const [showCoupon, setShowCoupon] = useState(false);
-    const basePrice = (formData.registrationType === 'individual' ? 1 : formData.teamSize || 0) * 150;
+    const basePrice = (formData.registrationType === 'individual' ? 1 : formData.teamSize || 0) * 300;
     const discountAmount = discountInfo.type === 'percentage'
         ? basePrice * discountInfo.value
         : (discountInfo.type === 'fixed' ? discountInfo.value : 0);
@@ -627,7 +627,7 @@ export default function RegistrationForm() {
     };
     
     const calculateTotal = useCallback(() => {
-        const basePrice = (formData.registrationType === 'individual' ? 1 : formData.teamSize || 0) * 150;
+        const basePrice = (formData.registrationType === 'individual' ? 1 : formData.teamSize || 0) * 300;
         if (discountInfo.type === 'percentage') {
             return Math.round(basePrice * (1 - discountInfo.value));
         } else if (discountInfo.type === 'fixed') {
