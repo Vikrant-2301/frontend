@@ -21,10 +21,12 @@ function BlogTable({ blogsData, onEdit, onDelete, onAdd }) {
     <div className="overflow-x-auto bg-white rounded-lg shadow p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Blog Posts</h1>
-        <Button onClick={onAdd} className="flex items-center space-x-2">
-          <PlusIcon className="h-5 w-5" />
-          <span>New Post</span>
-        </Button>
+        {onAdd && (
+          <Button onClick={onAdd} className="flex items-center space-x-2">
+            <PlusIcon className="h-5 w-5" />
+            <span>New Post</span>
+          </Button>
+        )}
       </div>
 
       {blogsData.length > 0 ? (
@@ -89,20 +91,16 @@ function BlogTable({ blogsData, onEdit, onDelete, onAdd }) {
                 {/* --- END NEW STATS --- */}
                 <TableCell>
                   <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => onEdit(post)}
-                    >
-                      <PencilIcon className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => onDelete(post._id)}
-                    >
-                      <TrashIcon className="h-4 w-4" />
-                    </Button>
+                    {onEdit && (
+                      <Button variant="outline" size="icon" onClick={() => onEdit(post)}>
+                        <PencilIcon className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <Button variant="destructive" size="icon" onClick={() => onDelete(post._id)}>
+                        <TrashIcon className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

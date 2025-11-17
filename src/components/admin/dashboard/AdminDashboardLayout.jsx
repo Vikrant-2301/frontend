@@ -48,7 +48,7 @@ import AddBlogModal from "@/components/admin/modals/AddBlogModal";
 import AuthorsTable from "@/components/admin/tables/AuthorsTable";
 import AddAuthorModal from "@/components/admin/modals/AddAuthorModal";
 import ViewAuthorModal from "@/components/admin/modals/ViewAuthorModal";
-import { Button } from "@/components/ui/button"; // <-- ***FIX: ADDED THIS IMPORT***
+import { Button } from "@/components/ui/button";
 
 import {
   Loader2,
@@ -65,7 +65,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
 // The content area that switches between different views
-const AdminContentArea = ({ currentView, data, handlers, loading }) => {
+const AdminContentArea = ({
+  currentView,
+  data,
+  handlers,
+  loading,
+  role,
+  fetchData,
+}) => {
   if (loading && currentView !== "home") {
     return (
       <div className="flex h-full items-center justify-center">
@@ -81,6 +88,8 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
           usersData={data.users}
           handleDeleteUser={handlers.handleDeleteUser}
           loading={loading}
+          isAdmin={role === "admin"}
+          fetchData={fetchData} // <-- **THIS IS THE FIX**
         />
       );
     case "registrations":
@@ -114,8 +123,10 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
         <BlogTable
           blogsData={data.blogs}
           onAdd={handlers.handleOpenAddBlogModal}
-          onEdit={handlers.handleOpenEditBlogModal}
-          onDelete={handlers.handleDeleteBlog}
+          onEdit={
+            role === "admin" ? handlers.handleOpenEditBlogModal : undefined
+          }
+          onDelete={role === "admin" ? handlers.handleDeleteBlog : undefined}
           loading={loading}
         />
       );
@@ -124,9 +135,11 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
         <AuthorsTable
           authorsData={data.authors}
           onView={handlers.handleViewAuthor}
-          onEdit={handlers.handleOpenEditAuthorModal}
-          onDelete={handlers.handleDeleteAuthor}
-          onAdd={handlers.handleOpenAddAuthorModal} // <-- FIX: Pass handler here
+          onEdit={
+            role === "admin" ? handlers.handleOpenEditAuthorModal : undefined
+          }
+          onDelete={role === "admin" ? handlers.handleDeleteAuthor : undefined}
+          onAdd={handlers.handleOpenAddAuthorModal}
           loading={loading}
         />
       );
@@ -159,7 +172,6 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
       return (
         <>
           <AdminHomeStats stats={data.stats} loading={loading} />
-          {/* --- FIX: Removed button from here --- */}
         </>
       );
   }
@@ -168,6 +180,7 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
 // The main layout for the admin dashboard
 export default function AdminDashboardLayout() {
   const { user, loading: authLoading } = useAuth();
+  const isAdmin = user?.role === "admin";
   const router = useRouter();
   const [currentView, setCurrentView] = useState("home");
   const [data, setData] = useState({
@@ -202,7 +215,6 @@ export default function AdminDashboardLayout() {
     if (!user?.email) return;
     setLoading(true);
     try {
-      // --- FIX: Removed fetchAllCompetitions and fetchAllNotifications ---
       const [users, courses, posts, certs, regs, adminProfile, blogs, authors] =
         await Promise.all([
           fetchUsers(),
@@ -244,13 +256,13 @@ export default function AdminDashboardLayout() {
     if (!authLoading) {
       if (!user) {
         router.replace("/auth/login");
-      } else if (user.role !== "admin") {
+      } else if (!isAdmin) {
         router.replace("/dashboard");
       } else {
         fetchData();
       }
     }
-  }, [user, authLoading, router, fetchData]);
+  }, [user, authLoading, router, fetchData, isAdmin]);
 
   const createDeleteHandler = (deleteFunc, itemName) => async (id) => {
     if (window.confirm(`Are you sure you want to delete this ${itemName}?`)) {
@@ -389,7 +401,7 @@ export default function AdminDashboardLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  if (authLoading || !user || user.role !== "admin") {
+  if (authLoading || !user || !isAdmin) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -430,6 +442,8 @@ export default function AdminDashboardLayout() {
             data={data}
             handlers={handlers}
             loading={loading}
+            role={user.role}
+            fetchData={fetchData} // <-- **PROP IS PASSED HERE**
           />
         </div>
       </div>
@@ -473,8 +487,6 @@ export default function AdminDashboardLayout() {
         loading={viewAuthorLoading}
       />
       {/* --- END NEW MODALS --- */}
-
-      {/* --- FIX: Removed Competition and Notification Modals --- */}
 
       {data.adminProfile && (
         <EditProfileModal
@@ -528,7 +540,6 @@ const AdminHomeStats = ({ stats, loading }) => {
       icon: "BadgeCheck",
       color: "pink",
     },
-    // --- FIX: Removed Competition and Notification Stats ---
   ];
 
   return (

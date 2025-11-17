@@ -25,10 +25,12 @@ function AuthorsTable({ authorsData, onEdit, onDelete, onView, onAdd }) {
       {/* --- FIX: Added this header --- */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Authors</h1>
-        <Button onClick={onAdd} className="flex items-center space-x-2">
-          <PlusIcon className="h-5 w-5" />
-          <span>New Author</span>
-        </Button>
+        {onAdd && (
+          <Button onClick={onAdd} className="flex items-center space-x-2">
+            <PlusIcon className="h-5 w-5" />
+            <span>New Author</span>
+          </Button>
+        )}
       </div>
       {/* --- END FIX --- */}
 
@@ -72,27 +74,21 @@ function AuthorsTable({ authorsData, onEdit, onDelete, onView, onAdd }) {
                 </TableCell>
                 <TableCell>
                   <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => onView(author._id)}
-                    >
-                      <EyeIcon className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => onEdit(author)}
-                    >
-                      <PencilIcon className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => onDelete(author._id)}
-                    >
-                      <TrashIcon className="h-4 w-4" />
-                    </Button>
+                    {onView && (
+                      <Button variant="outline" size="icon" onClick={() => onView(author._id)}>
+                        <EyeIcon className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onEdit && (
+                      <Button variant="outline" size="icon" onClick={() => onEdit(author)}>
+                        <PencilIcon className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <Button variant="destructive" size="icon" onClick={() => onDelete(author._id)}>
+                        <TrashIcon className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
