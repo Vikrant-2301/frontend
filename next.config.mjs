@@ -19,6 +19,7 @@ const nextConfig = {
       "raw.githubusercontent.com",
       "ui-avatars.com", // ✅ Add this line
       'images.unsplash.com',
+      'ik.imagekit.io'
     ],
   },
 };

@@ -12,6 +12,7 @@ import {
   Package,
   Trophy,
   Megaphone,
+  PenTool, // <-- ADD THIS
 } from "lucide-react";
 
 export const adminNavItems = [
@@ -21,6 +22,8 @@ export const adminNavItems = [
   { title: "Competitions", view: "competitions", icon: Trophy },
   { title: "Notifications", view: "notifications", icon: Megaphone },
   { title: "Courses", view: "courses", icon: BookOpen },
+  { title: "Blog", view: "blog", icon: FileText }, // <-- Changed icon
+  { title: "Authors", view: "authors", icon: PenTool }, // <-- ADD THIS
   { title: "Certificates", view: "certifications", icon: Award },
 ];
 
@@ -29,5 +32,5 @@ export const userNavItems = [
   { title: "Profile", href: "/dashboard/profile", icon: User },
   { title: "My Products", href: "/dashboard/products", icon: Package },
   { title: "My Submissions", href: "/dashboard/submissions", icon: FileUp },
-  { title: "Settings", href: "/dashboard/settings", icon: Shield },
+  { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];

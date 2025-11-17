@@ -57,6 +57,7 @@ const Footer = () => {
     {
       title: "Engage",
       links: [
+        { href: "/blog", label: "Blog" },
         { href: "/competitions", label: "Competitions" },
         { href: "/featured", label: "Featured" },
         { href: "/gallery", label: "Gallery" },

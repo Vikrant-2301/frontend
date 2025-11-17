@@ -18,6 +18,15 @@ import {
   fetchRegistrations,
   fetchUserByEmail,
   updateUser,
+  fetchAdminBlogs,
+  createBlog,
+  updateBlog,
+  deleteBlog,
+  fetchAuthors,
+  addAuthor,
+  updateAuthor,
+  deleteAuthor,
+  fetchAuthorById,
 } from "@/hooks/api";
 
 import AdminSidebar from "@/components/admin/dashboard/AdminSidebar";
@@ -33,7 +42,13 @@ import ProfileHeader from "@/components/dashboard/profile-widgets/ProfileHeader"
 import DetailedInfoCard from "@/components/dashboard/profile-widgets/DetailedInfoCard";
 import EditProfileModal from "@/components/dashboard/profile-widgets/EditProfileModal";
 import SecurityPanel from "@/components/dashboard/SecurityPanel";
-import StatCard from "@/components/dashboard/StatCard"; // Import the updated StatCard
+import StatCard from "@/components/dashboard/StatCard";
+import BlogTable from "@/components/admin/tables/BlogTable";
+import AddBlogModal from "@/components/admin/modals/AddBlogModal";
+import AuthorsTable from "@/components/admin/tables/AuthorsTable";
+import AddAuthorModal from "@/components/admin/modals/AddAuthorModal";
+import ViewAuthorModal from "@/components/admin/modals/ViewAuthorModal";
+import { Button } from "@/components/ui/button"; // <-- ***FIX: ADDED THIS IMPORT***
 
 import {
   Loader2,
@@ -43,6 +58,8 @@ import {
   Award,
   BadgeCheck,
   Menu,
+  Newspaper,
+  PenTool,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -92,6 +109,27 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
           loading={loading}
         />
       );
+    case "blog":
+      return (
+        <BlogTable
+          blogsData={data.blogs}
+          onAdd={handlers.handleOpenAddBlogModal}
+          onEdit={handlers.handleOpenEditBlogModal}
+          onDelete={handlers.handleDeleteBlog}
+          loading={loading}
+        />
+      );
+    case "authors":
+      return (
+        <AuthorsTable
+          authorsData={data.authors}
+          onView={handlers.handleViewAuthor}
+          onEdit={handlers.handleOpenEditAuthorModal}
+          onDelete={handlers.handleDeleteAuthor}
+          onAdd={handlers.handleOpenAddAuthorModal} // <-- FIX: Pass handler here
+          loading={loading}
+        />
+      );
     case "certifications":
       return (
         <CertificationsTable
@@ -118,7 +156,12 @@ const AdminContentArea = ({ currentView, data, handlers, loading }) => {
       return <SecurityPanel />;
     case "home":
     default:
-      return <AdminHomeStats stats={data.stats} loading={loading} />;
+      return (
+        <>
+          <AdminHomeStats stats={data.stats} loading={loading} />
+          {/* --- FIX: Removed button from here --- */}
+        </>
+      );
   }
 };
 
@@ -131,24 +174,36 @@ export default function AdminDashboardLayout() {
     users: [],
     courses: [],
     posts: [],
+    blogs: [],
+    authors: [],
     certifications: [],
     registrations: [],
     stats: {},
     adminProfile: null,
   });
   const [loading, setLoading] = useState(true);
+
+  // --- Modals State ---
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState([]);
   const [isAddCourseModalOpen, setIsAddCourseModalOpen] = useState(false);
   const [isAddCertModalOpen, setIsAddCertModalOpen] = useState(false);
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [courseForm, setCourseForm] = useState({ mode: "add", data: null });
+  const [isAddBlogModalOpen, setIsAddBlogModalOpen] = useState(false);
+  const [blogForm, setBlogForm] = useState({ mode: "add", data: null });
+  const [isAddAuthorModalOpen, setIsAddAuthorModalOpen] = useState(false);
+  const [authorForm, setAuthorForm] = useState({ mode: "add", data: null });
+  const [isViewAuthorModalOpen, setIsViewAuthorModalOpen] = useState(false);
+  const [viewAuthor, setViewAuthor] = useState(null);
+  const [viewAuthorLoading, setViewAuthorLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
     if (!user?.email) return;
     setLoading(true);
     try {
-      const [users, courses, posts, certs, regs, adminProfile] =
+      // --- FIX: Removed fetchAllCompetitions and fetchAllNotifications ---
+      const [users, courses, posts, certs, regs, adminProfile, blogs, authors] =
         await Promise.all([
           fetchUsers(),
           fetchCourses(),
@@ -156,11 +211,15 @@ export default function AdminDashboardLayout() {
           fetchCertifications(),
           fetchRegistrations(),
           fetchUserByEmail(user.email),
+          fetchAdminBlogs(),
+          fetchAuthors(),
         ]);
       setData({
         users,
         courses,
         posts,
+        blogs,
+        authors,
         certifications: certs,
         registrations: regs,
         adminProfile,
@@ -168,6 +227,8 @@ export default function AdminDashboardLayout() {
           users: users.length,
           courses: courses.length,
           posts: posts.length,
+          blogs: blogs.length,
+          authors: authors.length,
           certs: certs.length,
           regs: regs.length,
         },
@@ -221,6 +282,55 @@ export default function AdminDashboardLayout() {
     fetchData();
   };
 
+  const handleBlogSubmit = async (formData) => {
+    const payload = {
+      ...formData,
+      author: formData.author || user.userId,
+    };
+    const action =
+      blogForm.mode === "add"
+        ? createBlog(payload)
+        : updateBlog(blogForm.data._id, payload);
+    await toast.promise(action, {
+      loading: `${blogForm.mode === "add" ? "Creating" : "Updating"} post...`,
+      success: `Blog post ${blogForm.mode === "add" ? "created" : "updated"}!`,
+      error: (err) =>
+        err.response?.data?.error || `Failed to ${blogForm.mode} post.`,
+    });
+    setIsAddBlogModalOpen(false);
+    fetchData();
+  };
+
+  // --- NEW AUTHOR HANDLERS ---
+  const handleAuthorSubmit = async (formData) => {
+    const action =
+      authorForm.mode === "add"
+        ? addAuthor(formData)
+        : updateAuthor(authorForm.data._id, formData);
+    await toast.promise(action, {
+      loading: `${authorForm.mode === "add" ? "Adding" : "Updating"} author...`,
+      success: `Author ${authorForm.mode === "add" ? "added" : "updated"}!`,
+      error: `Failed to ${authorForm.mode} author.`,
+    });
+    setIsAddAuthorModalOpen(false);
+    fetchData();
+  };
+
+  const handleViewAuthor = async (authorId) => {
+    setIsViewAuthorModalOpen(true);
+    setViewAuthorLoading(true);
+    try {
+      const authorData = await fetchAuthorById(authorId);
+      setViewAuthor(authorData);
+    } catch (err) {
+      toast.error("Failed to fetch author details.");
+      setIsViewAuthorModalOpen(false);
+    } finally {
+      setViewAuthorLoading(false);
+    }
+  };
+  // --- END NEW AUTHOR HANDLERS ---
+
   const handleCertSubmit = async (formData) => {
     await toast.promise(addCertification(formData), {
       loading: "Adding certificate...",
@@ -243,8 +353,29 @@ export default function AdminDashboardLayout() {
       deleteCertification,
       "certificate"
     ),
+    handleDeleteBlog: createDeleteHandler(deleteBlog, "blog post"),
+    handleDeleteAuthor: createDeleteHandler(deleteAuthor, "author"),
     handleViewTeam,
     handleOpenAddCertificationModal: () => setIsAddCertModalOpen(true),
+    handleOpenAddBlogModal: () => {
+      setBlogForm({ mode: "add", data: null });
+      setIsAddBlogModalOpen(true);
+    },
+    handleOpenEditBlogModal: (blog) => {
+      setBlogForm({ mode: "edit", data: blog });
+      setIsAddBlogModalOpen(true);
+    },
+    // --- ADD AUTHOR MODAL HANDLERS ---
+    handleOpenAddAuthorModal: () => {
+      setAuthorForm({ mode: "add", data: null });
+      setIsAddAuthorModalOpen(true);
+    },
+    handleOpenEditAuthorModal: (author) => {
+      setAuthorForm({ mode: "edit", data: author });
+      setIsAddAuthorModalOpen(true);
+    },
+    handleViewAuthor,
+    // --- END AUTHOR HANDLERS ---
     handleOpenEditCourseModal: (course) => {
       setCourseForm({ mode: "edit", data: course });
       setIsAddCourseModalOpen(true);
@@ -320,6 +451,31 @@ export default function AdminDashboardLayout() {
         onClose={() => setIsAddCertModalOpen(false)}
         onSubmit={handleCertSubmit}
       />
+      <AddBlogModal
+        isOpen={isAddBlogModalOpen}
+        onClose={() => setIsAddBlogModalOpen(false)}
+        onSubmit={handleBlogSubmit}
+        initialData={blogForm.data}
+        mode={blogForm.mode}
+      />
+      {/* --- RENDER NEW MODALS --- */}
+      <AddAuthorModal
+        isOpen={isAddAuthorModalOpen}
+        onClose={() => setIsAddAuthorModalOpen(false)}
+        onSubmit={handleAuthorSubmit}
+        initialData={authorForm.data}
+        mode={authorForm.mode}
+      />
+      <ViewAuthorModal
+        isOpen={isViewAuthorModalOpen}
+        onClose={() => setIsViewAuthorModalOpen(false)}
+        author={viewAuthor}
+        loading={viewAuthorLoading}
+      />
+      {/* --- END NEW MODALS --- */}
+
+      {/* --- FIX: Removed Competition and Notification Modals --- */}
+
       {data.adminProfile && (
         <EditProfileModal
           isOpen={isEditProfileModalOpen}
@@ -342,7 +498,24 @@ const AdminHomeStats = ({ stats, loading }) => {
       icon: "BookOpen",
       color: "green",
     },
-    { title: "Total Posts", key: "posts", icon: "FileText", color: "yellow" },
+    {
+      title: "Total User Posts",
+      key: "posts",
+      icon: "FileText",
+      color: "yellow",
+    },
+    {
+      title: "Total Blog Posts",
+      key: "blogs",
+      icon: "Newspaper",
+      color: "orange",
+    },
+    {
+      title: "Total Authors",
+      key: "authors",
+      icon: "PenTool",
+      color: "teal",
+    },
     {
       title: "Total Certifications",
       key: "certs",
@@ -355,6 +528,7 @@ const AdminHomeStats = ({ stats, loading }) => {
       icon: "BadgeCheck",
       color: "pink",
     },
+    // --- FIX: Removed Competition and Notification Stats ---
   ];
 
   return (
@@ -374,8 +548,8 @@ const AdminHomeStats = ({ stats, loading }) => {
             key={key}
             title={title}
             value={stats[key] || 0}
-            icon={icon}
-            color={color}
+            icon={icon} // Pass icon name as string
+            color={color} // Pass color name as string
           />
         )
       )}

@@ -86,6 +86,13 @@ export function NavigationItems() {
             </Link>
           </NavigationMenuItem>
           <NavigationMenuItem>
+            <Link href="/blog" passHref legacyBehavior>
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Blog
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
             <Link href="/products" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 Resources

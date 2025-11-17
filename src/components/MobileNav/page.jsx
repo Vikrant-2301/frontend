@@ -69,6 +69,7 @@ export default function MobileNav() {
   const navItems = [
     { title: "Home", href: "/" },
     { title: "About", href: "/about" },
+    { title: "Blog", href: "/blog" },
     { title: "Resources", href: "/products" },
     {
       title: "Competitions",

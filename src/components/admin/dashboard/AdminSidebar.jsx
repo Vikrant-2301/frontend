@@ -12,6 +12,9 @@ import {
   BadgeCheck,
   User,
   Shield,
+  Newspaper,
+  PenTool, // <-- ADD THIS
+  // --- FIX: Removed Trophy and Megaphone ---
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,8 +26,11 @@ const adminNavItems = [
   { title: "Home", view: "home", icon: LayoutDashboard },
   { title: "Users", view: "users", icon: Users },
   { title: "Registrations", view: "registrations", icon: BadgeCheck },
+  // --- FIX: Removed Competitions and Notifications ---
   { title: "Courses", view: "courses", icon: BookOpen },
-  { title: "Posts", view: "posts", icon: FileText },
+  { title: "Blog", view: "blog", icon: Newspaper },
+  { title: "Authors", view: "authors", icon: PenTool }, // <-- ADD THIS
+  { title: "User Posts", view: "posts", icon: FileText },
   { title: "Certificates", view: "certifications", icon: Award },
   { title: "Profile", view: "profile", icon: User },
   { title: "Settings", view: "settings", icon: Shield },

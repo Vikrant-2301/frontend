@@ -1,3 +1,4 @@
+// src/hooks/api.js
 import axios from 'axios';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
@@ -77,3 +78,35 @@ export const addCertification = async (formData) => {
     return await api.post('/certifications/upload', formData);
 };
 export const deleteCertification = async (id) => api.delete(`/certifications/delete/${id}`);
+
+// --- Blog Management (Admin) ---
+export const fetchAdminBlogs = async () => (await api.get('/blogs/admin/all')).data;
+export const createBlog = async (blogData) => (await api.post('/blogs', blogData)).data;
+export const updateBlog = async (id, blogData) => (await api.put(`/blogs/${id}`, blogData)).data;
+export const deleteBlog = async (id) => api.delete(`/blogs/${id}`);
+
+// --- NEW BLOG ENGAGEMENT FUNCTIONS ---
+export const likeBlogPost = async (postId) => (await api.post(`/blogs/${postId}/like`)).data;
+export const incrementBlogShares = async (postId) => (await api.post(`/blogs/${postId}/share`)).data;
+// Note: unlike is the same endpoint as like, the backend logic handles the toggle.
+export const unlikeBlogPost = async (postId) => (await api.post(`/blogs/${postId}/like`)).data;
+
+// --- AUTHOR MANAGEMENT (NEW) ---
+export const fetchAuthors = async () => (await api.get('/authors')).data;
+export const fetchAuthorById = async (id) => (await api.get(`/authors/${id}`)).data;
+export const addAuthor = async (authorData) => (await api.post('/authors', authorData)).data;
+export const updateAuthor = async (id, authorData) => (await api.put(`/authors/${id}`, authorData)).data;
+export const deleteAuthor = async (id) => api.delete(`/authors/${id}`);
+// --- END NEW FUNCTIONS ---
+
+export const uploadBlogImage = async (formData) => {
+  // formData is expected to be a FormData object
+  // We need to set the Content-Type to 'multipart/form-data'
+  // The 'api' interceptor already adds the auth token.
+  const { data } = await api.post('/upload/image', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return data; // returns { message, url, fileId }
+};
