@@ -1,39 +1,30 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react"; // Import React
-import Link from "next/link"; // Import Link
+import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
-// --- FIX: Added 'X' icon for the close button ---
 import { Send, Phone, Mail, ThumbsUp, ThumbsDown, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { getSmarterBotReply } from "@/lib/bot-knowledge-base";
 
-// --- NEW: Markdown Renderer Sub-Component ---
-// This component safely parses the bot's markdown responses into HTML.
+// --- Markdown Renderer ---
 const MarkdownRenderer = ({ text }) => {
-  // If the text isn't a string (e.g., it's already JSX), just return it.
   if (typeof text !== "string") {
     return text;
   }
 
-  // Regex to find links [text](url), bold **text**, and newlines \n
   const regex = /(\[([^\]]+)\]\(([^)]+)\))|(\*\*([^*]+)\*\*)|(\n)/g;
-
   const elements = [];
   let lastIndex = 0;
 
-  // Find all matches
   for (const match of text.matchAll(regex)) {
     const [fullMatch, _link, linkText, linkUrl, _bold, boldText, newline] =
       match;
 
-    // 1. Add any plain text before this match
     if (match.index > lastIndex) {
       elements.push(text.slice(lastIndex, match.index));
     }
 
-    // 2. Add the matched element
     if (linkText && linkUrl) {
-      // It's a link
       const isInternal = linkUrl.startsWith("/");
       if (isInternal) {
         elements.push(
@@ -59,22 +50,18 @@ const MarkdownRenderer = ({ text }) => {
         );
       }
     } else if (boldText) {
-      // It's bold text
       elements.push(<strong key={match.index}>{boldText}</strong>);
     } else if (newline) {
-      // It's a newline
       elements.push(<br key={match.index} />);
     }
 
     lastIndex = match.index + fullMatch.length;
   }
 
-  // 3. Add any remaining plain text after the last match
   if (lastIndex < text.length) {
     elements.push(text.slice(lastIndex));
   }
 
-  // Render all elements inside a div that respects spacing
   return (
     <div className="whitespace-pre-wrap leading-relaxed">
       {elements.map((el, i) => (
@@ -83,21 +70,21 @@ const MarkdownRenderer = ({ text }) => {
     </div>
   );
 };
-// --- END: Markdown Renderer ---
 
 export default function WhatsAppBotWidget() {
-  const phoneNumber = "919889101119";
-  const emailAddress = "contact.discoverarch@gmail.com";
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const chatRef = useRef(null);
 
-  // --- NEW: State for interactive forms & feedback ---
-  const [botState, setBotState] = useState("chatting"); // 'chatting', 'awaiting_team_id', 'awaiting_email', 'verifying'
-  const [pendingInquiry, setPendingInquiry] = useState(null); // Stores temporary data (like teamId)
-  const [feedbackGiven, setFeedbackGiven] = useState(new Set()); // Tracks feedback
+  // --- State for interactive forms & feedback ---
+  const [botState, setBotState] = useState("chatting");
+  const [pendingInquiry, setPendingInquiry] = useState({
+    name: "",
+    teamId: "",
+  });
+  const [feedbackGiven, setFeedbackGiven] = useState(new Set());
 
   useEffect(() => {
     if (chatRef.current) {
@@ -132,60 +119,95 @@ export default function WhatsAppBotWidget() {
     }
   }, [isOpen]);
 
-  // --- NEW: Handle Certificate Form Flow ---
-  const handleCertificateFlow = (userMessage) => {
-    if (botState === "awaiting_team_id") {
-      setPendingInquiry(userMessage); // Store the Team ID
+  // --- Handle Certificate Form Flow ---
+  const handleCertificateFlow = async (userMessage) => {
+    if (botState === "awaiting_name") {
+      setPendingInquiry((prev) => ({ ...prev, name: userMessage }));
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now(),
           from: "bot",
-          text: "Got it. And what's your **registered email address**?",
+          text: "Thanks. Now, please enter your **Team Unique ID** (e.g., archi_12345).",
+          needsFeedback: false,
+        },
+      ]);
+      setBotState("awaiting_team_id");
+    } else if (botState === "awaiting_team_id") {
+      setPendingInquiry((prev) => ({ ...prev, teamId: userMessage }));
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          from: "bot",
+          text: "Got it. Finally, what is your **registered email address**?",
           needsFeedback: false,
         },
       ]);
       setBotState("awaiting_email");
     } else if (botState === "awaiting_email") {
-      const teamId = pendingInquiry;
       const email = userMessage;
+      const { name, teamId } = pendingInquiry;
 
       setBotState("verifying");
       setIsTyping(true);
 
-      // Simulate API call / data check
-      setTimeout(() => {
-        // This is the "private" function from the knowledge base
-        // We call the main reply function with a special internal keyword
-        const result = getSmarterBotReply(
-          `__internal_certificate_check:${teamId}:${email}`
-        );
+      try {
+        // Secure Server-Side Check
+        const response = await fetch("/api/verify-certificate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, teamId }),
+        });
 
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: Date.now(),
+              from: "bot",
+              text: `🎉 **Certificate Found!**\n\nWe found a certificate for **${name}** (${data.type}).\n\n[Click here to view and download](/competitions/get-certificate/${data.certificateId})`,
+              needsFeedback: true,
+            },
+          ]);
+        } else {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: Date.now(),
+              from: "bot",
+              text:
+                data.error ||
+                "❌ Sorry, we couldn't find a matching certificate. Please check your details and try again.",
+              needsFeedback: false,
+            },
+          ]);
+        }
+      } catch (error) {
         setMessages((prev) => [
           ...prev,
           {
             id: Date.now(),
             from: "bot",
-            text: result.text,
-            needsFeedback: true,
+            text: "⚠️ Something went wrong while connecting to the server. Please try again later.",
+            needsFeedback: false,
           },
         ]);
-        setIsTyping(false);
-        setBotState("chatting");
-        setPendingInquiry(null);
-      }, 1500);
+      }
+
+      setIsTyping(false);
+      setBotState("chatting");
+      setPendingInquiry({ name: "", teamId: "" });
     }
   };
 
-  // --- NEW: Handle Feedback ---
   const handleFeedback = (messageId, feedbackType) => {
     setFeedbackGiven((prev) => new Set(prev).add(messageId));
     toast.success("Thanks for your feedback!");
-    // In a real app, you'd send this to your analytics:
-    console.log(`Feedback for message ${messageId}: ${feedbackType}`);
   };
 
-  // --- MODIFIED: handleSend to manage state ---
   const handleSend = () => {
     const trimmed = input.trim();
     if (!trimmed) return;
@@ -197,21 +219,16 @@ export default function WhatsAppBotWidget() {
     setMessages(newMessages);
     setInput("");
 
-    // If in an interactive form, handle it differently
     if (botState.startsWith("awaiting_")) {
       handleCertificateFlow(trimmed);
       return;
     }
 
-    // Normal chat flow
     setIsTyping(true);
     setTimeout(() => {
       const botReply = getSmarterBotReply(trimmed);
-
       setMessages((prev) => [...prev, botReply]);
       setIsTyping(false);
-
-      // If the reply triggered a new state (e.g., certificate flow)
       if (botReply.state && botReply.state !== "chatting") {
         setBotState(botReply.state);
       }
@@ -223,7 +240,6 @@ export default function WhatsAppBotWidget() {
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
         {isOpen && (
           <div className="w-80 max-w-sm rounded-xl shadow-xl overflow-hidden mb-3 animate-slide-up border border-gray-200 bg-white">
-            {/* --- MODIFIED HEADER WITH CLOSE BUTTON --- */}
             <div className="bg-[#075E54] text-white px-4 py-3 flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
                 <FaWhatsapp size={18} />
@@ -232,7 +248,6 @@ export default function WhatsAppBotWidget() {
                 <div className="font-semibold text-sm">DiscoverArch Bot</div>
                 <div className="text-xs text-white/80">Online</div>
               </div>
-              {/* --- NEW X BUTTON --- */}
               <button
                 onClick={() => setIsOpen(false)}
                 className="ml-auto p-1 rounded-full text-white/80 hover:bg-white/20 transition-colors"
@@ -240,7 +255,6 @@ export default function WhatsAppBotWidget() {
               >
                 <X size={20} />
               </button>
-              {/* --- END NEW X BUTTON --- */}
             </div>
 
             <div
@@ -263,10 +277,7 @@ export default function WhatsAppBotWidget() {
                         : "bg-white"
                     }`}
                   >
-                    {/* --- MODIFIED: Use the renderer --- */}
                     <MarkdownRenderer text={m.text} />
-
-                    {/* --- NEW: Feedback Buttons --- */}
                     {m.from === "bot" &&
                       m.needsFeedback &&
                       !feedbackGiven.has(m.id) && (
@@ -290,7 +301,6 @@ export default function WhatsAppBotWidget() {
                           </button>
                         </div>
                       )}
-                    {/* --- End Feedback Buttons --- */}
                   </div>
                 </div>
               ))}
@@ -356,7 +366,6 @@ export default function WhatsAppBotWidget() {
         .animate-slide-up {
           animation: slide-up 0.3s ease-out forwards;
         }
-
         .animate-pulse-ring {
           animation: pulse-ring 2s infinite;
         }
@@ -383,7 +392,6 @@ export default function WhatsAppBotWidget() {
             transform: translateY(-3px);
           }
         }
-
         .dot-flashing {
           position: relative;
           width: 5px;
@@ -394,7 +402,6 @@ export default function WhatsAppBotWidget() {
           animation: dotFlashing 1s infinite linear alternate;
           animation-delay: 0.5s;
         }
-
         .dot-flashing::before,
         .dot-flashing::after {
           content: "";
@@ -402,7 +409,6 @@ export default function WhatsAppBotWidget() {
           position: absolute;
           top: 0;
         }
-
         .dot-flashing::before {
           left: -10px;
           width: 5px;
@@ -413,7 +419,6 @@ export default function WhatsAppBotWidget() {
           animation: dotFlashing 1s infinite alternate;
           animation-delay: 0s;
         }
-
         .dot-flashing::after {
           left: 10px;
           width: 5px;
@@ -424,7 +429,6 @@ export default function WhatsAppBotWidget() {
           animation: dotFlashing 1s infinite alternate;
           animation-delay: 1s;
         }
-
         @keyframes dotFlashing {
           0% {
             background-color: #9880ff;

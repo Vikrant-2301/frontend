@@ -1,3 +1,4 @@
+// src/components/blocks/Global/Navbar.jsx
 "use client";
 
 import Image from "next/image";
@@ -112,6 +113,10 @@ const Navbar = () => {
       user.email
     : "";
 
+  // --- NEW: Helper to get the correct avatar URL ---
+  const avatarSrc =
+    user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
@@ -120,6 +125,7 @@ const Navbar = () => {
 
   return (
     <>
+      {/* ... (Ribbon logic) ... */}
       {scrolled && <div className="h-[40px]" />}
       <nav className="flex items-center justify-center">
         <div
@@ -129,7 +135,7 @@ const Navbar = () => {
               : "w-[90%] md:w-[95%] mt-4 rounded-lg h-16 mx-auto"
           }`}
         >
-          {/* Left Group: Logo and Desktop Navigation */}
+          {/* Left Group */}
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/" className="flex items-center" id="logo">
@@ -150,7 +156,7 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* Right Group: Auth/Profile and Mobile Nav */}
+          {/* Right Group */}
           <div className="flex items-center">
             <div className="hidden xl:flex items-center gap-2">
               {user ? (
@@ -160,14 +166,14 @@ const Navbar = () => {
                       variant="ghost"
                       className="relative h-10 w-auto flex items-center gap-2 px-2 group"
                     >
-                      <Avatar className="h-9 w-9">
+                      <Avatar className="h-9 w-9 bg-white border border-gray-200">
+                        {/* --- UPDATE: Use dynamic avatarSrc --- */}
                         <AvatarImage
-                          src={`https://avatar.vercel.sh/${user.email}`}
+                          src={avatarSrc}
                           alt={fullName}
+                          className="object-cover"
                         />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-full">
-                          <User className="h-5 w-5 text-white/80" />
-                        </div>
+                        <AvatarFallback>{fullName.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <span className="font-semibold text-gray-800 hidden xl:inline truncate max-w-[150px]">
                         {fullName}
@@ -236,7 +242,6 @@ const Navbar = () => {
           </div>
         </div>
       </nav>
-
       {/* Conditionally render the ribbon when scrolled */}
       {scrolled && <MovingRibbon />}
     </>

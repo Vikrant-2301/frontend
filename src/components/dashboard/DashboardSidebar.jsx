@@ -12,9 +12,9 @@ import {
   BookOpen,
   Award,
   BadgeCheck,
+  Bookmark,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
@@ -34,6 +34,7 @@ const userNavItems = [
   { title: "Profile", href: "/dashboard/profile", icon: User },
   { title: "My Products", href: "/dashboard/products", icon: Package },
   { title: "My Submissions", href: "/dashboard/submissions", icon: FileUp },
+  { title: "My Favorites", href: "/dashboard/favorites", icon: Bookmark },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
@@ -53,6 +54,10 @@ const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
 
   const fullName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.name;
+
+  // --- LOGIC: Prioritize custom avatar, fallback to Vercel ---
+  const avatarSrc =
+    user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
 
   const NavButton = ({ item }) => (
     <Link href={item.href} onClick={() => setIsOpen(false)}>
@@ -79,13 +84,25 @@ const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
   const sidebarContent = (
     <>
       <div className="flex items-center gap-3 p-4 border-b border-gray-700/50">
-        <Avatar className="h-10 w-10">
-          <AvatarImage
-            src={`https://avatar.vercel.sh/${user?.email}`}
-            alt={fullName || "User Avatar"}
-          />
-          <AvatarFallback>{getInitials(fullName)}</AvatarFallback>
-        </Avatar>
+        <div className="relative">
+          <Avatar className="h-10 w-10 border border-gray-600">
+            <AvatarImage
+              src={avatarSrc}
+              alt={fullName || "User Avatar"}
+              className="object-cover"
+            />
+            <AvatarFallback className="bg-gray-800 text-gray-200">
+              {getInitials(fullName)}
+            </AvatarFallback>
+          </Avatar>
+          {/* --- OVERLAY: Only show if using default Vercel avatar (no custom image) --- */}
+          {!user?.avatarUrl && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full pointer-events-none">
+              <User className="h-4 w-4 text-white/80" />
+            </div>
+          )}
+        </div>
+
         <div className="overflow-hidden">
           <p
             className="font-semibold text-white text-sm truncate"

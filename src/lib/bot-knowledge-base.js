@@ -1,10 +1,7 @@
 // src/lib/bot-knowledge-base.js
 import React from "react";
-import { certificateData } from "@/data/certificateData.js";
 
 // --- START: Levenshtein Distance (Typo-checking) ---
-// This function calculates the "distance" between two strings.
-// A low distance (e.g., 1 or 2) means it's a likely typo.
 const levenshtein = (a, b) => {
   if (a.length === 0) return b.length;
   if (b.length === 0) return a.length;
@@ -28,7 +25,6 @@ const levenshtein = (a, b) => {
 // --- END: Levenshtein Distance ---
 
 // --- START: KNOWLEDGE BASE ---
-// This is the bot's "brain," built from all your project files.
 const KNOWLEDGE_BASE = [
   // --- Greetings & General ---
   {
@@ -66,8 +62,7 @@ const KNOWLEDGE_BASE = [
       "active",
     ],
     answer: () => {
-      // Get current date. (We know from your file it's after Oct 12, 2025)
-      const now = new Date("2025-11-05T21:02:30.000Z"); // Using the current time you provided
+      const now = new Date(); 
       const earlyBirdEnd = new Date("2025-11-15T23:59:00+05:30");
       const daysLeft = Math.ceil((earlyBirdEnd - now) / (1000 * 60 * 60 * 24));
 
@@ -166,33 +161,11 @@ const KNOWLEDGE_BASE = [
     keywords: ["certificate", "verify", "check my certificate"],
     tags: ["get certificate", "download certificate", "my certificate"],
     answer: () => ({
-      text: "Sure, I can help with that. This is for 'The Social Hub' competition. To verify, please tell me your **Team ID** (e.g., archi_QFmwDs2VnpfU0G).",
-      state: "awaiting_team_id", // Triggers the form state
+      text: "Sure, I can help with that. This is for 'The Social Hub' competition. To verify, please tell me your **Full Name** as registered.",
+      state: "awaiting_name", // Start flow requesting Name first
     }),
   },
-  {
-    keywords: ["__internal_certificate_check"],
-    answer: (params) => {
-      const { teamId, email } = params;
-      const participant = certificateData.find(
-        (p) =>
-          p.teamId.toLowerCase() === teamId.toLowerCase() &&
-          p.email.toLowerCase() === email.toLowerCase()
-      );
-
-      if (participant) {
-        return {
-          text: `Success! I found a certificate for **${participant.name}** (${participant.type}). You can view and download it here: [View Certificate](/competitions/get-certificate/${participant.certificateId})`,
-          state: "chatting",
-        };
-      } else {
-        return {
-          text: "Sorry, I couldn't find a certificate with that Team ID and Email. Please double-check your details and try again. You can also [verify your Team ID here](https://verify.discoverarch.org).",
-          state: "chatting",
-        };
-      }
-    },
-  },
+  // NO PII DATA HERE. Verification logic moved to component/API.
 
   // --- Site Features & Info ---
   {
@@ -248,11 +221,6 @@ const KNOWLEDGE_BASE = [
 ];
 // --- END: KNOWLEDGE BASE ---
 
-/**
- * Finds a matching reply from the knowledge base using keyword and typo analysis.
- * @param {string} userMessage - The user's input.
- * @returns {object} - An object containing the reply text, state, etc.
- */
 export const getSmarterBotReply = (userMessage) => {
   const msg = userMessage.toLowerCase().trim();
   if (msg === "") return null;
@@ -288,27 +256,8 @@ export const getSmarterBotReply = (userMessage) => {
     state: "chatting",
   };
 
-  // --- 0. Handle Internal Form Submissions ---
-  if (msg.startsWith("__internal_certificate_check:")) {
-    const [_, teamId, email] = msg.split(":");
-    const item = KNOWLEDGE_BASE.find((item) =>
-      item.keywords.includes("__internal_certificate_check")
-    );
-    const result = item.answer({ teamId, email });
-    return {
-      id: Date.now(),
-      from: "bot",
-      text: result.text,
-      needsFeedback: true,
-      state: result.state,
-    };
-  }
-
-  // --- 1. Primary Search (Exact match or `includes`) ---
-  // This is fast and handles most common cases.
+  // --- 1. Primary Search ---
   for (const item of KNOWLEDGE_BASE) {
-    if (item.keywords.includes("__internal")) continue; // Skip private functions
-
     const allTerms = [...(item.keywords || []), ...(item.tags || [])].map((t) =>
       t.toLowerCase()
     );
@@ -332,19 +281,16 @@ export const getSmarterBotReply = (userMessage) => {
   }
 
   // --- 2. Secondary Search (Typo-Correction) ---
-  // If no match, check for typos. This is slower but smarter.
   const userWords = msg.split(" ");
   let bestMatch = null;
-  let minDistance = 3; // Only accept close typos (2 or less)
+  let minDistance = 3; // Only accept close typos
 
   for (const item of KNOWLEDGE_BASE) {
-    if (item.keywords.includes("__internal")) continue;
-
-    // We only check against primary keywords for typos, not all tags
+    // We only check against primary keywords for typos
     const primaryKeywords = item.keywords.map((k) => k.toLowerCase());
 
     for (const userWord of userWords) {
-      if (userWord.length < 4) continue; // Ignore small words
+      if (userWord.length < 4) continue; 
       for (const kw of primaryKeywords) {
         const distance = levenshtein(userWord, kw);
         if (distance < minDistance) {
@@ -356,9 +302,6 @@ export const getSmarterBotReply = (userMessage) => {
   }
 
   if (bestMatch) {
-    console.log(
-      `Typo match found: "${userMessage}" -> matched "${bestMatch.keywords[0]}"`
-    );
     let result;
     if (typeof bestMatch.answer === "function") {
       result = bestMatch.answer();
@@ -374,6 +317,5 @@ export const getSmarterBotReply = (userMessage) => {
     };
   }
 
-  // 3. If no match at all, return default.
   return defaultReply;
 };

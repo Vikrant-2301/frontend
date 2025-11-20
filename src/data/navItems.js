@@ -13,6 +13,7 @@ import {
   Trophy,
   Megaphone,
   PenTool, // <-- ADD THIS
+  Settings
 } from "lucide-react";
 
 export const adminNavItems = [

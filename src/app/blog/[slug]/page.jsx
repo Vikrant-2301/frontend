@@ -20,6 +20,7 @@ import { motion } from "framer-motion";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { AuthorCard } from "@/components/blog/AuthorCard";
+import { SaveButton } from "@/components/blog/SaveButton";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
@@ -94,7 +95,9 @@ export async function generateMetadata({ params }) {
     description: post.metaDescription || "Read this article on DiscoverArch",
     keywords: [post.title, ...(post.tags || [])],
     alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/blog/${post.slug}`,
+      canonical: `${
+        process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+      }/blog/${post.slug}`,
     },
     openGraph: {
       title: post.title,
@@ -223,13 +226,17 @@ export default async function BlogPostPage({ params }) {
           <aside className="lg:col-span-4 mt-12 lg:mt-0">
             <div className="sticky top-28 space-y-8">
               <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
-                {/* --- UPDATED: Pass 'likes' prop and remove 'initialUserHasLiked' --- */}
-                <ShareButtons
-                  title={post.title}
-                  postId={post._id}
-                  initialLikeCount={post.likeCount}
-                  likes={post.likes}
-                />
+                <div className="flex justify-between items-start">
+                  <ShareButtons
+                    title={post.title}
+                    postId={post._id}
+                    initialLikeCount={post.likeCount}
+                    likes={post.likes}
+                  />
+                  {/* Add the SaveButton component */}
+                  <SaveButton postId={post._id} />
+                </div>
+                {/* --- MODIFICATION END --- */}
               </div>
               <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
                 <RelatedPosts posts={relatedPosts} />

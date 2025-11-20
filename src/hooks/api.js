@@ -110,3 +110,12 @@ export const uploadBlogImage = async (formData) => {
   });
   return data; // returns { message, url, fileId }
 };
+
+export const toggleFavoriteBlog = async (blogId) => {
+  return (await api.post(`/auth/profile/favorites/blog/${blogId}`)).data;
+};
+
+export const fetchUserFavorites = async () => {
+    const response = await api.get('/auth/profile/favorites');
+    return response.data;
+};

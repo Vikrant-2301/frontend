@@ -10,11 +10,12 @@ import {
   Cross1Icon,
   ChevronDownIcon,
 } from "@radix-ui/react-icons";
+import { User } from "lucide-react"; // Import User icon for overlay
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
-// --- Navigation Data ---
+// --- Navigation Data (unchanged) ---
 const pastCompetitions = [
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -112,14 +113,17 @@ export default function MobileNav() {
     };
   }, [isOpen]);
 
-  // ✅ FIXED FUNCTION
   const getInitials = (name) => {
     if (!name) return "U";
     const names = name.split(" ");
     return names.length > 1
-      ? `${names[0][0]}${names[names.length - 1][0]}`
-      : name[0];
+      ? `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase()
+      : name[0].toUpperCase();
   };
+
+  // --- LOGIC: Prioritize custom avatar, fallback to Vercel ---
+  const avatarSrc =
+    user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
 
   const handleLogout = () => {
     logout();
@@ -245,12 +249,24 @@ export default function MobileNav() {
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-3"
                     >
-                      <Avatar>
-                        <AvatarImage src={user.avatarUrl} alt={user.name} />
-                        <AvatarFallback>
-                          {getInitials(user.name)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="relative">
+                        <Avatar className="h-10 w-10 border border-gray-600">
+                          <AvatarImage
+                            src={avatarSrc}
+                            alt={user.name}
+                            className="object-cover"
+                          />
+                          <AvatarFallback className="text-black bg-gray-200">
+                            {getInitials(user.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        {/* --- OVERLAY: Only if no custom avatar --- */}
+                        {!user?.avatarUrl && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full pointer-events-none">
+                            <User className="h-4 w-4 text-white/90" />
+                          </div>
+                        )}
+                      </div>
                       <div>
                         <p className="font-semibold text-sm">{user.name}</p>
                         <p className="text-xs text-gray-400">{user.email}</p>

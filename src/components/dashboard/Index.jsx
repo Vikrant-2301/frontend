@@ -50,6 +50,7 @@ const ProfilePanel = ({ user, setUserData }) => {
     setLoading(true);
     try {
       const updatedUser = await updateUser({
+        username: localUser.username,
         firstName: localUser.firstName,
         lastName: localUser.lastName,
         professionalTitle: localUser.professionalTitle,

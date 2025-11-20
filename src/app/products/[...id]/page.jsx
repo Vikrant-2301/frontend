@@ -3,9 +3,12 @@
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
-import { products } from "@/components/products/ProductData"; // Make sure path is correct
+// Ensure this path is correct based on your project structure.
+// If 'src' is the root, this alias should work. If not, adjust to relative path like:
+// import { products } from "../../../components/products/ProductData";
+import { products } from "@/components/products/ProductData";
 
-// Third-party libraries for a premium experience
+// Third-party libraries
 import { motion, AnimatePresence } from "framer-motion";
 import { Tab, Popover, Transition } from "@headlessui/react";
 
@@ -37,8 +40,6 @@ const staggerContainer = {
 };
 
 // --- 2. Custom Hook for Fixing Hydration Errors ---
-// This hook returns true only after the component has mounted on the client,
-// preventing mismatches between server and client renders.
 const useHasMounted = () => {
   const [hasMounted, setHasMounted] = useState(false);
   useEffect(() => {
@@ -147,11 +148,10 @@ const renderStars = (rating) => {
 
 const WishlistButton = ({ productId }) => {
   const [inWishlist, setInWishlist] = useState(false);
-  const hasMounted = useHasMounted(); // Use the hook here
+  const hasMounted = useHasMounted();
 
   useEffect(() => {
     if (hasMounted) {
-      // Only run this effect on the client
       const item = localStorage.getItem(`wishlist-${productId}`);
       setInWishlist(item === "true");
     }
@@ -164,7 +164,6 @@ const WishlistButton = ({ productId }) => {
   };
 
   if (!hasMounted) {
-    // Render a placeholder or default state during SSR and initial hydration
     return (
       <button className="flex items-center gap-2 text-sm font-medium text-slate-600">
         <FaRegHeart /> Add to Wishlist
@@ -333,7 +332,11 @@ const ProductCard = ({ product }) => {
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
-  const product = products.find((prod) => String(prod.id) === String(id));
+  // Handle catch-all route id (array) vs simple id
+  const productId = Array.isArray(id) ? id[0] : id;
+  const product = products.find(
+    (prod) => String(prod.id) === String(productId)
+  );
 
   const [reviewSort, setReviewSort] = useState("newest");
   const [reviewFilter, setReviewFilter] = useState(0);
@@ -465,31 +468,19 @@ export default function ProductDetailsPage() {
               </motion.div>
 
               <motion.div variants={fadeInUp} className="mt-8">
-                {product.isFree ? (
-                  <a
-                    href={product.buyNow}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
-                  >
-                    Download for Free
-                    <span className="text-slate-400">
-                      (was ₹{product.price.toFixed(2)})
-                    </span>
-                    <FaArrowRight />
-                  </a>
-                ) : (
-                  <button
-                    onClick={() => router.push(`/checkout/${product.id}`)}
-                    className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
-                  >
-                    {product.status === "preorder"
-                      ? "Pre-order Now"
-                      : "Proceed to Checkout"}{" "}
-                    for ₹{product.price.toFixed(2)}
-                    <FaArrowRight />
-                  </button>
-                )}
+                {/* UNIFIED BUTTON LOGIC: Always go to checkout */}
+                <button
+                  onClick={() => router.push(`/checkout/${product.id}`)}
+                  className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
+                >
+                  {product.isFree
+                    ? "Get for Free"
+                    : product.status === "preorder"
+                    ? "Pre-order Now"
+                    : "Proceed to Checkout"}
+                  {product.isFree ? "" : ` for ₹${product.price.toFixed(2)}`}
+                  <FaArrowRight />
+                </button>
               </motion.div>
             </div>
           </motion.div>

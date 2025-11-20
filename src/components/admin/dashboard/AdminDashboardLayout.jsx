@@ -49,6 +49,7 @@ import AuthorsTable from "@/components/admin/tables/AuthorsTable";
 import AddAuthorModal from "@/components/admin/modals/AddAuthorModal";
 import ViewAuthorModal from "@/components/admin/modals/ViewAuthorModal";
 import { Button } from "@/components/ui/button";
+import { SampleCharts } from "../charts/SampleCharts";
 
 import {
   Loader2,
@@ -172,6 +173,9 @@ const AdminContentArea = ({
       return (
         <>
           <AdminHomeStats stats={data.stats} loading={loading} />
+          <div className="mt-8">
+            <SampleCharts />
+          </div>
         </>
       );
   }

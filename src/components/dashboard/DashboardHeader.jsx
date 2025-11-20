@@ -26,13 +26,17 @@ const DashboardHeader = ({ user, onMenuClick }) => {
   const { logout } = useAuth();
 
   const getInitials = (name) => {
-    if (!name) return "";
+    if (!name) return "U";
     const names = name.split(" ");
     if (names.length > 1) {
-      return `${names[0][0]}${names[names.length - 1][0]}`;
+      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
     }
-    return name[0];
+    return name.substring(0, 2).toUpperCase();
   };
+
+  // --- LOGIC: Prioritize custom avatar, fallback to Vercel ---
+  const avatarSrc =
+    user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between sticky top-0 z-40">
@@ -64,10 +68,22 @@ const DashboardHeader = ({ user, onMenuClick }) => {
                 variant="ghost"
                 className="relative h-10 w-auto flex items-center gap-2 px-2"
               >
-                <Avatar className="h-9 w-9">
-                  <AvatarImage src={user.avatarUrl} alt={user.name} />
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="h-9 w-9 border border-gray-200">
+                    <AvatarImage
+                      src={avatarSrc}
+                      alt={user.name}
+                      className="object-cover"
+                    />
+                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                  </Avatar>
+                  {/* --- OVERLAY: Only show if using default Vercel avatar --- */}
+                  {!user?.avatarUrl && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-full pointer-events-none">
+                      <User className="h-4 w-4 text-white/90" />
+                    </div>
+                  )}
+                </div>
                 <span className="hidden md:inline font-semibold text-gray-800 dark:text-white">
                   {user.name}
                 </span>
