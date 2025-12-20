@@ -1,14 +1,47 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import dbConnect from "@/lib/mongodb";
+import Newsletter from "@/lib/models/Newsletter";
 
 export async function POST(req) {
   try {
-    const { name, email } = await req.json();
+    await dbConnect();
+    const { email, name, token } = await req.json();
 
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    if (!email) return NextResponse.json({ error: "Email is required" }, { status: 400 });
+
+    // --- reCAPTCHA Enterprise Verification ---
+    async function verifyCaptchaEnterprise(tkn, expectedAction) {
+      const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+      const projectId = process.env.RECAPTCHA_PROJECT_ID;
+      const apiKey = process.env.RECAPTCHA_API_KEY;
+      if (!tkn || !siteKey || !projectId || !apiKey) return { ok: true };
+      const url = `https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/assessments?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: { token: tkn, siteKey, expectedAction } }),
+      });
+      const data = await res.json();
+      const valid = data?.tokenProperties?.valid === true;
+      const actionOk = expectedAction ? data?.tokenProperties?.action === expectedAction : true;
+      const score = data?.riskAnalysis?.score ?? 0;
+      return { ok: valid && actionOk && score >= 0.3, score, data };
     }
 
+    const captcha = await verifyCaptchaEnterprise(token, "newsletter_subscribe");
+    if (!captcha.ok) {
+      return NextResponse.json({ error: "Captcha verification failed" }, { status: 403 });
+    }
+
+    // 1. Save/Update in Database
+    await Newsletter.findOneAndUpdate(
+      { email },
+      { name: name || '', isActive: true },
+      { upsert: true, new: true }
+    );
+
+    // 2. Send Welcome Email
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -17,52 +50,25 @@ export async function POST(req) {
       },
     });
 
-    // Email to user
     await transporter.sendMail({
-  from: process.env.SMTP_USER,
-  to: email,
-  subject: "🎉 Welcome to the DiscoverArch Newsletter!",
-  html: `
-    <p>Hi <strong>${name || "there"}</strong>,</p>
+      from: process.env.SMTP_USER,
+      to: email,
+      subject: "Welcome to the DiscoverArch Community!",
+      html: `
+        <div style="font-family: sans-serif; color: #333;">
+          <h2>Welcome Aboard! 🏛️</h2>
+          <p>Hi ${name || 'there'},</p>
+          <p>You've successfully subscribed to the <strong>DiscoverArch Newsletter</strong>.</p>
+          <p>Stay tuned for updates on competitions, architectural resources, and community highlights.</p>
+          <br/>
+          <p>Best,<br/>Team DiscoverArch</p>
+        </div>
+      `,
+    });
 
-    <p>Thank you for subscribing to the <strong>DiscoverArch Newsletter</strong>!</p>
-
-    <p>We’re excited to have you on board. You’ll now be the first to know about:</p>
-    <ul>
-      <li>🏛️ Upcoming architecture competitions</li>
-      <li>🧠 Exclusive webinars and talks</li>
-      <li>🛠️ Portfolio-building opportunities</li>
-      <li>📢 Community updates & featured projects</li>
-    </ul>
-
-    <p>Stay inspired and keep building your future with us!</p>
-
-    <p>Warm regards,<br/>
-    <strong>Team DiscoverArch</strong><br/>
-    <a href="https://discoverarch.org" target="_blank" style="color:#2563eb;">www.discoverarch.org</a></p>
-  `,
-});
-
-
-    // Email to admin
-    await transporter.sendMail({
-  from: process.env.SMTP_USER,
-  to: process.env.NOTIFY_EMAIL,
-  subject: "📬 New Newsletter Subscriber",
-  html: `
-    <p><strong>New subscriber joined the DiscoverArch newsletter list.</strong></p>
-
-    <p><strong>Name:</strong> ${name || "N/A"}</p>
-    <p><strong>Email:</strong> ${email}</p>
-
-    <p>This user has successfully subscribed to receive regular updates.</p>
-  `,
-});
-
-
-    return NextResponse.json({ message: "Newsletter subscription successful" });
+    return NextResponse.json({ message: "Subscribed successfully" });
   } catch (error) {
-    console.error("Newsletter error:", error);
-    return NextResponse.json({ error: "Newsletter subscription failed" }, { status: 500 });
+    console.error("Newsletter Error:", error);
+    return NextResponse.json({ error: "Subscription failed" }, { status: 500 });
   }
 }

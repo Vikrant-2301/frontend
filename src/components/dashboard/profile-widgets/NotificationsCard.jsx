@@ -30,7 +30,14 @@ const linkify = (text) => {
   });
 };
 
-const NotificationItem = ({ icon, description, time, isNew, onRead }) => {
+const NotificationItem = ({
+  icon,
+  title,
+  description,
+  time,
+  isNew,
+  onRead,
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const isLongMessage = description.length > 120;
 
@@ -55,6 +62,9 @@ const NotificationItem = ({ icon, description, time, isNew, onRead }) => {
         {icon}
       </div>
       <div className="flex-1">
+        <div className="text-sm font-semibold text-gray-900 mb-1">
+          {title || "Notification"}
+        </div>
         <p className="text-sm text-gray-600">
           {isLongMessage && !isExpanded
             ? `${description.substring(0, 120)}...`
@@ -147,6 +157,7 @@ const NotificationsCard = ({ notifications: initialNotifications = [] }) => {
               <NotificationItem
                 key={n._id}
                 icon={getIcon(n.title)}
+                title={n.title}
                 description={n.message}
                 time={formatDistanceToNow(new Date(n.createdAt), {
                   addSuffix: true,

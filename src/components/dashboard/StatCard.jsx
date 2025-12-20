@@ -4,6 +4,11 @@ import {
   BookOpen,
   BadgeCheck,
   Award,
+  FileText,
+  Newspaper,
+  PenTool,
+  MessageSquare,
+  Mail,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
@@ -14,6 +19,11 @@ const icons = {
   BookOpen,
   BadgeCheck,
   Award,
+  FileText,
+  Newspaper,
+  PenTool,
+  MessageSquare,
+  Mail,
 };
 
 // Enhanced color schemes with gradients
@@ -37,6 +47,31 @@ const colorSchemes = {
     icon: "text-purple-700",
     gradient: "from-purple-100 to-purple-200",
     shadow: "shadow-purple-500/30",
+  },
+  orange: {
+    icon: "text-orange-700",
+    gradient: "from-orange-100 to-orange-200",
+    shadow: "shadow-orange-500/30",
+  },
+  teal: {
+    icon: "text-teal-700",
+    gradient: "from-teal-100 to-teal-200",
+    shadow: "shadow-teal-500/30",
+  },
+  yellow: {
+    icon: "text-yellow-700",
+    gradient: "from-yellow-100 to-yellow-200",
+    shadow: "shadow-yellow-500/30",
+  },
+  indigo: {
+    icon: "text-indigo-700",
+    gradient: "from-indigo-100 to-indigo-200",
+    shadow: "shadow-indigo-500/30",
+  },
+  cyan: {
+    icon: "text-cyan-700",
+    gradient: "from-cyan-100 to-cyan-200",
+    shadow: "shadow-cyan-500/30",
   },
 };
 

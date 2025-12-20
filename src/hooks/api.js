@@ -119,3 +119,10 @@ export const fetchUserFavorites = async () => {
     const response = await api.get('/auth/profile/favorites');
     return response.data;
 };
+
+export const fetchAdminContacts = async () => (await api.get('/contacts')).data;
+export const replyToContact = async (id, data) => (await api.post(`/contacts/${id}/reply`, data)).data;
+export const deleteAdminContact = async (id) => api.delete(`/contacts/${id}`);
+
+export const fetchAdminSubscribers = async () => (await api.get('/newsletter')).data;
+export const deleteAdminSubscriber = async (id) => api.delete(`/newsletter/${id}`);

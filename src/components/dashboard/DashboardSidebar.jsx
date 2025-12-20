@@ -43,6 +43,11 @@ const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
   const pathname = usePathname();
   const navItems = user?.role === "admin" ? adminNavItems : userNavItems;
 
+  // Add "Add Blog" for members
+  if (user?.role === "member" && !navItems.find(item => item.href === "/dashboard/add-blog")) {
+    navItems.splice(1, 0, { title: "Add Blog", href: "/dashboard/add-blog", icon: FileUp });
+  }
+
   const getInitials = (name) => {
     if (!name) return "U";
     const names = name.split(" ");

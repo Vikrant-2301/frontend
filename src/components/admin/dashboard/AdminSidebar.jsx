@@ -13,8 +13,10 @@ import {
   User,
   Shield,
   Newspaper,
-  PenTool, // <-- ADD THIS
-  // --- FIX: Removed Trophy and Megaphone ---
+  PenTool,
+  MessageSquare,
+  Mail,
+  Megaphone,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,15 +28,29 @@ const adminNavItems = [
   { title: "Home", view: "home", icon: LayoutDashboard },
   { title: "Users", view: "users", icon: Users },
   { title: "Registrations", view: "registrations", icon: BadgeCheck },
-  // --- FIX: Removed Competitions and Notifications ---
   { title: "Courses", view: "courses", icon: BookOpen },
   { title: "Blog", view: "blog", icon: Newspaper },
-  { title: "Authors", view: "authors", icon: PenTool }, // <-- ADD THIS
+  { title: "Authors", view: "authors", icon: PenTool },
   { title: "User Posts", view: "posts", icon: FileText },
   { title: "Certificates", view: "certifications", icon: Award },
   { title: "Profile", view: "profile", icon: User },
   { title: "Settings", view: "settings", icon: Shield },
+  { title: "Messages", view: "contacts", icon: MessageSquare },
+  { title: "Newsletter", view: "newsletter", icon: Mail },
+  { title: "Notifications", view: "notifications", icon: Megaphone },
 ];
+
+const memberNavItems = [
+  { title: "Home", view: "home", icon: LayoutDashboard },
+  { title: "Blog", view: "blog", icon: Newspaper },
+  { title: "Authors", view: "authors", icon: PenTool },
+  { title: "User Posts", view: "posts", icon: FileText },
+  { title: "Profile", view: "profile", icon: User },
+  { title: "Settings", view: "settings", icon: Shield },
+];
+
+const getNavItems = (role) =>
+  role === "admin" ? adminNavItems : memberNavItems;
 
 const AdminSidebar = ({
   user,
@@ -105,7 +121,7 @@ const AdminSidebar = ({
       </div>
 
       <nav className="flex-grow p-4 space-y-2 overflow-y-auto">
-        {adminNavItems.map((item) => (
+        {getNavItems(user?.role).map((item) => (
           <NavButton key={item.view} item={item} />
         ))}
       </nav>

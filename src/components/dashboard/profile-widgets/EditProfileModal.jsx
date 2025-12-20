@@ -125,6 +125,12 @@ export default function EditProfileModal({
           github: formData.github,
         },
       };
+      // Avoid sending empty username to backend (prevents duplicate key on "")
+      if (!payload.username || !payload.username.trim()) {
+        delete payload.username;
+      } else {
+        payload.username = payload.username.trim();
+      }
       delete payload.linkedin;
       delete payload.twitter;
       delete payload.github;

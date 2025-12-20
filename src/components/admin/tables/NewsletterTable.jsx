@@ -1,0 +1,105 @@
+import React, { useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Trash2, Send, CheckSquare } from "lucide-react";
+import { format } from "date-fns";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "react-hot-toast";
+import { sendNewsletter } from "@/hooks/adminLocalApi";
+
+export default function NewsletterTable({ data = [], onDelete }) {
+  const [selected, setSelected] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const toggle = (id) => {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const allSelected = selected.length === data.length && data.length > 0;
+  const toggleAll = () => {
+    setSelected(allSelected ? [] : data.map((d) => d._id));
+  };
+  const handleSend = async () => {
+    if (!subject.trim() || !message.trim()) return toast.error("Subject and message required");
+    await toast.promise(sendNewsletter({ ids: selected, subject, message }), {
+      loading: "Sending newsletter...",
+      success: "Newsletter sent",
+      error: "Failed to send",
+    });
+    setOpen(false);
+    setSubject("");
+    setMessage("");
+    setSelected([]);
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">Subscribers ({data.length})</h2>
+        <Button onClick={() => setOpen(true)} disabled={selected.length === 0} className="gap-2">
+          <Send className="w-4 h-4" /> Send Newsletter
+        </Button>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-12">
+              <button onClick={toggleAll} title={allSelected ? "Unselect all" : "Select all"} className="p-1 border rounded">
+                <CheckSquare className="w-4 h-4" />
+              </button>
+            </TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Date Subscribed</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((sub) => (
+            <TableRow key={sub._id}>
+              <TableCell>
+                <input type="checkbox" checked={selected.includes(sub._id)} onChange={() => toggle(sub._id)} />
+              </TableCell>
+              <TableCell>{sub.email}</TableCell>
+              <TableCell>{format(new Date(sub.createdAt), "PPP")}</TableCell>
+              <TableCell>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="text-red-500"
+                  onClick={() => onDelete(sub._id)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send Newsletter</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <Textarea placeholder="Message" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} />
+            <p className="text-sm text-gray-500">Recipients: {selected.length}</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={handleSend} disabled={selected.length === 0}>Send</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

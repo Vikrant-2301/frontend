@@ -1,5 +1,11 @@
 // src/components/admin/modals/AddBlogModal.jsx
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react"; // Removed unused Info icon
+import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchAuthors, uploadBlogImage } from "@/hooks/api";
 import toast from "react-hot-toast";
@@ -56,6 +62,8 @@ const formats = [
 
 function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
   const { user } = useAuth();
+  const isMember = user?.role === "member";
+
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -70,7 +78,7 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
   const [authors, setAuthors] = useState([]);
   const quillRef = useRef(null);
 
-  // Fetch authors when modal opens
+  // Fetch authors when modal opens (Only if user is NOT a member)
   useEffect(() => {
     const loadAuthors = async () => {
       try {
@@ -80,14 +88,15 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         toast.error("Failed to load authors.");
       }
     };
-    if (isOpen) {
+
+    if (isOpen && !isMember) {
       loadAuthors();
     }
-  }, [isOpen]);
+  }, [isOpen, isMember]);
 
   // Set form data
   useEffect(() => {
-    if (mode === "edit" && initialData) {
+    if (initialData) {
       setFormData({
         title: initialData.title || "",
         content: initialData.content || "",
@@ -95,8 +104,8 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         author: initialData.author?._id || initialData.author || "",
         tags: Array.isArray(initialData.tags)
           ? initialData.tags.join(", ")
-          : "",
-        status: initialData.status || "draft",
+          : initialData.tags || "",
+        status: initialData.status || (isMember ? "pending" : "draft"),
         metaDescription: initialData.metaDescription || "",
         slug: initialData.slug || "",
       });
@@ -107,12 +116,12 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         featuredImage: "",
         author: "",
         tags: "",
-        status: "draft",
+        status: isMember ? "pending" : "draft",
         metaDescription: "",
         slug: "",
       });
     }
-  }, [initialData, mode, isOpen, user]);
+  }, [initialData, mode, isOpen, isMember]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -164,14 +173,18 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         const response = await uploadBlogImage(apiFormData);
         const quill = this?.quill || quillRef.current?.getEditor();
         if (!quill) {
-          toast.error("Editor is not ready. Please try again.", { id: uploadToast });
+          toast.error("Editor is not ready. Please try again.", {
+            id: uploadToast,
+          });
           return;
         }
         const caption = prompt("Add a caption (optional):") || "";
         insertFigure(quill, response.url, caption);
         setFormData((prev) => {
           if (!prev.featuredImage) {
-            toast.success("Image uploaded and set as featured.", { id: uploadToast });
+            toast.success("Image uploaded and set as featured.", {
+              id: uploadToast,
+            });
             return { ...prev, featuredImage: response.url };
           }
           toast.success("Image inserted.", { id: uploadToast });
@@ -217,9 +230,6 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     toast.success("Featured image removed.");
   };
 
-  // --- MEMOIZED MODULES ---
-  // We include imageHandler in dependencies to satisfy the linter,
-  // but since imageHandler is stable (via useCallback []), this object remains stable.
   const editorModules = useMemo(
     () => ({
       toolbar: {
@@ -304,6 +314,14 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
       return;
     }
 
+    // --- ENFORCE AUTHOR FOR ADMINS WHEN PUBLISHING ---
+    // Members are allowed to submit without an author (it goes to 'pending')
+    // Admins must select an author if they are setting status to 'published'
+    if (!isMember && formData.status === "published" && !formData.author) {
+      toast.error("You must select an Author before publishing.");
+      return;
+    }
+
     const makeSlug = (s) =>
       (s || "")
         .toLowerCase()
@@ -313,17 +331,23 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         .replace(/-+/g, "-");
 
     const textFromHtml = (html) =>
-      (html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      (html || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
     const slug = formData.slug?.trim() || makeSlug(formData.title);
-    const meta = formData.metaDescription?.trim() || textFromHtml(formData.content).slice(0, 160);
+    const meta =
+      formData.metaDescription?.trim() ||
+      textFromHtml(formData.content).slice(0, 160);
 
     setLoading(true);
     await onSubmit({
       ...formData,
       slug,
       metaDescription: meta,
-      author: formData.author || user?.userId,
+      // If member, send null for author (backend will handle it as optional)
+      author: isMember ? null : formData.author,
     });
     setLoading(false);
   };
@@ -379,11 +403,16 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
                       className="w-24 h-24 object-cover rounded"
                     />
                     <div className="flex gap-2">
-                      <Button variant="outline" onClick={handleFeaturedUpload}>
+                      <Button
+                        variant="outline"
+                        type="button"
+                        onClick={handleFeaturedUpload}
+                      >
                         Replace
                       </Button>
                       <Button
                         variant="outline"
+                        type="button"
                         className="text-red-600 border-red-200 hover:bg-red-50"
                         onClick={handleFeaturedRemove}
                       >
@@ -392,7 +421,12 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
                     </div>
                   </div>
                 ) : (
-                  <Button variant="outline" className="mt-2" onClick={handleFeaturedUpload}>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    className="mt-2"
+                    onClick={handleFeaturedUpload}
+                  >
                     Upload Featured Image
                   </Button>
                 )}
@@ -440,32 +474,42 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="author">Author</Label>
-              <Select
-                name="author"
-                value={formData.author}
-                onValueChange={(val) => handleSelectChange("author", val)}
-                required
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select an author" />
-                </SelectTrigger>
-                <SelectContent>
-                  {authors.length > 0 ? (
-                    authors.map((auth) => (
-                      <SelectItem key={auth._id} value={auth._id}>
-                        {auth.name || "Unnamed Author"}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                      Loading authors...
-                    </div>
+            {/* --- AUTHOR SELECTION: Hidden for Members --- */}
+            {!isMember && (
+              <div>
+                <Label htmlFor="author">
+                  Author{" "}
+                  {formData.status === "published" && (
+                    <span className="text-red-500">*</span>
                   )}
-                </SelectContent>
-              </Select>
-            </div>
+                </Label>
+                <Select
+                  name="author"
+                  value={formData.author}
+                  onValueChange={(val) => handleSelectChange("author", val)}
+                  // Author is only strictly required via HTML validation if we are not a member
+                  // and we might enforce it via JS validation on submit if status is published.
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select an author" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {authors.length > 0 ? (
+                      authors.map((auth) => (
+                        <SelectItem key={auth._id} value={auth._id}>
+                          {auth.name || "Unnamed Author"}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                        Loading authors...
+                      </div>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div>
               <Label htmlFor="tags">Tags</Label>
               <Input
@@ -487,8 +531,19 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="published">Published</SelectItem>
+                  {isMember ? (
+                    <>
+                      <SelectItem value="pending">Pending Review</SelectItem>
+                      <SelectItem value="draft">Draft</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </>
+                  )}
                 </SelectContent>
               </Select>
             </div>

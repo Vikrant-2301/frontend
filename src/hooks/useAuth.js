@@ -84,8 +84,13 @@ export const AuthProvider = ({ children }) => {
             if (fullUser) {
                 toast.success("Login successful! Redirecting...");
                 
-                // **THIS IS THE CENTRAL REDIRECT LOGIC**
-                if (fullUser.role === 'admin') {
+                // Redirect back to the originally requested page if present
+                const returnTo = sessionStorage.getItem('returnTo') || localStorage.getItem('returnTo');
+                if (returnTo) {
+                    sessionStorage.removeItem('returnTo');
+                    localStorage.removeItem('returnTo');
+                    router.replace(returnTo);
+                } else if (fullUser.role === 'admin') {
                     router.replace('/admin/dashboard');
                 } else {
                     router.replace('/dashboard');

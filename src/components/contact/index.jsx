@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -14,14 +14,22 @@ import {
   Linkedin,
   Youtube,
   Send,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import ReCAPTCHA from "react-google-recaptcha";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-// Animated SVG for the Header section
+// ... [ConnectionAnimation and ContactMethodCard components remain unchanged] ...
 const ConnectionAnimation = () => {
   const nodes = [
     { cx: 50, cy: 150 },
@@ -67,8 +75,6 @@ const ConnectionAnimation = () => {
           <stop offset="100%" stopColor="#6366f1" />
         </radialGradient>
       </defs>
-
-      {/* Lines */}
       <g>
         {lines.map(([start, end], i) => (
           <motion.line
@@ -89,8 +95,6 @@ const ConnectionAnimation = () => {
           />
         ))}
       </g>
-
-      {/* Nodes */}
       <g>
         {nodes.map((node, i) => (
           <motion.g
@@ -129,7 +133,6 @@ const ConnectionAnimation = () => {
   );
 };
 
-// Reusable component for contact method cards
 const ContactMethodCard = ({ icon, title, description, href, cta, delay }) => (
   <motion.a
     href={href}
@@ -175,7 +178,6 @@ const SocialIcon = ({ href, icon, "aria-label": ariaLabel }) => (
   </a>
 );
 
-// Animated SVG for the Newsletter section
 const NewsletterIllustration = () => (
   <svg
     width="100%"
@@ -197,7 +199,6 @@ const NewsletterIllustration = () => (
       </filter>
     </defs>
 
-    {/* Stars */}
     {[...Array(20)].map((_, i) => (
       <motion.circle
         key={i}
@@ -211,7 +212,6 @@ const NewsletterIllustration = () => (
       />
     ))}
 
-    {/* Rocket */}
     <motion.g
       initial={{ x: -100, y: 150, rotate: -15 }}
       animate={{ x: 350, y: -100, rotate: 15 }}
@@ -222,7 +222,6 @@ const NewsletterIllustration = () => (
         repeatType: "loop",
       }}
     >
-      {/* Flames */}
       <motion.path
         d="M 20 110 C 10 130, 30 130, 20 150 C 30 130, 50 130, 40 110 Z"
         fill="#facc15"
@@ -230,12 +229,9 @@ const NewsletterIllustration = () => (
         animate={{ scaleY: [1, 1.3, 1] }}
         transition={{ duration: 0.2, repeat: Infinity, repeatType: "mirror" }}
       />
-      {/* Rocket Body */}
       <path d="M 30 30 L 60 100 L 0 100 Z" fill="url(#rocketGradient)" />
       <ellipse cx="30" cy="100" rx="30" ry="15" fill="#a5b4fc" />
-      {/* Window */}
       <circle cx="30" cy="65" r="10" fill="#e0e7ff" />
-      {/* Envelope in window */}
       <path d="M 25 62 h 10 v 8 h -10 z" fill="#fff" />
       <path
         d="M 25 62 l 5 4 l 5 -4"
@@ -247,26 +243,44 @@ const NewsletterIllustration = () => (
   </svg>
 );
 
+// --- NEWSLETTER FORM COMPONENT ---
 const NewsletterForm = () => {
   const [newsletterForm, setNewsletterForm] = useState({ name: "", email: "" });
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [newsletterError, setNewsletterError] = useState("");
 
+  // Captcha state
+  const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
+  const recaptchaRef = useRef(null);
+
   const handleNewsletterChange = (e) => {
     const { name, value } = e.target;
     setNewsletterForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleNewsletterSubmit = async (e) => {
+  const handlePreSubmit = (e) => {
     e.preventDefault();
-    setNewsletterLoading(true);
     setNewsletterError("");
+    if (!newsletterForm.email || !newsletterForm.name) {
+      setNewsletterError("Please fill in all fields.");
+      return;
+    }
+    setIsCaptchaOpen(true); // Open captcha modal
+  };
+
+  const handleCaptchaChange = async (token) => {
+    if (!token) return;
+
+    // Close modal and start loading
+    setIsCaptchaOpen(false);
+    setNewsletterLoading(true);
+
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newsletterForm),
+        body: JSON.stringify({ ...newsletterForm, token }), // Send token if needed by backend
       });
       if (!res.ok) throw new Error("Subscription failed. Please try again.");
       setNewsletterSubmitted(true);
@@ -274,82 +288,108 @@ const NewsletterForm = () => {
       setNewsletterError(err.message);
     } finally {
       setNewsletterLoading(false);
+      if (recaptchaRef.current) recaptchaRef.current.reset();
     }
   };
 
   return (
-    <AnimatePresence mode="wait">
-      {!newsletterSubmitted ? (
-        <motion.form
-          key="newsletter-form"
-          onSubmit={handleNewsletterSubmit}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="mt-6 flex flex-col sm:flex-row items-start gap-4"
-        >
-          <div className="w-full">
-            <Label htmlFor="newsletter-name" className="sr-only">
-              Name
-            </Label>
-            <Input
-              id="newsletter-name"
-              type="text"
-              name="name"
-              placeholder="Your Name"
-              value={newsletterForm.name}
-              onChange={handleNewsletterChange}
-              required
-              className="bg-white"
-            />
-          </div>
-          <div className="w-full">
-            <Label htmlFor="newsletter-email" className="sr-only">
-              Email
-            </Label>
-            <Input
-              id="newsletter-email"
-              type="email"
-              name="email"
-              placeholder="Your Email"
-              value={newsletterForm.email}
-              onChange={handleNewsletterChange}
-              required
-              className="bg-white"
-            />
-          </div>
-          <Button
-            type="submit"
-            disabled={newsletterLoading}
-            className="w-full sm:w-auto bg-gray-900 text-white font-bold hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 px-6 py-3 h-auto"
+    <>
+      <AnimatePresence mode="wait">
+        {!newsletterSubmitted ? (
+          <motion.form
+            key="newsletter-form"
+            onSubmit={handlePreSubmit}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="mt-6 space-y-4"
           >
-            {newsletterLoading ? (
-              <Loader2 className="animate-spin h-5 w-5" />
-            ) : (
-              "Subscribe"
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              <div className="w-full">
+                <Label htmlFor="newsletter-name" className="sr-only">
+                  Name
+                </Label>
+                <Input
+                  id="newsletter-name"
+                  type="text"
+                  name="name"
+                  placeholder="Your Name"
+                  value={newsletterForm.name}
+                  onChange={handleNewsletterChange}
+                  required
+                  className="bg-white text-black"
+                />
+              </div>
+              <div className="w-full">
+                <Label htmlFor="newsletter-email" className="sr-only">
+                  Email
+                </Label>
+                <Input
+                  id="newsletter-email"
+                  type="email"
+                  name="email"
+                  placeholder="Your Email"
+                  value={newsletterForm.email}
+                  onChange={handleNewsletterChange}
+                  required
+                  className="bg-white text-black"
+                />
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={newsletterLoading}
+              className="w-full sm:w-auto bg-gray-900 text-white font-bold hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 px-6 py-3 h-auto"
+            >
+              {newsletterLoading ? (
+                <Loader2 className="animate-spin h-5 w-5" />
+              ) : (
+                "Subscribe"
+              )}
+            </Button>
+            {newsletterError && (
+              <p className="text-red-300 text-sm mt-2 text-center w-full bg-red-900/20 p-2 rounded">
+                {newsletterError}
+              </p>
             )}
-          </Button>
-          {newsletterError && (
-            <p className="text-red-500 text-sm mt-2 text-center w-full">
-              {newsletterError}
-            </p>
-          )}
-        </motion.form>
-      ) : (
-        <motion.div
-          key="newsletter-success"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-8 text-white flex items-center justify-center gap-2"
-        >
-          <CheckCircle className="h-6 w-6" />
-          <p className="font-semibold">Thank you for subscribing!</p>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.form>
+        ) : (
+          <motion.div
+            key="newsletter-success"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center py-8 text-white flex items-center justify-center gap-2"
+          >
+            <CheckCircle className="h-6 w-6" />
+            <p className="font-semibold">Thank you for subscribing!</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Newsletter Captcha Modal */}
+      <Dialog open={isCaptchaOpen} onOpenChange={setIsCaptchaOpen}>
+        <DialogContent className="sm:max-w-xs flex flex-col items-center justify-center p-6">
+          <DialogHeader>
+            <DialogTitle className="text-center flex flex-col items-center gap-2">
+              <ShieldCheck className="w-10 h-10 text-blue-600" />
+              <span>Security Check</span>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+              onChange={handleCaptchaChange}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
+// --- MAIN PAGE COMPONENT ---
 export default function LightFuturisticContactPage() {
   const [form, setForm] = useState({
     name: "",
@@ -361,15 +401,31 @@ export default function LightFuturisticContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
+  // Contact Form Captcha State
+  const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
+  const recaptchaRef = useRef(null);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handlePreSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+    // Basic validation
+    if (!form.name || !form.email || !form.subject || !form.message) {
+      setError("All fields are required.");
+      return;
+    }
+    setIsCaptchaOpen(true);
+  };
+
+  const handleCaptchaChange = async (token) => {
+    if (!token) return;
+
+    setIsCaptchaOpen(false);
+    setLoading(true);
 
     try {
       const contactRes = await fetch("/api/contact-email", {
@@ -379,6 +435,7 @@ export default function LightFuturisticContactPage() {
           name: form.name,
           email: form.email,
           message: `Subject: ${form.subject}\n\n${form.message}`,
+          token, // Send token if backend validates it
         }),
       });
       if (!contactRes.ok) throw new Error("Failed to send message.");
@@ -387,6 +444,7 @@ export default function LightFuturisticContactPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      if (recaptchaRef.current) recaptchaRef.current.reset();
     }
   };
 
@@ -465,7 +523,7 @@ export default function LightFuturisticContactPage() {
                 {!submitted ? (
                   <motion.form
                     key="form"
-                    onSubmit={handleSubmit}
+                    onSubmit={handlePreSubmit}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -553,7 +611,7 @@ export default function LightFuturisticContactPage() {
                       </Button>
                     </div>
                     {error && (
-                      <p className="text-red-500 text-sm mt-2 text-center">
+                      <p className="text-red-500 text-sm mt-2 text-center bg-red-50 p-2 rounded">
                         {error}
                       </p>
                     )}
@@ -574,7 +632,15 @@ export default function LightFuturisticContactPage() {
                       Thank you for reaching out. We'll be in touch soon.
                     </p>
                     <Button
-                      onClick={() => setSubmitted(false)}
+                      onClick={() => {
+                        setSubmitted(false);
+                        setForm({
+                          name: "",
+                          email: "",
+                          subject: "",
+                          message: "",
+                        });
+                      }}
                       className="mt-6 bg-gray-900 text-white font-bold hover:bg-gray-700"
                     >
                       Send Another Message
@@ -650,6 +716,25 @@ export default function LightFuturisticContactPage() {
           </div>
         </div>
       </div>
+
+      {/* Main Contact Form Captcha Modal */}
+      <Dialog open={isCaptchaOpen} onOpenChange={setIsCaptchaOpen}>
+        <DialogContent className="sm:max-w-xs flex flex-col items-center justify-center p-6">
+          <DialogHeader>
+            <DialogTitle className="text-center flex flex-col items-center gap-2">
+              <ShieldCheck className="w-10 h-10 text-blue-600" />
+              <span>Verify</span>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+              onChange={handleCaptchaChange}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

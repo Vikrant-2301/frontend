@@ -28,6 +28,18 @@ import {
   deleteAuthor,
   fetchAuthorById,
 } from "@/hooks/api";
+import {
+  fetchAdminContacts,
+  deleteAdminContact,
+  fetchAdminSubscribers,
+  deleteAdminSubscriber,
+  fetchAdminNotifications,
+  createNotification,
+  deleteNotification,
+  fetchPendingBlogs,
+  deletePendingBlog,
+  createPendingBlog,
+} from "@/hooks/adminLocalApi";
 
 import AdminSidebar from "@/components/admin/dashboard/AdminSidebar";
 import UsersTable from "@/components/admin/tables/UsersTable";
@@ -50,6 +62,10 @@ import AddAuthorModal from "@/components/admin/modals/AddAuthorModal";
 import ViewAuthorModal from "@/components/admin/modals/ViewAuthorModal";
 import { Button } from "@/components/ui/button";
 import { SampleCharts } from "../charts/SampleCharts";
+import ContactsTable from "../tables/ContactsTable";
+import NewsletterTable from "../tables/NewsletterTable";
+import NotificationsTable from "../tables/NotificationsTable";
+import AddNotificationModal from "../modals/AddNotificationModal";
 
 import {
   Loader2,
@@ -61,6 +77,8 @@ import {
   Menu,
   Newspaper,
   PenTool,
+  MessageSquare,
+  Mail,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -125,9 +143,17 @@ const AdminContentArea = ({
           blogsData={data.blogs}
           onAdd={handlers.handleOpenAddBlogModal}
           onEdit={
-            role === "admin" ? handlers.handleOpenEditBlogModal : undefined
+            ["admin", "member"].includes(role)
+              ? handlers.handleOpenEditBlogModal
+              : undefined
           }
-          onDelete={role === "admin" ? handlers.handleDeleteBlog : undefined}
+          onDelete={
+            ["admin", "member"].includes(role)
+              ? handlers.handleDeleteBlog
+              : undefined
+          }
+          onApprove={role === "admin" ? handlers.handleApproveBlog : undefined}
+          onReject={role === "admin" ? handlers.handleRejectBlog : undefined}
           loading={loading}
         />
       );
@@ -137,9 +163,15 @@ const AdminContentArea = ({
           authorsData={data.authors}
           onView={handlers.handleViewAuthor}
           onEdit={
-            role === "admin" ? handlers.handleOpenEditAuthorModal : undefined
+            ["admin", "member"].includes(role)
+              ? handlers.handleOpenEditAuthorModal
+              : undefined
           }
-          onDelete={role === "admin" ? handlers.handleDeleteAuthor : undefined}
+          onDelete={
+            ["admin", "member"].includes(role)
+              ? handlers.handleDeleteAuthor
+              : undefined
+          }
           onAdd={handlers.handleOpenAddAuthorModal}
           loading={loading}
         />
@@ -153,6 +185,30 @@ const AdminContentArea = ({
             handlers.handleOpenAddCertificationModal
           }
           loading={loading}
+        />
+      );
+
+    case "contacts":
+      return (
+        <ContactsTable
+          data={data.contacts}
+          onDelete={handlers.handleDeleteContact}
+          refreshData={fetchData}
+        />
+      );
+    case "newsletter":
+      return (
+        <NewsletterTable
+          data={data.subscribers}
+          onDelete={handlers.handleDeleteSubscriber}
+        />
+      );
+    case "notifications":
+      return (
+        <NotificationsTable
+          data={data.notifications}
+          onAdd={handlers.handleOpenAddNotificationModal}
+          onDelete={handlers.handleDeleteNotification}
         />
       );
     case "profile":
@@ -184,7 +240,7 @@ const AdminContentArea = ({
 // The main layout for the admin dashboard
 export default function AdminDashboardLayout() {
   const { user, loading: authLoading } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const isPrivileged = user?.role === "admin" || user?.role === "member";
   const router = useRouter();
   const [currentView, setCurrentView] = useState("home");
   const [data, setData] = useState({
@@ -194,6 +250,8 @@ export default function AdminDashboardLayout() {
     blogs: [],
     authors: [],
     certifications: [],
+    contacts: [],
+    subscribers: [],
     registrations: [],
     stats: {},
     adminProfile: null,
@@ -214,43 +272,82 @@ export default function AdminDashboardLayout() {
   const [isViewAuthorModalOpen, setIsViewAuthorModalOpen] = useState(false);
   const [viewAuthor, setViewAuthor] = useState(null);
   const [viewAuthorLoading, setViewAuthorLoading] = useState(false);
+  const [isAddNotificationModalOpen, setIsAddNotificationModalOpen] =
+    useState(false);
+  const [approvingPendingId, setApprovingPendingId] = useState(null);
 
   const fetchData = useCallback(async () => {
     if (!user?.email) return;
     setLoading(true);
     try {
-      const [users, courses, posts, certs, regs, adminProfile, blogs, authors] =
-        await Promise.all([
-          fetchUsers(),
-          fetchCourses(),
-          fetchPosts(),
-          fetchCertifications(),
-          fetchRegistrations(),
-          fetchUserByEmail(user.email),
-          fetchAdminBlogs(),
-          fetchAuthors(),
-        ]);
+      const results = await Promise.allSettled([
+        fetchUsers(),
+        fetchCourses(),
+        fetchPosts(),
+        fetchCertifications(),
+        fetchRegistrations(),
+        fetchUserByEmail(user.email),
+        fetchAdminBlogs(),
+        fetchAuthors(),
+        fetchAdminContacts(),
+        fetchAdminSubscribers(),
+        fetchAdminNotifications(),
+        fetchPendingBlogs(),
+      ]);
+      const get = (i, def = []) =>
+        results[i]?.status === "fulfilled" ? results[i].value : def;
+      const users = get(0, []);
+      const courses = get(1, []);
+      const posts = get(2, []);
+      const certs = get(3, []);
+      const regs = get(4, []);
+      const adminProfile =
+        results[5]?.status === "fulfilled" ? results[5].value : null;
+      const blogs = get(6, []);
+      const authors = get(7, []);
+      const contacts = get(8, []);
+      const subscribers = get(9, []);
+      const notifications = get(10, []);
+      const pendingBlogs = get(11, []);
+      const mergedBlogs = [
+        ...blogs,
+        ...pendingBlogs.map((pb) => ({
+          ...pb,
+          status: "pending",
+          source: "pending-local",
+          author: null,
+        })),
+      ];
       setData({
         users,
         courses,
         posts,
-        blogs,
+        blogs: mergedBlogs,
         authors,
         certifications: certs,
         registrations: regs,
         adminProfile,
+        contacts,
+        subscribers,
+        notifications,
         stats: {
           users: users.length,
           courses: courses.length,
           posts: posts.length,
-          blogs: blogs.length,
+          blogs: mergedBlogs.length,
           authors: authors.length,
           certs: certs.length,
           regs: regs.length,
+          messages: contacts.length, // <--- Added
+          subs: subscribers.length, // <--- Added
+          notifs: notifications.length,
         },
       });
     } catch (error) {
-      toast.error("Failed to load dashboard data.");
+      // Partial data loaded; avoid crashing the dashboard
+      toast.error(
+        "Some dashboard data failed to load, showing available data."
+      );
     } finally {
       setLoading(false);
     }
@@ -259,14 +356,18 @@ export default function AdminDashboardLayout() {
   useEffect(() => {
     if (!authLoading) {
       if (!user) {
+        if (typeof window !== "undefined") {
+          const rt = window.location.pathname + window.location.search;
+          sessionStorage.setItem("returnTo", rt);
+        }
         router.replace("/auth/login");
-      } else if (!isAdmin) {
+      } else if (!isPrivileged) {
         router.replace("/dashboard");
       } else {
         fetchData();
       }
     }
-  }, [user, authLoading, router, fetchData, isAdmin]);
+  }, [user, authLoading, router, fetchData, isPrivileged]);
 
   const createDeleteHandler = (deleteFunc, itemName) => async (id) => {
     if (window.confirm(`Are you sure you want to delete this ${itemName}?`)) {
@@ -301,12 +402,37 @@ export default function AdminDashboardLayout() {
   const handleBlogSubmit = async (formData) => {
     const payload = {
       ...formData,
-      author: formData.author || user.userId,
+      author: formData.author,
+      status:
+        user.role === "member" && blogForm.mode === "add"
+          ? "pending"
+          : formData.status,
     };
-    const action =
-      blogForm.mode === "add"
-        ? createBlog(payload)
-        : updateBlog(blogForm.data._id, payload);
+    if (user.role === "admin") {
+      const requiresAuthor =
+        approvingPendingId ||
+        payload.status === "published" ||
+        blogForm.mode === "add";
+      if (requiresAuthor && !payload.author) {
+        toast.error("Select an author before publishing.");
+        return;
+      }
+      // If author not provided and we're updating, omit author to keep existing
+      if (!payload.author && blogForm.mode === "edit") {
+        delete payload.author;
+      }
+    }
+    let action;
+    if (approvingPendingId) {
+      action = createBlog(payload);
+    } else if (blogForm.mode === "add") {
+      action =
+        user.role === "member"
+          ? createPendingBlog(payload)
+          : createBlog(payload);
+    } else {
+      action = updateBlog(blogForm.data._id, payload);
+    }
     await toast.promise(action, {
       loading: `${blogForm.mode === "add" ? "Creating" : "Updating"} post...`,
       success: `Blog post ${blogForm.mode === "add" ? "created" : "updated"}!`,
@@ -314,6 +440,39 @@ export default function AdminDashboardLayout() {
         err.response?.data?.error || `Failed to ${blogForm.mode} post.`,
     });
     setIsAddBlogModalOpen(false);
+    if (approvingPendingId) {
+      await deletePendingBlog(approvingPendingId);
+      setApprovingPendingId(null);
+    }
+    fetchData();
+  };
+
+  const handleApproveBlog = async (post) => {
+    if (post.source === "pending-local") {
+      setBlogForm({ mode: "add", data: post });
+      setApprovingPendingId(post._id);
+      setIsAddBlogModalOpen(true);
+      return;
+    }
+    if (!post.author) {
+      setBlogForm({ mode: "edit", data: post });
+      setIsAddBlogModalOpen(true);
+      return;
+    }
+    await toast.promise(updateBlog(post._id, { status: "published" }), {
+      loading: "Approving post...",
+      success: "Post approved and published",
+      error: "Failed to approve",
+    });
+    fetchData();
+  };
+
+  const handleRejectBlog = async (post) => {
+    await toast.promise(updateBlog(post._id, { status: "rejected" }), {
+      loading: "Rejecting post...",
+      success: "Post rejected",
+      error: "Failed to reject",
+    });
     fetchData();
   };
 
@@ -370,6 +529,8 @@ export default function AdminDashboardLayout() {
       "certificate"
     ),
     handleDeleteBlog: createDeleteHandler(deleteBlog, "blog post"),
+    handleApproveBlog,
+    handleRejectBlog,
     handleDeleteAuthor: createDeleteHandler(deleteAuthor, "author"),
     handleViewTeam,
     handleOpenAddCertificationModal: () => setIsAddCertModalOpen(true),
@@ -401,11 +562,21 @@ export default function AdminDashboardLayout() {
       setIsAddCourseModalOpen(true);
     },
     handleOpenEditProfileModal: () => setIsEditProfileModalOpen(true),
+    handleDeleteContact: createDeleteHandler(deleteAdminContact, "message"),
+    handleDeleteSubscriber: createDeleteHandler(
+      deleteAdminSubscriber,
+      "subscriber"
+    ),
+    handleOpenAddNotificationModal: () => setIsAddNotificationModalOpen(true),
+    handleDeleteNotification: createDeleteHandler(
+      deleteNotification,
+      "notification"
+    ),
   };
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  if (authLoading || !user || !isAdmin) {
+  if (authLoading || !user || !isPrivileged) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -476,6 +647,23 @@ export default function AdminDashboardLayout() {
         initialData={blogForm.data}
         mode={blogForm.mode}
       />
+      <AddNotificationModal
+        isOpen={isAddNotificationModalOpen}
+        onClose={() => setIsAddNotificationModalOpen(false)}
+        onSubmit={async (form) => {
+          await toast.promise(
+            createNotification({ ...form, createdBy: user?.email }),
+            {
+              loading: "Sending notification...",
+              success: "Notification sent",
+              error: "Failed to send notification",
+            }
+          );
+          setIsAddNotificationModalOpen(false);
+          fetchData();
+        }}
+        users={data.users}
+      />
       {/* --- RENDER NEW MODALS --- */}
       <AddAuthorModal
         isOpen={isAddAuthorModalOpen}
@@ -526,12 +714,7 @@ const AdminHomeStats = ({ stats, loading }) => {
       icon: "Newspaper",
       color: "orange",
     },
-    {
-      title: "Total Authors",
-      key: "authors",
-      icon: "PenTool",
-      color: "teal",
-    },
+    { title: "Total Authors", key: "authors", icon: "PenTool", color: "teal" },
     {
       title: "Total Certifications",
       key: "certs",
@@ -543,6 +726,19 @@ const AdminHomeStats = ({ stats, loading }) => {
       key: "regs",
       icon: "BadgeCheck",
       color: "pink",
+    },
+    {
+      title: "Support Messages",
+      key: "messages",
+      icon: "MessageSquare",
+      color: "indigo",
+    },
+    { title: "Newsletter Subs", key: "subs", icon: "Mail", color: "cyan" },
+    {
+      title: "Notifications",
+      key: "notifs",
+      icon: "Megaphone",
+      color: "orange",
     },
   ];
 

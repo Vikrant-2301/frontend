@@ -125,11 +125,15 @@ export default function AuthForm({ isRegistering }) {
 
     setLoading(true);
     try {
-      await axios.post(`${API_URL}/auth/send-otp`, {
-        fullName: form.fullName,
-        email: form.email,
-        password: form.password,
-      }, { timeout: 15000 });
+      await axios.post(
+        `${API_URL}/auth/send-otp`,
+        {
+          fullName: form.fullName,
+          email: form.email,
+          password: form.password,
+        },
+        { timeout: 15000 }
+      );
       toast.success("OTP sent to your email!");
       setStep(2);
     } catch (err) {
@@ -175,10 +179,16 @@ export default function AuthForm({ isRegistering }) {
       storage.setItem("userId", data.userId || "");
       storage.setItem("isVerified", "true");
 
-      toast.success(
-        "Account created successfully! Redirecting to dashboard..."
-      );
-      router.push("/dashboard?new=true");
+      toast.success("Account created successfully! Redirecting...");
+      const returnTo =
+        sessionStorage.getItem("returnTo") || localStorage.getItem("returnTo");
+      if (returnTo) {
+        sessionStorage.removeItem("returnTo");
+        localStorage.removeItem("returnTo");
+        router.replace(returnTo);
+      } else {
+        router.replace("/dashboard?new=true");
+      }
     } catch (err) {
       toast.error(err.response?.data?.error || "OTP verification failed.");
     } finally {

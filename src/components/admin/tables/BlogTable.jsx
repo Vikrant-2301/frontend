@@ -16,7 +16,14 @@ import { Eye, Heart, Share2 } from "lucide-react"; // <-- Corrected imports
 // --- END FIX ---
 import { format } from "date-fns";
 
-function BlogTable({ blogsData, onEdit, onDelete, onAdd }) {
+function BlogTable({
+  blogsData,
+  onEdit,
+  onDelete,
+  onAdd,
+  onApprove,
+  onReject,
+}) {
   return (
     <div className="overflow-x-auto bg-white rounded-lg shadow p-6">
       <div className="flex justify-between items-center mb-6">
@@ -92,13 +99,39 @@ function BlogTable({ blogsData, onEdit, onDelete, onAdd }) {
                 <TableCell>
                   <div className="flex space-x-2">
                     {onEdit && (
-                      <Button variant="outline" size="icon" onClick={() => onEdit(post)}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => onEdit(post)}
+                      >
                         <PencilIcon className="h-4 w-4" />
                       </Button>
                     )}
                     {onDelete && (
-                      <Button variant="destructive" size="icon" onClick={() => onDelete(post._id)}>
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => onDelete(post._id)}
+                      >
                         <TrashIcon className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onApprove && post.status === "pending" && (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => onApprove(post)}
+                      >
+                        Approve
+                      </Button>
+                    )}
+                    {onReject && post.status === "pending" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onReject(post)}
+                      >
+                        Reject
                       </Button>
                     )}
                   </div>

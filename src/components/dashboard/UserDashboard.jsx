@@ -7,12 +7,11 @@ import { Loader2 } from "lucide-react";
 import MyCompetitionsCard from "./profile-widgets/MyCompetitionsCard";
 import CalendarCard from "./profile-widgets/CalendarCard";
 import NotificationsCard from "./profile-widgets/NotificationsCard";
-import {
-  fetchUserByEmail,
-  fetchUserNotifications,
-  fetchSheetRegistrations,
-  fetchSheetNotifications,
-} from "@/hooks/api";
+import { fetchUserByEmail, fetchSheetRegistrations } from "@/hooks/api";
+import { createPendingBlog } from "@/hooks/adminLocalApi";
+import { fetchUserNotificationsLocal } from "@/hooks/adminLocalApi";
+import AddBlogModal from "@/components/admin/modals/AddBlogModal";
+import { Button } from "@/components/ui/button";
 
 const hardcodedCompetition = {
   _id: "spa-2025-static",
@@ -28,6 +27,7 @@ const UserDashboard = () => {
   const [notifications, setNotifications] = useState([]);
   const [userRegistration, setUserRegistration] = useState(null);
   const [dataLoading, setDataLoading] = useState(true);
+  const [isAddBlogModalOpen, setIsAddBlogModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -38,85 +38,76 @@ const UserDashboard = () => {
 
       setDataLoading(true);
       try {
-        const [
-          fetchedUserData,
-          sheetRegistrations,
-          dbNotifications,
-          sheetNotificationsData,
-        ] = await Promise.all([
+        const [fetchedUserData, dbNotifications] = await Promise.all([
           fetchUserByEmail(authUser.email),
-          fetchSheetRegistrations().catch(() => []),
-          fetchUserNotifications().catch(() => []),
-          fetchSheetNotifications().catch(() => []),
+          fetchUserNotificationsLocal(authUser.email).catch(() => []),
         ]);
-
         setUserData(fetchedUserData);
+        const sorted = [...(dbNotifications || [])].sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        setNotifications(sorted);
+      } catch (error) {
+        toast.error("Could not load your dashboard data.");
+      } finally {
+        setDataLoading(false);
+      }
 
+      try {
+        const sheetRegistrations = await Promise.race([
+          fetchSheetRegistrations(),
+          new Promise((_, rej) =>
+            setTimeout(() => rej(new Error("timeout")), 3000)
+          ),
+        ]).catch(() => []);
         const userReg = sheetRegistrations.find(
           (reg) =>
             reg.Email &&
             reg.Email.toLowerCase().trim() ===
               authUser.email.toLowerCase().trim()
         );
-
         let registeredCompetitions = [];
         if (userReg) {
           setUserRegistration(userReg);
           registeredCompetitions.push(hardcodedCompetition);
         }
         setCompetitions(registeredCompetitions);
-
-        let combinedNotifications = [...(dbNotifications || [])];
-
-        // Find the user's notification record from the sheet, ensuring it's not archived
-        const userSheetNotificationsRecord = sheetNotificationsData.find(
-          (n) =>
-            n.Email &&
-            n.Email.toLowerCase().trim() ===
-              authUser.email.toLowerCase().trim() &&
-            n.Status !== "Archived" // --- Filter out archived notifications ---
-        );
-
-        if (
-          userSheetNotificationsRecord &&
-          userSheetNotificationsRecord.All_Notifications
-        ) {
-          const notificationEntries =
-            userSheetNotificationsRecord.All_Notifications.split("|||");
-
-          const formattedSheetNotifications = notificationEntries.map(
-            (entry, index) => {
-              const parts = entry.split(":::");
-              const timestamp =
-                parts.length > 1 ? parts[0] : new Date().toISOString();
-              const message = parts.length > 1 ? parts[1] : entry;
-
-              return {
-                _id: `sheet-notif-${index}-${timestamp}`,
-                title: "Admin Update",
-                message: message,
-                createdAt: new Date(timestamp),
-              };
-            }
-          );
-
-          combinedNotifications.push(...formattedSheetNotifications);
-        }
-
-        combinedNotifications.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-        );
-
-        setNotifications(combinedNotifications);
-      } catch (error) {
-        toast.error("Could not load your dashboard data.");
-      } finally {
-        setDataLoading(false);
-      }
+      } catch {}
     };
 
     fetchDashboardData();
   }, [authUser, authLoading]);
+
+  useEffect(() => {
+    if (!authLoading && authUser?.email) {
+      const id = setInterval(async () => {
+        try {
+          const latest = await fetchUserNotificationsLocal(authUser.email);
+          latest.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          const newOnes = latest.filter(
+            (ln) => !notifications.find((n) => n._id === ln._id)
+          );
+          if (newOnes.length > 0) {
+            if (typeof window !== "undefined" && "Notification" in window) {
+              if (Notification.permission === "granted") {
+                newOnes.forEach((n) => {
+                  try {
+                    new Notification(n.title || "Notification", {
+                      body: n.message,
+                    });
+                  } catch {}
+                });
+              } else if (Notification.permission !== "denied") {
+                Notification.requestPermission();
+              }
+            }
+          }
+          setNotifications(latest);
+        } catch {}
+      }, 10000);
+      return () => clearInterval(id);
+    }
+  }, [authLoading, authUser, notifications]);
 
   if (authLoading || dataLoading) {
     return (
@@ -139,6 +130,21 @@ const UserDashboard = () => {
       <h1 className="text-3xl font-bold text-gray-800">
         Welcome, {userData.firstName || userData.name}!
       </h1>
+      {authUser?.role === "member" && (
+        <div className="bg-white p-4 rounded-xl border shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold">Write a Blog</h3>
+              <p className="text-sm text-gray-500">
+                Submit your article for admin approval.
+              </p>
+            </div>
+            <Button onClick={() => setIsAddBlogModalOpen(true)}>
+              Add Blog
+            </Button>
+          </div>
+        </div>
+      )}
       <MyCompetitionsCard
         competitions={competitions}
         userRegistration={userRegistration}
@@ -147,6 +153,25 @@ const UserDashboard = () => {
         <CalendarCard competitions={competitions} />
         <NotificationsCard notifications={notifications} />
       </div>
+      <AddBlogModal
+        isOpen={isAddBlogModalOpen}
+        onClose={() => setIsAddBlogModalOpen(false)}
+        onSubmit={async (formData) => {
+          const payload = {
+            ...formData,
+            status: "pending",
+            submittedBy: authUser?.email,
+          };
+          await toast.promise(createPendingBlog(payload), {
+            loading: "Submitting...",
+            success: "Submitted for approval",
+            error: "Failed to submit",
+          });
+          setIsAddBlogModalOpen(false);
+        }}
+        initialData={null}
+        mode="add"
+      />
     </div>
   );
 };

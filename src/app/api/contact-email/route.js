@@ -1,12 +1,49 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { v4 as uuidv4 } from "uuid";
+import dbConnect from "@/lib/mongodb"; 
+import Contact from "@/lib/models/Contact";
 
 export async function POST(req) {
   try {
-    const { name, email, message } = await req.json();
-    const ticketId = uuidv4().split("-")[0].toUpperCase(); // Short unique ticket
+    await dbConnect();
+    const { name, email, message, subject, token } = await req.json();
 
+    // --- reCAPTCHA Enterprise Verification ---
+    async function verifyCaptchaEnterprise(tkn, expectedAction) {
+      const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+      const projectId = process.env.RECAPTCHA_PROJECT_ID;
+      const apiKey = process.env.RECAPTCHA_API_KEY;
+      if (!tkn || !siteKey || !projectId || !apiKey) return { ok: true };
+      const url = `https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/assessments?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: { token: tkn, siteKey, expectedAction } }),
+      });
+      const data = await res.json();
+      const valid = data?.tokenProperties?.valid === true;
+      const actionOk = expectedAction ? data?.tokenProperties?.action === expectedAction : true;
+      const score = data?.riskAnalysis?.score ?? 0;
+      return { ok: valid && actionOk && score >= 0.3, score, data };
+    }
+
+    const captcha = await verifyCaptchaEnterprise(token, "contact_submit");
+    if (!captcha.ok) {
+      return NextResponse.json({ error: "Captcha verification failed" }, { status: 403 });
+    }
+    const ticketId = uuidv4().split("-")[0].toUpperCase();
+
+    // 1. Save to Database (So Admin can see it)
+    await Contact.create({
+      ticketId,
+      name,
+      email,
+      message,
+      subject: subject || "Support Query"
+    });
+
+    // 2. Configure Transporter
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -15,64 +52,41 @@ export async function POST(req) {
       },
     });
 
-    // Send email to the user
+    // 3. Direct Email to Admin (Instant Notification)
+    await transporter.sendMail({
+      from: process.env.SMTP_USER,
+      to: process.env.NOTIFY_EMAIL, // Your admin email
+      subject: `New Inquiry: ${subject || 'Support'} [#${ticketId}]`,
+      html: `
+        <h3>New Contact Request</h3>
+        <p><strong>From:</strong> ${name} (${email})</p>
+        <p><strong>Ticket ID:</strong> ${ticketId}</p>
+        <p><strong>Subject:</strong> ${subject || 'Support Query'}</p>
+        <p><strong>Message:</strong></p>
+        <blockquote style="background:#f3f4f6; padding:10px; border-left:4px solid #3b82f6;">
+          ${message}
+        </blockquote>
+      `,
+    });
+
+    // 4. Acknowledgement Email to User
     await transporter.sendMail({
       from: process.env.SMTP_USER,
       to: email,
-      subject: `Support Ticket Received - #${ticketId}`,
+      subject: `We received your message - Ticket #${ticketId}`,
       html: `
         <p>Dear <strong>${name}</strong>,</p>
-
-<p>Thank you for contacting <strong>DiscoverArch</strong>. We have successfully received your query and assigned it a unique ticket ID.</p>
-
-<p><strong>Ticket ID:</strong> <span style="color: #2563eb;">#${ticketId}</span></p>
-
-<p>Our support team will review your message and get back to you at the earliest convenience.</p>
-
-<p><strong>Your Message:</strong></p>
-<blockquote style="border-left: 4px solid #ccc; margin: 1em 0; padding: 0.5em 1em; background-color: #f9f9f9;">${message}</blockquote>
-
-<p>If you have any further questions or wish to follow up, please reference the ticket ID above in your communication.</p>
-
-<p>Best regards,<br/>
-<strong>DiscoverArch Support Team</strong><br/>
-<a href="https://discoverarch.org" target="_blank" style="color:#2563eb;">www.discoverarch.org</a></p>
-
+        <p>Thank you for contacting <strong>DiscoverArch</strong>. We have received your query.</p>
+        <p>Your Ticket ID is <strong>#${ticketId}</strong>.</p>
+        <p>Our team will review your message and get back to you shortly.</p>
+        <br/>
+        <p>Best Regards,<br/>DiscoverArch Team</p>
       `,
     });
 
-    // Send email to the admin
-    await transporter.sendMail({
-      from: process.env.SMTP_USER,
-      to: process.env.NOTIFY_EMAIL,
-      subject: `New Support Query - Ticket #${ticketId}`,
-      html: `
-        <p><strong>New Support Query Received</strong></p>
-
-<p><strong>Ticket ID:</strong> <span style="color: #dc2626;">#${ticketId}</span></p>
-
-<p><strong>From:</strong> ${name} &lt;${email}&gt;</p>
-
-<p><strong>Message:</strong></p>
-<blockquote style="border-left: 4px solid #ccc; margin: 1em 0; padding: 0.5em 1em; background-color: #f9f9f9;">${message}</blockquote>
-
-<p>This ticket has been automatically logged by the website and sent to the user with an acknowledgment.</p>
-
-<p><em>Please reply directly to the email above if follow-up is needed.</em></p>
-
-      `,
-    });
-
-    // ✅ Return ticketId in response
-    return NextResponse.json({
-      message: "Support ticket sent successfully!",
-      ticketId,
-    });
+    return NextResponse.json({ message: "Ticket created and emails sent!", ticketId });
   } catch (err) {
-    console.error("Error in contact-email:", err);
-    return NextResponse.json(
-      { error: "Error sending support ticket" },
-      { status: 500 }
-    );
+    console.error("Contact API Error:", err);
+    return NextResponse.json({ error: "Failed to process request" }, { status: 500 });
   }
 }
