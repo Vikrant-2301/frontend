@@ -26,7 +26,7 @@ export function AppSidebar({ navItems, currentView, setCurrentView }) {
           className="flex items-center gap-2 p-2 group-data-[collapsible=icon]:justify-center"
         >
           <Image
-            src="/assets/ui/logo_gif.gif"
+            src="/assets/ui/logo_gify.gif"
             alt="Logo"
             width={32}
             height={32}

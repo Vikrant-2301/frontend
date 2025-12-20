@@ -1,7 +1,9 @@
+// src/components/ui/asd.jsx
+
 "use client";
 import React, { useEffect, useRef } from "react";
 
-/* ========= Fragment shader (fixed: init z/d/f; safe divides) ========= */
+/* ========= Fragment shader (Elegant Christmas: Red & Gold) ========= */
 const SHADER_SRC = `#version 300 es
 precision highp float;
 
@@ -61,13 +63,16 @@ float majorGridAA(vec2 uv, float scale, float stepN, float width){
   return gridLineAA(uv, sMajor, width);
 }
 
-// mesh-gradient: 4 тёмно-синие/глубокие точки
+// mesh-gradient: Revised for smooth Red/Gold blending
 vec3 meshGradient(vec2 uv){
   vec2 p0=vec2(-0.70,-0.45), p1=vec2(0.75,-0.35), p2=vec2(-0.65,0.65), p3=vec2(0.80,0.55);
-  vec3 c0=vec3(0.05,0.10,0.26);  // deep navy
-  vec3 c1=vec3(0.08,0.16,0.36);  // royal navy
-  vec3 c2=vec3(0.03,0.09,0.22);  // abyss
-  vec3 c3=vec3(0.10,0.20,0.40);  // cobalt
+  
+  // --- REVISED COLORS (No Green to avoid mud) ---
+  vec3 c0=vec3(0.60, 0.05, 0.10);  // Ruby Red
+  vec3 c1=vec3(0.80, 0.15, 0.20);  // Bright Holiday Red
+  vec3 c2=vec3(0.25, 0.02, 0.05);  // Deep Wine / Shadow
+  vec3 c3=vec3(0.85, 0.65, 0.15);  // Warm Gold Highlight
+  
   float e=2.0;
   float w0=pow(1.0/(0.2+distance(uv,p0)),e);
   float w1=pow(1.0/(0.2+distance(uv,p1)),e);
@@ -109,8 +114,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float t = iTime;
   vec2 uv = (fragCoord - 0.5*R) / max(R.y, 1.0);
 
-  vec3 baseDeep = vec3(0.03,0.06,0.12);
-  vec3 baseTint = vec3(0.05,0.09,0.18);
+  // --- REVISED BACKGROUND (Richer, less dark) ---
+  vec3 baseDeep = vec3(0.18, 0.02, 0.04); // Deep Burgundy
+  vec3 baseTint = vec3(0.35, 0.05, 0.08); // Rich Red
+  
   float vgrad   = smoothstep(-0.92, 0.55, -uv.y);
   vec3  bg      = mix(baseDeep, baseTint, vgrad);
   bg            = mix(bg, meshGradient(uv), MESH_AMT);
@@ -125,8 +132,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float thin  = gridLineAA (uvAnim, GRID_SCALE, THIN_WIDTH);
   float major = majorGridAA(uvAnim, GRID_SCALE, MAJOR_STEP, MAJOR_WIDTH);
 
-  vec3 lineThin  = vec3(0.58,0.66,0.95);
-  vec3 lineMajor = vec3(0.78,0.84,1.00);
+  // --- GRID COLORS (Gold & Soft White) ---
+  vec3 lineThin  = vec3(1.00, 1.00, 1.00); 
+  vec3 lineMajor = vec3(1.00, 0.85, 0.30); // Warm Gold
 
   vec3 col = bg
            + lineThin  * thin  * 0.25
@@ -149,7 +157,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
    
     float nearMajor = major;                   
     float asciiMask = asciiLineSel * nearMajor;
-    vec3 asciiColor = mix(vec3(0.50,0.70,1.0), meshGradient(uv), 0.25);
+    
+    // --- ASCII GLYPH COLOR (Bright Gold) ---
+    vec3 asciiColor = mix(vec3(1.0, 0.9, 0.4), meshGradient(uv), 0.25);
 
     col = mix(col, col + asciiColor * glyph * 0.30, ASCII_AMT * asciiMask);
   }
@@ -436,11 +446,9 @@ export default function Component() {
   return (
     <div
       style={{
-        // --- THIS IS THE FIX ---
-        position: "relative", // Changed from "fixed"
-        width: "100%", // Changed from "100vw"
-        height: "100%", // Changed from "100dvh"
-        // --- END OF FIX ---
+        position: "relative",
+        width: "100%",
+        height: "100%",
         background: "black",
         overflow: "hidden",
       }}

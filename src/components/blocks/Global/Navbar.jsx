@@ -140,7 +140,7 @@ const Navbar = () => {
             <div className="flex-shrink-0">
               <Link href="/" className="flex items-center" id="logo">
                 <Image
-                  src="/assets/ui/logo_gif.gif"
+                  src="/assets/ui/logo_gify.gif"
                   alt="logo"
                   className="p-1.5"
                   width={50}
