@@ -17,33 +17,12 @@ export const metadata = {
     "Inspiring architectural innovation through competitions and resources.",
 };
 
-const Snowfall = () => {
-  return (
-    <div aria-hidden="true" className="snow-container">
-      {/* Falling Snowflakes */}
-      {Array.from({ length: 10 }).map((_, i) => (
-        <div key={i} className="snowflake text-2xl">
-          ❄
-        </div>
-      ))}
-      
-      {/* Collected Snow Overlay */}
-      <img 
-        src="/assets/ui/snowbg.svg" 
-        alt="Snowy ground" 
-        className="snow-ground"
-      />
-    </div>
-  );
-};
-
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
         className={`${inter.className} custom-scrollbar overflow-x-hidden scroll-smooth`}
       >
-        <Snowfall />
         <AuthProvider>
           <Toaster
             position="bottom-right"
