@@ -61,7 +61,7 @@ export default function RootLayout({ children }) {
         <SpeedInsights />
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="beforeInteractive"
+          strategy="lazyOnload"
         />
         
         {/* Add this line for the mobile navigation */}

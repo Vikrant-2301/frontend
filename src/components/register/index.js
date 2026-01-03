@@ -711,6 +711,11 @@ export default function RegistrationForm() {
                 },
                 prefill: { name: formData.fullName, email: formData.email },
             };
+            
+            if (!window.Razorpay) {
+                throw new Error("Razorpay SDK not loaded. Please check your internet connection.");
+            }
+
             const rzp = new window.Razorpay(options);
             rzp.open();
             rzp.on("payment.failed", () => {
