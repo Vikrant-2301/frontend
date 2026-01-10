@@ -1,6 +1,9 @@
-import BlogListClient from "@/components/blog/BlogListClient"; // Adjust path if needed
+import BlogListClient from "@/components/blog/BlogListClient";
 
-// 1. Metadata for the main blog page (Critical for SEO)
+// --- FIX: Add this line to resolve the "Dynamic server usage" error ---
+// This tells Next.js: "Don't try to build this statically. Render it on the server every time."
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "The Journal | DiscoverArch",
   description:
@@ -16,15 +19,11 @@ export const metadata = {
   },
 };
 
-// 2. Server-Side Data Fetching
-// This runs on the server every time a user (or Googlebot) visits.
 const fetchBlogs = async () => {
   const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
 
   try {
-    // 'no-store' ensures we always get fresh data.
-    // You can change to { next: { revalidate: 3600 } } to cache for 1 hour if you want faster speeds.
     const res = await fetch(`${API_BASE_URL}/blogs`, {
       cache: "no-store",
     });
@@ -41,11 +40,8 @@ const fetchBlogs = async () => {
   }
 };
 
-// 3. The Page Component
 export default async function BlogPage() {
-  // Fetch data immediately
   const blogs = await fetchBlogs();
 
-  // Pass data to the Client Component
   return <BlogListClient initialBlogs={blogs} />;
 }
