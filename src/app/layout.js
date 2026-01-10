@@ -21,7 +21,7 @@ export const metadata = {
   description: "Inspiring architectural innovation through competitions and resources.",
   // 2. Add Verification for Google Search Console
   verification: {
-    google: "googlef4e06f71158ac55c", // Get this from Google Search Console
+    google: "6EPn1wNTRAgUva7dGW10pZqg-3BL14IjvW9ebtyFUoo", // Get this from Google Search Console
   },
   openGraph: {
     type: 'website',
