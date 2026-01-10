@@ -1,49 +1,53 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import gsap from "gsap";
 import Link from "next/link";
+import Image from "next/image"; // Added for Logo
 import { createPortal } from "react-dom";
 import {
-  HamburgerMenuIcon,
-  Cross1Icon,
-  ChevronDownIcon,
-} from "@radix-ui/react-icons";
-import { User } from "lucide-react"; // Import User icon for overlay
+  Menu,
+  X,
+  ChevronDown,
+  LogOut,
+  Home,
+  Info,
+  FileText,
+  Package,
+  Trophy,
+  Star,
+  PenTool,
+  Mail,
+  Grid,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-// --- Navigation Data (unchanged) ---
+// --- Navigation Data (No icons for sub-items) ---
 const pastCompetitions = [
   {
-    title: "The Social Hub: Reimagining Community Spaces",
+    title: "The Social Hub",
+    subtitle: "Reimagining Community Spaces",
     href: "/competitions/socialhub",
   },
   {
-    title: "ARCHIVEDA: Design Beyond Books",
+    title: "ARCHIVEDA",
+    subtitle: "Design Beyond Books",
     href: "/competitions/archiveda",
   },
   {
-    title: "ARCHITOPIA: Architect's Dream House",
+    title: "ARCHITOPIA",
+    subtitle: "Architect's Dream House",
     href: "/competitions/architopia",
   },
 ];
 
 const featured = [
-  {
-    title: "The Social Hub: Reimagining Community Spaces",
-    href: "/featured/socialhub",
-  },
-  {
-    title: "ARCHIVEDA: Design Beyond Books",
-    href: "/featured/archiveda",
-  },
-  {
-    title: "ARCHITOPIA: Architect's Dream House",
-    href: "/featured/architopia",
-  },
+  { title: "The Social Hub", href: "/featured/socialhub" },
+  { title: "ARCHIVEDA", href: "/featured/archiveda" },
+  { title: "ARCHITOPIA", href: "/featured/architopia" },
 ];
 
 const more = [
@@ -52,12 +56,53 @@ const more = [
   { title: "Career", href: "/career" },
 ];
 
-// --- MobileNav Component ---
+// --- Animation Variants ---
+const menuVariants = {
+  open: {
+    clipPath: "inset(0% 0% 0% 0% round 0px)",
+    transition: {
+      type: "tween",
+      ease: [0.76, 0, 0.24, 1],
+      duration: 0.5,
+    },
+  },
+  closed: {
+    clipPath: "inset(0% 0% 100% 100% round 0px)",
+    transition: {
+      type: "tween",
+      ease: [0.76, 0, 0.24, 1],
+      duration: 0.4,
+      delay: 0.1,
+    },
+  },
+};
+
+const listVariants = {
+  open: {
+    transition: { staggerChildren: 0.04, delayChildren: 0.2 },
+  },
+  closed: {
+    transition: { staggerChildren: 0.02, staggerDirection: -1 },
+  },
+};
+
+const itemVariants = {
+  open: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 300, damping: 24 },
+  },
+  closed: {
+    y: 20,
+    opacity: 0,
+    transition: { duration: 0.2 },
+  },
+};
+
 export default function MobileNav() {
   const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
-  const overlayRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
   // Competition Dynamic Status
@@ -68,49 +113,37 @@ export default function MobileNav() {
   };
 
   const navItems = [
-    { title: "Home", href: "/" },
-    { title: "About", href: "/about" },
-    { title: "Blog", href: "/blog" },
-    { title: "Resources", href: "/products" },
+    { title: "Home", href: "/", icon: Home },
+    { title: "About", href: "/about", icon: Info },
+    { title: "Blog", href: "/blog", icon: FileText },
+    { title: "Resources", href: "/products", icon: Package },
     {
       title: "Competitions",
+      icon: Trophy,
       children: [
         {
           title: "Student Project Awards 2025",
+          subtitle: "Register Now",
           href: "/competitions/student-project-awards-2025",
           ...competitionStatus,
         },
         ...pastCompetitions,
       ],
     },
-    { title: "Featured", children: featured },
-    { title: "Tools", href: "/tools" },
-    { title: "Contact", href: "/contact" },
-    { title: "More", children: more },
+    { title: "Featured", icon: Star, children: featured },
+    { title: "Tools", href: "/tools", icon: PenTool },
+    { title: "Contact", href: "/contact", icon: Mail },
+    { title: "More", icon: Grid, children: more },
   ];
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    const body = document.body;
     if (isOpen) {
-      gsap.fromTo(
-        overlayRef.current,
-        { y: "-100%" },
-        { y: "0%", duration: 0.7, ease: "power3.out" }
-      );
-      body.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
     } else {
-      gsap.to(overlayRef.current, {
-        y: "-100%",
-        duration: 0.6,
-        ease: "power3.inOut",
-        onComplete: () => (body.style.overflow = ""),
-      });
+      document.body.style.overflow = "unset";
     }
-    return () => {
-      body.style.overflow = "";
-    };
   }, [isOpen]);
 
   const getInitials = (name) => {
@@ -121,7 +154,6 @@ export default function MobileNav() {
       : name[0].toUpperCase();
   };
 
-  // --- LOGIC: Prioritize custom avatar, fallback to Vercel ---
   const avatarSrc =
     user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
 
@@ -134,23 +166,12 @@ export default function MobileNav() {
     setExpanded((prev) => (prev === title ? null : title));
   };
 
-  const Badge = ({ isLive, isLiveSoon, isUpcoming }) => {
+  const Badge = ({ isLive }) => {
     if (isLive)
       return (
-        <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">
-          Live
-        </span>
-      );
-    if (isLiveSoon)
-      return (
-        <span className="px-2 py-0.5 text-xs bg-yellow-500 text-white rounded-full">
-          Soon
-        </span>
-      );
-    if (isUpcoming)
-      return (
-        <span className="px-2 py-0.5 text-xs bg-blue-500 text-white rounded-full">
-          Upcoming
+        <span className="ml-2 relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
         </span>
       );
     return null;
@@ -161,159 +182,226 @@ export default function MobileNav() {
         <AnimatePresence>
           {isOpen && (
             <motion.div
-              ref={overlayRef}
-              className="fixed inset-0 z-[9999] bg-slate-950 text-white flex flex-col"
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={menuVariants}
+              className="fixed inset-0 z-[9999] bg-slate-950 w-full h-[100dvh] flex flex-col overflow-hidden origin-bottom-right"
             >
-              <motion.button
-                onClick={() => setIsOpen(false)}
-                aria-label="Close menu"
-                className="absolute top-6 right-6 text-white z-10"
-                whileTap={{ scale: 0.9 }}
-              >
-                <Cross1Icon width={28} height={28} />
-              </motion.button>
+              {/* Background Gradient */}
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-950 to-blue-950/40 pointer-events-none" />
 
-              <div className="absolute top-1/2 left-6 -translate-y-1/2 pointer-events-none">
-                <span
-                  className="text-xl font-bold tracking-[0.2em] uppercase text-gray-500"
-                  style={{ writingMode: "vertical-rl" }}
-                >
-                  DiscoverArch
-                </span>
-              </div>
-
-              <div className="flex-1 flex flex-col items-center justify-center gap-5 overflow-y-auto pt-20 pb-10 px-4">
-                {navItems.map((item) => (
-                  <div
-                    key={item.title}
-                    className="text-3xl font-light w-full max-w-xs flex flex-col items-center"
-                  >
-                    {item.href ? (
-                      <Link
-                        href={item.href}
-                        onClick={() => setIsOpen(false)}
-                        className="hover:text-gray-300 transition-colors block py-1"
-                      >
-                        {item.title}
-                      </Link>
-                    ) : (
-                      <div className="w-full text-center">
-                        <button
-                          onClick={() => toggleExpand(item.title)}
-                          className="flex items-center justify-center w-full gap-2 hover:text-gray-300 transition-colors py-1"
-                        >
-                          <span>{item.title}</span>
-                          <motion.span
-                            animate={{
-                              rotate: expanded === item.title ? 180 : 0,
-                            }}
-                            transition={{ duration: 0.3 }}
-                          >
-                            <ChevronDownIcon />
-                          </motion.span>
-                        </button>
-                        <AnimatePresence>
-                          {item.children && expanded === item.title && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.4, ease: "easeInOut" }}
-                              className="mt-3 flex flex-col gap-3 text-lg text-gray-400"
-                            >
-                              {item.children.map((child) => (
-                                <Link
-                                  key={child.title}
-                                  href={child.href}
-                                  onClick={() => setIsOpen(false)}
-                                  className="hover:text-white transition-colors flex items-center justify-center gap-2"
-                                >
-                                  {child.title}
-                                  <Badge {...child} />
-                                </Link>
-                              ))}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    )}
+              {/* --- HEADER --- */}
+              <div className="flex justify-between items-center px-6 py-4 z-20 border-b border-white/5">
+                <div className="flex items-center gap-3 opacity-90">
+                  {/* LOGO REPLACEMENT */}
+                  <div className="relative w-6 h-6">
+                    <Image
+                      src="/assets/ui/logo.png"
+                      alt="DiscoverArch"
+                      fill
+                      className="object-contain invert"
+                      unoptimized
+                    />
                   </div>
-                ))}
+                  <span className="text-base font-semibold tracking-widest text-white uppercase">
+                    DiscoverArch
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsOpen(false)}
+                  className="text-white hover:bg-white/10 rounded-full h-10 w-10 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </Button>
               </div>
 
-              <div className="px-6 py-6 border-t border-gray-800">
+              {/* --- NAV CONTENT --- */}
+              <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-32 custom-scrollbar relative z-10">
+                <motion.ul
+                  variants={listVariants}
+                  className="flex flex-col gap-2 mt-6"
+                >
+                  {navItems.map((item) => (
+                    <motion.li
+                      key={item.title}
+                      variants={itemVariants}
+                      className="w-full"
+                    >
+                      {item.children ? (
+                        // --- Expandable Item ---
+                        <div className="group">
+                          <button
+                            onClick={() => toggleExpand(item.title)}
+                            className="flex items-center justify-between w-full text-left py-2"
+                          >
+                            <div className="flex items-center gap-4">
+                              {/* Parent Icon */}
+                              {item.icon && (
+                                <item.icon
+                                  className={cn(
+                                    "w-6 h-6 transition-colors duration-300",
+                                    expanded === item.title
+                                      ? "text-blue-400"
+                                      : "text-white/40 group-hover:text-white"
+                                  )}
+                                />
+                              )}
+                              <span
+                                className={cn(
+                                  "text-3xl font-light tracking-tight transition-all duration-200",
+                                  expanded === item.title
+                                    ? "text-blue-100 font-normal"
+                                    : "text-white/60 group-hover:text-white"
+                                )}
+                              >
+                                {item.title}
+                              </span>
+                            </div>
+                            <motion.div
+                              animate={{
+                                rotate: expanded === item.title ? 180 : 0,
+                              }}
+                              transition={{ duration: 0.3 }}
+                              className="p-1"
+                            >
+                              <ChevronDown className="w-5 h-5 text-white/50" />
+                            </motion.div>
+                          </button>
+
+                          <AnimatePresence>
+                            {expanded === item.title && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 400,
+                                  damping: 30,
+                                }}
+                                className="overflow-hidden border-l-2 border-white/10 ml-[1.15rem] pl-6"
+                              >
+                                <div className="flex flex-col gap-4 py-4">
+                                  {item.children.map((child) => (
+                                    <Link
+                                      key={child.title}
+                                      href={child.href}
+                                      onClick={() => setIsOpen(false)}
+                                      className="group/child flex items-start gap-3"
+                                    >
+                                      {/* Sub-item Icon REMOVED */}
+                                      <div>
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-lg text-white/70 group-hover/child:text-white transition-all duration-200">
+                                            {child.title}
+                                          </span>
+                                          <Badge {...child} />
+                                        </div>
+                                        {child.subtitle && (
+                                          <span className="text-xs text-white/40 block mt-0.5 font-light">
+                                            {child.subtitle}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </Link>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      ) : (
+                        // --- Standard Link ---
+                        <Link
+                          href={item.href}
+                          onClick={() => setIsOpen(false)}
+                          className="flex items-center gap-4 py-2 group"
+                        >
+                          {item.icon && (
+                            <item.icon className="w-6 h-6 text-white/40 group-hover:text-blue-400 transition-colors duration-300" />
+                          )}
+                          <span className="text-3xl font-light text-white/60 group-hover:text-white transition-all duration-200 ease-out block">
+                            {item.title}
+                          </span>
+                        </Link>
+                      )}
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </div>
+
+              {/* --- FOOTER DOCK --- */}
+              <div className="absolute bottom-0 left-0 w-full p-6 z-20">
                 {user ? (
-                  <div className="flex items-center justify-between">
+                  <motion.div
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="bg-slate-900/80 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-2xl"
+                  >
                     <Link
                       href="/dashboard"
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-3"
                     >
-                      <div className="relative">
-                        <Avatar className="h-10 w-10 border border-gray-600">
-                          <AvatarImage
-                            src={avatarSrc}
-                            alt={user.name}
-                            className="object-cover"
-                          />
-                          <AvatarFallback className="text-black bg-gray-200">
-                            {getInitials(user.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        {/* --- OVERLAY: Only if no custom avatar --- */}
-                        {!user?.avatarUrl && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full pointer-events-none">
-                            <User className="h-4 w-4 text-white/90" />
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-sm">{user.name}</p>
-                        <p className="text-xs text-gray-400">{user.email}</p>
+                      <Avatar className="h-10 w-10 border border-white/10">
+                        <AvatarImage
+                          src={avatarSrc}
+                          alt={user.name}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="text-slate-900 bg-white font-bold">
+                          {getInitials(user.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="font-medium text-white text-sm leading-tight">
+                          {user.name}
+                        </span>
+                        <span className="text-[10px] text-white/50 uppercase tracking-wider">
+                          View Dashboard
+                        </span>
                       </div>
                     </Link>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleLogout}
-                      className="text-red-500 hover:text-red-400"
+                      className="text-red-400 hover:text-red-300 hover:bg-red-950/30 h-9 w-9 p-0 rounded-lg"
                     >
-                      Logout
+                      <LogOut className="w-4 h-4" />
                     </Button>
-                  </div>
+                  </motion.div>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href="/auth/login"
-                      className="w-full"
-                      onClick={() => setIsOpen(false)}
-                    >
+                  <motion.div
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="grid grid-cols-2 gap-3"
+                  >
+                    <Link href="/auth/login" onClick={() => setIsOpen(false)}>
                       <Button
                         variant="outline"
-                        className="w-full bg-transparent text-white border-gray-700 hover:bg-gray-900"
+                        className="w-full h-12 border-white/20 text-white bg-transparent hover:bg-white/10"
                       >
                         Log In
                       </Button>
                     </Link>
-                    <Link
-                      href="/auth/signup"
-                      className="w-full"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <Button
-                        variant="default"
-                        className="w-full bg-white text-black hover:bg-gray-100"
-                      >
+                    <Link href="/auth/signup" onClick={() => setIsOpen(false)}>
+                      <Button className="w-full h-12 bg-white text-slate-950 hover:bg-gray-200 font-bold">
                         Sign Up
                       </Button>
                     </Link>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>,
-        document.getElementById("mobile-nav-root")
+        document.body
       )
     : null;
 
@@ -322,10 +410,10 @@ export default function MobileNav() {
       <motion.button
         onClick={() => setIsOpen(true)}
         aria-label="Open menu"
-        className="text-black"
+        className="text-black p-1 hover:bg-gray-100 rounded-md transition-colors"
         whileTap={{ scale: 0.9 }}
       >
-        <HamburgerMenuIcon width={28} height={28} />
+        <Menu className="w-7 h-7" />
       </motion.button>
       {renderOverlay}
     </>

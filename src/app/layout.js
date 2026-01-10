@@ -12,9 +12,23 @@ import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
 const inter = Inter({ subsets: ["latin"], preload: true });
 
 export const metadata = {
-  title: "DiscoverArch - Discover architecture",
-  description:
-    "Inspiring architectural innovation through competitions and resources.",
+  // 1. ADD THIS LINE (Replace with your actual domain)
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"), 
+  title: {
+    default: "DiscoverArch - Discover architecture",
+    template: "%s | DiscoverArch"
+  },
+  description: "Inspiring architectural innovation through competitions and resources.",
+  // 2. Add Verification for Google Search Console
+  verification: {
+    google: "googlef4e06f71158ac55c", // Get this from Google Search Console
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: '/',
+    siteName: 'DiscoverArch',
+  },
 };
 
 export default function RootLayout({ children }) {
