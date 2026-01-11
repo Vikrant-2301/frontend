@@ -11,7 +11,7 @@ const hardcodedCompetition = {
   _id: "spa-2025-static",
   name: "Student Project Awards 2025",
   startDate: "2025-03-11T19:00:00",
-  endDate: "2025-06-25T23:59:00",
+  endDate: "2026-01-20T23:59:00", // Submission Deadline
   submissionLink:
     "https://docs.google.com/forms/d/e/1FAIpQLSc775eOC_Tpz3T7r5BXfmKIXGcfv_U0xYjYrO3QwEP0gFEplQ/viewform?usp=header",
 };
