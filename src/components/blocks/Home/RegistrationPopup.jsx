@@ -3,37 +3,42 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  FaTimes,
-  FaArrowRight,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube,
-} from "react-icons/fa";
+import { FaTimes, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import toast from "react-hot-toast";
-import { Sparkles, PartyPopper } from "lucide-react"; // Added festive icons
+import {
+  LayoutDashboard,
+  ChevronRight,
+  Clock,
+  CalendarDays,
+  Globe2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // --- Animation Variants ---
 const modalVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
+  hidden: { opacity: 0, scale: 0.9, y: 20, filter: "blur(10px)" },
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { type: "spring", stiffness: 260, damping: 25 },
+    y: 0,
+    filter: "blur(0px)",
+    transition: { type: "spring", stiffness: 350, damping: 35 },
   },
-  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.25 } },
+  exit: { opacity: 0, scale: 0.95, y: 10, transition: { duration: 0.2 } },
 };
 
-const staggerContainer = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+const contentVariants = {
+  hidden: { opacity: 0, x: -10 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+  },
 };
 
-const fadeInUp = {
+const itemVariants = {
   hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { ease: "easeOut" } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 };
 
 // --- Data ---
@@ -55,15 +60,9 @@ const socialLinks = [
   },
 ];
 
-// --- Helper: Format time unit ---
 const formatTimeUnit = (value) => String(value).padStart(2, "0");
 
-// --- Main Component ---
-export default function LaunchPopup({ onClose }) {
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // --- Countdown State ---
+export default function ExtendedDeadlinePopup({ onClose }) {
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
     hours: "00",
@@ -73,37 +72,26 @@ export default function LaunchPopup({ onClose }) {
   const [isOfferOver, setIsOfferOver] = useState(false);
 
   useEffect(() => {
-    // Lock body scroll on mount
     document.body.style.overflow = "hidden";
-
-    // --- UPDATED: New Year Deadline (Jan 15, 2026) ---
-    const targetDate = new Date("2026-01-15T23:59:00+05:30");
+    // Target: Jan 25, 2026 23:59:59 IST (UTC+5:30)
+    const targetDate = new Date("2026-01-25T23:59:59+05:30");
 
     const calculateTimeLeft = () => {
       const total = targetDate.getTime() - new Date().getTime();
-
       if (total <= 0) {
         setIsOfferOver(true);
-        setTimeLeft({ days: "00", hours: "00", minutes: "00", seconds: "00" });
         return;
       }
-
-      const seconds = Math.floor((total / 1000) % 60);
-      const minutes = Math.floor((total / 1000 / 60) % 60);
-      const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
-      const days = Math.floor(total / (1000 * 60 * 60 * 24));
-
       setTimeLeft({
-        days: formatTimeUnit(days),
-        hours: formatTimeUnit(hours),
-        minutes: formatTimeUnit(minutes),
-        seconds: formatTimeUnit(seconds),
+        days: formatTimeUnit(Math.floor(total / (1000 * 60 * 60 * 24))),
+        hours: formatTimeUnit(Math.floor((total / (1000 * 60 * 60)) % 24)),
+        minutes: formatTimeUnit(Math.floor((total / 1000 / 60) % 60)),
+        seconds: formatTimeUnit(Math.floor((total / 1000) % 60)),
       });
     };
 
     calculateTimeLeft();
     const interval = setInterval(calculateTimeLeft, 1000);
-
     return () => {
       document.body.style.overflow = "auto";
       clearInterval(interval);
@@ -116,197 +104,219 @@ export default function LaunchPopup({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xl p-4">
       <motion.div
         variants={modalVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
-        // Main Container Style
-        className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid md:grid-cols-5"
+        // Reduced padding from p-12 to p-8 for a more compact height
+        className="relative w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl overflow-hidden grid md:grid-cols-12 border border-white/20 ring-1 ring-black/5"
       >
-        {/* === LEFT COLUMN (Desktop Only - Blue/Slate Theme) === */}
-        <div className="hidden md:col-span-2 md:flex flex-col justify-between p-10 bg-gradient-to-b from-slate-900 to-blue-950 text-white relative overflow-hidden">
-          {/* Ambient Light Effect */}
-          <div className="absolute top-0 left-0 w-full h-full opacity-20 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-500 via-transparent to-transparent"></div>
+        {/* === LEFT COLUMN (Competition Details) === */}
+        {/* Reduced padding from p-12 to p-8 */}
+        <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 bg-slate-950 text-white relative overflow-hidden group">
+          {/* Background Effects */}
+          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="z-10"
-          >
-            <div className="w-16 h-16 mb-8 filter invert brightness-0 opacity-90">
-              <Image
-                src="/assets/competitions/student-project-awards/Asset 7.svg"
-                alt="Logo"
-                width={64}
-                height={64}
-              />
+          <div className="relative z-10 h-full flex flex-col justify-between">
+            <div>
+              {/* Logo Area */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 }}
+                // Reduced margin-bottom
+                className="w-16 h-16 mb-6 opacity-90 filter invert brightness-0"
+              >
+                <Image
+                  src="/assets/competitions/student-project-awards/Asset 7.svg"
+                  alt="Logo"
+                  width={64}
+                  height={64}
+                />
+              </motion.div>
+
+              {/* Status Badge */}
+              {/* Reduced margin-bottom */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md text-emerald-400 text-[11px] font-bold uppercase tracking-widest mb-6">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Status: Active
+              </div>
+
+              {/* --- NEW: Competition Details --- */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                {/* Reduced margin-bottom */}
+                <h3 className="text-xl font-semibold text-white mb-2 flex items-center gap-2">
+                  <Globe2 className="w-5 h-5 text-indigo-400" />
+                  Global Excellence
+                </h3>
+                <p className="text-slate-400 text-sm leading-relaxed mb-4">
+                  The Student Project Awards is an international platform
+                  celebrating the academic brilliance of architecture students.
+                </p>
+                <p className="text-slate-400 text-sm leading-relaxed">
+                  Showcase your thesis or design projects to a distinguished
+                  jury and gain recognition on a global stage.
+                </p>
+              </motion.div>
             </div>
-            <h3 className="text-3xl font-bold leading-tight">
-              Happy New Year, <br />
-              <span className="text-blue-300">2026! 🥂</span>
-            </h3>
-            <p className="text-slate-300 mt-4 text-sm leading-relaxed">
-              New Year, New Wins. The{" "}
-              <span className="font-semibold text-white">
-                Student Project Awards
-              </span>{" "}
-              is accepting final entries.
-            </p>
-            <br />
-          </motion.div>
 
-          <div className="z-10">
-            <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-3">
-              Follow us:
-            </p>
-            <div className="flex items-center gap-4">
+            {/* Socials */}
+            <div className="flex gap-6 opacity-60">
               {socialLinks.map((link) => (
-                <motion.a
+                <a
                   key={link.label}
                   href={link.href}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  whileHover={{ y: -3, scale: 1.1 }}
-                  className="text-slate-300 hover:text-white text-xl"
+                  className="hover:text-white hover:opacity-100 transition-all hover:scale-110"
                 >
                   {link.icon}
-                </motion.a>
+                </a>
               ))}
             </div>
           </div>
         </div>
 
-        {/* === RIGHT COLUMN (Content) === */}
-        <div className="col-span-5 md:col-span-3 p-6 sm:p-10 relative flex flex-col justify-center">
+        {/* === RIGHT COLUMN (Date, Timer, Action) === */}
+        {/* Reduced padding from p-8 sm:p-14 to p-6 sm:p-10 */}
+        <div className="col-span-12 md:col-span-7 p-6 sm:p-10 relative flex flex-col justify-center bg-white">
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 h-8 w-8 flex items-center justify-center bg-slate-50 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-700 transition-colors"
+            className="absolute top-6 right-6 p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20"
           >
             <FaTimes />
           </button>
 
-          {/* Mobile Header */}
-          <div className="md:hidden flex items-center gap-4 mb-6">
-            <div className="w-14 h-14 p-2.5 bg-gradient-to-b from-slate-900 to-blue-950 rounded-xl flex-shrink-0">
-              <div className="w-full h-full filter invert brightness-0">
-                <Image
-                  src="/assets/competitions/student-project-awards/Asset 7.svg"
-                  alt="Logo"
-                  width={40}
-                  height={40}
-                />
-              </div>
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Welcome 2026 🎉
+          <motion.div
+            variants={contentVariants}
+            initial="hidden"
+            animate="visible"
+            className="max-w-lg mx-auto w-full"
+          >
+            {/* --- NEW HEADER: Competition Name & Date --- */}
+            {/* Reduced margin-bottom */}
+            <motion.div variants={itemVariants} className="mb-6">
+              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
+                Student Project Awards 2025
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Last Chance to Register
-              </p>
-            </div>
-          </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key="live-view"
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              className="flex flex-col justify-center text-center"
-            >
-              {/* Badge */}
-              <motion.div
-                variants={fadeInUp}
-                className="inline-flex items-center justify-center gap-2 bg-blue-50 border border-blue-100 text-blue-700 text-[11px] font-bold px-3 py-1.5 rounded-full mb-4 self-center uppercase tracking-wide"
-              >
-                <PartyPopper className="w-3.5 h-3.5" /> New Year Special
-              </motion.div>
-
-              {/* Title */}
-              <motion.h2
-                variants={fadeInUp}
-                className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight"
-              >
-                Last Chance!
-              </motion.h2>
-
-              <motion.p
-                variants={fadeInUp}
-                className="text-sm text-slate-600 mt-3 mb-8 max-w-sm mx-auto leading-relaxed"
-              >
-                Don't miss out. Secure your spot before the portal closes for
-                the 2026 season.
-              </motion.p>
-
-              {/* --- COUNTDOWN TIMER --- */}
-              {!isOfferOver && (
-                <motion.div variants={fadeInUp} className="mb-8">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <Sparkles className="w-3.5 h-3.5 text-slate-400" />
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                      Closes Jan 15:
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-2 sm:gap-3">
-                    <CountdownUnit value={timeLeft.days} label="Days" />
-                    <CountdownSeparator />
-                    <CountdownUnit value={timeLeft.hours} label="Hours" />
-                    <CountdownSeparator />
-                    <CountdownUnit value={timeLeft.minutes} label="Mins" />
-                    <CountdownSeparator />
-                    <CountdownUnit value={timeLeft.seconds} label="Secs" />
-                  </div>
-                </motion.div>
-              )}
-
-              {/* --- BUTTONS --- */}
-              <motion.div variants={fadeInUp} className="space-y-3">
-                <Link href="/register" onClick={handleClose}>
-                  <Button
-                    size="lg"
-                    className="w-full h-12 text-base font-bold bg-slate-900 hover:bg-blue-900 text-white group shadow-lg shadow-blue-900/10 transition-all hover:scale-[1.02]"
-                  >
-                    Register Now
-                    <FaArrowRight className="ml-2 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
-                <Link href="/competitions/student-project-awards-2025" passHref>
-                  <Button
-                    onClick={handleClose}
-                    variant="link"
-                    className="w-full p-0 h-auto text-slate-500 hover:text-blue-700 text-sm font-medium transition-colors"
-                  >
-                    View Competition Details
-                  </Button>
-                </Link>
-              </motion.div>
+              {/* Date & Time Highlight */}
+              <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="w-4 h-4" />
+                  <span>Jan 25, 2026</span>
+                </div>
+                <div className="hidden sm:block w-1 h-1 bg-indigo-300 rounded-full"></div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span>11:59 PM IST</span>
+                </div>
+              </div>
             </motion.div>
-          </AnimatePresence>
+
+            {/* Subtext */}
+            {/* Reduced margin-bottom */}
+            <motion.div variants={itemVariants} className="mb-6">
+              <p className="text-slate-600 font-medium leading-relaxed">
+                The submission portal has been officially extended. Ensure your
+                project files are uploaded to your dashboard before the timer
+                hits zero.
+              </p>
+            </motion.div>
+
+            {/* Timer */}
+            {!isOfferOver ? (
+              // Reduced margin-bottom
+              <motion.div variants={itemVariants} className="mb-8">
+                <div className="bg-slate-50 rounded-2xl p-1 border border-slate-100">
+                  <div className="grid grid-cols-4 divide-x divide-slate-200/60">
+                    <ModernTimerUnit value={timeLeft.days} label="DAYS" />
+                    <ModernTimerUnit value={timeLeft.hours} label="HRS" />
+                    <ModernTimerUnit value={timeLeft.minutes} label="MINS" />
+                    <ModernTimerUnit
+                      value={timeLeft.seconds}
+                      label="SECS"
+                      isLast
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end mt-2 items-center gap-2">
+                  <div className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    Time Remaining
+                  </span>
+                </div>
+              </motion.div>
+            ) : (
+              // Reduced margin-bottom
+              <div className="p-6 bg-slate-100 rounded-2xl mb-8 text-center">
+                <span className="text-slate-500 font-semibold">
+                  Submissions Closed
+                </span>
+              </div>
+            )}
+
+            {/* Actions */}
+            <motion.div
+              variants={itemVariants}
+              className="flex flex-col sm:flex-row gap-4"
+            >
+              <Link
+                href="/dashboard"
+                onClick={handleClose}
+                className="flex-1 group"
+              >
+                <Button
+                  size="lg"
+                  // Reduced height from h-14 to h-12
+                  className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-base shadow-xl shadow-slate-900/10 transition-all group-hover:-translate-y-0.5"
+                >
+                  <LayoutDashboard className="w-5 h-5 mr-2 text-slate-400 group-hover:text-white transition-colors" />
+                  Go to Dashboard
+                </Button>
+              </Link>
+
+              <Link
+                href="/competitions/student-project-awards-2025"
+                onClick={handleClose}
+                className="sm:w-auto"
+              >
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  // Reduced height from h-14 to h-12
+                  className="w-full h-12 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl font-medium"
+                >
+                  Competition
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </motion.div>
+          </motion.div>
         </div>
       </motion.div>
     </div>
   );
 }
 
-// --- Helper Components for Countdown ---
-const CountdownUnit = ({ value, label }) => (
-  <div className="flex flex-col items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-slate-50 border border-slate-100 rounded-xl shadow-sm">
-    <span className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+// --- Helper Components ---
+const ModernTimerUnit = ({ value, label, isLast }) => (
+  // Reduced vertical padding from py-4 sm:py-5 to py-3 sm:py-4
+  <div className="flex flex-col items-center justify-center py-3 sm:py-4 relative group cursor-default hover:bg-white transition-colors rounded-xl">
+    <span className="text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums leading-none tracking-tight">
       {value}
     </span>
-    <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+    <span className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-widest group-hover:text-indigo-500 transition-colors">
       {label}
     </span>
   </div>
-);
-
-const CountdownSeparator = () => (
-  <span className="text-xl font-bold text-slate-300 pb-4">:</span>
 );

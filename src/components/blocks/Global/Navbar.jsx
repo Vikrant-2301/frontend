@@ -29,18 +29,21 @@ import { motion, AnimatePresence } from "framer-motion";
 
 // --- Enhanced Moving Ribbon with Dynamic Text ---
 const MovingRibbon = () => {
+  // Default state updated to "Extended" message to prevent flash of old content
   const [ribbonText, setRibbonText] = useState(
-    "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
+    "Submission Deadline Extended! Submit your entries by January 25th!",
   );
 
   useEffect(() => {
     // --- UPDATED LOGIC ---
-    // Set the exact Early Bird deadline: Nov 15, 2025 at 11:59 PM IST
-    const earlyBirdTargetDate = new Date("2025-11-15T23:59:00+05:30");
+    // Set the Extended Deadline: Jan 25, 2026 at 11:59 PM IST
+    // Note: Assuming year is 2026 based on previous Nov 2025 deadline.
+    // If this is for the current year, change '2026' to '2025'.
+    const extendedDeadline = new Date("2026-01-25T23:59:00+05:30");
     const now = new Date(); // Gets the user's current local time
 
     // Calculate the difference in milliseconds
-    const diffTime = earlyBirdTargetDate.getTime() - now.getTime();
+    const diffTime = extendedDeadline.getTime() - now.getTime();
 
     if (diffTime > 0) {
       // If the deadline has not passed
@@ -49,17 +52,17 @@ const MovingRibbon = () => {
 
       if (diffDays === 1) {
         setRibbonText(
-          "Early Bird Registrations for the Student Project Awards 2025 end in 1 day! Register now!"
+          "Submission Deadline Extended! Ends in 1 day (Jan 25th)! Submit your project now!",
         );
       } else {
         setRibbonText(
-          `Early Bird Registrations for the Student Project Awards 2025 end in ${diffDays} days! Register now!`
+          `Submission Deadline Extended! You have ${diffDays} days left (till Jan 25th) for the Student Project Awards! Submit your project now!`,
         );
       }
     } else {
-      // It's after the early bird deadline
+      // It's after the deadline
       setRibbonText(
-        "Registrations for the Student Project Awards 2025 are now LIVE! Register today!"
+        "Registrations for the Student Project Awards are now LIVE! Submit your project now!",
       );
     }
     // --- END OF UPDATED LOGIC ---
