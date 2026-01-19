@@ -135,4 +135,28 @@ export const collegeReps = [
     image: "/assets/team/dcr/Jasheen.jpg",
     socialLink:"https://www.linkedin.com/in/jasheen-sayed",
   },
+   {
+    name: "Priy Ranjan Yadav",
+    role: "College Representative",
+    image: "/assets/team/dcr/Priy Ranjan Yadav.jpg",
+    socialLink:"https://www.linkedin.com/in/priy-ranjan-yadav-138b50280",
+  },
+   {
+    name: "Tanishka Vijay",
+    role: "College Representative",
+    image: "/assets/team/dcr/Tanishka Vijay.jpeg",
+    socialLink:"https://www.linkedin.com/in/tanishkavijay",
+  },
+   {
+    name: "Rutvik Ajaykumar Mundada",
+    role: "College Representative",
+    image: "/assets/team/dcr/Rutvik Ajaykumar Mundada.png",
+    socialLink:"https://www.linkedin.com/in/rutvik313",
+  },
+   {
+    name: "Ruhani Arora",
+    role: "College Representative",
+    image: "/assets/team/dcr/Ruhani Arora.jpeg",
+    socialLink:"https://www.linkedin.com/in/ruhani-arora-373445341/",
+  },
 ];
