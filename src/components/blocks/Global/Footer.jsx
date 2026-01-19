@@ -1,4 +1,3 @@
-// src/components/blocks/Global/Footer.jsx
 "use client";
 
 import { useState, useRef } from "react";
@@ -8,10 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   FaInstagram,
+  FaFacebookF,
   FaLinkedinIn,
   FaYoutube,
   FaWhatsapp,
   FaArrowRight,
+  FaUsers,
+  FaTwitter,
+  FaHashtag,
 } from "react-icons/fa";
 import toast from "react-hot-toast";
 import { Loader2, ShieldCheck } from "lucide-react";
@@ -39,6 +42,11 @@ const Footer = () => {
       label: "Instagram",
     },
     {
+      href: "https://www.facebook.com/discoverarch1",
+      icon: <FaFacebookF />,
+      label: "Facebook",
+    },
+    {
       href: "https://www.linkedin.com/company/discoverarch/",
       icon: <FaLinkedinIn />,
       label: "LinkedIn",
@@ -49,9 +57,24 @@ const Footer = () => {
       label: "YouTube",
     },
     {
+      href: "https://x.com/discoverarch",
+      icon: <FaTwitter />,
+      label: "X (Twitter)",
+    },
+    {
+      href: "https://www.threads.com/@discoverarch",
+      icon: <FaHashtag />,
+      label: "Threads",
+    },
+    {
       href: "https://wa.me/+919839101119",
       icon: <FaWhatsapp />,
-      label: "WhatsApp",
+      label: "Support",
+    },
+    {
+      href: "https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K",
+      icon: <FaUsers />,
+      label: "Community Channel",
     },
   ];
 
@@ -237,7 +260,7 @@ const Footer = () => {
             variants={sectionVariants}
             className="mt-20 border-t border-white/10 pt-8 flex flex-col md:flex-row-reverse justify-between items-center text-sm text-slate-500 gap-6"
           >
-            <div className="flex space-x-5">
+            <div className="flex flex-wrap justify-center md:justify-end gap-5">
               {socialLinks.map((social) => (
                 <motion.a
                   key={social.label}

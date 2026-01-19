@@ -11,10 +11,14 @@ import {
   Loader2,
   CheckCircle,
   Instagram,
+  Facebook,
   Linkedin,
   Youtube,
   Send,
   ShieldCheck,
+  Twitter,
+  Hash,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -659,11 +663,16 @@ export default function LightFuturisticContactPage() {
                   Follow us for daily inspiration, updates, and community
                   highlights.
                 </p>
-                <div className="flex justify-start gap-6">
+                <div className="flex justify-start gap-6 flex-wrap">
                   <SocialIcon
                     href="https://instagram.com/discoverarch"
                     icon={<Instagram />}
                     aria-label="Instagram"
+                  />
+                  <SocialIcon
+                    href="https://www.facebook.com/discoverarch1"
+                    icon={<Facebook />}
+                    aria-label="Facebook"
                   />
                   <SocialIcon
                     href="https://www.linkedin.com/company/discoverarch/"
@@ -674,6 +683,21 @@ export default function LightFuturisticContactPage() {
                     href="https://www.youtube.com/@discoverarch"
                     icon={<Youtube />}
                     aria-label="Youtube"
+                  />
+                  <SocialIcon
+                    href="https://x.com/discoverarch"
+                    icon={<Twitter />}
+                    aria-label="X (Twitter)"
+                  />
+                  <SocialIcon
+                    href="https://www.threads.com/@discoverarch"
+                    icon={<Hash />}
+                    aria-label="Threads"
+                  />
+                  <SocialIcon
+                    href="https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K"
+                    icon={<Users />}
+                    aria-label="Community"
                   />
                 </div>
               </div>

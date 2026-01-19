@@ -34,7 +34,7 @@ const MarkdownRenderer = ({ text }) => {
             className="text-blue-600 font-medium hover:underline"
           >
             {linkText}
-          </Link>
+          </Link>,
         );
       } else {
         elements.push(
@@ -46,7 +46,7 @@ const MarkdownRenderer = ({ text }) => {
             className="text-blue-600 font-medium hover:underline"
           >
             {linkText}
-          </a>
+          </a>,
         );
       }
     } else if (boldText) {
@@ -112,7 +112,7 @@ export default function WhatsAppBotWidget() {
         {
           id: Date.now() + 2,
           from: "bot",
-          text: "Ask me about competitions, deadlines, results, or how to get your certificate.",
+          text: "📢 **Join our Community Channel** for instant announcements: [Join Here](https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K)\n\nYou can also ask me about competitions, deadlines, results, or how to get your certificate.",
           needsFeedback: false,
         },
       ]);

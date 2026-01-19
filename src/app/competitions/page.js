@@ -1,3 +1,4 @@
+// src/app/competitions/page.js
 "use client";
 
 import { useState } from "react";
@@ -6,19 +7,26 @@ import Image from "next/image";
 
 const currentCompetitions = [
   {
-    title: "Student Project Awards",
-    href: "/competitions/",
+    title: "ARCHITOPIA 2.0",
+    href: "/competitions/architopia-2",
     isUpcoming: true,
     description:
-      "Showcase your best architectural and design projects. A platform for emerging talents to gain recognition and launch their careers.",
-    imageUrl: "/assets/ui/comp.png",
+      "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
+    imageUrl: "/assets/competitions/architopia/dream_home.svg",
     startDate: "To be announced",
     endDate: "To be announced",
-    callToAction: "Learn More & Register",
+    callToAction: "View Details",
   },
 ];
 
 const pastCompetitions = [
+  {
+    title: "Student Project Awards",
+    href: "/competitions/student-project-awards-2025",
+    imageUrl: "/assets/ui/comp.png",
+    category: "Awards",
+    description: "Showcase your best architectural and design projects. A platform for emerging talents to gain recognition.",
+  },
   {
     title: "The Social Hub: Reimagining Community Spaces",
     href: "/competitions/socialhub",
@@ -42,7 +50,7 @@ const pastCompetitions = [
   },
 ];
 
-const filters = ["All Projects", "Community", "Residential", "Library Design"];
+const filters = ["All Projects", "Residential", "Community", "Library Design", "Awards"];
 
 const CalendarIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} {...props}>

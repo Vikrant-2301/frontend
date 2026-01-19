@@ -3,7 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FaTimes, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
+import {
+  FaTimes,
+  FaInstagram,
+  FaFacebookF,
+  FaLinkedinIn,
+  FaYoutube,
+  FaWhatsapp,
+  FaTwitter,
+  FaHashtag,
+  FaUsers,
+  FaArrowRight,
+} from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -11,6 +22,7 @@ import {
   Clock,
   CalendarDays,
   Globe2,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -49,6 +61,11 @@ const socialLinks = [
     label: "Instagram",
   },
   {
+    href: "https://www.facebook.com/discoverarch1",
+    icon: <FaFacebookF />,
+    label: "Facebook",
+  },
+  {
     href: "https://www.linkedin.com/company/discoverarch/",
     icon: <FaLinkedinIn />,
     label: "LinkedIn",
@@ -57,6 +74,26 @@ const socialLinks = [
     href: "https://www.youtube.com/@discoverarch",
     icon: <FaYoutube />,
     label: "YouTube",
+  },
+  {
+    href: "https://x.com/discoverarch",
+    icon: <FaTwitter />,
+    label: "X (Twitter)",
+  },
+  {
+    href: "https://www.threads.com/@discoverarch",
+    icon: <FaHashtag />,
+    label: "Threads",
+  },
+  {
+    href: "https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K",
+    icon: <FaUsers />,
+    label: "Community",
+  },
+  {
+    href: "https://wa.me/+919839101119",
+    icon: <FaWhatsapp />,
+    label: "Support",
   },
 ];
 
@@ -145,7 +182,7 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                Status: Active
+                Status: Accepting Submissions
               </div>
 
               {/* --- NEW: Competition Details --- */}
@@ -171,7 +208,7 @@ export default function ExtendedDeadlinePopup({ onClose }) {
             </div>
 
             {/* Socials */}
-            <div className="flex gap-6 opacity-60">
+            <div className="flex flex-wrap gap-4 opacity-60">
               {socialLinks.map((link) => (
                 <a
                   key={link.label}
@@ -264,6 +301,43 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                 </span>
               </div>
             )}
+
+            <motion.div variants={itemVariants} className="mb-6">
+              <a
+                href="https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex items-center justify-between p-3.5 rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-white hover:border-green-300 transition-all shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center gap-4">
+                  {/* Icon Box */}
+                  <div className="relative">
+                    <div className="w-10 h-10 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg shadow-green-200">
+                      <FaWhatsapp className="text-xl" />
+                    </div>
+                    <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border-2 border-white"></span>
+                    </span>
+                  </div>
+
+                  {/* Text */}
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-extrabold text-green-700 uppercase tracking-widest flex items-center gap-1">
+                      Important Update <Sparkles size={8} />
+                    </span>
+                    <span className="text-sm font-bold text-slate-900 group-hover:text-green-700 transition-colors">
+                      Join Community Channel
+                    </span>
+                  </div>
+                </div>
+
+                {/* Arrow Action */}
+                <div className="pr-2 text-slate-300 group-hover:text-green-600 group-hover:translate-x-1 transition-all">
+                  <FaArrowRight />
+                </div>
+              </a>
+            </motion.div>
 
             {/* Actions */}
             <motion.div

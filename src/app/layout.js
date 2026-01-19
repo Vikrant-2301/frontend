@@ -8,20 +8,19 @@ import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
+import CommunityAlert from "@/components/blocks/Global/CommunityAlert";
 
 const inter = Inter({ subsets: ["latin"], preload: true });
 
 export const metadata = {
-  // 1. ADD THIS LINE (Replace with your actual domain)
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"), 
   title: {
     default: "DiscoverArch - Discover architecture",
     template: "%s | DiscoverArch"
   },
   description: "Inspiring architectural innovation through competitions and resources.",
-  // 2. Add Verification for Google Search Console
   verification: {
-    google: "6EPn1wNTRAgUva7dGW10pZqg-3BL14IjvW9ebtyFUoo", // Get this from Google Search Console
+    google: "6EPn1wNTRAgUva7dGW10pZqg-3BL14IjvW9ebtyFUoo",
   },
   openGraph: {
     type: 'website',
@@ -43,23 +42,23 @@ export default function RootLayout({ children }) {
             toastOptions={{
               duration: 4000,
               style: {
-                background: '#1f2937', // Dark background
-                color: '#f9fafb',      // Light text
+                background: '#1f2937', 
+                color: '#f9fafb',      
                 border: 'none',
-                borderRadius: '0.75rem', // 12px
-                padding: '1rem', // 16px
+                borderRadius: '0.75rem', 
+                padding: '1rem', 
                 boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2)',
               },
               success: {
                 iconTheme: {
-                  primary: '#4ade80',   // Green-400
-                  secondary: '#1f2937', // Dark background
+                  primary: '#4ade80',   
+                  secondary: '#1f2937', 
                 },
               },
               error: {
                 iconTheme: {
-                  primary: '#f87171',   // Red-400
-                  secondary: '#1f2937', // Dark background
+                  primary: '#f87171',   
+                  secondary: '#1f2937', 
                 },
               },
             }}
@@ -69,7 +68,9 @@ export default function RootLayout({ children }) {
           </LoaderLayout>
         </AuthProvider>
 
+        {/* Global Floating Widgets */}
         <WhatsAppButton />
+        <CommunityAlert />
 
         <Analytics />
         <SpeedInsights />
@@ -78,7 +79,6 @@ export default function RootLayout({ children }) {
           strategy="lazyOnload"
         />
         
-        {/* Add this line for the mobile navigation */}
         <div id="mobile-nav-root"></div>
       </body>
     </html>
