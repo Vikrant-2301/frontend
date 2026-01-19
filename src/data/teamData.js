@@ -144,7 +144,7 @@ export const collegeReps = [
    {
     name: "Tanishka Vijay",
     role: "College Representative",
-    image: "/assets/team/dcr/Tanishka Vijay.jpeg",
+    image: "/assets/team/dcr/TANISHKA VIJAY.jpeg",
     socialLink:"https://www.linkedin.com/in/tanishkavijay",
   },
    {
