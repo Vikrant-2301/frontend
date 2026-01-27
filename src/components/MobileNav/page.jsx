@@ -105,11 +105,12 @@ export default function MobileNav() {
   const [expanded, setExpanded] = useState(null);
   const [mounted, setMounted] = useState(false);
 
-  // Competition Dynamic Status
+  // UPDATED: Competition Status
   const competitionStatus = {
     isUpcoming: false,
     isLiveSoon: false,
-    isLive: true,
+    isLive: false,
+    isVotingSoon: true, // New Status
   };
 
   const navItems = [
@@ -166,7 +167,8 @@ export default function MobileNav() {
     setExpanded((prev) => (prev === title ? null : title));
   };
 
-  const Badge = ({ isLive }) => {
+  // UPDATED: Badge Component with Voting Soon logic
+  const Badge = ({ isLive, isVotingSoon }) => {
     if (isLive)
       return (
         <span className="ml-2 relative flex h-2 w-2">
@@ -174,6 +176,14 @@ export default function MobileNav() {
           <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
         </span>
       );
+
+    if (isVotingSoon) {
+      return (
+        <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
+          Voting Soon
+        </span>
+      );
+    }
     return null;
   };
 
@@ -245,7 +255,7 @@ export default function MobileNav() {
                                     "w-6 h-6 transition-colors duration-300",
                                     expanded === item.title
                                       ? "text-blue-400"
-                                      : "text-white/40 group-hover:text-white"
+                                      : "text-white/40 group-hover:text-white",
                                   )}
                                 />
                               )}
@@ -254,7 +264,7 @@ export default function MobileNav() {
                                   "text-3xl font-light tracking-tight transition-all duration-200",
                                   expanded === item.title
                                     ? "text-blue-100 font-normal"
-                                    : "text-white/60 group-hover:text-white"
+                                    : "text-white/60 group-hover:text-white",
                                 )}
                               >
                                 {item.title}
@@ -401,7 +411,7 @@ export default function MobileNav() {
             </motion.div>
           )}
         </AnimatePresence>,
-        document.body
+        document.body,
       )
     : null;
 

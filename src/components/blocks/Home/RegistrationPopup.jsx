@@ -15,14 +15,15 @@ import {
   FaUsers,
   FaArrowRight,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  LayoutDashboard,
+  UserPlus, // Changed from LayoutDashboard for the Sign Up button
   ChevronRight,
   Clock,
   CalendarDays,
   Globe2,
   Sparkles,
+  Vote, // Added Vote icon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -99,24 +100,24 @@ const socialLinks = [
 
 const formatTimeUnit = (value) => String(value).padStart(2, "0");
 
-export default function ExtendedDeadlinePopup({ onClose }) {
+export default function VotingPopup({ onClose }) {
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
     hours: "00",
     minutes: "00",
     seconds: "00",
   });
-  const [isOfferOver, setIsOfferOver] = useState(false);
+  const [isVotingStarted, setIsVotingStarted] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    // Target: Jan 25, 2026 23:59:59 IST (UTC+5:30)
-    const targetDate = new Date("2026-01-25T23:59:59+05:30");
+    // Target: March 8, 2026 00:00:00 IST (Voting Start)
+    const targetDate = new Date("2026-03-08T00:00:00+05:30");
 
     const calculateTimeLeft = () => {
       const total = targetDate.getTime() - new Date().getTime();
       if (total <= 0) {
-        setIsOfferOver(true);
+        setIsVotingStarted(true);
         return;
       }
       setTimeLeft({
@@ -147,14 +148,12 @@ export default function ExtendedDeadlinePopup({ onClose }) {
         initial="hidden"
         animate="visible"
         exit="exit"
-        // Reduced padding from p-12 to p-8 for a more compact height
         className="relative w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl overflow-hidden grid md:grid-cols-12 border border-white/20 ring-1 ring-black/5"
       >
         {/* === LEFT COLUMN (Competition Details) === */}
-        {/* Reduced padding from p-12 to p-8 */}
         <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 bg-slate-950 text-white relative overflow-hidden group">
           {/* Background Effects */}
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
           <div className="relative z-10 h-full flex flex-col justify-between">
@@ -164,7 +163,6 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 }}
-                // Reduced margin-bottom
                 className="w-16 h-16 mb-6 opacity-90 filter invert brightness-0"
               >
                 <Image
@@ -176,33 +174,31 @@ export default function ExtendedDeadlinePopup({ onClose }) {
               </motion.div>
 
               {/* Status Badge */}
-              {/* Reduced margin-bottom */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-md text-emerald-400 text-[11px] font-bold uppercase tracking-widest mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 backdrop-blur-md text-amber-400 text-[11px] font-bold uppercase tracking-widest mb-6">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </span>
-                Status: Accepting Submissions
+                Status: Submissions Closed
               </div>
 
-              {/* --- NEW: Competition Details --- */}
+              {/* --- Details --- */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
               >
-                {/* Reduced margin-bottom */}
                 <h3 className="text-xl font-semibold text-white mb-2 flex items-center gap-2">
-                  <Globe2 className="w-5 h-5 text-indigo-400" />
-                  Global Excellence
+                  <Vote className="w-5 h-5 text-amber-400" />
+                  Public Voting Phase
                 </h3>
                 <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                  The Student Project Awards is an international platform
-                  celebrating the academic brilliance of architecture students.
+                  The submissions are in! We are now preparing for the global
+                  voting stage.
                 </p>
                 <p className="text-slate-400 text-sm leading-relaxed">
-                  Showcase your thesis or design projects to a distinguished
-                  jury and gain recognition on a global stage.
+                  Get ready to support your friends and showcase your work to
+                  the world.
                 </p>
               </motion.div>
             </div>
@@ -224,7 +220,6 @@ export default function ExtendedDeadlinePopup({ onClose }) {
         </div>
 
         {/* === RIGHT COLUMN (Date, Timer, Action) === */}
-        {/* Reduced padding from p-8 sm:p-14 to p-6 sm:p-10 */}
         <div className="col-span-12 md:col-span-7 p-6 sm:p-10 relative flex flex-col justify-center bg-white">
           <button
             onClick={handleClose}
@@ -239,40 +234,43 @@ export default function ExtendedDeadlinePopup({ onClose }) {
             animate="visible"
             className="max-w-lg mx-auto w-full"
           >
-            {/* --- NEW HEADER: Competition Name & Date --- */}
-            {/* Reduced margin-bottom */}
+            {/* --- HEADER: Voting Date --- */}
             <motion.div variants={itemVariants} className="mb-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
-                Student Project Awards 2025
+                Voting Starts Soon
               </h2>
 
               {/* Date & Time Highlight */}
               <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="w-4 h-4" />
-                  <span>Jan 25, 2026</span>
+                  <span>Mar 08, 2026</span>
                 </div>
                 <div className="hidden sm:block w-1 h-1 bg-indigo-300 rounded-full"></div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4" />
-                  <span>11:59 PM IST</span>
+                  <span>12:00 AM IST</span>
                 </div>
               </div>
             </motion.div>
 
             {/* Subtext */}
-            {/* Reduced margin-bottom */}
             <motion.div variants={itemVariants} className="mb-6">
               <p className="text-slate-600 font-medium leading-relaxed">
-                The submission portal has been officially extended. Ensure your
-                project files are uploaded to your dashboard before the timer
-                hits zero.
+                <span className="text-red-500 font-bold">
+                  Submissions are closed.
+                </span>{" "}
+                Voting will start from 8th of March. Kindly{" "}
+                <span className="text-slate-900 font-bold underline decoration-amber-400 decoration-2">
+                  SIGN UP
+                </span>{" "}
+                on our website to be able to vote for yourself, your friends,
+                and your favorite projects!
               </p>
             </motion.div>
 
             {/* Timer */}
-            {!isOfferOver ? (
-              // Reduced margin-bottom
+            {!isVotingStarted ? (
               <motion.div variants={itemVariants} className="mb-8">
                 <div className="bg-slate-50 rounded-2xl p-1 border border-slate-100">
                   <div className="grid grid-cols-4 divide-x divide-slate-200/60">
@@ -287,17 +285,16 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                   </div>
                 </div>
                 <div className="flex justify-end mt-2 items-center gap-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                  <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></div>
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Time Remaining
+                    Voting Starts In
                   </span>
                 </div>
               </motion.div>
             ) : (
-              // Reduced margin-bottom
-              <div className="p-6 bg-slate-100 rounded-2xl mb-8 text-center">
-                <span className="text-slate-500 font-semibold">
-                  Submissions Closed
+              <div className="p-6 bg-green-50 border border-green-100 rounded-2xl mb-8 text-center">
+                <span className="text-green-700 font-bold text-lg">
+                  Voting is Live!
                 </span>
               </div>
             )}
@@ -315,16 +312,12 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                     <div className="w-10 h-10 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg shadow-green-200">
                       <FaWhatsapp className="text-xl" />
                     </div>
-                    <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border-2 border-white"></span>
-                    </span>
                   </div>
 
                   {/* Text */}
                   <div className="flex flex-col">
                     <span className="text-[10px] font-extrabold text-green-700 uppercase tracking-widest flex items-center gap-1">
-                      Important Update <Sparkles size={8} />
+                      Don't Miss Updates <Sparkles size={8} />
                     </span>
                     <span className="text-sm font-bold text-slate-900 group-hover:text-green-700 transition-colors">
                       Join Community Channel
@@ -345,17 +338,16 @@ export default function ExtendedDeadlinePopup({ onClose }) {
               className="flex flex-col sm:flex-row gap-4"
             >
               <Link
-                href="/dashboard"
+                href="/auth/login" // CHECK THIS ROUTE IN YOUR PROJECT
                 onClick={handleClose}
                 className="flex-1 group"
               >
                 <Button
                   size="lg"
-                  // Reduced height from h-14 to h-12
                   className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-base shadow-xl shadow-slate-900/10 transition-all group-hover:-translate-y-0.5"
                 >
-                  <LayoutDashboard className="w-5 h-5 mr-2 text-slate-400 group-hover:text-white transition-colors" />
-                  Go to Dashboard
+                  <UserPlus className="w-5 h-5 mr-2 text-slate-400 group-hover:text-white transition-colors" />
+                  Sign Up to Vote
                 </Button>
               </Link>
 
@@ -367,7 +359,6 @@ export default function ExtendedDeadlinePopup({ onClose }) {
                 <Button
                   variant="ghost"
                   size="lg"
-                  // Reduced height from h-14 to h-12
                   className="w-full h-12 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl font-medium"
                 >
                   Competition
@@ -384,7 +375,6 @@ export default function ExtendedDeadlinePopup({ onClose }) {
 
 // --- Helper Components ---
 const ModernTimerUnit = ({ value, label, isLast }) => (
-  // Reduced vertical padding from py-4 sm:py-5 to py-3 sm:py-4
   <div className="flex flex-col items-center justify-center py-3 sm:py-4 relative group cursor-default hover:bg-white transition-colors rounded-xl">
     <span className="text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums leading-none tracking-tight">
       {value}

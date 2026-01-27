@@ -8,7 +8,6 @@ import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
-import CommunityAlert from "@/components/blocks/Global/CommunityAlert";
 
 const inter = Inter({ subsets: ["latin"], preload: true });
 
@@ -70,7 +69,6 @@ export default function RootLayout({ children }) {
 
         {/* Global Floating Widgets */}
         <WhatsAppButton />
-        <CommunityAlert />
 
         <Analytics />
         <SpeedInsights />

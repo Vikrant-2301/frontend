@@ -52,13 +52,12 @@ const more = [
 
 // --- NavigationItems Component ---
 export function NavigationItems() {
-  // FIX: Removed the entire useEffect and timer logic.
-  // Since the competition launch date has passed, we can directly set the status to "Live".
-  // This resolves both the timer scope error and any potential for hydration mismatches.
+  // UPDATED: Changed status to reflect that submissions are closed and voting is next.
   const competitionStatus = {
     isUpcoming: false,
     isLiveSoon: false,
-    isLive: true,
+    isLive: false,
+    isVotingSoon: true, // New Status
   };
 
   const currentCompetition = {
@@ -113,6 +112,7 @@ export function NavigationItems() {
                       isUpcoming={currentCompetition.isUpcoming}
                       isLiveSoon={currentCompetition.isLiveSoon}
                       isLive={currentCompetition.isLive}
+                      isVotingSoon={currentCompetition.isVotingSoon}
                     />
                   </ul>
                 </div>
@@ -205,7 +205,7 @@ export function NavigationItems() {
   );
 }
 
-// --- ListItem Component (Updated with new badge logic) ---
+// --- ListItem Component (Updated with Voting badge) ---
 const ListItem = React.forwardRef(function ListItem(props, ref) {
   const {
     className,
@@ -214,6 +214,7 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     isUpcoming,
     isLiveSoon,
     isLive,
+    isVotingSoon, // Added Prop
     children,
     ...rest
   } = props;
@@ -221,7 +222,7 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
   const getBadge = () => {
     if (isLive) {
       return (
-        <span className="ml-2 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+        <span className="ml-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400"></span>
@@ -230,16 +231,24 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
         </span>
       );
     }
+    // NEW: Badge for Voting Soon
+    if (isVotingSoon) {
+      return (
+        <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+          Voting Soon
+        </span>
+      );
+    }
     if (isLiveSoon) {
       return (
-        <span className="ml-2 bg-yellow-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+        <span className="ml-2 bg-yellow-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
           Live Soon
         </span>
       );
     }
     if (isUpcoming) {
       return (
-        <span className="ml-2 bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+        <span className="ml-2 bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
           Upcoming
         </span>
       );
@@ -255,7 +264,7 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
           href={href}
           className={cn(
             "block select-none rounded-md p-3 leading-tight no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-            className
+            className,
           )}
           {...rest}
         >

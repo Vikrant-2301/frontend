@@ -29,40 +29,38 @@ import { motion, AnimatePresence } from "framer-motion";
 
 // --- Enhanced Moving Ribbon with Dynamic Text ---
 const MovingRibbon = () => {
-  // Default state updated to "Extended" message to prevent flash of old content
+  // Default state updated to "Voting Soon" message
   const [ribbonText, setRibbonText] = useState(
-    "Submission Deadline Extended! Submit your entries by January 25th!",
+    "Submissions Closed! Public Voting starts on March 8th. Sign up now to vote!",
   );
 
   useEffect(() => {
     // --- UPDATED LOGIC ---
-    // Set the Extended Deadline: Jan 25, 2026 at 11:59 PM IST
-    // Note: Assuming year is 2026 based on previous Nov 2025 deadline.
-    // If this is for the current year, change '2026' to '2025'.
-    const extendedDeadline = new Date("2026-01-25T23:59:00+05:30");
+    // Target: Voting Start Date - March 8, 2026 at 00:00 IST
+    const votingStartDate = new Date("2026-03-08T00:00:00+05:30");
     const now = new Date(); // Gets the user's current local time
 
     // Calculate the difference in milliseconds
-    const diffTime = extendedDeadline.getTime() - now.getTime();
+    const diffTime = votingStartDate.getTime() - now.getTime();
 
     if (diffTime > 0) {
-      // If the deadline has not passed
+      // If Voting has NOT started yet
       // Calculate remaining days (rounding up to the nearest full day)
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays === 1) {
         setRibbonText(
-          "Submission Deadline Extended! Ends in 1 day (Jan 25th)! Submit your project now!",
+          "Submissions Closed! Public Voting starts TOMORROW (March 8th)! Sign up now to allow voting!",
         );
       } else {
         setRibbonText(
-          `Submission Deadline Extended! You have ${diffDays} days left (till Jan 25th) for the Student Project Awards! Submit your project now!`,
+          `Submissions Closed! Public Voting starts in ${diffDays} days (March 8th). Sign up to vote for your favorite projects!`,
         );
       }
     } else {
-      // It's after the deadline
+      // It's after March 8th - Voting is LIVE
       setRibbonText(
-        "Registrations for the Student Project Awards are now LIVE! Submit your project now!",
+        "Public Voting is NOW LIVE! Log in to cast your vote for the Student Project Awards 2025!",
       );
     }
     // --- END OF UPDATED LOGIC ---
