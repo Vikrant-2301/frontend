@@ -11,7 +11,7 @@ import {
   List,
   Minus,
   Maximize,
-  Cable,
+  Link as LinkIcon, // Reverted to LinkIcon for maximum compatibility
   X,
   Grid,
   Palette,
@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/hooks/use-toast"; // Ensure this path matches your project's toast hook
 import {
   Dialog,
   DialogContent,
@@ -42,6 +42,12 @@ import {
 } from "@/components/ui/dialog";
 
 const BubbleDiagramTool = () => {
+  // --- HYDRATION FIX ---
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -139,7 +145,7 @@ const BubbleDiagramTool = () => {
 
   // --- INITIALIZE D3 ---
   useEffect(() => {
-    if (!svgRef.current || !containerRef.current) return;
+    if (!isMounted || !svgRef.current || !containerRef.current) return;
 
     const width = containerRef.current.clientWidth;
     const height = containerRef.current.clientHeight;
@@ -168,12 +174,12 @@ const BubbleDiagramTool = () => {
       .append("feMergeNode")
       .attr("in", (d) => d);
 
-    // Arrow Marker (Optional, mostly for specific styles)
+    // Arrow Marker
     defs
       .append("marker")
       .attr("id", "arrow")
       .attr("viewBox", "0 -5 10 10")
-      .attr("refX", 25) // Adjust based on node size logic if needed
+      .attr("refX", 25)
       .attr("refY", 0)
       .attr("markerWidth", 6)
       .attr("markerHeight", 6)
@@ -287,7 +293,7 @@ const BubbleDiagramTool = () => {
       if (simulationRef.current) simulationRef.current.stop();
       window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [isMounted]); // Dependency on isMounted ensures this only runs on client
 
   // --- MOUSE MOVE FOR TEMP LINE ---
   const handleMouseMove = (e) => {
@@ -465,7 +471,15 @@ const BubbleDiagramTool = () => {
     simulationRef.current.nodes(nodes);
     simulationRef.current.force("link").links(links);
     simulationRef.current.alpha(0.1).restart();
-  }, [nodes, links, selectedNode, selectedLink, connectSource, mode]);
+  }, [
+    nodes,
+    links,
+    selectedNode,
+    selectedLink,
+    connectSource,
+    mode,
+    isMounted,
+  ]);
 
   // --- INTERACTION HANDLERS ---
   const handleNodeClickRef = (event, d) => {
@@ -647,6 +661,21 @@ const BubbleDiagramTool = () => {
   };
 
   // --- EXPORT IMAGE ---
+  // Helper for safe rounded rect drawing (fixes compat crash)
+  const drawRoundedRect = (ctx, x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+
   const exportImage = () => {
     setShowExportDialog(false);
     const svgEl = svgRef.current;
@@ -697,10 +726,10 @@ const BubbleDiagramTool = () => {
           lw = 150,
           lh = legendItems.length * 25 + 20;
 
-        // Draw Legend Box
-        ctx.beginPath();
-        ctx.roundRect(lx, ly, lw, lh, 8);
+        // Draw Legend Box using SAFE helper
+        drawRoundedRect(ctx, lx, ly, lw, lh, 8);
         ctx.fill();
+
         if (!exportSettings.transparent) {
           ctx.strokeStyle = "#e2e8f0";
           ctx.stroke();
@@ -761,6 +790,12 @@ const BubbleDiagramTool = () => {
     if (updatedLink) setSelectedLink(updatedLink);
   };
 
+  // Prevent render until client-side hydration is complete
+  if (!isMounted)
+    return (
+      <div className="h-[500px] w-full bg-slate-50 animate-pulse rounded-xl border"></div>
+    );
+
   return (
     <div
       className={`flex flex-col overflow-hidden ${fullScreen ? "fixed inset-0 z-50 h-screen w-screen" : "h-[calc(100vh-140px)] w-full border rounded-xl shadow-xl"}`}
@@ -794,8 +829,9 @@ const BubbleDiagramTool = () => {
                 setSelectedNode(null);
               }}
             />
+            {/* SAFE ICON: LinkIcon */}
             <ToolBtn
-              icon={<Cable size={18} />}
+              icon={<LinkIcon size={18} />}
               label="Connect"
               active={mode === "connect"}
               onClick={() => {
@@ -1288,7 +1324,7 @@ const BubbleDiagramTool = () => {
                 }
               />
             </div>
-            {/* REMOVED WATERMARK TOGGLE - IT IS NOW MANDATORY */}
+            {/* Mandatory Watermark - Option Removed */}
             <div className="space-y-2">
               <div className="flex justify-between">
                 <Label>Export Quality (Scale)</Label>
