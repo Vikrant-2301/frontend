@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Scale, Building, TrendingUp, Calculator, HardHat } from "lucide-react";
+import { Scale, Building, TrendingUp, Calculator, Network } from "lucide-react"; // Imported Network
 import { motion } from "framer-motion";
 
 const tools = [
+  {
+    name: "Bubble Diagram",
+    description: "Create professional adjacency diagrams and spatial layouts.",
+    href: "/tools/bubble-diagram",
+    icon: <Network className="h-8 w-8 text-white" />,
+    color: "from-pink-500 to-pink-700",
+  },
   {
     name: "Scale Converter",
     description: "Convert measurements between different architectural scales.",
@@ -12,6 +19,7 @@ const tools = [
     icon: <Scale className="h-8 w-8 text-white" />,
     color: "from-blue-500 to-blue-700",
   },
+  // ... existing tools ...
   {
     name: "FAR Calculator",
     description: "Calculate Floor Area Ratio from plot and built-up areas.",
