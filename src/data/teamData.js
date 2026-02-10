@@ -33,8 +33,8 @@ export const coreTeam = [
     image: "/assets/team/Raghav.jpg",
   },
   {
-    name: "Ritika Padhi",
-    image: "/assets/team/reetika.jpg",
+    name: "Sonal Poddar",
+    image: "/assets/team/sonal.jpeg",
   },
 ];
 
