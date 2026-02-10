@@ -144,8 +144,8 @@ const CompetitionHighlights = () => {
 const PageOne = () => {
   const router = useRouter();
 
-  // Architopia 2.0 Registration Date
-  const registrationStartDate = new Date("2026-03-10T19:00:00");
+  // Architopia 2.0 Registration Date: Feb 22, 2026
+  const registrationStartDate = new Date("2026-02-22T00:00:00");
   const currentDate = new Date();
 
   const handleRegister = () => {
@@ -155,7 +155,9 @@ const PageOne = () => {
   };
 
   const handleDownloadBrief = () => {
-    const pdfUrl = "/assets/competitions/architopia/Architopia Brief.pdf";
+    const pdfUrl =
+      "/assets/competitions/architopia/Architopia 2.0 Draft brief.pdf";
+    // Ensure this path matches where you store the new brief
     const link = document.createElement("a");
     link.href = pdfUrl;
     link.download = "Architopia-2.0-Brief.pdf";
@@ -167,14 +169,14 @@ const PageOne = () => {
   return (
     <>
       <Head>
-        <title>ARCHITOPIA 2.0 - An Architect Abode | DiscoverArch</title>
+        <title>ARCHITOPIA 2.0 - Dream Dwelling | DiscoverArch</title>
         <meta
           name="description"
-          content="Participate in ARCHITOPIA 2.0 and redefine the future of architectural excellence. Design the dream home for an architect."
+          content="Participate in ARCHITOPIA 2.0: Dream Dwelling. Design a house that is a reflection of personality, lifestyle, and values."
         />
         <meta
           name="keywords"
-          content="architecture competition, architopia, architect home, design competition"
+          content="architecture competition, architopia, dream dwelling, residential design, student competition"
         />
         <meta name="author" content="DiscoverArch" />
         <meta name="robots" content="index, follow" />
@@ -195,25 +197,23 @@ const PageOne = () => {
               </div>
               <h1 className="text-[#111827] font-extrabold text-5xl md:text-6xl leading-tight mb-6 font-inter">
                 ARCHITOPIA 2.0 <br />
-                <span className="text-gray-400 font-light">
-                  An Architect Abode
-                </span>
+                <span className="text-gray-400 font-light">Dream Dwelling</span>
               </h1>
 
               <div className="h-1 w-20 bg-[#d97706] mb-6"></div>
 
               <p className="text-[#4b5563] text-lg md:text-xl leading-relaxed mb-6 font-inter">
                 <span className="font-bold text-[#111827]">Architopia 2.0</span>{" "}
-                challenges you to step into the shoes of both client and
-                creator. Your task is to design a residence that is not just a
-                shelter, but a manifesto—a dream home that reflects the unique
-                personality, philosophy, and lifestyle of an architect.
+                invites you to explore the idea of a{" "}
+                <strong>Dream Dwelling</strong>—a house that goes beyond walls
+                and roofs to become a reflection of personality, lifestyle,
+                values, and aspirations.
               </p>
 
               <p className="text-[#4b5563] text-base leading-relaxed mb-2">
-                Participants must select a site (Urban/Suburban, max 1 acre) and
-                create a design that integrates seamlessly with its surroundings
-                while pushing the boundaries of residential architecture.
+                Participants are encouraged to design a house for a person or
+                personality of their choice (real or fictional), translating
+                human emotions, habits, and dreams into spatial experiences.
               </p>
 
               <CompetitionCTA
@@ -233,7 +233,7 @@ const PageOne = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8 }}
                 className="w-full max-w-md lg:max-w-full transform hover:scale-[1.02] transition-transform duration-500"
-                src="/assets/competitions/architopia2/architopia 2.0.svg"
+                src="/assets/competitions/architopia2/Architopia 2.0.svg"
                 alt="Architopia Illustration"
               />
             </div>

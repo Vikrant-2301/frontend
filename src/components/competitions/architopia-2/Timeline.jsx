@@ -9,35 +9,41 @@ import {
   FaClock,
 } from "react-icons/fa6";
 
-// --- Updated Data: Architopia 2.0 (No Voting) ---
+// --- Updated Data: Architopia 2.0 (Matched with Brief) ---
 const timelineEvents = [
   {
     icon: FaFlagCheckered,
-    date: "2026-03-10",
+    date: "2026-02-22",
     title: "Competition Starts",
     description: "Registration opens. The brief is released.",
   },
   {
     icon: FaPenRuler,
-    date: "2026-03-30",
+    date: "2026-03-29",
     title: "Early Bird Ends",
     description: "Last day to register at the discounted rate.",
   },
   {
     icon: FaCalendarCheck,
-    date: "2026-04-10",
-    title: "Registration Ends",
-    description: "Standard registration closes. No new teams accepted.",
+    date: "2026-05-03",
+    title: "Standard Reg. Ends",
+    description: "Standard registration phase closes.",
+  },
+  {
+    icon: FaCalendarCheck,
+    date: "2026-05-17",
+    title: "Late Reg. Ends",
+    description: "Final deadline for all registrations.",
   },
   {
     icon: FaCloudArrowUp,
-    date: "2026-04-21",
+    date: "2026-06-15",
     title: "Submission Deadline",
     description: "Project upload portal closes strictly at deadline.",
   },
   {
     icon: FaTrophy,
-    date: "2026-05-20",
+    date: "2026-08-02",
     title: "Result Announcement",
     description: "Winners and honorable mentions are revealed.",
   },
@@ -69,13 +75,13 @@ export default function CompetitionTimeline() {
     if (totalDuration > 0) {
       currentProgress = Math.max(
         0,
-        Math.min(1, elapsedDuration / totalDuration)
+        Math.min(1, elapsedDuration / totalDuration),
       );
     }
     setProgress(currentProgress);
 
     const activeIndex = timelineEvents.findIndex(
-      (event) => new Date(event.date).getTime() >= today.getTime()
+      (event) => new Date(event.date).getTime() >= today.getTime(),
     );
 
     const eventsWithStatus = timelineEvents.map((event, index) => {

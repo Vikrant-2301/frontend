@@ -7,7 +7,7 @@ import { FaCalendarCheck, FaCloudArrowUp, FaArrowRight } from "react-icons/fa6";
 const rules = [
   {
     id: 1,
-    text: "Only undergraduate and postgraduate architecture students are eligible to participate.",
+    text: "Only undergraduate and postgraduate architecture/design students are eligible to participate.",
   },
   {
     id: 2,
@@ -35,17 +35,17 @@ const rules = [
   },
 ];
 
-// Updated Dates for Architopia 2.0
+// Updated Dates for Architopia 2.0 (Matched with Brief)
 const importantDates = [
   {
     icon: <FaCalendarCheck />,
     label: "Registration Deadline:",
-    date: "10 Apr, 2026",
+    date: "17 May, 2026", // Late Registration Ends
   },
   {
     icon: <FaCloudArrowUp />,
     label: "Submission Deadline:",
-    date: "21 Apr, 2026",
+    date: "15 Jun, 2026",
   },
 ];
 

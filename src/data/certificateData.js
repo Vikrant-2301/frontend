@@ -385,7 +385,7 @@ const participants = [
     createCertificate('participation', { name: "Ivan Lau Ee Hern", email: "agris0224@gmail.com", teamId: "archi_QLi0isin7qnouq", certificateId: "DAA23345" }),
     createCertificate('participation', { name: "Lee Chin Wen", email: "angcombat69@gmail.com", teamId: "archi_QLi0isin7qnouq", certificateId: "DAA23346" }),
     createCertificate('participation', { name: "Teh Ke Xiang", email: "tehkexiang2005@gmail.com", teamId: "archi_QLi0isin7qnouq", certificateId: "DAA23347" }),
-    createCertificate('participation', { name: "Ooo Kai Zhe", email: "ooikaizhe@gmail.com", teamId: "archi_QLi0isin7qnouq", certificateId: "DAA23348" }),
+    createCertificate('participation', { name: "Ooi Kai Zhe", email: "ooikaizhe@gmail.com", teamId: "archi_QLi0isin7qnouq", certificateId: "DAA23348" }),
     createCertificate('participation', { name: "Vetriselvi M D", email: "vetriselvioff@gmail.com", teamId: "archi_QMtSvNvI4uzcsN", certificateId: "DAA23349" }),
     createCertificate('participation', { name: "Kirthika B", email: "kirthikabalag@gmail.com", teamId: "archi_QMtSvNvI4uzcsN", certificateId: "DAA23350" }),
     createCertificate('participation', { name: "Rounak Mishra", email: "aitrounak@gmail.com", teamId: "archi_QNMIDXerqa9oCU", certificateId: "DAA23351" }),

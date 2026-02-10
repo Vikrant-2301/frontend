@@ -2,31 +2,31 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- DATA (Preserved) ---
+// --- DATA (Updated) ---
 const projectOverview = [
   {
     title: "PROJECT SCOPE & CHALLENGE",
-    description: `This award is a premier global competition dedicated to uncovering and celebrating outstanding creativity from the next generation of architects. It invites you to share your most compelling academic work and present it to the world. The challenge is to transform your project into a statement of creativity and purpose, showcasing the ideas and vision that define you as an emerging architect. Submissions should reflect curiosity, innovation, and a sensitivity to people, place, and contemporary challenges.`,
+    description: `Architopia 2.0 "Dream Dwelling" focuses on designing a residence that is uniquely tailored to its user. The house should emerge from a deep understanding of the chosen personality's profession, daily routine, interests, emotional needs, and philosophy of life. The challenge is to design a residential house that represents the dream home of the selected personality (real or fictional). The emphasis is not on size or luxury, but on the quality of spaces, conceptual clarity, and the relationship between the inhabitant and the architecture.`,
   },
 ];
 
 const awardCategories = [
   {
-    title: "Jury Choice Award",
+    title: "Winners",
     description:
-      "Projects are evaluated by a distinguished panel of architects and educators. Shortlisted projects will be invited to present their work live to the final jury in an online session.",
+      "Projects are evaluated by a distinguished panel of architects and educators. Winners will be selected based on the judging criteria defined in the brief.",
   },
   {
-    title: "Public Choice Award",
+    title: "Honorable Mentions",
     description:
-      "This award celebrates projects that resonate with the wider community. The Top 30 projects are showcased online for a global audience to register and cast a vote for their favourite entry.",
+      "10 Exceptional projects will receive Honorable Mentions and will be published on the DiscoverArch website.",
   },
 ];
 
 const eligibilityCriteria = {
   who: "Open to all undergraduate and post-graduate students currently enrolled in architecture, urban planning, landscape design, or related programs worldwide.",
   teams:
-    "Both individual and team entries are accepted, with a maximum of four participants per team.",
+    "Both individual and team entries are accepted, with a maximum of four participants per team. You can also include a Faculty Mentor (optional).",
 };
 
 const judgingCriteria = [
@@ -48,28 +48,33 @@ const judgingCriteria = [
     description: "Responsiveness to the site and its surroundings.",
   },
   {
+    title: "Reflection of Personality",
+    description:
+      "How clearly the design embodies the characteristics of the chosen personality.",
+  },
+  {
     title: "Presentation",
     description: "Clarity and visual impact of the submission.",
   },
 ];
 
 const submissionContent = [
+  "Concept statement and Client profile.",
   "Site plan showing orientation & connection to the building.",
-  "Floor plans illustrating spatial arrangements and zoning.",
-  "Large-scale drawings of innovative design details.",
-  "3D perspectives and rendered views.",
-  "Building/site elevations and sections.",
-  "Material selection and construction techniques.",
+  "Floor plans illustrating interior spatial arrangements and zoning.",
+  "3D Representations: Perspectives & renderings.",
+  "Elevations and sections of the building/site.",
+  "Materials and innovative design details or features.",
 ];
 
 const submissionFormat = [
   "Maximum of 2 A1-size sheets in PDF format.",
   "File size must not exceed 50MB.",
   "No names, logos, or institutional identifiers on the sheets.",
-  "Mark your sheet with the Unique Identification Code sent to you after registration.",
+  "Mark your sheet with the Unique Identification Number in the top right corner.",
 ];
 
-// --- ICONS (Updated with Amber Accents) ---
+// --- ICONS (Amber Accents) ---
 const CheckIcon = () => (
   <svg
     className="w-5 h-5 mr-3 text-[#d97706] flex-shrink-0 mt-0.5"
@@ -247,7 +252,6 @@ const PageThree = () => {
                 {awardCategories.map((cat, i) => (
                   <motion.div
                     key={i}
-                    // Theme: Dark Card
                     className="bg-[#1f2937] p-6 rounded-2xl shadow-sm border border-gray-700 hover:border-[#d97706]/50 transition-colors"
                     whileHover={{ y: -4, transition: { duration: 0.2 } }}
                   >
