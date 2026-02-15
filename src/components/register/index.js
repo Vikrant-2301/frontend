@@ -18,7 +18,7 @@ import { fetchAllCompetitions } from "@/hooks/api";
 
 // Fixed: Use Image for flags instead of Emojis (Windows/Old OS fix)
 const FlagImage = ({ countryCode, className = "w-5 h-4 object-cover rounded-sm flex-shrink-0" }) => {
-    if (!countryCode) return <span className="w-5 h-4 bg-gray-100 rounded-sm flex-shrink-0"></span>;
+    if (!countryCode || typeof countryCode !== 'string') return <span className="w-5 h-4 bg-gray-100 rounded-sm flex-shrink-0"></span>;
     return (
         <img
             src={`https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`}
@@ -132,11 +132,11 @@ const MemoizedPhoneInput = memo(({ dialCode, countryCode, phoneNumber, onDialCod
         <div className={`flex items-center w-full rounded-md border bg-white ring-offset-background focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-1 ${error ? 'border-red-500' : 'border-gray-200'}`}>
             <Select value={dialCode} onValueChange={onDialCodeChange}>
                 <SelectTrigger className="w-[100px] border-0 focus:ring-0 shadow-none rounded-r-none bg-gray-50 text-gray-700 h-10 font-medium px-2">
-                   {/* FIXED: Removed SelectValue to prevent double flag rendering */}
-                   <div className="flex items-center gap-2">
+                    {/* FIXED: Removed SelectValue to prevent double flag rendering */}
+                    <div className="flex items-center gap-2">
                         <FlagImage countryCode={countryCode} />
                         <span className="text-sm">{dialCode || "+91"}</span>
-                   </div>
+                    </div>
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px] w-[340px]">
                     {dialCodeItems}
@@ -162,7 +162,7 @@ const Step1_Mode = memo(({ formData, competitions, onSelectCompetition, handleRe
     <div className="animate-in fade-in slide-in-from-right-4 duration-500">
         <h3 className="text-3xl font-bold text-gray-900 mb-2">Select Competition & Mode</h3>
         <p className="text-gray-500 mb-8">Choose the competition and how you would like to enter.</p>
-        
+
         <div className="space-y-6">
             <div className="space-y-2">
                 <Label className="font-semibold text-gray-700">Select Competition</Label>
@@ -172,7 +172,7 @@ const Step1_Mode = memo(({ formData, competitions, onSelectCompetition, handleRe
                     </SelectTrigger>
                     <SelectContent>
                         {competitions.map((c) => (
-                          <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
+                            <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
@@ -180,11 +180,11 @@ const Step1_Mode = memo(({ formData, competitions, onSelectCompetition, handleRe
 
             <div className="space-y-4 pt-2">
                 {/* Individual Card */}
-                <div 
+                <div
                     onClick={() => handleRegistrationTypeChange('individual')}
                     className={`relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center gap-5 group
-                        ${formData.registrationType === 'individual' 
-                            ? 'border-black bg-gray-50 ring-1 ring-black/5' 
+                        ${formData.registrationType === 'individual'
+                            ? 'border-black bg-gray-50 ring-1 ring-black/5'
                             : 'border-gray-100 hover:border-gray-300 bg-white shadow-sm hover:shadow-md'
                         }`}
                 >
@@ -547,7 +547,7 @@ const Step3_Payment = memo(({ basePrice, formData, couponCode, setCouponCode, ha
                         </div>
 
                         {discountInfo.value > 0 && (
-                            <div className="flex justify-between items-center py-4 border-t border-gray-100 text-green-600">
+                            <div className="flex justify-between items-center py-4 border-t border-gray-100 text-blue-600">
                                 <span>Discount {discountInfo.type === 'percentage' && `(${discountInfo.value * 100}%)`}</span>
                                 <span className="font-bold">- ₹{(basePrice - calculateTotal()).toLocaleString()}</span>
                             </div>

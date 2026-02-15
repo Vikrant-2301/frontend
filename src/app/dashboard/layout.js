@@ -12,7 +12,7 @@ const NAVBAR_HEIGHT = "80px";
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
-  const { user, loading } = useAuth();
+  const { user, loading, setUser } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 

@@ -40,6 +40,8 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 const BubbleDiagramTool = () => {
   // --- HYDRATION FIX ---
@@ -47,6 +49,15 @@ const BubbleDiagramTool = () => {
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  const { loading: authLoading } = useAuth();
+  const { checkProfileAndRedirect } = useProfileCheck();
+
+  useEffect(() => {
+    if (!authLoading) {
+      checkProfileAndRedirect("use this tool");
+    }
+  }, [authLoading]);
 
   const svgRef = useRef(null);
   const containerRef = useRef(null);

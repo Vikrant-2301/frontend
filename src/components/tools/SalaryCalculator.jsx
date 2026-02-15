@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ import {
 import { Share2, RotateCw, Copy, Wallet, Coffee, Frown } from "lucide-react";
 import html2canvas from "html2canvas";
 import { funnySalaryOutcomes } from "@/data/fortunes";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 // Funny loading messages
 const calculatingMessages = [
@@ -37,6 +39,15 @@ const SalaryCalculator = () => {
   const [calculatingText, setCalculatingText] = useState(
     calculatingMessages[0]
   );
+
+  const { loading: authLoading } = useAuth();
+  const { checkProfileAndRedirect } = useProfileCheck();
+
+  useEffect(() => {
+    if (!authLoading) {
+      checkProfileAndRedirect("use this tool");
+    }
+  }, [authLoading]);
 
   const handleChange = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));

@@ -5,28 +5,20 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import Marquee from "@/components/ui/marquee";
 
-const mediaPartners = [
-  "/assets/about/1.png",
-  "/assets/about/2.png",
-  "/assets/about/3.png",
-  "/assets/about/4.png",
-  "/assets/about/5.png",
-  "/assets/about/6.png",
-  "/assets/about/8.png",
-  "/assets/about/9.png",
-  "/assets/about/10.png",
-  "/assets/about/11.png",
-];
+import Link from "next/link";
+import { mediaPartners } from "@/data/mediaPartners";
 
-const PartnerLogo = ({ src, index }) => (
+const PartnerLogo = ({ partner, index }) => (
   <div className="flex items-center justify-center mx-8">
-    <Image
-      src={src}
-      alt={`Media Partner ${index + 1}`}
-      width={150}
-      height={90}
-      className="object-contain filter grayscale hover:grayscale-0 transition-all duration-300 ease-in-out"
-    />
+    <Link href={partner.url} target="_blank" rel="noopener noreferrer">
+      <Image
+        src={partner.src}
+        alt={`Media Partner ${index + 1}`}
+        width={150}
+        height={90}
+        className="object-contain filter grayscale hover:grayscale-0 transition-all duration-300 ease-in-out cursor-pointer"
+      />
+    </Link>
   </div>
 );
 
@@ -55,8 +47,8 @@ export function MediaPartners() {
         </motion.p>
         <div className="relative">
           <Marquee pauseOnHover className="[--duration:50s]">
-            {mediaPartners.map((src, i) => (
-              <PartnerLogo key={`marquee-1-${i}`} src={src} index={i} />
+            {mediaPartners.map((partner, i) => (
+              <PartnerLogo key={`marquee-1-${i}`} partner={partner} index={i} />
             ))}
           </Marquee>
           <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-white"></div>

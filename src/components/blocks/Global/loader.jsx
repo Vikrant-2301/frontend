@@ -1,8 +1,8 @@
 // src/components/blocks/Global/Loader.jsx
 export default function Loader() {
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center">
-      <div className="w-6 h-6 border-4 border-gray-300 border-t-white rounded-full animate-spin" />
+    <div className="fixed top-0 left-0 w-full h-[3px] z-[9999] pointer-events-none overflow-hidden">
+      <div className="h-full bg-gradient-to-r from-blue-900 via-blue-600 to-blue-900 animate-progress origin-left shadow-[0_0_10px_rgba(37,99,235,0.5)]" />
     </div>
   );
 }

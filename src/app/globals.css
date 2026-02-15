@@ -181,10 +181,13 @@ html {
 
 /* custom animation homepage */
 @keyframes breathing {
-  0%, 100% {
+
+  0%,
+  100% {
     border-color: white;
     transform: scale(1);
   }
+
   50% {
     border-color: #304382;
     transform: scale(1.05);
@@ -201,6 +204,7 @@ html {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -211,55 +215,95 @@ html {
   .prose {
     @apply text-gray-700;
   }
+
   .prose h1 {
     @apply text-4xl font-extrabold text-gray-900 mb-6;
   }
+
   .prose h2 {
     @apply text-3xl font-bold text-gray-900 mt-10 mb-5;
   }
+
   .prose h3 {
     @apply text-2xl font-bold text-gray-800 mt-8 mb-4;
   }
+
   .prose p {
     @apply leading-relaxed mb-6;
   }
+
   .prose a {
     @apply text-blue-600 hover:text-blue-700 font-medium;
   }
+
   .prose ul {
     @apply list-disc list-outside mb-6 pl-6;
   }
+
   .prose ol {
     @apply list-decimal list-outside mb-6 pl-6;
   }
+
   .prose li {
     @apply mb-2;
   }
+
   .prose blockquote {
     @apply border-l-4 border-gray-300 pl-4 italic text-gray-600 mb-6;
   }
+
   .prose code {
     @apply bg-gray-100 text-red-600 px-1.5 py-1 rounded-md font-mono text-sm;
   }
+
   .prose pre {
     @apply bg-gray-900 text-white p-4 rounded-lg overflow-x-auto mb-6;
   }
+
   .prose pre code {
     @apply bg-transparent text-white p-0;
   }
+
   .prose img {
     @apply rounded-lg shadow-md my-8;
   }
-  
+
   /* --- ADD/UPDATE THESE RULES --- */
   .prose figure {
-    @apply my-8 flex flex-col items-center; /* Center the figure and its contents */
+    @apply my-8 flex flex-col items-center;
+    /* Center the figure and its contents */
   }
+
   .prose figure img {
-    @apply my-0 rounded-lg shadow-lg; /* Remove default margin from image inside figure and style it */
+    @apply my-0 rounded-lg shadow-lg;
+    /* Remove default margin from image inside figure and style it */
   }
+
   .prose figcaption {
-    @apply text-center text-sm text-gray-500 italic mt-3 max-w-prose; /* Style the caption */
+    @apply text-center text-sm text-gray-500 italic mt-3 max-w-prose;
+    /* Style the caption */
   }
+
   /* --- END OF NEW RULES --- */
+  /* --- END OF NEW RULES --- */
+}
+
+@layer utilities {
+  .animate-progress {
+    animation: progress 1.5s infinite linear;
+  }
+
+  @keyframes progress {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    50% {
+      transform: translateX(0%);
+    }
+
+    100% {
+      transform: translateX(100%);
+    }
+  }
 }

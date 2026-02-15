@@ -285,28 +285,28 @@ const CompetitionPromoWidget = () => (
   <SidebarWidget title="Featured Competition" icon={Star}>
     <div className="rounded-xl overflow-hidden relative h-56 mb-5 group cursor-pointer">
       <Image
-        src="/assets/ui/comp.png"
-        alt="Student Project Awards 2025"
+        src="/assets/competitions/architopia2/Architopia 2.0.svg"
+        alt="Architopia 2.0"
         fill
         className="object-cover transition-transform duration-700 group-hover:scale-110"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80" />
       <div className="absolute bottom-0 left-0 p-5 w-full">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-bold bg-green-500 text-white px-2 py-0.5 rounded uppercase tracking-wide">
-            Open Now
+          <span className="text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded uppercase tracking-wide">
+            Coming Soon
           </span>
         </div>
         <h4 className="font-bold text-white text-lg leading-tight">
-          Student Project Awards 2025
+          ARCHITOPIA 2.0: Dream Dwelling
         </h4>
       </div>
     </div>
     <Button
       asChild
-      className="w-full font-bold bg-slate-900 hover:bg-blue-700 transition-colors rounded-xl h-12"
+      className="w-full font-bold bg-slate-900 hover:bg-amber-600 transition-colors rounded-xl h-12"
     >
-      <Link href="/competitions/student-project-awards-2025">
+      <Link href="/competitions/architopia-2">
         View Brief & Register <ArrowUpRight className="w-4 h-4 ml-2" />
       </Link>
     </Button>

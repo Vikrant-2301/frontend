@@ -12,18 +12,7 @@ import { WorldMapDemo } from "./worldMap";
 import { BackgroundBeams } from "@/components/ui/background-beams";
 import TeamPage from "@/app/team/page";
 
-const mediaPartners = [
-  "/assets/about/1.png",
-  "/assets/about/2.png",
-  "/assets/about/3.png",
-  "/assets/about/4.png",
-  "/assets/about/5.png",
-  "/assets/about/6.png",
-  "/assets/about/8.png",
-  "/assets/about/9.png",
-  "/assets/about/10.png",
-  "/assets/about/11.png",
-];
+import { mediaPartners } from "@/data/mediaPartners";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -214,7 +203,7 @@ export default function AboutSectionOne() {
             Trusted by Leading Architecture Platforms
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-12 items-center">
-            {mediaPartners.map((src, i) => (
+            {mediaPartners.map((partner, i) => (
               <motion.div
                 key={i}
                 className="flex items-center justify-center filter grayscale hover:grayscale-0 opacity-70 hover:opacity-100 transition-all duration-300"
@@ -226,14 +215,21 @@ export default function AboutSectionOne() {
                   transition: { duration: 0.4, delay: i * 0.1 },
                 }}
               >
-                <Image
-                  src={src}
-                  alt={`Media Partner ${i + 1}`}
-                  width={150}
-                  height={90}
-                  className="object-contain"
-                  loading="lazy"
-                />
+                <Link
+                  href={partner.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-full flex items-center justify-center"
+                >
+                  <Image
+                    src={partner.src}
+                    alt={`Media Partner ${i + 1}`}
+                    width={150}
+                    height={90}
+                    className="object-contain"
+                    loading="lazy"
+                  />
+                </Link>
               </motion.div>
             ))}
           </div>

@@ -37,13 +37,13 @@ const timelineEvents = [
   },
   {
     icon: FaCloudArrowUp,
-    date: "2026-06-15",
+    date: "2026-06-05",
     title: "Submission Deadline",
     description: "Project upload portal closes strictly at deadline.",
   },
   {
     icon: FaTrophy,
-    date: "2026-08-02",
+    date: "2026-08-16",
     title: "Result Announcement",
     description: "Winners and honorable mentions are revealed.",
   },
@@ -139,7 +139,7 @@ export default function CompetitionTimeline() {
                 >
                   {!isLast && (
                     <div
-                      className={`absolute left-[19px] top-5 h-full w-0.5 ${styles.line}`}
+                      className={`absolute left-[9px] top-5 h-full w-0.5 ${styles.line}`}
                     ></div>
                   )}
                   <div
@@ -223,8 +223,8 @@ export default function CompetitionTimeline() {
         </div>
 
         {/* --- FOOTER NOTE --- */}
-        <div className="flex justify-center items-center gap-2 text-center text-sm text-gray-500 mt-2">
-          <FaClock className="text-[#d97706]" />
+        <div className="flex flex-col md:flex-row justify-center items-center gap-2 text-center text-sm text-gray-500 mt-2">
+          <FaClock className="text-[#d97706] mb-1 md:mb-0" />
           <span>
             All deadlines are scheduled at <b>11:59 PM IST</b> (Indian Standard
             Time)

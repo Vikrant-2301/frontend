@@ -241,6 +241,27 @@ export default function EditProfileModal({
                   </div>
                 </div>
 
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Organization / College</Label>
+                    <Input
+                      name="nameOfOrganisation"
+                      value={formData.nameOfOrganisation}
+                      onChange={handleChange}
+                      placeholder="Your Company or University"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Year of Graduation</Label>
+                    <Input
+                      name="yearOfGraduation"
+                      value={formData.yearOfGraduation}
+                      onChange={handleChange}
+                      placeholder="e.g. 2025"
+                    />
+                  </div>
+                </div>
+
                 <div className="pt-4 border-t">
                   <h4 className="font-semibold mb-3">Social Links</h4>
                   <div className="grid grid-cols-2 gap-4">

@@ -41,30 +41,21 @@ const MovingRibbon = () => {
   useEffect(() => {
     // --- UPDATED LOGIC ---
     // Target: Voting Start Date - March 8, 2026 at 00:00 IST
+    // Architopia 2.0 Start Date - Feb 22, 2026
+
     const votingStartDate = new Date("2026-03-08T00:00:00+05:30");
-    const now = new Date(); // Gets the user's current local time
+    const now = new Date();
 
-    // Calculate the difference in milliseconds
     const diffTime = votingStartDate.getTime() - now.getTime();
+    const isVotingLive = diffTime <= 0;
 
-    if (diffTime > 0) {
-      // If Voting has NOT started yet
-      // Calculate remaining days (rounding up to the nearest full day)
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      if (diffDays === 1) {
-        setRibbonText(
-          "Submissions Closed! Public Voting starts TOMORROW (March 8th)! Sign up now to allow voting!",
-        );
-      } else {
-        setRibbonText(
-          `Submissions Closed! Public Voting starts in ${diffDays} days (March 8th). Sign up to vote for your favorite projects!`,
-        );
-      }
+    if (isVotingLive) {
+       setRibbonText(
+        "ARCHITOPIA 2.0 IS LIVE! • Public Voting for Student Awards is NOW OPEN! Log in to cast your vote!",
+      );
     } else {
-      // It's after March 8th - Voting is LIVE
-      setRibbonText(
-        "Public Voting is NOW LIVE! Log in to cast your vote for the Student Project Awards 2025!",
+       setRibbonText(
+        "ARCHITOPIA 2.0 Starts Feb 22nd! • Public Voting for Student Awards Starts on March 8th.",
       );
     }
     // --- END OF UPDATED LOGIC ---

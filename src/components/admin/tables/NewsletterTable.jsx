@@ -58,6 +58,7 @@ export default function NewsletterTable({ data = [], onDelete }) {
               </button>
             </TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Source</TableHead>
             <TableHead>Date Subscribed</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
@@ -68,7 +69,23 @@ export default function NewsletterTable({ data = [], onDelete }) {
               <TableCell>
                 <input type="checkbox" checked={selected.includes(sub._id)} onChange={() => toggle(sub._id)} />
               </TableCell>
-              <TableCell>{sub.email}</TableCell>
+              <TableCell className="font-medium">{sub.email}</TableCell>
+              <TableCell>
+                {sub.source ? (
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      sub.source.toLowerCase().includes("architopia") ||
+                      sub.source.toLowerCase().includes("priority")
+                        ? "bg-blue-100 text-blue-700 border border-blue-200"
+                        : "bg-gray-100 text-gray-700 border border-gray-200"
+                    }`}
+                  >
+                    {sub.source}
+                  </span>
+                ) : (
+                  <span className="text-gray-400 text-xs italic">Website Footer</span>
+                )}
+              </TableCell>
               <TableCell>{format(new Date(sub.createdAt), "PPP")}</TableCell>
               <TableCell>
                 <Button

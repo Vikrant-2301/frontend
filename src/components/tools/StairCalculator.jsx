@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TrendingUp, RefreshCw, AlertTriangle } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 const units = [
   { value: "mm", label: "mm" },
@@ -33,6 +35,15 @@ const conversionToMm = {
 const StairCalculator = () => {
   const [input, setInput] = useState({ totalRise: "2700", unit: "mm" });
   const [result, setResult] = useState(null);
+
+  const { loading: authLoading } = useAuth();
+  const { checkProfileAndRedirect } = useProfileCheck();
+
+  useEffect(() => {
+    if (!authLoading) {
+      checkProfileAndRedirect("use this tool");
+    }
+  }, [authLoading]);
 
   const calculateStair = () => {
     const totalRise = parseFloat(input.totalRise);

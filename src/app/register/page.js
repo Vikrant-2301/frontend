@@ -7,6 +7,7 @@ import { fetchSystemSettings } from "@/hooks/api";
 
 // 1. Helper to format numbers (e.g., 5 -> "05")
 const formatTime = (time) => {
+  if (typeof time !== 'number' || isNaN(time)) return "00";
   return time < 10 ? `0${time}` : time;
 };
 

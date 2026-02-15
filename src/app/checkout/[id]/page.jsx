@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { toast } from "sonner";
 import axios from "axios";
 import Link from "next/link";
@@ -47,6 +48,14 @@ export default function CheckoutPage() {
       router.push("/auth/login");
     }
   }, [authLoading, user, router, productId]);
+
+  // Redirect if profile is incomplete
+  const { checkProfileAndRedirect } = useProfileCheck();
+  useEffect(() => {
+    if (!authLoading && user) {
+      checkProfileAndRedirect("proceed to checkout");
+    }
+  }, [authLoading, user]);
 
   if (!product) {
     return (

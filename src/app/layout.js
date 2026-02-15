@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./globals.css";
 import AppWrapper from "@/components/blocks/Global/AppWrapper";
 import LoaderLayout from "@/components/blocks/Global/LoaderLayout";
 import { Analytics } from "@vercel/analytics/next";

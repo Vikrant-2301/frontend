@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import ProfileHeader from "@/components/dashboard/profile-widgets/ProfileHeader";
@@ -10,7 +11,14 @@ import EditProfileModal from "@/components/dashboard/profile-widgets/EditProfile
 const ProfilePage = () => {
   // Use 'user' directly from useAuth, and introduce 'setUser' to update the context
   const { user, loading: authLoading, setUser } = useAuth();
+  const searchParams = useSearchParams();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("edit") === "true") {
+      setIsEditModalOpen(true);
+    }
+  }, [searchParams]);
 
   // This function will be passed to the modal to update the global user state
   const handleProfileUpdate = (updatedData) => {

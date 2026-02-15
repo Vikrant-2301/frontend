@@ -5,9 +5,9 @@ import CountUp from "react-countup";
 import { Users, School, Globe, Award } from "lucide-react";
 
 const statsData = [
-  { icon: Users, label: "Students Participated", count: 2000 },
+  { icon: Users, label: "Students Participated", count: 2500 },
   { icon: School, label: "Colleges Worldwide", count: 250 },
-  { icon: Globe, label: "Countries Represented", count: 20 },
+  { icon: Globe, label: "Countries Represented", count: 25 },
   { icon: Award, label: "Projects Featured", count: 40 },
 ];
 

@@ -7,6 +7,7 @@ import { useState, useMemo, useEffect } from "react";
 // If 'src' is the root, this alias should work. If not, adjust to relative path like:
 // import { products } from "../../../components/products/ProductData";
 import { products } from "@/components/products/ProductData";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 // Third-party libraries
 import { motion, AnimatePresence } from "framer-motion";
@@ -332,6 +333,7 @@ const ProductCard = ({ product }) => {
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
+  const { checkProfileAndRedirect } = useProfileCheck();
   // Handle catch-all route id (array) vs simple id
   const productId = Array.isArray(id) ? id[0] : id;
   const product = products.find(
@@ -470,7 +472,12 @@ export default function ProductDetailsPage() {
               <motion.div variants={fadeInUp} className="mt-8">
                 {/* UNIFIED BUTTON LOGIC: Always go to checkout */}
                 <button
-                  onClick={() => router.push(`/checkout/${product.id}`)}
+                  onClick={() => {
+                    // --- PROFILE CHECK ---
+                    if (!checkProfileAndRedirect("get this product")) return;
+                    // ---------------------
+                    router.push(`/checkout/${product.id}`);
+                  }}
                   className="flex items-center justify-center gap-3 w-full bg-slate-900 text-white py-4 px-6 rounded-xl font-bold text-lg hover:bg-slate-700 transition-transform duration-200 hover:scale-[1.02] shadow-lg shadow-slate-300"
                 >
                   {product.isFree

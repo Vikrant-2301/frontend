@@ -15,6 +15,8 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Building, Layers, Plus, X } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 // --- DATA & CONFIGURATION ---
 const units = [
@@ -38,6 +40,15 @@ const ProfessionalFARCalculator = () => {
     { id: Date.now(), area: "800", unit: "sqm" },
   ]);
   const [farInput, setFarInput] = useState("1.5");
+
+  const { loading: authLoading } = useAuth();
+  const { checkProfileAndRedirect } = useProfileCheck();
+
+  useEffect(() => {
+    if (!authLoading) {
+      checkProfileAndRedirect("use this tool");
+    }
+  }, [authLoading]);
 
   const plotAreaSqM = useMemo(
     () => convertToSqM(plotInput.area, plotInput.unit),

@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Scale, Ruler, FileText, ArrowRightLeft, Info } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 // --- DATA & CONFIGURATION ---
 const units = [
@@ -284,6 +286,15 @@ const ScaleConverter = () => {
   const [ratio, setRatio] = useState("20");
   const [drivingInput, setDrivingInput] = useState("real");
   const [scaleHint, setScaleHint] = useState({ text: null, recommended: [] });
+
+  const { loading: authLoading } = useAuth();
+  const { checkProfileAndRedirect } = useProfileCheck();
+
+  useEffect(() => {
+    if (!authLoading) {
+      checkProfileAndRedirect("use this tool");
+    }
+  }, [authLoading]);
 
   const handleRealChange = (newValue) => {
     setDrivingInput("real");

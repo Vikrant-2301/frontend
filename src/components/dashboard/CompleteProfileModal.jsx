@@ -20,13 +20,16 @@ export default function CompleteProfileModal({
   isOpen,
   onClose,
   onProfileComplete,
+  user,
 }) {
   const [formData, setFormData] = useState({
-    professionalTitle: "",
-    currentLocation: "",
-    phoneNumber: "",
-    yearOfGraduation: "",
-    nameOfOrganisation: "",
+    firstName: user?.firstName || "",
+    lastName: user?.lastName || "",
+    professionalTitle: user?.professionalTitle || "",
+    currentLocation: user?.currentLocation || "",
+    phoneNumber: user?.phoneNumber || "",
+    yearOfGraduation: user?.yearOfGraduation || "",
+    nameOfOrganisation: user?.nameOfOrganisation || "",
   });
   const [loading, setLoading] = useState(false);
 
@@ -55,58 +58,87 @@ export default function CompleteProfileModal({
         <DialogHeader>
           <DialogTitle className="text-2xl">Complete Your Profile</DialogTitle>
           <DialogDescription>
-            Tell us a bit more about yourself to get the most out of
-            DiscoverArch.
+            Completing your profile is <strong>mandatory</strong> to Vote,
+            Download Resources, and access Tools. Please fill in the required
+            details to continue.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>First Name <span className="text-red-500">*</span></Label>
+              <Input
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleChange}
+                placeholder="First Name"
+                required
+              />
+            </div>
+            <div>
+              <Label>Last Name <span className="text-red-500">*</span></Label>
+              <Input
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleChange}
+                placeholder="Last Name"
+                required
+              />
+            </div>
+          </div>
+          
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label>Professional Title</Label>
+              <Label>Professional Title <span className="text-red-500">*</span></Label>
               <Input
                 name="professionalTitle"
                 value={formData.professionalTitle}
                 onChange={handleChange}
                 placeholder="e.g., Architect, Student"
+                required
               />
             </div>
             <div>
-              <Label>Current Location</Label>
+              <Label>Current Location <span className="text-red-500">*</span></Label>
               <Input
                 name="currentLocation"
                 value={formData.currentLocation}
                 onChange={handleChange}
                 placeholder="e.g., New York, USA"
+                required
               />
             </div>
             <div>
-              <Label>Phone Number</Label>
+              <Label>Phone Number <span className="text-red-500">*</span></Label>
               <Input
                 name="phoneNumber"
                 type="tel"
                 value={formData.phoneNumber}
                 onChange={handleChange}
                 placeholder="e.g., 1234567890"
+                required
               />
             </div>
             <div>
-              <Label>Year of Graduation</Label>
+              <Label>Year of Graduation <span className="text-red-500">*</span></Label>
               <Input
                 name="yearOfGraduation"
-                type="number"
+                type="text"
                 value={formData.yearOfGraduation}
                 onChange={handleChange}
                 placeholder="e.g., 2025"
+                required
               />
             </div>
           </div>
           <div>
-            <Label>College / Organisation</Label>
+            <Label>Organization / College <span className="text-red-500">*</span></Label>
             <Input
               name="nameOfOrganisation"
               value={formData.nameOfOrganisation}
               onChange={handleChange}
-              placeholder="e.g., ABC University"
+              placeholder="e.g., ABC University or Architecture Firm"
+              required
             />
           </div>
           <DialogFooter>

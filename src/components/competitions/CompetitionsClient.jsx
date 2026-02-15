@@ -11,9 +11,9 @@ const currentCompetitions = [
     isUpcoming: true,
     description:
       "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
-    imageUrl: "/assets/competitions/architopia/dream_home.svg",
-    startDate: "To be announced",
-    endDate: "To be announced",
+    imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
+    startDate: "22 Feb 2026",
+    endDate: "15 Jun 2026",
     callToAction: "View Details",
   },
 ];

@@ -75,7 +75,7 @@ export function NavigationItems() {
   // New Competition Item
   const architopia2 = {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
-    href: "/register",
+    href: "/competitions/architopia-2",
     isComingSoon: true,
   };
 

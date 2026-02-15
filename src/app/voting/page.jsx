@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { fetchVotingProjects, castVote, fetchSystemSettings } from "@/hooks/api";
 import { AnimatePresence, motion } from "framer-motion";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 
 // --- Share Modal Component (Responsive) ---
 const ShareModal = ({ project, isOpen, onClose }) => {
@@ -217,6 +218,7 @@ const ProjectCard = ({ project, onClick }) => {
 
 function VotingPageContent() {
   const router = useRouter();
+  const { checkProfileAndRedirect } = useProfileCheck();
   const searchParams = useSearchParams();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -343,6 +345,11 @@ function VotingPageContent() {
       router.push("/auth/login");
       return;
     }
+    
+    // --- PROFILE CHECK ---
+    if (!checkProfileAndRedirect("vote")) return;
+    // ---------------------
+
     if (userVotedProjectIds.includes(selectedProject._id)) {
       toast.error("Vote already recorded for this project.");
       return;

@@ -187,7 +187,7 @@ const PageOne = () => {
       </Head>
 
       {/* Theme: "Studio" - Light Gray Background with Dark Text & Amber Accents */}
-      <div className="overflow-hidden bg-[#f9fafb] min-h-screen">
+      <div className="overflow-hidden bg-[#f9fafb] min-h-screen mt-4">
         <div className="w-full max-w-7xl mx-auto pt-10 md:pt-32 flex flex-col gap-10 px-5 pb-20">
           <div className="flex flex-col lg:flex-row lg:items-center lg:gap-16 md:flex-col gap-10">
             {/* Text Content */}
@@ -195,8 +195,8 @@ const PageOne = () => {
               <div className="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-[#d97706] uppercase bg-orange-100 rounded-full w-fit">
                 New Season • 2.0
               </div>
-              <h1 className="text-[#111827] font-extrabold text-5xl md:text-6xl leading-tight mb-6 font-inter">
-                ARCHITOPIA 2.0 <br />
+              <h1 className="text-[#111827] font-extrabold text-4xl md:text-6xl leading-tight mb-6 font-inter">
+                ARCHITOPIA <span className="whitespace-nowrap">2.0</span> <br />
                 <span className="text-gray-400 font-light">Dream Dwelling</span>
               </h1>
 
