@@ -8,7 +8,7 @@ import ProfileHeader from "@/components/dashboard/profile-widgets/ProfileHeader"
 import DetailedInfoCard from "@/components/dashboard/profile-widgets/DetailedInfoCard";
 import EditProfileModal from "@/components/dashboard/profile-widgets/EditProfileModal";
 
-const ProfilePage = () => {
+const ProfilePageContent = () => {
   // Use 'user' directly from useAuth, and introduce 'setUser' to update the context
   const { user, loading: authLoading, setUser } = useAuth();
   const searchParams = useSearchParams();
@@ -55,6 +55,14 @@ const ProfilePage = () => {
         onProfileUpdate={handleProfileUpdate}
       />
     </>
+  );
+};
+
+const ProfilePage = () => {
+  return (
+    <React.Suspense fallback={<div className="flex items-center justify-center h-full"><Loader2 className="w-8 h-8 animate-spin text-gray-500" /></div>}>
+      <ProfilePageContent />
+    </React.Suspense>
   );
 };
 
