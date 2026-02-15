@@ -6,7 +6,8 @@ import Newsletter from "@/lib/models/Newsletter";
 export async function POST(req) {
   try {
     await dbConnect();
-    const { email, name, token } = await req.json();
+    // [UPDATE]: Added 'source' to destructuring
+    const { email, name, token, source } = await req.json();
 
     if (!email) return NextResponse.json({ error: "Email is required" }, { status: 400 });
 
@@ -35,9 +36,13 @@ export async function POST(req) {
     }
 
     // 1. Save/Update in Database
+    // [UPDATE]: Update the source if provided
+    const updateData = { name: name || '', isActive: true };
+    if (source) updateData.source = source;
+
     await Newsletter.findOneAndUpdate(
       { email },
-      { name: name || '', isActive: true },
+      updateData,
       { upsert: true, new: true }
     );
 
@@ -53,13 +58,14 @@ export async function POST(req) {
     await transporter.sendMail({
       from: process.env.SMTP_USER,
       to: email,
-      subject: "Welcome to the DiscoverArch Community!",
+      subject: "Interest Confirmed: Architopia 2.0 🏛️",
       html: `
         <div style="font-family: sans-serif; color: #333;">
-          <h2>Welcome Aboard! 🏛️</h2>
-          <p>Hi ${name || 'there'},</p>
-          <p>You've successfully subscribed to the <strong>DiscoverArch Newsletter</strong>.</p>
-          <p>Stay tuned for updates on competitions, architectural resources, and community highlights.</p>
+          <h2>You're on the list! 🏛️</h2>
+          <p>Hi there,</p>
+          <p>Thanks for showing interest in <strong>Architopia 2.0</strong>.</p>
+          <p>You've secured your spot to receive an <strong>exclusive early-bird discount</strong> as soon as registration opens.</p>
+          <p>Keep an eye on your inbox!</p>
           <br/>
           <p>Best,<br/>Team DiscoverArch</p>
         </div>

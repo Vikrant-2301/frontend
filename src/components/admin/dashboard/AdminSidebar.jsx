@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Mail,
   Megaphone,
+  Trophy,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,6 +28,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 const adminNavItems = [
   { title: "Home", view: "home", icon: LayoutDashboard },
   { title: "Users", view: "users", icon: Users },
+  { title: "Competitions", view: "competitions", icon: Trophy },
   { title: "Registrations", view: "registrations", icon: BadgeCheck },
   { title: "Courses", view: "courses", icon: BookOpen },
   { title: "Blog", view: "blog", icon: Newspaper },

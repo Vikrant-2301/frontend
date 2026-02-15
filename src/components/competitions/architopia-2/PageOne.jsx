@@ -205,7 +205,7 @@ const PageOne = () => {
               <p className="text-[#4b5563] text-lg md:text-xl leading-relaxed mb-6 font-inter">
                 <span className="font-bold text-[#111827]">Architopia 2.0</span>{" "}
                 invites you to explore the idea of a{" "}
-                <strong>Dream Dwelling</strong>—a house that goes beyond walls
+                <strong>Dream Dwelling</strong>-a house that goes beyond walls
                 and roofs to become a reflection of personality, lifestyle,
                 values, and aspirations.
               </p>

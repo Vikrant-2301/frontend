@@ -2,219 +2,244 @@
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { toPng } from "html-to-image";
+import { motion } from "framer-motion";
 import {
-  CheckCircleIcon,
+  CheckBadgeIcon,
+  ArrowDownTrayIcon,
+  ArrowRightIcon,
+  DocumentTextIcon,
+  UserGroupIcon,
+  TrophyIcon,
   ClipboardDocumentIcon,
   ClipboardDocumentCheckIcon,
-  ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
+
+const Loader = () => (
+  <div className="flex items-center justify-center min-h-screen bg-white">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-8 h-8 border-2 border-gray-100 border-t-black rounded-full animate-spin"></div>
+      <p className="text-xs font-medium text-gray-500 uppercase tracking-widest">Generating Ticket...</p>
+    </div>
+  </div>
+);
 
 const RegistrationSuccess = () => {
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center min-h-screen bg-gray-50">
-          <p className="text-xl font-semibold text-gray-600">
-            Loading your registration details...
-          </p>
-        </div>
-      }
-    >
+    <Suspense fallback={<Loader />}>
       <RegistrationSuccessContent />
     </Suspense>
   );
 };
 
 const RegistrationSuccessContent = () => {
-  const [teamId, setTeamId] = useState("");
-  const [projectTitle, setProjectTitle] = useState("Student Project Awards 2025");
+  const [teamId, setTeamId] = useState("LOADING...");
+  const [projectTitle, setProjectTitle] = useState("Architecture Competition");
+  const [members, setMembers] = useState([]);
   const [isCopied, setIsCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
-
   const ticketRef = useRef(null);
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const paymentId = searchParams.get("paymentid");
-    const titleParam = searchParams.get("projecttitle");
+    if (typeof window !== "undefined") {
+        const searchParams = new URLSearchParams(window.location.search);
+        const paymentId = searchParams.get("paymentid");
+        const titleParam = searchParams.get("projecttitle");
+        const membersParam = searchParams.get("members");
 
-    if (titleParam) {
-      setProjectTitle(decodeURIComponent(titleParam).replace(/\+/g, " "));
+        if (titleParam) {
+            setProjectTitle(decodeURIComponent(titleParam).replace(/\+/g, " "));
+        }
+        
+        // Parse members list
+        try {
+            if (membersParam) {
+                const parsedMembers = JSON.parse(decodeURIComponent(membersParam));
+                setMembers(parsedMembers);
+            } else {
+                // Fallback for old links or direct access
+                const name = searchParams.get("name") || "Participant";
+                const email = searchParams.get("email") || "";
+                setMembers([{ name, email }]);
+            }
+        } catch (e) {
+            setMembers([{ name: "Participant", email: "" }]);
+        }
+
+        const formatTeamId = (id) => {
+            if (!id) return "ARCHI_UNKNOWN_ID";
+            const cleanedId = id.replace(/^(pay_|free_reg_)/, "");
+            return `ARCHI_${cleanedId.toUpperCase()}`;
+        };
+
+        setTeamId(formatTeamId(paymentId));
     }
-
-    const formatTeamId = (id) => {
-      if (!id) return "ARCHI_XYZ123";
-      const cleanedId = id.replace(/^(pay_|free_reg_)/, "");
-      return `ARCHI_${cleanedId.toUpperCase()}`;
-    };
-
-    setTeamId(formatTeamId(paymentId));
   }, []);
 
-  const formattedDateTime = new Date().toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  const formattedDate = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const formattedTime = new Date().toLocaleTimeString("en-US", { hour: '2-digit', minute: '2-digit' });
 
   const handleCopy = () => {
     if (!teamId) return;
     navigator.clipboard.writeText(teamId);
     setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2500);
+    setTimeout(() => setIsCopied(false), 2000);
   };
 
-  // --- NEW BULLETPROOF DOWNLOAD FUNCTION ---
   const handleDownload = async () => {
     const elementToCapture = ticketRef.current;
     if (!elementToCapture) return;
-
     setIsDownloading(true);
 
-    // 1. Create a wrapper and clone the element to isolate it
     const wrapper = document.createElement('div');
-    // Position it off-screen
-    wrapper.style.position = 'absolute';
+    wrapper.style.position = 'fixed';
     wrapper.style.left = '-9999px';
     wrapper.style.top = '0';
-    // Set a fixed width to ensure the layout is correct
-    wrapper.style.width = `${elementToCapture.offsetWidth}px`;
-
+    wrapper.style.width = '500px'; 
+    
     const clone = elementToCapture.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.style.boxShadow = 'none';
+    clone.style.margin = '0';
+    clone.style.borderRadius = '0'; 
+    
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
 
     try {
-      // 2. Run toPng on the CLONED element
-      const dataUrl = await toPng(clone, {
-        cacheBust: true,
-        pixelRatio: 2.5,
-      });
-
-      // 3. Trigger the download
+      const dataUrl = await toPng(clone, { cacheBust: true, pixelRatio: 3, backgroundColor: '#ffffff' });
       const link = document.createElement("a");
-      link.download = `DiscoverArch-Pass-${teamId}.png`;
+      link.download = `RegistrationTicket_${teamId}.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
-      console.error("Failed to download image", err);
+      console.error("Download failed", err);
     } finally {
-      // 4. IMPORTANT: Clean up by removing the wrapper from the DOM
       document.body.removeChild(wrapper);
       setIsDownloading(false);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 px-4 py-12 font-sans">
-      <div className="w-full max-w-xl text-center">
-        <CheckCircleIcon className="w-12 h-12 sm:w-14 sm:h-14 text-green-500 mx-auto" />
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mt-3">
-          Registration Complete!
-        </h1>
-        <p className="text-slate-600 mt-1.5 text-base">
-          Thank you for joining. Please save your unique Archi Code below.
-        </p>
+    <div className="min-h-screen bg-gray-50 text-gray-900 pt-32 pb-20 relative font-sans selection:bg-black selection:text-white">
+      <div className="absolute inset-0 pointer-events-none opacity-[0.4]" style={{ backgroundImage: 'linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
 
-        <div
-          ref={ticketRef}
-          className="bg-white rounded-2xl shadow-lg border border-slate-200/80 mt-6 text-left overflow-hidden"
-        >
-          <div className="p-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-800">
-                  {projectTitle}
-                </h2>
-                <p className="text-sm text-slate-500">DiscoverArch Competition</p>
-              </div>
-              <div className="flex items-center gap-2 text-slate-700 font-semibold text-sm">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
-                  <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M2 7L12 12M12 12L22 7M12 12V22M12 2V12L7 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                DiscoverArch
-              </div>
-            </div>
-
-            <div className="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
-              <label htmlFor="archiCode" className="text-xs font-medium text-slate-600">
-                Your Unique Archi Code
-              </label>
-              <div className="flex items-center gap-2 sm:gap-4 mt-1">
-                <input
-                  id="archiCode"
-                  type="text"
-                  readOnly
-                  value={teamId}
-                  className="w-full p-0 bg-transparent text-lg sm:text-xl md:text-2xl font-bold text-blue-900 font-mono tracking-tight sm:tracking-wide border-none focus:ring-0"
-                />
-                <button
-                  onClick={handleCopy}
-                  title="Copy Code"
-                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition flex-shrink-0"
-                >
-                  {isCopied ? (
-                    <ClipboardDocumentCheckIcon className="w-5 h-5 text-green-500" />
-                  ) : (
-                    <ClipboardDocumentIcon className="w-5 h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-slate-50/70 border-t-2 border-dashed border-slate-300 px-5 sm:px-6 py-3">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-xs text-slate-500 gap-1">
-              <p>
-                <strong>Registered On:</strong> {formattedDateTime}
-              </p>
-              <p>
-                Status:{" "}
-                <span className="font-semibold text-green-600 bg-green-100 py-0.5 px-2 rounded-full">
-                  Registered
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="w-full max-w-7xl mx-auto px-6 lg:px-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start relative z-10">
         
-        {isCopied && (
-          <p className="text-green-600 text-sm mt-2 text-center transition-opacity duration-300">
-            Copied to clipboard!
-          </p>
-        )}
+        {/* Left Column */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="lg:col-span-7 flex flex-col justify-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 border border-green-200 text-green-800 text-xs font-semibold uppercase tracking-wide mb-6 w-fit">
+            <CheckBadgeIcon className="w-4 h-4" /> Registration Confirmed
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6 leading-tight">You're In. <br/><span className="text-gray-500 font-normal">Welcome to the competition.</span></h1>
+          <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-xl">Your registration for <strong>{projectTitle}</strong> is complete. We've sent a detailed invoice to your email. Please download your official registration ticket.</p>
 
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            onClick={handleDownload}
-            disabled={isDownloading}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-blue-900 text-white font-semibold rounded-lg shadow-md hover:bg-black transition-all disabled:bg-slate-400 disabled:cursor-not-allowed text-sm"
-          >
-            <ArrowDownTrayIcon className="w-5 h-5" />
-            {isDownloading ? "Downloading..." : "Download Pass (.png)"}
-          </button>
-
-          <Link href="/" className="w-full">
-            <button className="w-full px-5 py-3 bg-white text-slate-800 font-semibold rounded-lg border border-slate-300 shadow-sm hover:bg-slate-100 transition-all text-sm">
-              Go to Homepage
+          <div className="flex flex-wrap gap-4 mb-12">
+             <button onClick={handleDownload} disabled={isDownloading} className="flex items-center gap-2 px-6 py-3.5 bg-black text-white font-medium rounded-lg shadow-lg hover:bg-gray-800 hover:-translate-y-0.5 transition-all disabled:opacity-70 disabled:cursor-not-allowed text-sm">
+              {isDownloading ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> : <ArrowDownTrayIcon className="w-4 h-4" />}
+              <span>Download Ticket</span>
             </button>
-          </Link>
-        </div>
+            <Link href="/" className="flex items-center gap-2 px-6 py-3.5 bg-white border border-gray-200 font-medium rounded-lg hover:bg-gray-50 transition-all text-gray-700 text-sm">
+              Go to Dashboard <ArrowRightIcon className="w-4 h-4"/>
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-8 border-t border-gray-200 pt-8">
+            <div>
+               <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                  <DocumentTextIcon className="w-5 h-5"/>
+               </div>
+               <h4 className="font-bold text-sm text-gray-900 mb-1">1. Download Brief</h4>
+               <p className="text-xs text-gray-500 leading-relaxed">Access the full problem statement and resources from your dashboard.</p>
+            </div>
+            <div>
+               <div className="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
+                  <UserGroupIcon className="w-5 h-5"/>
+               </div>
+               <h4 className="font-bold text-sm text-gray-900 mb-1">2. Join Community</h4>
+               <p className="text-xs text-gray-500 leading-relaxed">Connect with mentors and find teammates on Discord.</p>
+            </div>
+             <div>
+               <div className="w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center mb-3">
+                  <TrophyIcon className="w-5 h-5"/>
+               </div>
+               <h4 className="font-bold text-sm text-gray-900 mb-1">3. Submit Project</h4>
+               <p className="text-xs text-gray-500 leading-relaxed">Prepare your sheets. Label them with your unique Team ID.</p>
+            </div>
+          </div>
 
-        <p className="text-slate-500 mt-6 text-xs max-w-md mx-auto">
-          A confirmation email has been sent. If you don't see it,
-          check your spam folder or contact us at{" "}
-          <a
-            href="mailto:contact.discoverarch@gmail.com"
-            className="text-blue-700 font-semibold hover:underline"
-          >
-            contact.discoverarch@gmail.com
-          </a>.
-        </p>
+          
+        </motion.div>
+
+        {/* Right Column: Ticket */}
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="lg:col-span-5 flex flex-col items-center lg:items-end w-full">
+            <div className="relative group w-full max-w-md mx-auto">
+                <div className="absolute top-4 left-4 w-full h-full bg-black/5 rounded-2xl -z-10"></div>
+                <div ref={ticketRef} className="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-xl w-full">
+                    
+                    {/* Header */}
+                    <div className="bg-gray-900 p-6 flex justify-between items-center relative overflow-hidden">
+                        <div className="relative z-10 flex items-center gap-3">
+                             <div className="bg-white p-1.5 rounded-lg w-10 h-10 flex items-center justify-center">
+                                <img src="/assets/ui/discoverarch-cropped.svg" alt="DA" className="w-full h-full object-contain"/>
+                             </div>
+                             <div>
+                                 <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">Official</p>
+                                 <p className="text-white font-bold text-sm tracking-wide">REGISTRATION TICKET</p>
+                             </div>
+                        </div>
+                        <div className="absolute -right-6 -top-6 w-24 h-24 bg-white opacity-5 rounded-full blur-xl"></div>
+                    </div>
+
+                    {/* Body */}
+                    <div className="p-6 md:p-8">
+                        <div className="mb-6 border-b border-gray-100 pb-6">
+                            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Competition</label>
+                            <h2 className="text-xl font-bold text-gray-900 leading-tight">{projectTitle}</h2>
+                            <div className="flex gap-4 mt-3">
+                                <div><label className="block text-[9px] text-gray-400 uppercase">Date</label><p className="text-xs font-semibold text-gray-700">{formattedDate}</p></div>
+                                <div><label className="block text-[9px] text-gray-400 uppercase">Time</label><p className="text-xs font-semibold text-gray-700">{formattedTime}</p></div>
+                            </div>
+                        </div>
+
+                        {/* Participants List */}
+                        <div className="mb-6">
+                             <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Registered Participants</label>
+                             <div className="bg-gray-50 rounded-lg p-3 space-y-2 max-h-40 overflow-y-auto">
+                                {members.map((member, idx) => (
+                                    <div key={idx} className="flex justify-between items-start text-xs border-b border-gray-200 last:border-0 pb-1 last:pb-0">
+                                        <span className="font-semibold text-gray-900">{member.name}</span>
+                                        <span className="text-gray-500">{member.email}</span>
+                                    </div>
+                                ))}
+                             </div>
+                        </div>
+
+                        {/* Archi Code */}
+                        <div onClick={handleCopy} className="bg-gray-50 rounded-lg border border-dashed border-gray-300 p-4 text-center cursor-pointer hover:bg-gray-100 transition-colors group/code">
+                             <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Archi Code (Team ID)</label>
+                             <div className="flex items-center justify-center gap-2">
+                                <p className="font-mono text-lg md:text-xl font-bold text-gray-900 break-all leading-tight">{teamId}</p>
+                             </div>
+                             <div className="mt-2 text-xs text-gray-400 font-medium group-hover/code:text-gray-600 transition-colors flex items-center justify-center gap-1">
+                                {isCopied ? <ClipboardDocumentCheckIcon className="w-3 h-3 text-green-600"/> : <ClipboardDocumentIcon className="w-3 h-3"/>}
+                                {isCopied ? "Copied" : "Click to copy"}
+                             </div>
+                        </div>
+                        <p className="mt-6 text-center text-xs text-gray-400 w-full max-w-md">This ticket serves as proof of your registration. Please keep your Archi Code confidential.</p>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="bg-gray-50 border-t border-gray-200 p-4 flex justify-between items-center opacity-70">
+                         <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">DiscoverArch.org</p>
+                         <div className="h-5 flex gap-[2px]">
+                             {Array.from({ length: 35 }).map((_, i) => (
+                                 <div key={i} className="bg-gray-800" style={{ width: Math.random() > 0.5 ? '1px' : '2px' }}></div>
+                             ))}
+                         </div>
+                    </div>
+                </div>
+            </div>
+            
+        </motion.div>
       </div>
     </div>
   );

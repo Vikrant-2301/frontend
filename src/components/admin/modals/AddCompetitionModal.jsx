@@ -19,7 +19,9 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     startDate: "",
     endDate: "",
     submissionLink: "",
-    imageUrl: "",
+    googleSheetLink: "",
+    priceNational: 0,
+    priceInternational: 0,
   });
   const [loading, setLoading] = useState(false);
 
@@ -35,7 +37,9 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
           ? new Date(initialData.endDate).toISOString().split("T")[0]
           : "",
         submissionLink: initialData.submissionLink || "",
-        imageUrl: initialData.imageUrl || "",
+        googleSheetLink: initialData.googleSheetLink || "",
+        priceNational: initialData.priceNational || 0,
+        priceInternational: initialData.priceInternational || 0,
       });
     } else {
       setFormData({
@@ -44,7 +48,9 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         startDate: "",
         endDate: "",
         submissionLink: "",
-        imageUrl: "",
+        googleSheetLink: "",
+        priceNational: 0,
+        priceInternational: 0,
       });
     }
   }, [initialData, mode, isOpen]);
@@ -121,14 +127,41 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
             />
           </div>
           <div>
-            <Label>Image URL</Label>
+            <Label>Google Sheet Link (For Registrations)</Label>
             <Input
               type="url"
-              name="imageUrl"
-              value={formData.imageUrl}
+              name="googleSheetLink"
+              value={formData.googleSheetLink}
               onChange={handleChange}
-              required
+              placeholder="https://docs.google.com/spreadsheets/d/..."
             />
+            <p className="text-xs text-muted-foreground mt-1">
+              Ensure the sheet is shared with the system service account email.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Price (National)</Label>
+              <Input
+                type="number"
+                name="priceNational"
+                value={formData.priceNational}
+                onChange={handleChange}
+                required
+                min="0"
+              />
+            </div>
+            <div>
+              <Label>Price (International)</Label>
+              <Input
+                type="number"
+                name="priceInternational"
+                value={formData.priceInternational}
+                onChange={handleChange}
+                required
+                min="0"
+              />
+            </div>
           </div>
           <DialogFooter>
             <Button

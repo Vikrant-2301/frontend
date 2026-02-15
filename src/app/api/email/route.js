@@ -3,192 +3,210 @@ import nodemailer from "nodemailer";
 
 function formatTeamId(paymentId) {
     if(!paymentId) return "";
-    // Remove "pay_" prefix if it exists, otherwise use the whole string
     const cleanedId = paymentId.startsWith('pay_') ? paymentId.substring(4) : paymentId;
-    return `archi_${cleanedId}`;
+    return `ARCHI_${cleanedId.toUpperCase()}`;
 }
-
 
 export async function POST(req) {
   try {
-    console.log("🔹 API /api/email was called!");
+    const { individual, teamMembers, paymentId, amount, competitionName, date } = await req.json();
 
-    // ✅ Parse request body
-    const { individual, teamMembers, paymentId } = await req.json();
-    console.log("📩 Received Data:", { individual, teamMembers, paymentId });
-
-    // ✅ Validate input
     if (!paymentId || (!individual && (!teamMembers || !Array.isArray(teamMembers) || teamMembers.length === 0))) {
-      console.error("Missing required fields");
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
     const fromEmail = "register.discoverarch@gmail.com";
-
-    // ✅ Securely use environment variables
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
         user: fromEmail,
-        pass: process.env.GMAIL_PASS, // ✅ Use environment variable
+        pass: process.env.GMAIL_PASS,
       },
     });
 
-    let emailResults = [];
+    const formatCurrency = (val) => {
+        // Assuming amount is in paisa, divide by 100
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val / 100); 
+    };
+    
+    const totalAmount = amount ? formatCurrency(amount) : "PAID";
+    const invoiceDate = date || new Date().toLocaleDateString("en-IN", { day: 'numeric', month: 'long', year: 'numeric' });
+    const teamId = formatTeamId(paymentId);
 
-    // ✅ Function to send an email
+    // --- ENHANCED EMAIL TEMPLATE ---
     const sendEmail = async (name, email) => {
       if (!name || !email) return;
 
       const htmlContent = `
-        <div class="email-container" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 0; border-radius: 12px; background-color: #ffffff; border: 1px solid #e0e0e0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); box-sizing: border-box;">
-    
-    <div class="header" style="background-color: #1a2c6d; padding: 35px 20px; border-radius: 12px 12px 0 0; text-align: center; color: #ffffff;">
-        <h2 style="color: #ffffff; margin: 0; font-size: 30px; font-weight: 700;">Registration Confirmed!</h2>
-    </div>
+        <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+        <html xmlns="http://www.w3.org/1999/xhtml">
+        <head>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+            <title>Registration Confirmation</title>
+            <style type="text/css">
+                /* Base Reset */
+                body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+                table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+                img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+                table { border-collapse: collapse !important; }
+                body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f4f4f5; color: #333333; }
+                
+                /* Components */
+                .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
+                .header-bar { background-color: #000000; padding: 30px 40px; text-align: center; }
+                .logo-text { color: #ffffff; font-size: 24px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+                
+                .content-body { padding: 40px; }
+                .success-icon { color: #16a34a; font-size: 24px; font-weight: bold; display: block; margin-bottom: 10px; }
+                .headline { font-size: 22px; font-weight: 700; color: #111827; margin: 0 0 15px 0; }
+                .subtext { font-size: 16px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0; }
+                
+                /* Invoice Box */
+                .invoice-box { background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px; margin-bottom: 30px; }
+                .invoice-header { border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 15px; }
+                .invoice-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.5px; }
+                .invoice-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #374151; }
+                .invoice-total { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e5e7eb; font-weight: 700; font-size: 16px; color: #000000; }
+                
+                /* Team ID Card */
+                .team-card { background-color: #000000; color: #ffffff; border-radius: 8px; padding: 30px; text-align: center; margin-bottom: 30px; }
+                .team-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #9ca3af; margin-bottom: 10px; display: block; }
+                .team-code { font-family: 'Courier New', monospace; font-size: 28px; font-weight: 700; letter-spacing: 1px; color: #ffffff; display: block; border: 1px dashed #4b5563; padding: 10px; border-radius: 4px; background-color: #111827; }
+                
+                /* Info Grid */
+                .info-grid { width: 100%; margin-bottom: 30px; }
+                .info-cell { width: 50%; vertical-align: top; padding-bottom: 15px; }
+                .info-label { font-size: 11px; font-weight: 700; color: #9ca3af; text-transform: uppercase; display: block; margin-bottom: 4px; }
+                .info-val { font-size: 14px; font-weight: 600; color: #111827; display: block; }
+                
+                /* Button */
+                .btn-container { text-align: center; margin-top: 20px; }
+                .btn { background-color: #000000; color: #ffffff; padding: 14px 28px; text-decoration: none; font-weight: 600; border-radius: 6px; font-size: 14px; display: inline-block; }
+                
+                /* Footer */
+                .footer { background-color: #f3f4f6; padding: 30px; text-align: center; font-size: 12px; color: #6b7280; line-height: 1.5; }
+                .footer a { color: #4b5563; text-decoration: underline; }
+            </style>
+        </head>
+        <body>
+            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f4f4f5;">
+                <tr>
+                    <td align="center" style="padding: 40px 0;">
+                        <div class="container">
+                            <div class="header-bar">
+                                <div class="logo-text">DiscoverArch</div>
+                            </div>
 
-    <div class="content" style="padding: 35px 30px; background-color: #ffffff; border-radius: 0 0 12px 12px;">
-        <p style="font-size: 16px; color: #333333; line-height: 1.7;">Dear <strong>${name}</strong>,</p>
-        
-        <p style="font-size: 16px; color: #333333; line-height: 1.7;">
-            Congratulations! Your registration for <strong>Student Project Awards 2025</strong> has been successfully processed. 
-            We are thrilled to have you onboard for this exciting journey of architectural innovation and community transformation.
-        </p>
+                            <div class="content-body">
+                                <div style="text-align: center; margin-bottom: 30px;">
+                                    <span style="background-color: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px;">Payment Verified</span>
+                                </div>
+                                
+                                <h1 class="headline">Registration Confirmed</h1>
+                                <p class="subtext">
+                                    Hello <strong>${name}</strong>,<br/>
+                                    We have successfully received your payment for <strong>${competitionName || 'Architecture Competition'}</strong>. You are now officially registered.
+                                </p>
 
-        <!-- Team ID Block -->
-        <div class="team-id" style="background-color: #f0f4ff; padding: 20px; margin: 30px 0; border-radius: 10px; text-align: center; border: 1px solid #c8d7ff;">
-            <h4 style="margin: 0 0 8px; color: #1a2c6d; font-size: 17px; font-weight: 600;">Your Team Identification Number:</h4>
-            <p style="margin: 0; padding: 5px 0; font-size: 24px; font-weight: bold; color: #1a2c6d; letter-spacing: 2px;">${formatTeamId(paymentId)}</p>
-        </div>
-        
-        <!-- SUBMISSION BUTTON -->
-        <div style="text-align: center; margin-top: 30px; margin-bottom: 35px;">
-            <a href="https://docs.google.com/forms/d/e/1FAIpQLSc775eOC_Tpz3T7r5BXfmKIXGcfv_U0xYjYrO3QwEP0gFEplQ/viewform?usp=header" 
-               class="cta-button" 
-               target="_blank"
-               style="display: inline-block; background-color: #ff9900; color: #1a2c6d; padding: 15px 30px; font-size: 18px; font-weight: bold; border-radius: 8px; text-decoration: none; border: 2px solid #ff9900; transition: background-color 0.3s; box-shadow: 0 4px 8px rgba(255, 153, 0, 0.4);">
-                SUBMIT YOUR ENTRY NOW!
-            </a>
-        </div>
-        
-        <p style="font-size: 16px; color: #333333; line-height: 1.7;">
-            Please use your Team Identification Number when submitting your project. We look forward to seeing your creative ideas!
-        </p>
-        
-        <!-- Social Media Link -->
-        <div style="text-align: center; margin-top: 35px; padding-top: 20px; border-top: 1px solid #eeeeee;">
-            <a href="https://www.instagram.com/discoverarch" 
-                target="_blank"
-                style="display: inline-block; background-color: #1e3a8a; color: #ffffff; padding: 12px 25px; font-size: 15px; border-radius: 6px; text-decoration: none; font-weight: 600;">
-                Follow DiscoverArch on Instagram
-            </a>
-        </div>
+                                <div class="team-card">
+                                    <span class="team-label">Your Official Team ID</span>
+                                    <span class="team-code">${teamId}</span>
+                                    <p style="font-size: 12px; color: #9ca3af; margin: 15px 0 0 0;">Use this ID on all your submission sheets.</p>
+                                </div>
 
-        <p style="font-size: 16px; color: #333333; margin-top: 35px; line-height: 1.7;">
-            If you have any questions or require further assistance, please feel free to reach out to our team at any time.
-        </p>
+                                <div class="invoice-box">
+                                    <div class="invoice-header">
+                                        <div class="invoice-title">Order Summary</div>
+                                    </div>
+                                    
+                                    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                                        <tr>
+                                            <td style="padding-bottom: 8px; font-size: 14px; color: #374151;">Registration Fee</td>
+                                            <td style="padding-bottom: 8px; font-size: 14px; color: #111827; text-align: right; font-weight: 600;">${totalAmount}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-bottom: 8px; font-size: 14px; color: #374151;">Transaction ID</td>
+                                            <td style="padding-bottom: 8px; font-size: 14px; color: #111827; text-align: right; font-family: monospace;">${paymentId}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 16px; font-weight: 700; color: #000000;">Total Paid</td>
+                                            <td style="padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 16px; font-weight: 700; color: #000000; text-align: right;">${totalAmount}</td>
+                                        </tr>
+                                    </table>
+                                </div>
 
-        <p style="font-size: 16px; font-weight: bold; color: #1a2c6d; margin-top: 25px;">Best Regards,<br>Team DiscoverArch</p>
-    </div>
+                                <table class="info-grid" border="0" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td class="info-cell">
+                                            <span class="info-label">Date Paid</span>
+                                            <span class="info-val">${invoiceDate}</span>
+                                        </td>
+                                        <td class="info-cell">
+                                            <span class="info-label">Participant</span>
+                                            <span class="info-val">${name}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="info-cell">
+                                            <span class="info-label">Competition</span>
+                                            <span class="info-val">${competitionName || 'Standard Entry'}</span>
+                                        </td>
+                                        <td class="info-cell">
+                                            <span class="info-label">Payment Method</span>
+                                            <span class="info-val">Razorpay (Secure)</span>
+                                        </td>
+                                    </tr>
+                                </table>
 
-    <footer style="text-align: center; padding: 20px 0; font-size: 12px; color: #999999; background-color: #f4f7fc; border-radius: 0 0 12px 12px; border-top: 1px solid #e0e0e0;">
-        <p style="margin: 0;">&copy; 2025 DiscoverArch. All rights reserved.</p>
-    </footer>
-</div>
+                                <div class="btn-container">
+                                    <a href="https://discoverarch.org/dashboard" class="btn">Go to Dashboard</a>
+                                    <p style="margin-top: 15px; font-size: 13px; color: #6b7280;">
+                                        <a href="#" style="color: #4f46e5; text-decoration: none;">Download Brief</a> &nbsp;|&nbsp; <a href="#" style="color: #4f46e5; text-decoration: none;">Join WhatsApp Channel</a>
+                                    </p>
+                                </div>
+                            </div>
 
-<style>
-/* Responsive Styles for Mobile */
-@media only screen and (max-width: 600px) {
-    /* Ensure the main container expands to fill the screen */
-    .email-container {
-        width: 100% !important;
-        padding: 0 !important;
-        border-left: none !important;
-        border-right: none !important;
-        box-shadow: none !important; /* Remove shadow on small screens for cleaner look */
-    }
-    
-    /* Adjust header padding and font size */
-    .header {
-        padding: 25px 15px !important;
-    }
-    .header h2 {
-        font-size: 26px !important;
-    }
-    
-    /* Make content padding slightly smaller */
-    .content {
-        padding: 25px 20px !important;
-    }
-    
-    /* Adjust text size for readability */
-    .content p {
-        font-size: 15px !important;
-        line-height: 1.6 !important;
-    }
-
-    /* Adjust team ID block appearance */
-    .team-id {
-        padding: 15px !important;
-        margin: 20px 0 !important;
-    }
-    .team-id p {
-        font-size: 20px !important;
-    }
-    
-    /* Adjust button sizes for better touch targets */
-    .cta-button {
-        padding: 12px 20px !important;
-        font-size: 16px !important;
-        width: 100%; /* Full width button for better mobile usability */
-        display: block !important;
-        box-sizing: border-box;
-    }
-    
-    /* Adjust footer font size */
-    footer p {
-        font-size: 11px !important;
-    }
-}
-</style>
+                            <div class="footer">
+                                <p>&copy; 2026 DiscoverArch. All rights reserved.<br/>
+                                This is an automated transaction receipt.</p>
+                                <p>Need help? <a href="mailto:contact.discoverarch@gmail.com">Contact Support</a></p>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </body>
+        </html>
       `;
 
       const mailOptions = {
-        from: fromEmail,
+        from: `"DiscoverArch" <${fromEmail}>`,
         to: email,
-        subject: "Registration Confirmation",
+        subject: `Confirmed: Registration for ${competitionName || 'DiscoverArch Event'}`,
         html: htmlContent,
       };
 
-      console.log(`📧 Sending email to: ${email}`);
-      const result = await transporter.sendMail(mailOptions);
-      emailResults.push({ email, result });
-
-      console.log(`✅ Email sent successfully to ${email}`);
+      await transporter.sendMail(mailOptions);
     };
+
+    let emailResults = [];
 
     if (individual) {
       await sendEmail(individual.name, individual.email);
+      emailResults.push(individual.email);
     }
 
     if (teamMembers && teamMembers.length > 0) {
       for (const member of teamMembers) {
         await sendEmail(member.name, member.email);
+        emailResults.push(member.email);
       }
     }
 
-    return NextResponse.json(
-      { message: "Emails sent successfully", results: emailResults },
-      { status: 200 }
-    );
+    return NextResponse.json({ message: "Emails sent", recipients: emailResults });
   } catch (error) {
-    console.error("❌ Error sending emails:", error);
-    return NextResponse.json(
-      { error: "Failed to send emails" },
-      { status: 500 }
-    );
+    console.error("Email Error:", error);
+    return NextResponse.json({ error: "Failed to send emails" }, { status: 500 });
   }
 }

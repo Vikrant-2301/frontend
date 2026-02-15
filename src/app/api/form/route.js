@@ -89,7 +89,20 @@ export async function POST(request) {
                 scopes: ["https://www.googleapis.com/auth/spreadsheets"],
             });
             const sheets = google.sheets({ auth, version: "v4" });
-            const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+            let spreadsheetId = process.env.GOOGLE_SHEET_ID;
+            try {
+                if (formData?.competitionId) {
+                    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+                    const res = await fetch(`${base}/competitions/${formData.competitionId}`);
+                    if (res.ok) {
+                        const comp = await res.json();
+                        if (comp?.googleSheetLink) {
+                            const m = comp.googleSheetLink.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+                            if (m && m[1]) spreadsheetId = m[1];
+                        }
+                    }
+                }
+            } catch {}
             
             const getRows = await sheets.spreadsheets.values.get({ spreadsheetId, range: "A:A" });
             const rowCount = getRows.data.values ? getRows.data.values.length : 1;
@@ -99,10 +112,11 @@ export async function POST(request) {
                 student.collegeName, student.course, student.nationality, student.mentorName, student.mentorEmail,
                 student.mentorCollege, student.mentorPosition, student.mentorPhoneNumber, paymentData.razorpay_payment_id,
                 student.howDidYouKnow, student.couponCode, new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
+                formData.competitionName || 'N/A'
             ]);
 
             await sheets.spreadsheets.values.append({
-                spreadsheetId, range: "Sheet1!A2:R", valueInputOption: "USER_ENTERED",
+                spreadsheetId, range: "Sheet1!A2:S", valueInputOption: "USER_ENTERED",
                 requestBody: { values: studentValues },
             });
 

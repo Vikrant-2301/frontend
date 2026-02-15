@@ -8,20 +8,17 @@ const cashPrizes = [
   {
     title: "1st Prize",
     prize: "10000 Rs", // Updated to 10000
-    img: "/assets/ui/prizes/1.png",
-    category: "Jury Choice",
+    img: "/assets/ui/1.svg",
   },
   {
     title: "2nd Prize",
     prize: "6000 Rs", // Updated to 6000
-    img: "/assets/ui/prizes/2.png",
-    category: "Jury Choice",
+    img: "/assets/ui/2.svg",
   },
   {
     title: "3rd Prize",
     prize: "4000 Rs", // Updated to 4000
-    img: "/assets/ui/prizes/3.png",
-    category: "Jury Choice",
+    img: "/assets/ui/3.svg",
   },
   // Public Choice Award removed
 ];
@@ -29,7 +26,7 @@ const cashPrizes = [
 const otherRecognitions = [
   {
     icon: <FaBookOpen className="w-7 h-7" />,
-    title: "15 Honorable Mentions",
+    title: "10 Honorable Mentions",
     description:
       "Receive Certificates of Appreciation, work published on our website, and featured in a curated book.",
   },
@@ -102,10 +99,6 @@ const PageTwo = () => {
               >
                 {/* Image Container */}
                 <div className="absolute -top-12 w-28 h-28 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  {/* Rank Badge */}
-                  <div className="absolute -top-0 -right-0 bg-[#d97706] text-white text-xs font-bold w-8 h-8 flex items-center justify-center rounded-full border-2 border-white z-10 shadow-sm">
-                    {index + 1}
-                  </div>
                   <img
                     className="w-full h-full object-cover rounded-full p-1"
                     src={prize.img}
@@ -121,9 +114,6 @@ const PageTwo = () => {
                     {prize.prize}
                   </p>
                   <div className="w-full h-px bg-gray-200 my-3"></div>
-                  <p className="text-xs text-gray-400 font-bold tracking-widest uppercase">
-                    {prize.category}
-                  </p>
                 </div>
               </motion.div>
             ))}

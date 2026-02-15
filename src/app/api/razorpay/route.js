@@ -2,37 +2,44 @@ import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import shortid from "shortid";
 
-const instance = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_SECRET,
-});
-
-export async function POST(req, res) {
-  // console.log(process.env.RAZORPAY_KEY_ID);
-  // console.log(process.env.RAZORPAY_SECRET);
-  const body = await req.json();
-  const totalAmount = body.totalAmount;
-  const payment_capture = 1;
-  // Major Chaneg here by // Saksham
-  // const amount = totalAmount; // amount in paisa. In our case it's INR 1
-  const amount = totalAmount; // amount in paisa. In our case it's INR 1
-  const currency = "INR";
-  const options = {
-    amount: amount.toString(),
-    currency,
-    receipt: shortid.generate(),
-    payment_capture,
-    notes: {
-      // These notes will be added to your transaction. So you can search it within their dashboard.
-      // Also, it's included in webhooks as well. So you can automate it.
-      paymentFor: "DiscoverArch",
-      userId: "100",
-      productId: "P100",
-    },
-  };
-
-  const order = await instance.orders.create(options);
-  return NextResponse.json({ msg: "success", order });
+export async function POST(req) {
+  try {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_SECRET;
+    if (!keyId || !keySecret) {
+      return NextResponse.json(
+        { error: "Razorpay keys not configured on server" },
+        { status: 500 }
+      );
+    }
+    const instance = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const body = await req.json();
+    const totalAmount = Number(body.totalAmount) || 0;
+    if (totalAmount <= 0) {
+      return NextResponse.json(
+        { error: "Invalid amount for order" },
+        { status: 400 }
+      );
+    }
+    const amount = totalAmount; // amount in paise
+    const options = {
+      amount: amount.toString(),
+      currency: "INR",
+      receipt: shortid.generate(),
+      payment_capture: 1,
+      notes: {
+        paymentFor: "DiscoverArch",
+      },
+    };
+    const order = await instance.orders.create(options);
+    return NextResponse.json({ msg: "success", order }, { status: 200 });
+  } catch (err) {
+    console.error("Razorpay order error:", err?.message || err);
+    return NextResponse.json(
+      { error: "Failed to create order" },
+      { status: 500 }
+    );
+  }
 }
 
 // export async function POST(req) {

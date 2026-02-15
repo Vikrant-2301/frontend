@@ -27,6 +27,10 @@ import {
   updateAuthor,
   deleteAuthor,
   fetchAuthorById,
+  fetchAllCompetitions,
+  addCompetition,
+  updateCompetition,
+  deleteCompetition,
 } from "@/hooks/api";
 import {
   fetchAdminContacts,
@@ -47,9 +51,11 @@ import RegistrationsTable from "@/components/admin/tables/RegistrationsTable";
 import CoursesTable from "@/components/admin/tables/CoursesTable";
 import PostsTable from "@/components/admin/tables/PostsTable";
 import CertificationsTable from "@/components/admin/tables/CertificationsTable";
+import CompetitionsTable from "@/components/admin/tables/CompetitionsTable";
 import TeamMembersModal from "@/components/admin/modals/TeamMembersModal";
 import AddCourseModal from "@/components/admin/modals/AddCourseModal";
 import AddCertificationModal from "@/components/admin/modals/AddCertificationModal";
+import AddCompetitionModal from "@/components/admin/modals/AddCompetitionModal";
 import ProfileHeader from "@/components/dashboard/profile-widgets/ProfileHeader";
 import DetailedInfoCard from "@/components/dashboard/profile-widgets/DetailedInfoCard";
 import EditProfileModal from "@/components/dashboard/profile-widgets/EditProfileModal";
@@ -108,13 +114,24 @@ const AdminContentArea = ({
           handleDeleteUser={handlers.handleDeleteUser}
           loading={loading}
           isAdmin={role === "admin"}
-          fetchData={fetchData} // <-- **THIS IS THE FIX**
+          fetchData={fetchData}
+        />
+      );
+    case "competitions":
+      return (
+        <CompetitionsTable
+          competitionsData={data.competitions}
+          handleDeleteCompetition={handlers.handleDeleteCompetition}
+          onEdit={handlers.handleOpenEditCompetitionModal}
+          handleOpenAddCompetitionModal={handlers.handleOpenAddCompetitionModal}
+          loading={loading}
         />
       );
     case "registrations":
       return (
         <RegistrationsTable
           registrationsData={data.registrations}
+          competitions={data.competitions}
           onViewTeam={handlers.handleViewTeam}
           loading={loading}
         />
@@ -253,6 +270,7 @@ export default function AdminDashboardLayout() {
     contacts: [],
     subscribers: [],
     registrations: [],
+    competitions: [],
     stats: {},
     adminProfile: null,
   });
@@ -276,6 +294,14 @@ export default function AdminDashboardLayout() {
     useState(false);
   const [approvingPendingId, setApprovingPendingId] = useState(null);
 
+  // --- Competition Modal State ---
+  const [isAddCompetitionModalOpen, setIsAddCompetitionModalOpen] =
+    useState(false);
+  const [competitionForm, setCompetitionForm] = useState({
+    mode: "add",
+    data: null,
+  });
+
   const fetchData = useCallback(async () => {
     if (!user?.email) return;
     setLoading(true);
@@ -293,6 +319,7 @@ export default function AdminDashboardLayout() {
         fetchAdminSubscribers(),
         fetchAdminNotifications(),
         fetchPendingBlogs(),
+        fetchAllCompetitions(),
       ]);
       const get = (i, def = []) =>
         results[i]?.status === "fulfilled" ? results[i].value : def;
@@ -309,6 +336,7 @@ export default function AdminDashboardLayout() {
       const subscribers = get(9, []);
       const notifications = get(10, []);
       const pendingBlogs = get(11, []);
+      const competitions = get(12, []);
       const mergedBlogs = [
         ...blogs,
         ...pendingBlogs.map((pb) => ({
@@ -326,6 +354,7 @@ export default function AdminDashboardLayout() {
         authors,
         certifications: certs,
         registrations: regs,
+        competitions,
         adminProfile,
         contacts,
         subscribers,
@@ -338,9 +367,10 @@ export default function AdminDashboardLayout() {
           authors: authors.length,
           certs: certs.length,
           regs: regs.length,
-          messages: contacts.length, // <--- Added
-          subs: subscribers.length, // <--- Added
+          messages: contacts.length,
+          subs: subscribers.length,
           notifs: notifications.length,
+          competitions: competitions.length,
         },
       });
     } catch (error) {
@@ -520,6 +550,44 @@ export default function AdminDashboardLayout() {
     setData((prev) => ({ ...prev, adminProfile: updatedAdminData }));
   };
 
+  const handleCompetitionSubmit = async (formData) => {
+    const action =
+      competitionForm.mode === "add"
+        ? addCompetition(formData)
+        : updateCompetition(competitionForm.data._id, formData);
+    await toast.promise(action, {
+      loading:
+        competitionForm.mode === "add"
+          ? "Adding competition..."
+          : "Updating competition...",
+      success:
+        competitionForm.mode === "add"
+          ? "Competition added successfully!"
+          : "Competition updated successfully!",
+      error:
+        competitionForm.mode === "add"
+          ? "Failed to add competition."
+          : "Failed to update competition.",
+    });
+    fetchData();
+    setIsAddCompetitionModalOpen(false);
+  };
+
+  const handleOpenAddCompetitionModal = () => {
+    setCompetitionForm({ mode: "add", data: null });
+    setIsAddCompetitionModalOpen(true);
+  };
+
+  const handleOpenEditCompetitionModal = (competition) => {
+    setCompetitionForm({ mode: "edit", data: competition });
+    setIsAddCompetitionModalOpen(true);
+  };
+
+  const handleDeleteCompetition = createDeleteHandler(
+    deleteCompetition,
+    "competition"
+  );
+
   const handlers = {
     handleDeleteUser: createDeleteHandler(deleteUser, "user"),
     handleDeleteCourse: createDeleteHandler(deleteCourse, "course"),
@@ -572,6 +640,9 @@ export default function AdminDashboardLayout() {
       deleteNotification,
       "notification"
     ),
+    handleOpenAddCompetitionModal,
+    handleOpenEditCompetitionModal,
+    handleDeleteCompetition,
   };
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -663,6 +734,13 @@ export default function AdminDashboardLayout() {
           fetchData();
         }}
         users={data.users}
+      />
+      <AddCompetitionModal
+        isOpen={isAddCompetitionModalOpen}
+        onClose={() => setIsAddCompetitionModalOpen(false)}
+        onSubmit={handleCompetitionSubmit}
+        initialData={competitionForm.data}
+        mode={competitionForm.mode}
       />
       {/* --- RENDER NEW MODALS --- */}
       <AddAuthorModal

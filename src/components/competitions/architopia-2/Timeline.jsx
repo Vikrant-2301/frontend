@@ -19,7 +19,7 @@ const timelineEvents = [
   },
   {
     icon: FaPenRuler,
-    date: "2026-03-29",
+    date: "2026-04-01",
     title: "Early Bird Ends",
     description: "Last day to register at the discounted rate.",
   },

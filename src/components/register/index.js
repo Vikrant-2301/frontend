@@ -1,181 +1,966 @@
+//
 "use client";
-import React, { useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Globe, Building2, Lock, ArrowRight } from "lucide-react";
+import React, { useState, useCallback, memo, useEffect, useMemo } from "react";
+import { FaUsers, FaUser, FaCheck, FaShieldAlt, FaTicketAlt, FaArrowRight, FaArrowLeft, FaPaypal, FaCreditCard } from "react-icons/fa";
+import { HiOutlineBuildingLibrary } from "react-icons/hi2";
+import { useRouter } from "next/navigation";
+import toast, { Toaster } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { countries } from "@/data/countries";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { fetchAllCompetitions } from "@/hooks/api";
 
-// --- VERIFIED DATA FROM YOUR EXCEL FILE ---
-const STATS = {
-  colleges: 208,
-  countries: 27
-};
+// --- Utilities ---
 
-const COUNTRIES = ['Argentina', 'Australia', 'Bangladesh', 'China', 'Colombia', 'Egypt', 'Greece', 'India', 'Iran', 'Iraq', 'Italy', 'Malaysia', 'Nepal', 'Peru', 'Poland', 'Russia', 'Saudi Arabia', 'South Korea', 'Spain', 'Sudan', 'Taiwan', 'Ukraine', 'United Kingdom', 'United States', 'Venezuela', 'Vietnam', 'Yemen'];
-
-const COLLEGES = [
-  'Aayojan School Of Architecture And Design', 'Abdul Kalam Technical University', 'Ahsanullah University Of Science And Technology', 'Amity School Of Architecture And Planning', 'Amity School Of Architecture And Planning, Noida', 'Amity University', 'Amity University Haryana', 'Amity University, Noida', 'Anant National University', 'Auburn University', 'Banasthali Vidhyapith', 'Bangladesh University Of Engineering And Technology Buet', 'Bharati Vidyapeeth College Of Architecture', 'Bharati Vidyapeeth College Of Architecture, Pune', 'Bharti Vidyapeeth College Of Architecture, Pune', 'Bms College Of Architecture', 'Bms College Of Architecture, Design & Planning', 'Bms School Of Architecture', 'Bms School Of Architecture (Bmssa)', 'Bmssa', 'Bmssa Yelahanka', 'Bnca, Pune', 'Brac University', 'Brick School Of Architecture', 'Brick School Of Architecture Pune', 'Brick School Of Architecture, Pune', 'Budha College Of Higher Education', 'Caad-Chennai Academy Of Architecture And Design', 'Cept University', 'Chandigarh College Of Architecture', 'Chandigarh University', 'Chennai Academy Of Architecture And Design', 'China University Of Petroleum (East China)', 'Chitkara School Of Architecture And Planning', 'Chitkara University, Punjab', 'Chittagong University Of Engineering And Technology', 'Chool Of Planning And Architecture, Bhopal', 'College Of Engineering Trivandrum', 'Cracow University Of Technology', 'Crescent School Of Architecture', 'Csi Institute Of Technology, School Of Planning And Architecture', 'D.C. Patel School Of Architecture (Apied)', 'D.C.Patel School Of Architecture, Apied', 'Dar Al Uloom', 'Dc Patel School Of Architecture', 'Dr. Bhanuben Nanavati College Of Architecture', 'Dr. Bhanuben Nanavati College Of Architecture For Women, Pune', 'Dr.Bhanuben Nanavati College Of Architecture, Pune', 'Dr.Mgr Educational And Research Institute', 'Eastern Mediterranean University, Cyprus', 'Eastern Medittrenean University', 'Escuela Técnica Superior De Arquitectura (Universidad Politécnica De Madrid)', 'Faculty Of Engineering, Ain Shams University', 'German International University', 'German International University In Cairo, Egypt', 'German International University In New Capital Egypt', 'German University In Cairo (Guc)', 'Gitam School Of Architecture', 'Gitam School Of Architecture , Hyderabad', 'Global Institute Of Architecture', 'Gndec School Of Architecture', 'Gndec School Of Architecture,Ludhiana,Punjab', 'Guru Gobind Singh Indraprastha University, Delhi', 'Guru Nanak Dev University', 'Guru Nanak Dev University, Amritsar', 'Guru Nanakdev Engineering College, School Of Architecture, Ludhiana', 'Hindu College Of Design Architecture And Planning', 'Hindu College Of Design, Architecture And Planning, Sonipat', 'Iidea Indus University', 'Indian Institute Of Engineering Science And Technology, Shibpur', 'Integral University , Lucknow', 'Jadavpur University', 'Jbr Architecture College', 'Jd Institute Of Technology', 'Kalinga School Of Architecture And Planning', 'Kamla Raheja Vidyanidhi College Of Architecture, Mumbai', 'Kamla Raheja Vidyanidhi Institute For Architecture And Environmental Studies', 'Kamla Raheja Vidyanidhi Institute Of Architecture', 'Kazan Federal University, Russia', 'Kmea College Of Architecture', 'Kyungpook National University', 'L.S.Raheja School Of Architecture', 'Lj School Of Architecture', 'Lokmanya Tilak Institute Of Architecture And Design Studies', 'Lovely Professional University', 'Lovely School Of Architecture And Design', 'Malaviya National Institute Of Technology , Jaipur', 'Malaviya National Institute Of Technology Jaipur', 'Malaviya National Institute Of Technology, Jaipur', 'Manipal School Of Architecture And Planning', 'Manipal School Of Architecture And Planning, Manipal', 'Manipal University, Jaipur', 'Mbs School Of Planning And Architecture', 'Measi Academy Of Architecture', "Met'S Soa & Id , Nashik", 'Mitadt', 'Mits Gwalior', 'Mohamed Sathak Engineering College', 'Mysore School Of Architecture', 'National Institute Of Technology, Patna', 'National Yang Ming Chiao Tung University', 'Netaji Subhas University Of Technology', 'Netaji Subhas University Of Technology, Dwarka, Delhi- 110078', 'Netaji Subhash University Of Technology', 'Nit Hamirpur', 'Nit Trichy', 'Nitte Institute Of Architecture', 'Northern Private University - Upn', 'October University For Modern Sciences\xa0&\xa0Arts', 'Pdss School Of Architecture, Karnataka', 'Pillai College Of Architecture, New Panvel', 'Pokhara Engineering College', 'Politecnico Di Milano', 'Poornima University', 'Poornima University (Fpa)', 'Psg Institute Of Architecture And Planning', 'Pvpcoa, Pune', 'R V College Of Architecture', "Rachana Sansad'S Academy Of Architecture", "Rachana Sansad'S Academy Of Architecture, Mumbai", 'Rajshahi University Of Engineering & Technology (Ruet)', 'Ramesh Phirodia College Of Architecture', 'Reva School Of Architecture', 'Reva University', 'Reva University School Of Architecture', 'Rv College Of Architecture', 'Rv College Of Architecture , Bengaluru', 'Rv College Of Architecture, Bengaluru', 'Rvs Chennai Padmavathi School Of Architecture', 'Rvs Padmavathi School Of Architecture', 'Rvs Padmavathy School Of Architecture', 'Rvs Padmvathy School Of Architecture', 'Rvs School Of Architecture Chennai', 'S.B.Patil College Of Architecture', 'Saint Petersburg State University Of Industrial Technologies And Design', 'Sal School Of Architecture', 'Sardar Vallabhbhai Patel Institute Of Technology (Svit)', 'Saveetha College Of Architecture And Design', 'School Of Architecture & Planning, Anna University, Chennai', 'School Of Architecture And Planning', 'School Of Architecture And Planning, Anna University', 'School Of Architecture And Planning, Anna University, Chennai.', 'School Of Architecture And Planning,Anna University', 'School Of Architecture, Anant National University', 'School Of Architecture, Kle Technological University, Hubli', 'School Of Planning & Architecture Bhopal', 'School Of Planning & Architecture, New Delhi', 'School Of Planning And Architecture', 'School Of Planning And Architecture , Bhopal', 'School Of Planning And Architecture , Bhopal (Spa Bhopal)', 'School Of Planning And Architecture , New Delhi', 'School Of Planning And Architecture Bhopal', 'School Of Planning And Architecture New Delhi', 'School Of Planning And Architecture Vijayawada', 'School Of Planning And Architecture, Bhopal', 'School Of Planning And Architecture, New Delhi', 'School Of Planning And Architecture, Vijayawada', 'Seed : Apj Abdul Kalam School Of Environmental Design', 'Seed Apj Abdul Kalam School Of Environmental Design', 'Seed- Apj Abdul Kalam School Of Environmental Design', 'Shahid Beheshti University', 'Sheffield Hallam Uni', 'Sheffield Hallam. University', 'Shree Mata Vaishno Devi University', 'Shri Mata Vaishno Devi University', 'Shri Mata Vaishno Devi University, Kakryal, Katra', 'Shri Mata Vaishno Devi University, Katra', 'Shri Mata Vaishno Devi University,Kakryal,Katra', 'Sinhgad College Of Architecture, Vadgaon Bk., Pune, 411041.', 'Sjb School Of Architecture & Planning', 'Sjb School Of Architecture And Planning', "Smef'S Brick Group Of Institutes, Pune", "Smef'S Brick School Of Architecture", 'Smefs Brick School Of Architecture Pune', 'Smt.Kashibai Navale College Of Architecture', 'Srinivas School Of Architecture', 'Srm Institute Of Science And Technology', 'Sushant School Of Art And Architecture', 'Svnit, Surat', 'Swinburne University Of Architecture', 'Technical University Of Crete', 'Thakur School Of Architecture & Planning', 'Thakur School Of Architecture And Planning', 'Thakur School Of Architecture And Planning Mumbai', 'Thakur School Of Planning And Architecture Mumbai', 'Thiagarajar College Of Engineering', 'Thiyagarajar College', 'Uia, Chandigarh University', 'Universidad De Mendoza', 'Universidad De San Buenaventura', 'Universidad Nacional Experimental Del Táchira', 'Universidad Politécnica De Puerto Rico', 'Universiti Sains Islam Malaysia', 'University Of Architecture Ho Chi Minh City', 'University Of Baghdad', 'University Of New South Wales', 'University Of Patras, Department Of Architecture', 'University Of West Attica', 'Uniwersytet Zielonogórski', 'Vaishnavi School Of Architecture And Planning', 'Vastu Kala Academy Of Architecture, New Delhi', 'Vellore Institute Of Technology', 'Vietnamese-German University', 'Vivekanad Education Society College Of Architecture', 'Vivekananda Global University', 'Vivekananda Global University, Jaipur', 'Wadiyar Centre For Architecture', 'Wrocław University Of Science And Technology'
-];
-
-// Split colleges into two arrays for double marquee
-const half = Math.ceil(COLLEGES.length / 2);
-const COLLEGES_ROW_1 = COLLEGES.slice(0, half);
-const COLLEGES_ROW_2 = COLLEGES.slice(half);
-
-const Marquee = ({ items, direction = "left", speed = 50 }) => {
+// Fixed: Use Image for flags instead of Emojis (Windows/Old OS fix)
+const FlagImage = ({ countryCode, className = "w-5 h-4 object-cover rounded-sm flex-shrink-0" }) => {
+  if (!countryCode) return <span className="w-5 h-4 bg-gray-100 rounded-sm flex-shrink-0"></span>;
   return (
-    <div className="relative flex overflow-hidden w-full bg-slate-900/50 backdrop-blur-sm border-y border-white/5 py-3">
-      <motion.div
-        initial={{ x: direction === "left" ? 0 : "-100%" }}
-        animate={{ x: direction === "left" ? "-100%" : 0 }}
-        transition={{ ease: "linear", duration: speed, repeat: Infinity }}
-        className="flex gap-8 whitespace-nowrap flex-nowrap pr-8"
-      >
-        {[...items, ...items].map((item, idx) => (
-          <span key={idx} className="text-sm md:text-base font-mono text-slate-400 uppercase tracking-wider flex items-center">
-             {item} <span className="w-1.5 h-1.5 bg-slate-700 rounded-full mx-6"></span>
-          </span>
-        ))}
-      </motion.div>
-    </div>
+    <img 
+      src={`https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`}
+      srcSet={`https://flagcdn.com/w80/${countryCode.toLowerCase()}.png 2x`}
+      width="20" 
+      height="15" 
+      alt={countryCode} 
+      className={className}
+      loading="lazy"
+    />
   );
 };
 
-const CountUp = ({ to, label, icon: Icon }) => {
-  const [count, setCount] = useState(0);
+// --- Memoized UI Components to prevent Lag ---
 
-  useEffect(() => {
-    const duration = 2000;
-    const steps = 60;
-    const intervalTime = duration / steps;
-    const increment = to / steps;
-    let current = 0;
-
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= to) {
-        setCount(to);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, [to]);
-
-  return (
-    <div className="flex flex-col items-center justify-center p-6 border border-white/10 rounded-2xl bg-white/5 backdrop-blur-md">
-      <div className="mb-3 p-2.5 bg-white/10 rounded-full text-blue-400">
-        <Icon className="w-6 h-6" />
-      </div>
-      <span className="text-3xl md:text-5xl font-black text-white tracking-tighter mb-1">
-        {count.toLocaleString()}
-      </span>
-      <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-        {label}
-      </span>
-    </div>
-  );
+const Loader = ({ phase = 'creating_order' }) => {
+    const messages = {
+        creating_order: { title: "Processing Securely", subtitle: "Preparing your registration..." },
+        verifying: { title: "Verifying Payment", subtitle: "Please do not close this window." },
+        saving: { title: "Saving Registration", subtitle: "Finalizing your registration securely..." },
+        redirecting: { title: "Redirecting", subtitle: "Preparing your confirmation page..." }
+    };
+    const currentMessage = messages[phase] || messages.creating_order;
+    return (
+        <div className="fixed inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm z-[9999]">
+            <div className="p-8 flex flex-col justify-center items-center text-center">
+                <Loader2 className="w-12 h-12 text-black animate-spin mb-5" />
+                <h2 className="text-xl font-bold text-gray-900">{currentMessage.title}</h2>
+                <p className="text-gray-500 mt-2">{currentMessage.subtitle}</p>
+            </div>
+        </div>
+    );
 };
 
-export default function RegistrationClosedFull() {
-  const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
+const VerticalStepper = memo(({ currentStep }) => {
+    const steps = [
+        { id: 1, label: "Mode", sub: "Select type" },
+        { id: 2, label: "Details", sub: "Participant info" },
+        { id: 3, label: "Payment", sub: "Checkout" }
+    ];
 
-  return (
-    <main className="min-h-screen bg-slate-950 text-white relative overflow-hidden selection:bg-blue-500/30 font-sans">
-      
-      {/* Dynamic Background */}
-      <div className="fixed inset-0 pointer-events-none opacity-20" 
-           style={{ backgroundImage: `linear-gradient(#334155 1px, transparent 1px), linear-gradient(to right, #334155 1px, transparent 1px)`, backgroundSize: '40px 40px' }}>
-      </div>
-      <div className="fixed top-[-20%] right-[-10%] w-[50vw] h-[50vw] bg-blue-900/20 blur-[150px] rounded-full pointer-events-none mix-blend-screen animate-pulse duration-[5000ms]"></div>
-      
-      <div className="relative z-10 flex flex-col min-h-screen">
+    return (
+        <div className="relative">
+            <div className="absolute left-[19px] top-4 bottom-10 w-0.5 bg-gray-200 z-0"></div>
+            <div className="space-y-10 relative z-10">
+                {steps.map((step) => {
+                    const isActive = currentStep === step.id;
+                    const isCompleted = currentStep > step.id;
+                    return (
+                        <div key={step.id} className="flex items-start gap-4">
+                            <div className={`
+                                w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all duration-300
+                                ${isActive || isCompleted ? 'bg-black border-black text-white' : 'bg-white border-gray-200 text-gray-400'}
+                            `}>
+                                {isCompleted ? <FaCheck className="text-xs" /> : step.id}
+                            </div>
+                            <div className="pt-1">
+                                <p className={`text-xs font-bold tracking-wider uppercase mb-0.5 ${isActive ? 'text-black' : 'text-gray-400'}`}>
+                                    Step 0{step.id}
+                                </p>
+                                <p className={`font-bold text-lg leading-none ${isActive ? 'text-black' : 'text-gray-300'}`}>
+                                    {step.label}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+});
+VerticalStepper.displayName = "VerticalStepper";
+
+// Optimized Country Select
+const MemoizedCountrySelect = memo(({ value, onChange, placeholder = "Select Country" }) => {
+    const countryItems = useMemo(() => countries.map(c => (
+        <SelectItem key={c.code} value={c.name}>
+            <div className="flex items-center gap-2">
+                <FlagImage countryCode={c.code} />
+                <span className="truncate">{c.name}</span>
+            </div>
+        </SelectItem>
+    )), []);
+
+    return (
+        <Select value={value} onValueChange={onChange}>
+            <SelectTrigger className="bg-gray-50 border-gray-200 h-11 w-full">
+                <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent className="max-h-[300px]">
+                {countryItems}
+            </SelectContent>
+        </Select>
+    );
+});
+MemoizedCountrySelect.displayName = "MemoizedCountrySelect";
+
+// Optimized Phone Input (Fixed Input Issue & Double Flag)
+const MemoizedPhoneInput = memo(({ dialCode, countryCode, phoneNumber, onDialCodeChange, onPhoneChange, error }) => {
+    const dialCodeItems = useMemo(() => countries.map(c => (
+        <SelectItem key={c.code} value={c.dial_code} className="pl-2">
+            <div className="flex items-center gap-2 w-full">
+                <FlagImage countryCode={c.code} />
+                <span className="font-medium text-gray-700 w-12">{c.dial_code}</span>
+                <span className="text-xs text-gray-400 truncate flex-1">{c.name}</span>
+            </div>
+        </SelectItem>
+    )), []);
+
+    return (
+        <div className={`flex items-center w-full rounded-md border bg-white ring-offset-background focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-1 ${error ? 'border-red-500' : 'border-gray-200'}`}>
+            <Select value={dialCode} onValueChange={onDialCodeChange}>
+                <SelectTrigger className="w-[100px] border-0 focus:ring-0 shadow-none rounded-r-none bg-gray-50 text-gray-700 h-10 font-medium px-2">
+                   {/* FIXED: Removed SelectValue to prevent double flag rendering */}
+                   <div className="flex items-center gap-2">
+                        <FlagImage countryCode={countryCode} />
+                        <span className="text-sm">{dialCode || "+91"}</span>
+                   </div>
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px] w-[340px]">
+                    {dialCodeItems}
+                </SelectContent>
+            </Select>
+            <div className="h-6 w-px bg-gray-200"></div>
+            <Input
+                type="tel"
+                name="phoneNumber"
+                value={phoneNumber}
+                onChange={onPhoneChange}
+                className="border-0 h-10 focus-visible:ring-0 shadow-none px-3 flex-1 bg-transparent"
+                placeholder="9876543210"
+            />
+        </div>
+    );
+});
+MemoizedPhoneInput.displayName = "MemoizedPhoneInput";
+
+// --- Form Steps ---
+
+const Step1_Mode = memo(({ formData, competitions, onSelectCompetition, handleRegistrationTypeChange, handleTeamSizeChange }) => (
+    <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+        <h3 className="text-3xl font-bold text-gray-900 mb-2">Select Competition & Mode</h3>
+        <p className="text-gray-500 mb-8">Choose the competition and how you would like to enter.</p>
         
-        {/* Navbar */}
-        <nav className="p-6 md:p-10 flex justify-between items-center z-50">
-           <div className="text-xl md:text-2xl font-black tracking-tighter flex items-center gap-3">
-             <div className="w-6 h-6 md:w-8 md:h-8 bg-blue-600 rounded-lg shadow-[0_0_15px_rgba(37,99,235,0.5)]"></div>
-             ARCHITOPIS
-           </div>
-           <div className="flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-red-500/10 border border-red-500/20 rounded-full text-red-400 text-[10px] md:text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <Lock className="w-3 h-3" /> Registrations Closed
-           </div>
-        </nav>
+        <div className="space-y-6">
+            <div className="space-y-2">
+                <Label className="font-semibold text-gray-700">Select Competition</Label>
+                <Select value={formData.competitionId} onValueChange={onSelectCompetition}>
+                    <SelectTrigger className="w-full h-12 bg-white border-gray-200">
+                        <SelectValue placeholder="Select a competition" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {competitions.map((c) => (
+                          <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
 
-        {/* Hero Section */}
-        <section className="flex-1 flex flex-col items-center justify-center px-4 md:px-10 py-12 md:py-20 text-center relative">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="space-y-8 max-w-5xl mx-auto"
-          >
-            {/* Main Heading */}
-            <div>
-                <motion.h1 
-                    className="text-5xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.9] text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-500"
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 1 }}
+            <div className="space-y-4 pt-2">
+                {/* Individual Card */}
+                <div 
+                    onClick={() => handleRegistrationTypeChange('individual')}
+                    className={`relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center gap-5 group
+                        ${formData.registrationType === 'individual' 
+                            ? 'border-black bg-gray-50 ring-1 ring-black/5' 
+                            : 'border-gray-100 hover:border-gray-300 bg-white shadow-sm hover:shadow-md'
+                        }`}
                 >
-                REGISTRATIONS<br />CLOSED
-                </motion.h1>
-            </div>
-            
-            <p className="text-lg md:text-2xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
-              Thank you for the historic response. <br className="hidden md:block"/>
-                Architopis 2.0 is on its way with more exciting features and opportunities for architecture enthusiasts worldwide.
-            </p>
-
-            {/* COMING SOON BADGE */}
-            <motion.div 
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: "spring" }}
-                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-blue-600/10 border border-blue-500/50 text-blue-400 backdrop-blur-xl"
-            >
-                <div className="relative flex h-3 w-3">
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-colors
+                        ${formData.registrationType === 'individual' ? 'bg-black text-white' : 'bg-gray-100 text-gray-500'}`}>
+                        <FaUser />
+                    </div>
+                    <div className="flex-1">
+                        <h4 className="font-bold text-lg text-gray-900">Individual Entry</h4>
+                        <p className="text-sm text-gray-500">Participate as a solo candidate.</p>
+                    </div>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center
+                         ${formData.registrationType === 'individual' ? 'border-black' : 'border-gray-300'}`}>
+                         {formData.registrationType === 'individual' && <div className="w-3 h-3 rounded-full bg-black" />}
+                    </div>
                 </div>
-                <span className="text-lg md:text-xl font-bold tracking-widest uppercase">Architopis 2.0 Coming Soon</span>
-            </motion.div>
 
-            {/* Stats (Participants Removed) */}
-            <div className="grid grid-cols-2 gap-4 w-full max-w-lg mx-auto mt-12">
-               <CountUp to={STATS.colleges} label="Universities" icon={Building2} />
-               <CountUp to={STATS.countries} label="Countries" icon={Globe} />
+                {/* Team Card */}
+                <div 
+                    onClick={() => handleRegistrationTypeChange('team')}
+                    className={`relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-200 flex items-center gap-5 group
+                        ${formData.registrationType === 'team' 
+                            ? 'border-black bg-gray-50 ring-1 ring-black/5' 
+                            : 'border-gray-100 hover:border-gray-300 bg-white shadow-sm hover:shadow-md'
+                        }`}
+                >
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-colors
+                        ${formData.registrationType === 'team' ? 'bg-black text-white' : 'bg-gray-100 text-gray-500'}`}>
+                        <FaUsers />
+                    </div>
+                    <div className="flex-1">
+                        <h4 className="font-bold text-lg text-gray-900">Team Entry</h4>
+                        <p className="text-sm text-gray-500">Participate as a group (2-4 members).</p>
+                    </div>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center
+                         ${formData.registrationType === 'team' ? 'border-black' : 'border-gray-300'}`}>
+                         {formData.registrationType === 'team' && <div className="w-3 h-3 rounded-full bg-black" />}
+                    </div>
+                </div>
+
+                <AnimatePresence>
+                    {formData.registrationType === 'team' && (
+                        <motion.div 
+                            initial={{ opacity: 0, height: 0 }} 
+                            animate={{ opacity: 1, height: 'auto' }} 
+                            exit={{ opacity: 0, height: 0 }}
+                            className="pt-2 pl-2 overflow-hidden"
+                        >
+                            <Label className="text-sm font-semibold text-gray-600 mb-2 block">How many members?</Label>
+                            <div className="flex gap-3">
+                                {[2, 3, 4].map(size => (
+                                    <button 
+                                        key={size}
+                                        onClick={() => handleTeamSizeChange({ target: { value: size } })}
+                                        className={`px-6 py-2 rounded-lg border text-sm font-medium transition-colors
+                                            ${formData.teamSize === size 
+                                                ? 'bg-black text-white border-black' 
+                                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                                            }`}
+                                    >
+                                        {size} Members
+                                    </button>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
-          </motion.div>
-        </section>
+        </div>
+    </div>
+));
+Step1_Mode.displayName = "Step1_Mode";
 
-        {/* Marquees Section */}
-        <section className="py-12 md:py-24 space-y-8 bg-slate-900/20 backdrop-blur-sm border-t border-white/5">
-          <div className="text-center space-y-2 mb-8">
-              <h3 className="text-2xl font-bold">Global Participation</h3>
-              <p className="text-slate-400 text-sm uppercase tracking-widest">Participating from {STATS.countries} Countries</p>
-          </div>
-          
-          <div className="space-y-6">
-            {/* Countries Marquee */}
-            <Marquee items={COUNTRIES} direction="left" speed={40} />
+// Highly Optimized Participant Form
+const ParticipantForm = memo(({ participant, index, onUpdate, onBlur, errors, isTeam }) => {
+    const handleChange = useCallback((e) => {
+        onUpdate(index, e);
+    }, [index, onUpdate]);
+
+    const handleDialCodeChange = useCallback((val) => {
+        onUpdate(index, { target: { name: 'dialCode', value: val } });
+    }, [index, onUpdate]);
+
+    const handleCountryChange = useCallback((val) => {
+        // Find country to update dial code automatically
+        const country = countries.find(c => c.name === val);
+        // Dispatch both updates
+        onUpdate(index, { target: { name: 'nationality', value: val } });
+        if (country) {
+            onUpdate(index, { target: { name: 'dialCode', value: country.dial_code } });
+        }
+    }, [index, onUpdate]);
+
+    const prefix = isTeam ? `team${index}` : 'individual';
+    const getError = (fieldName) => errors[`${prefix}${fieldName}`];
+
+    // Find country object for flag display
+    const selectedCountry = countries.find(c => c.name === participant.nationality);
+
+    return (
+        <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Full Name</Label>
+                    <Input name="fullName" value={participant.fullName} onChange={handleChange} onBlur={(e) => onBlur(e, index)} 
+                           className={`bg-gray-50 border-gray-200 focus:bg-white h-11 ${getError('fullName') ? 'border-red-500' : ''}`} placeholder="John Doe" />
+                    {getError('fullName') && <p className="text-red-500 text-xs">{getError('fullName')}</p>}
+                </div>
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Email</Label>
+                    <Input type="email" name="email" value={participant.email} onChange={handleChange} onBlur={(e) => onBlur(e, index)} 
+                           className={`bg-gray-50 border-gray-200 focus:bg-white h-11 ${getError('email') ? 'border-red-500' : ''}`} placeholder="john@example.com" />
+                    {getError('email') && <p className="text-red-500 text-xs">{getError('email')}</p>}
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Nationality</Label>
+                    <MemoizedCountrySelect 
+                        value={participant.nationality} 
+                        onChange={handleCountryChange} 
+                    />
+                </div>
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Phone</Label>
+                    <MemoizedPhoneInput 
+                        dialCode={participant.dialCode} 
+                        countryCode={selectedCountry?.code}
+                        phoneNumber={participant.phoneNumber}
+                        onDialCodeChange={handleDialCodeChange}
+                        onPhoneChange={handleChange}
+                        error={getError('phoneNumber')}
+                    />
+                    {getError('phoneNumber') && <p className="text-red-500 text-xs">{getError('phoneNumber')}</p>}
+                </div>
+            </div>
+
+            <div className="space-y-1.5">
+                <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">College Name</Label>
+                <div className="relative">
+                    <HiOutlineBuildingLibrary className="absolute left-3 top-3.5 text-gray-400 text-lg"/>
+                    <Input name="collegeName" value={participant.collegeName || ''} onChange={handleChange} onBlur={(e) => onBlur(e, index)} 
+                           className={`pl-10 bg-gray-50 border-gray-200 focus:bg-white h-11 ${getError('collegeName') ? 'border-red-500' : ''}`} placeholder="University of Architecture" />
+                </div>
+                {getError('collegeName') && <p className="text-red-500 text-xs">{getError('collegeName')}</p>}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">DOB</Label>
+                    <Input type="date" name="dob" value={participant.dob} onChange={handleChange} onBlur={(e) => onBlur(e, index)} 
+                        className={`bg-gray-50 border-gray-200 focus:bg-white h-11 ${getError('dob') ? 'border-red-500' : ''}`} />
+                    {getError('dob') && <p className="text-red-500 text-xs">{getError('dob')}</p>}
+                </div>
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Course</Label>
+                    <Select value={participant.course} onValueChange={(value) => handleChange({ target: { name: 'course', value } })}>
+                        <SelectTrigger className={`bg-gray-50 border-gray-200 h-11 ${getError('course') ? 'border-red-500' : ''}`}><SelectValue placeholder="Select"/></SelectTrigger>
+                        <SelectContent>
+                            {["Diploma", "B.Arch.", "M.Arch.", "Other"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-1.5">
+                    <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Year</Label>
+                    <Select value={participant.academicYear} onValueChange={(value) => handleChange({ target: { name: 'academicYear', value } })}>
+                        <SelectTrigger className={`bg-gray-50 border-gray-200 h-11 ${getError('academicYear') ? 'border-red-500' : ''}`}><SelectValue placeholder="Select"/></SelectTrigger>
+                        <SelectContent>{[...Array(5)].map((_,i)=><SelectItem key={i+1} value={`${i+1}${['st','nd','rd'][i]||'th'} Year`}>{`${i+1}${['st','nd','rd'][i]||'th'} Year`}</SelectItem>)}</SelectContent>
+                    </Select>
+                </div>
+            </div>
+            {participant.course === 'Other' && (
+                <Input name="otherCourse" value={participant.otherCourse || ''} onChange={handleChange} placeholder="Please specify course" className="bg-gray-50 h-11 mt-2" />
+            )}
+        </div>
+    );
+});
+ParticipantForm.displayName = 'ParticipantForm';
+
+const Step2_Details = memo(({ formData, onUpdateIndividual, onUpdateTeam, handleBlur, errors, handleMentorChange, toggleHasMentor, handleInputChange }) => {
+    // Find mentor country object
+    const mentorCountry = countries.find(c => c.name === formData.mentor.mentorNationality);
+
+    return (
+    <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+        <h3 className="text-3xl font-bold text-gray-900 mb-6">Participant Details</h3>
+        
+        {formData.registrationType === 'individual' ? (
+            <ParticipantForm 
+                participant={formData} 
+                index={null}
+                onUpdate={onUpdateIndividual} 
+                onBlur={handleBlur} 
+                errors={errors} 
+                isTeam={false} 
+            />
+        ) : (
+            <div className="space-y-10">
+                {formData.teamMembers.map((member, index) => (
+                    <div key={index} className="border border-gray-100 rounded-xl p-6 shadow-sm bg-white">
+                        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+                            <span className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-sm font-bold">{index + 1}</span>
+                            <h4 className="font-bold text-lg text-gray-800">Team Member {index + 1}</h4>
+                        </div>
+                        <ParticipantForm 
+                            participant={member} 
+                            index={index}
+                            onUpdate={onUpdateTeam} 
+                            onBlur={handleBlur} 
+                            errors={errors} 
+                            isTeam={true} 
+                        />
+                    </div>
+                ))}
+            </div>
+        )}
+
+        {/* Mentor Section */}
+        <div className="mt-8 border border-gray-200 rounded-xl p-5 hover:border-gray-300 transition-colors bg-white shadow-sm">
+            <div className="flex items-center justify-between cursor-pointer" onClick={toggleHasMentor}>
+                <div className="flex items-center gap-4">
+                    <div className={`w-5 h-5 rounded border border-gray-300 flex items-center justify-center transition-colors ${formData.hasMentor ? 'bg-black border-black' : 'bg-white'}`}>
+                        {formData.hasMentor && <FaCheck className="text-white text-xs"/>}
+                    </div>
+                    <div>
+                        <h4 className="font-bold text-gray-900">Add Faculty Mentor</h4>
+                        <p className="text-sm text-gray-500">Optional: Include a professor/guide.</p>
+                    </div>
+                </div>
+            </div>
+
+            <AnimatePresence>
+                {formData.hasMentor && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                        <div className="pt-6 space-y-5 border-t mt-4 border-gray-100">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-gray-500">Name</Label><Input name="mentorName" value={formData.mentor.mentorName} onChange={handleMentorChange} onBlur={(e)=>handleBlur(e, 'mentor')} className="bg-gray-50 border-gray-200 h-11"/></div>
+                                <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-gray-500">Email</Label><Input name="mentorEmail" value={formData.mentor.mentorEmail} onChange={handleMentorChange} onBlur={(e)=>handleBlur(e, 'mentor')} className="bg-gray-50 border-gray-200 h-11"/></div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-gray-500">College</Label><Input name="mentorCollege" value={formData.mentor.mentorCollege} onChange={handleMentorChange} className="bg-gray-50 border-gray-200 h-11"/></div>
+                                <div className="space-y-1.5">
+                                    <Label className="text-xs uppercase font-bold text-gray-500">Country</Label>
+                                    <MemoizedCountrySelect 
+                                        value={formData.mentor.mentorNationality} 
+                                        onChange={(val) => {
+                                             const country = countries.find(c => c.name === val);
+                                             handleMentorChange({ target: { name: 'mentorNationality', value: val } });
+                                             if(country) handleMentorChange({ target: { name: 'mentorDialCode', value: country.dial_code } });
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label className="text-xs uppercase font-bold text-gray-500">Phone</Label>
+                                <MemoizedPhoneInput 
+                                    dialCode={formData.mentor.mentorDialCode} 
+                                    countryCode={mentorCountry?.code}
+                                    phoneNumber={formData.mentor.mentorPhoneNumber} 
+                                    onDialCodeChange={(val) => handleMentorChange({ target: { name: 'mentorDialCode', value: val } })}
+                                    onPhoneChange={(e) => handleMentorChange({ target: { name: 'mentorPhoneNumber', value: e.target.value } })}
+                                />
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+
+        <div className="mt-8 space-y-2">
+            <Label className="text-xs uppercase font-bold text-gray-500 tracking-wider">Source</Label>
+            <Select onValueChange={(value) => handleInputChange({ target: { name: 'howDidYouKnow', value } })}>
+                <SelectTrigger className="w-full h-12 bg-white border-gray-200"><SelectValue placeholder="How did you hear about us?" /></SelectTrigger>
+                <SelectContent>
+                    {["Instagram", "LinkedIn", "Facebook", "Ads", "College Group", "Teachers", "Other"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+            </Select>
+        </div>
+    </div>
+    );
+});
+Step2_Details.displayName = "Step2_Details";
+
+const Step3_Payment = memo(({ basePrice, formData, couponCode, setCouponCode, handleApplyCoupon, couponMessage, discountInfo, calculateTotal, makePayment, loading }) => {
+    return (
+        <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+            <h3 className="text-3xl font-bold text-gray-900 mb-2">Checkout & Payment</h3>
+            <p className="text-gray-500 mb-8">Review your details and finalize your registration.</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                
+                {/* Invoice Section (Left) */}
+                <div className="md:col-span-7 bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                    <div className="flex justify-between items-start mb-8">
+                        <div>
+                            <span className="bg-blue-50 text-blue-600 text-xs font-bold px-2 py-1 rounded mb-2 inline-block">INVOICE</span>
+                            <h4 className="text-xl font-bold text-gray-900">
+                              {formData.competitionName ? `Competition — ${formData.competitionName}` : "Competition"}
+                            </h4>
+                            <p className="text-sm text-gray-400">
+                              {formData.competitionName ? `${formData.competitionName} Registration` : "Registration"}
+                            </p>
+                        </div>
+                        <div className="p-2 bg-gray-50 rounded text-gray-400">
+                            <FaTicketAlt />
+                        </div>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div>
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Bill To</p>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold">
+                                    {formData.registrationType === 'individual' ? formData.fullName?.charAt(0) : 'T'}
+                                </div>
+                                <div>
+                                    <p className="font-bold text-gray-800">
+                                        {formData.registrationType === 'individual' ? formData.fullName : `Team of ${formData.teamSize}`}
+                                    </p>
+                                    <p className="text-sm text-gray-500">
+                                        {formData.registrationType === 'individual' ? formData.email : formData.teamMembers[0]?.email}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-between items-center py-4 border-t border-gray-100">
+                            <span className="text-gray-600">Participation Type</span>
+                            <span className="font-bold text-gray-900 capitalize">{formData.registrationType} Entry</span>
+                        </div>
+
+                        <div className="flex justify-between items-center py-4 border-t border-gray-100">
+                            <span className="text-gray-600">Subtotal</span>
+                            <span className="font-bold text-gray-900">₹{basePrice.toLocaleString()}</span>
+                        </div>
+                        
+                        {discountInfo.value > 0 && (
+                            <div className="flex justify-between items-center py-4 border-t border-gray-100 text-green-600">
+                                <span>Discount {discountInfo.type === 'percentage' && `(${discountInfo.value * 100}%)`}</span>
+                                <span className="font-bold">- ₹{(basePrice - calculateTotal()).toLocaleString()}</span>
+                            </div>
+                        )}
+
+                        <div className="flex justify-between items-center pt-4 border-t border-gray-100">
+                            <span className="text-gray-400 text-sm">Total Amount Payable</span>
+                            <span className="font-bold text-2xl text-gray-900">₹{calculateTotal().toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Payment Method Section (Right) */}
+                <div className="md:col-span-5 space-y-6">
+                    <div>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-3">Payment Method</p>
+                        <div className="border border-gray-200 rounded-xl p-4 flex items-center justify-between bg-white hover:border-black transition-colors cursor-pointer ring-1 ring-black/5">
+                             <div className="flex items-center gap-3">
+                                <div className="bg-[#0c2340] p-2 rounded text-white">
+                                    <FaCreditCard className="text-sm" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="font-semibold text-sm">Razorpay Secure</span>
+                                    <span className="text-xs text-gray-400">Cards, UPI, NetBanking</span>
+                                </div>
+                             </div>
+                             <div className="w-4 h-4 rounded-full border-4 border-black"></div>
+                        </div>
+                    </div>
+
+                    {/* Important Note for International Users */}
+                    <div className="bg-amber-50 border border-amber-100 rounded-xl p-4">
+                        <h5 className="text-amber-800 font-bold text-xs uppercase mb-2 flex items-center gap-1">
+                             Important for International Users
+                        </h5>
+                        <ul className="text-xs text-amber-700 space-y-2 list-disc pl-4">
+                            <li>Ensure <strong>International Transactions</strong> are enabled on your card.</li>
+                            <li>If direct card payment fails, please try using a <span className="inline-flex items-center gap-1 font-bold"><FaPaypal /> PayPal</span> wallet or supported international UPI options.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div className="flex justify-between items-end mb-2">
+                             <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Promo Code</p>
+                        </div>
+                        <div className="flex gap-2">
+                            <Input 
+                                placeholder="Enter code" 
+                                value={couponCode} 
+                                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                                className="bg-white"
+                            />
+                            <Button variant="outline" onClick={handleApplyCoupon} className="text-blue-600 border-blue-200 hover:bg-blue-50">Apply</Button>
+                        </div>
+                        {couponMessage.text && (
+                            <p className={`text-xs mt-2 ${couponMessage.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>
+                                {couponMessage.text}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+});
+Step3_Payment.displayName = "Step3_Payment";
+
+// --- MAIN WRAPPER COMPONENT ---
+
+export default function RegistrationForm() {
+    const router = useRouter();
+    const [currentStep, setCurrentStep] = useState(1);
+    const [loading, setLoading] = useState(null); 
+    const [formData, setFormData] = useState({
+        registrationType: "", teamSize: "", teamMembers: [],
+        fullName: "", email: "", phoneNumber: "", dob: "", collegeName: "",
+        course: "", otherCourse: "", academicYear: "", nationality: "India", dialCode: "+91",
+        howDidYouKnow: "", hasMentor: false,
+        competitionId: "", competitionName: "",
+        mentor: {
+            mentorName: "", mentorEmail: "", mentorCollege: "", mentorPosition: "",
+            mentorPhoneNumber: "", mentorNationality: "India", mentorDialCode: "+91",
+        }
+    });
+    const [errors, setErrors] = useState({});
+    const [competitions, setCompetitions] = useState([]);
+    
+    // Coupon state
+    const [couponCode, setCouponCode] = useState("");
+    const [discountInfo, setDiscountInfo] = useState({ type: null, value: 0 });
+    const [couponMessage, setCouponMessage] = useState({ type: '', text: '' });
+
+    useEffect(() => {
+        let active = true;
+        const run = async () => {
+            try {
+                const data = await fetchAllCompetitions();
+                if (active) setCompetitions(Array.isArray(data) ? data : []);
+            } catch {
+                if (active) setCompetitions([]);
+            }
+        };
+        run();
+        return () => { active = false; };
+    }, []);
+
+    const nextStep = () => { window.scrollTo(0, 0); setCurrentStep(prev => Math.min(prev + 1, 3)); }
+    const prevStep = () => { window.scrollTo(0, 0); setCurrentStep(prev => Math.max(prev - 1, 1)); }
+
+    // --- Stable Handlers to prevent re-renders ---
+
+    const handleRegistrationTypeChange = useCallback((value) => {
+        setFormData(prev => ({ ...prev, registrationType: value, teamSize: value === "team" ? prev.teamSize : "", teamMembers: value === "team" ? prev.teamMembers : [] }));
+        setErrors({});
+    }, []);
+
+    const handleTeamSizeChange = useCallback((e) => {
+        const teamSize = parseInt(e.target.value, 10) || 0;
+        setFormData(prev => ({
+            ...prev, teamSize,
+            teamMembers: Array.from({ length: teamSize }, (_, i) => prev.teamMembers[i] || {
+                fullName: "", email: "", phoneNumber: "", academicYear: "", dob: "", collegeName: "",
+                course: "", nationality: "India", dialCode: "+91",
+            })
+        }));
+    }, []);
+    
+    // Stable handler for Individual (index = null)
+    const onUpdateIndividual = useCallback((_, event) => {
+        const { name, value } = event.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    }, []);
+
+    // Stable handler for Team Members (index = number)
+    const onUpdateTeam = useCallback((index, event) => {
+        const { name, value } = event.target;
+        setFormData(prev => {
+            const updated = [...prev.teamMembers];
+            updated[index] = { ...updated[index], [name]: value };
+            return { ...prev, teamMembers: updated };
+        });
+    }, []);
+
+    const handleMentorChange = useCallback((e) => {
+        setFormData(prev => ({ ...prev, mentor: { ...prev.mentor, [e.target.name]: e.target.value } }));
+    }, []);
+
+    const toggleHasMentor = useCallback(() => setFormData(prev => ({ ...prev, hasMentor: !prev.hasMentor })), []);
+    const handleInputChange = useCallback((e) => setFormData(prev => ({ ...prev, [e.target.name]: e.target.value })), []);
+
+    // Validation
+    const validateEmail = (email) => String(email).toLowerCase().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+    const validateField = (name, value, context = {}) => {
+        if (name === 'fullName' || name === 'mentorName') return (!value?.trim() || value.length < 3) ? "Required" : '';
+        if (name.includes('Email')) return !validateEmail(value) ? "Invalid email" : '';
+        if (name.includes('Phone')) return !value ? "Required" : ''; 
+        if (['dob', 'collegeName', 'course', 'academicYear', 'mentorCollege'].includes(name)) return !value ? "Required" : '';
+        return '';
+    };
+
+    const handleBlur = useCallback((e, scope = null) => {
+        const { name, value } = e.target;
+        let context = formData;
+        if (scope === 'mentor') context = formData.mentor;
+        else if (typeof scope === 'number') context = formData.teamMembers[scope];
+        
+        const error = validateField(name, value, context);
+        const prefix = scope === 'mentor' ? 'mentor' : (typeof scope === 'number' ? `team${scope}` : 'individual');
+        setErrors(prev => ({ ...prev, [name.startsWith('mentor') ? `mentor${name}` : `${prefix}${name}`]: error }));
+    }, [formData]);
+
+    const validateStep = () => {
+        if (currentStep === 1) return formData.competitionId && formData.registrationType && (formData.registrationType !== 'team' || formData.teamSize >= 2);
+        if (currentStep === 2) return true; 
+        return true;
+    };
+
+    const handleNext = () => { if (validateStep()) nextStep(); else toast.error("Please complete all fields"); };
+    
+    const handleApplyCoupon = async () => {
+      if (!couponCode) return setCouponMessage({ type: 'error', text: 'Enter code.' });
+      try {
+          const res = await fetch("/api/verify-registration-coupon", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: couponCode }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          setDiscountInfo({ type: data.discountType, value: data.discountValue });
+          setCouponMessage({ type: 'success', text: 'Coupon applied!' });
+      } catch (err) {
+          setDiscountInfo({ type: null, value: 0 });
+          setCouponMessage({ type: 'error', text: err.message });
+      }
+    };
+
+    const onSelectCompetition = useCallback((id) => {
+        setFormData(prev => {
+            const comp = competitions.find(c => c._id === id);
+            return { ...prev, competitionId: id, competitionName: comp ? comp.name : "" };
+        });
+    }, [competitions]);
+
+    const computeBasePrice = useCallback(() => {
+        const comp = competitions.find(c => c._id === formData.competitionId);
+        if (!comp) return 0;
+        if (formData.registrationType === 'individual') {
+            const unit = formData.nationality && formData.nationality.toLowerCase() === 'india' ? comp.priceNational : comp.priceInternational;
+            return Number(unit) || 0;
+        }
+        if (Array.isArray(formData.teamMembers) && formData.teamMembers.length > 0) {
+            return formData.teamMembers.reduce((sum, m) => {
+                const isNat = m.nationality && m.nationality.toLowerCase() === 'india';
+                const unit = isNat ? comp.priceNational : comp.priceInternational;
+                return sum + (Number(unit) || 0);
+            }, 0);
+        }
+        return 0;
+    }, [competitions, formData.competitionId, formData.registrationType, formData.teamMembers, formData.nationality]);
+
+    const calculateTotal = useCallback(() => {
+        const basePrice = computeBasePrice();
+        if (discountInfo.type === 'percentage') return Math.round(basePrice * (1 - discountInfo.value));
+        if (discountInfo.type === 'fixed') return Math.max(0, basePrice - discountInfo.value);
+        return basePrice;
+    }, [computeBasePrice, discountInfo]);
+    
+    const makePayment = async (e) => {
+        e.preventDefault();
+        const total = calculateTotal();
+        if (!formData.competitionId) {
+            toast.error("Please select a competition in Step 1.");
+            return;
+        }
+        const loadScript = (src) =>
+          new Promise((resolve) => {
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+          });
+
+        setLoading('creating_order');
+        const ok = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+        if (!ok || !window.Razorpay) {
+            setLoading(null);
+            toast.error("Unable to load payment gateway. Check your network.");
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/razorpay", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ totalAmount: Math.max(100, Math.round(total * 100)) }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data?.order?.id) {
+                setLoading(null);
+                toast.error(data?.error || "Could not initialize payment.");
+                return;
+            }
+
+            let key = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+            if (!key) {
+                const keyRes = await fetch("/api/razorpay/key");
+                const keyJson = await keyRes.json();
+                key = keyJson?.key;
+            }
+            const options = {
+                key,
+                amount: data.order.amount,
+                currency: data.order.currency || "INR",
+                name: "DiscoverArch",
+                description: `${formData.competitionName || "Competition"} Registration`,
+                order_id: data.order.id,
+                prefill: {
+                    name: formData.fullName || "",
+                    email: formData.email || "",
+                    contact: formData.phoneNumber || "",
+                },
+                handler: async function (response) {
+                    try {
+                        setLoading('verifying');
+                        const payload = {
+                            formData: {
+                                ...formData,
+                                competitionName: formData.competitionName || "",
+                            },
+                            paymentData: response,
+                            couponCode
+                        };
+                        
+                        const verifyRes = await fetch("/api/form", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload),
+                        });
+                        
+                        const isTeam = formData.registrationType === 'team';
+                        const emailPayload = {
+                            paymentId: response.razorpay_payment_id,
+                            amount: data.order.amount,
+                            competitionName: formData.competitionName,
+                            date: new Date().toLocaleDateString("en-IN"),
+                            individual: !isTeam ? { name: formData.fullName, email: formData.email } : null,
+                            teamMembers: isTeam ? formData.teamMembers.map(m => ({ name: m.fullName, email: m.email })) : [],
+                        };
+
+                        fetch("/api/email", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(emailPayload)
+                        }).catch(err => console.error("Email sending failed", err));
+
+                        const verifyData = await verifyRes.json();
+                        if (!verifyRes.ok) {
+                            toast.error(verifyData?.error || "Payment verification failed.");
+                        } else {
+                            try {
+                                setLoading('saving');
+                                const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+                                const leader = isTeam && Array.isArray(formData.teamMembers) && formData.teamMembers[0] ? formData.teamMembers[0] : formData;
+                                const dbPayload = {
+                                    fullName: leader.fullName || "",
+                                    email: leader.email || "",
+                                    phoneNumber: leader.phoneNumber || "",
+                                    dob: leader.dob || "",
+                                    course: leader.course || "",
+                                    academicYear: leader.academicYear || "",
+                                    collegeName: leader.collegeName || "",
+                                    teamName: formData.teamName || "",
+                                    registrationType: formData.registrationType,
+                                    teamSize: isTeam ? Number(formData.teamSize || (formData.teamMembers?.length || 0)) : undefined,
+                                    teamMembers: isTeam ? formData.teamMembers.map(m => ({
+                                        fullName: m.fullName,
+                                        email: m.email,
+                                        phoneNumber: m.phoneNumber,
+                                        dob: m.dob,
+                                        course: m.course,
+                                        academicYear: m.academicYear,
+                                        collegeName: m.collegeName
+                                    })) : undefined
+                                };
+                                await fetch(`${base}/register/create-team`, {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(dbPayload),
+                                });
+                            } catch (e) {
+                                console.warn("DB save failed:", e?.message || e);
+                            }
+                            
+                            setLoading('redirecting');
+                            const params = new URLSearchParams();
+                            params.set("paymentid", response.razorpay_payment_id);
+                            params.set("projecttitle", formData.competitionName || "Registration");
+                            
+                            const membersList = isTeam 
+                                ? formData.teamMembers.map(m => ({ name: m.fullName, email: m.email })) 
+                                : [{ name: formData.fullName, email: formData.email }];
+                            params.set("members", JSON.stringify(membersList));
+                            
+                            if (typeof window !== 'undefined') {
+                                window.location.href = `/register/success?${params.toString()}`;
+                            }
+                        }
+                    } catch (err) {
+                        toast.error("An error occurred after payment.");
+                    }
+                },
+                theme: { color: "#000000" },
+            };
+
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } catch (err) {
+            setLoading(null);
+            toast.error("Payment initialization error.");
+        }
+    };
+    
+    return (
+      <section className="min-h-screen bg-white font-sans text-gray-900 selection:bg-black selection:text-white">
+        {loading && <Loader phase={loading} />}
+        <Toaster position="top-right" />
+        
+        <div className="max-w-7xl mx-auto px-6 pt-32 pb-12">
             
-            {/* Colleges Marquee - Row 1 */}
-            <Marquee items={COLLEGES_ROW_1} direction="right" speed={900} />
-            
-            {/* Colleges Marquee - Row 2 */}
-            <Marquee items={COLLEGES_ROW_2} direction="left" speed={900} />
-          </div>
-        </section>
 
-        {/* Simple Footer */}
-        <footer className="py-12 px-10 text-center border-t border-white/5 bg-black/20">
-           <p className="text-slate-600 text-xs tracking-widest uppercase">
-             © 2026 Architopis. All rights reserved.
-           </p>
-        </footer>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div className="hidden lg:block lg:col-span-3">
+                    <div className="sticky top-32 flex flex-col gap-10">
+                        <div>
+                            <h2 className="text-4xl font-extrabold mb-2 tracking-tight">Register</h2>
+                            <p className="text-gray-500 mb-12">Join the future of architecture.</p>
+                            <VerticalStepper currentStep={currentStep} />
+                        </div>
+                        <div className="bg-gray-50 rounded-xl p-5 border border-gray-100">
+                            <div className="flex items-center gap-2 mb-2 text-green-700 font-bold">
+                                <FaShieldAlt /> Secure Registration
+                            </div>
+                            <p className="text-xs text-gray-500 leading-relaxed">
+                                Your data is encrypted 256-bit. Payments processed via Razorpay.
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
-      </div>
-    </main>
-  );
+                <div className="lg:col-span-9 bg-white">
+                    <div className="min-h-[500px]">
+                        {currentStep === 1 && <Step1_Mode formData={formData} competitions={competitions} onSelectCompetition={onSelectCompetition} handleRegistrationTypeChange={handleRegistrationTypeChange} handleTeamSizeChange={handleTeamSizeChange} />}
+                        {currentStep === 2 && <Step2_Details formData={formData} onUpdateIndividual={onUpdateIndividual} onUpdateTeam={onUpdateTeam} handleInputChange={handleInputChange} handleBlur={handleBlur} errors={errors} handleMentorChange={handleMentorChange} toggleHasMentor={toggleHasMentor} />}
+                        {currentStep === 3 && <Step3_Payment basePrice={computeBasePrice()} formData={formData} couponCode={couponCode} setCouponCode={setCouponCode} handleApplyCoupon={handleApplyCoupon} couponMessage={couponMessage} discountInfo={discountInfo} calculateTotal={calculateTotal} makePayment={makePayment} loading={loading} />}
+                    </div>
+
+                    <div className="flex justify-between items-center mt-16 pt-8 border-t border-gray-100">
+                        {currentStep > 1 ? (
+                            <button onClick={prevStep} className="flex items-center gap-2 text-gray-500 hover:text-black font-semibold transition-colors">
+                                <FaArrowLeft className="text-sm" /> Back
+                            </button>
+                        ) : <div></div>}
+                        
+                        {currentStep < 3 ? (
+                            <Button onClick={handleNext} className="rounded-full px-8 py-6 text-base bg-black hover:bg-gray-800 text-white shadow-lg hover:shadow-xl transition-all">
+                                Next Step <FaArrowRight className="ml-2"/>
+                            </Button>
+                        ) : (
+                            <Button onClick={makePayment} disabled={loading} className="rounded-full px-8 py-6 text-base bg-blue-900 hover:bg-green-700 text-white shadow-lg hover:shadow-xl transition-all">
+                                Complete Payment <FaArrowRight className="ml-2"/>
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+      </section>
+    );
 }
