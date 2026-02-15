@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { products } from "@/components/products/ProductData";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { Loader2, Download, ExternalLink, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import axios from "axios";

@@ -26,7 +26,7 @@ import {
   Image as ImageIcon,
   AlertCircle,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { updateUser } from "@/hooks/api";
 import ImageUploadButton from "@/components/ui/ImageUploadButton";
 

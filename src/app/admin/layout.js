@@ -3,7 +3,7 @@
 
 import "@/app/globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
-import { Toaster } from "react-hot-toast";
+
 
 const NAVBAR_HEIGHT = "80px";
 
@@ -11,7 +11,7 @@ const NAVBAR_HEIGHT = "80px";
 export default function AdminLayout({ children }) {
   return (
     <AuthProvider>
-      <Toaster position="top-center" />
+
       <div
         className="pt-[--navbar-height]"
         style={{ "--navbar-height": NAVBAR_HEIGHT }}

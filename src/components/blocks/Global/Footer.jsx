@@ -16,7 +16,7 @@ import {
   FaTwitter,
   FaHashtag,
 } from "react-icons/fa";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import ReCAPTCHA from "react-google-recaptcha";

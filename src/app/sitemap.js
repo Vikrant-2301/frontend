@@ -2,7 +2,7 @@ export const revalidate = 3600; // Re-generate sitemap every 1 hour
 
 export default async function sitemap() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org";
-  
+
   // 1. Static Routes with Priority
   const routes = [
     "",
@@ -29,10 +29,10 @@ export default async function sitemap() {
     const api = process.env.NODE_ENV === "development"
       ? "http://localhost:8000/api/v1"
       : "https://backend-09d7.onrender.com/api/v1";
-      
+
     // Fetch blogs (Cached for 1 hour via 'revalidate' at top)
     const res = await fetch(`${api}/blogs`, { next: { revalidate: 3600 } });
-    
+
     if (res.ok) {
       const blogs = await res.json();
       blogEntries = blogs.map((b) => ({

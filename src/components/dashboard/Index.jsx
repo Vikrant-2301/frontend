@@ -17,7 +17,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import {
   Loader2,
   User,

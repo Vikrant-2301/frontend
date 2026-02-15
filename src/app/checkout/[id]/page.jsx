@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import axios from "axios";
 import Link from "next/link";
 

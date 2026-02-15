@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Eye, Share2, Check } from "lucide-react";
 import Link from "next/link";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 const ProfileHeader = ({ user }) => {
   const [copied, setCopied] = useState(false);

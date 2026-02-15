@@ -49,7 +49,7 @@ import {
   ChevronRight,
   ArrowUpDown,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Label } from "@/components/ui/label";

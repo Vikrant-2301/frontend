@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Settings, AlertCircle } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { fetchSystemSettings, updateSystemSettings } from "@/hooks/api";
 
 const GlobalSettingsCard = () => {

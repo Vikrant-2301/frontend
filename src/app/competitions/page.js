@@ -64,7 +64,31 @@ const ArrowRightIcon = (props) => (
   </svg>
 );
 
+
+export const metadata = {
+  title: "Competitions | DiscoverArch",
+  description: "Explore ongoing and past architecture competitions. Challenge yourself, win awards, and get recognized.",
+  alternates: {
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions`,
+  },
+  openGraph: {
+    title: "Competitions | DiscoverArch",
+    description: "Explore ongoing and past architecture competitions. Challenge yourself, win awards, and get recognized.",
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions`,
+    type: "website",
+    images: [
+      {
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/comp.png`, // Using an existing image from the page content
+        width: 1200,
+        height: 630,
+        alt: "DiscoverArch Competitions",
+      },
+    ],
+  },
+};
+
 export default function FeaturedPage() {
+
   const [activeFilter, setActiveFilter] = useState("All Projects");
   const current = currentCompetitions[0];
 
@@ -158,11 +182,10 @@ export default function FeaturedPage() {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`px-5 py-2 text-sm font-semibold rounded-full transition-colors ${
-                  activeFilter === filter
+                className={`px-5 py-2 text-sm font-semibold rounded-full transition-colors ${activeFilter === filter
                     ? "bg-zinc-900 text-white"
                     : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-200"
-                }`}
+                  }`}
               >
                 {filter}
               </button>

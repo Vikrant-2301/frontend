@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Loader2, UploadCloud } from "lucide-react";
 import { uploadBlogImage } from "@/hooks/api"; // Reusing existing hook
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 export default function ImageUploadButton({
   onUploadComplete,

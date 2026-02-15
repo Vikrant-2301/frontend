@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { Send, Phone, Mail, ThumbsUp, ThumbsDown, X } from "lucide-react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { getSmarterBotReply } from "@/lib/bot-knowledge-base";
 
 // --- Markdown Renderer ---

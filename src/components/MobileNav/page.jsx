@@ -48,7 +48,7 @@ const featured = [
   {
     title: "ARCHITOPIA 2.0",
     subtitle: "Dream Dwelling",
-    href: "/register", // Linked to registration page
+    href: "/competitions/architopia-2", // Linked to registration page
     isComingSoon: true, // New property
   },
   { title: "The Social Hub", href: "/featured/socialhub" },
@@ -130,10 +130,10 @@ export default function MobileNav() {
       icon: Trophy,
       children: [
         {
-            title: "ARCHITOPIA 2.0",
-            subtitle: "Dream Dwelling",
-            href: "/register",
-            isComingSoon: true,
+          title: "ARCHITOPIA 2.0",
+          subtitle: "Dream Dwelling",
+          href: "/register",
+          isComingSoon: true,
         },
         {
           title: "Student Project Awards 2025",
@@ -197,11 +197,11 @@ export default function MobileNav() {
         </span>
       );
     }
-    
+
     if (isComingSoon) {
       return (
         <span className="ml-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
-            Coming Soon
+          Coming Soon
         </span>
       );
     }

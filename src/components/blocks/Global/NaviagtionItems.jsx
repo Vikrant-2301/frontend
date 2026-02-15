@@ -32,7 +32,7 @@ const pastCompetitions = [
 const featured = [
   {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
-    href: "/register", // Linked to registration page
+    href: "/competitions/architopia-2", // Linked to registration page
     isComingSoon: true, // New property
   },
   {
@@ -285,11 +285,11 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     }
     // NEW: Badge for Coming Soon
     if (isComingSoon) {
-        return (
-          <span className="ml-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-            Coming Soon
-          </span>
-        );
+      return (
+        <span className="ml-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+          Coming Soon
+        </span>
+      );
     }
     return null;
   };

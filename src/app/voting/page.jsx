@@ -21,7 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { fetchVotingProjects, castVote, fetchSystemSettings } from "@/hooks/api";
 import { AnimatePresence, motion } from "framer-motion";
 

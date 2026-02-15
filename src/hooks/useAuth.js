@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useContext, createContext } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 const AuthContext = createContext(null);
 
@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
             }
 
             const profileRes = await axios.get(`${API_URL}/users/${email}`, {
-                 headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` }
             });
 
             const fullUser = {
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
                 token: token,
                 role: verifyRes.data.user.role,
             };
-            
+
             setUser(fullUser);
             return fullUser;
 
@@ -54,7 +54,7 @@ export const AuthProvider = ({ children }) => {
             const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
             const email = localStorage.getItem('email') || sessionStorage.getItem('email');
             const role = localStorage.getItem('role') || sessionStorage.getItem('role');
-            
+
             if (token && email) {
                 // If we already have the role in storage, set a temporary user object
                 // This helps with immediate redirects while the full user data is being fetched
@@ -73,17 +73,17 @@ export const AuthProvider = ({ children }) => {
         setLoading(true);
         try {
             const { data } = await axios.post(`${API_URL}/login`, { email, password });
-            
+
             const storage = rememberMe ? localStorage : sessionStorage;
             storage.setItem('jwtToken', data.token);
             storage.setItem('email', data.email);
             storage.setItem('role', data.role);
-            
+
             const fullUser = await fetchAndSetUser(data.token, data.email);
 
             if (fullUser) {
                 toast.success("Login successful! Redirecting...");
-                
+
                 // Redirect back to the originally requested page if present
                 const returnTo = sessionStorage.getItem('returnTo') || localStorage.getItem('returnTo');
                 if (returnTo) {
@@ -96,7 +96,7 @@ export const AuthProvider = ({ children }) => {
                     router.replace('/dashboard');
                 }
             } else {
-                 throw new Error("Could not fetch user profile after login.");
+                throw new Error("Could not fetch user profile after login.");
             }
 
         } catch (err) {
@@ -114,7 +114,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
         router.replace('/auth/login');
     };
-    
+
     const signup = async (userData) => {
         try {
             await axios.post(`${API_URL}/signup`, userData);
@@ -124,7 +124,7 @@ export const AuthProvider = ({ children }) => {
             throw err;
         }
     };
-    
+
     const forgotPassword = async (email) => {
         try {
             await axios.post(`${API_URL}/forgot-password`, { email });

@@ -17,13 +17,12 @@ import {
 } from "react-icons/fa";
 import { motion } from "framer-motion";
 import {
-  UserPlus, // Changed from LayoutDashboard for the Sign Up button
+  UserPlus,
   ChevronRight,
   Clock,
   CalendarDays,
-  Globe2,
   Sparkles,
-  Vote, // Added Vote icon
+  Rocket, // Swapped Vote for Rocket for the launch theme
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -100,24 +99,24 @@ const socialLinks = [
 
 const formatTimeUnit = (value) => String(value).padStart(2, "0");
 
-export default function VotingPopup({ onClose }) {
+export default function RegistrationPopup({ onClose }) {
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
     hours: "00",
     minutes: "00",
     seconds: "00",
   });
-  const [isVotingStarted, setIsVotingStarted] = useState(false);
+  const [isLaunched, setIsLaunched] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    // Target: March 8, 2026 00:00:00 IST (Voting Start)
-    const targetDate = new Date("2026-03-08T00:00:00+05:30");
+    // Target: Feb 22, 2026 00:00:00 IST (Architopia 2.0 Launch)
+    const targetDate = new Date("2026-02-22T00:00:00+05:30");
 
     const calculateTimeLeft = () => {
       const total = targetDate.getTime() - new Date().getTime();
       if (total <= 0) {
-        setIsVotingStarted(true);
+        setIsLaunched(true);
         return;
       }
       setTimeLeft({
@@ -150,10 +149,10 @@ export default function VotingPopup({ onClose }) {
         exit="exit"
         className="relative w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl overflow-hidden grid md:grid-cols-12 border border-white/20 ring-1 ring-black/5"
       >
-        {/* === LEFT COLUMN (Competition Details) === */}
+        {/* === LEFT COLUMN (Details & Context) === */}
         <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 bg-slate-950 text-white relative overflow-hidden group">
           {/* Background Effects */}
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
           <div className="relative z-10 h-full flex flex-col justify-between">
@@ -174,12 +173,12 @@ export default function VotingPopup({ onClose }) {
               </motion.div>
 
               {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 backdrop-blur-md text-amber-400 text-[11px] font-bold uppercase tracking-widest mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md text-indigo-400 text-[11px] font-bold uppercase tracking-widest mb-6">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
                 </span>
-                Status: Submissions Closed
+                Status: Launching Soon
               </div>
 
               {/* --- Details --- */}
@@ -189,22 +188,27 @@ export default function VotingPopup({ onClose }) {
                 transition={{ delay: 0.5 }}
               >
                 <h3 className="text-xl font-semibold text-white mb-2 flex items-center gap-2">
-                  <Vote className="w-5 h-5 text-amber-400" />
-                  Public Voting Phase
+                  <Rocket className="w-5 h-5 text-indigo-400" />
+                  New Competitions
                 </h3>
                 <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                  The submissions are in! We are now preparing for the global
-                  voting stage.
+                  We are gearing up for our biggest launch yet with Architopia
+                  2.0.
                 </p>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  Get ready to support your friends and showcase your work to
-                  the world.
-                </p>
+                <div className="p-3 bg-white/5 rounded-lg border border-white/10 mt-4">
+                  <p className="text-slate-300 text-xs font-medium mb-1">
+                    Also Upcoming:
+                  </p>
+                  <p className="text-white text-sm font-semibold">
+                    Student Project Awards Voting
+                  </p>
+                  <p className="text-slate-400 text-xs">Starts March 8th</p>
+                </div>
               </motion.div>
             </div>
 
             {/* Socials */}
-            <div className="flex flex-wrap gap-4 opacity-60">
+            <div className="flex flex-wrap gap-4 opacity-60 mt-8">
               {socialLinks.map((link) => (
                 <a
                   key={link.label}
@@ -234,17 +238,17 @@ export default function VotingPopup({ onClose }) {
             animate="visible"
             className="max-w-lg mx-auto w-full"
           >
-            {/* --- HEADER: Voting Date --- */}
+            {/* --- HEADER: Event Title --- */}
             <motion.div variants={itemVariants} className="mb-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
-                Voting Starts Soon
+                Architopia 2.0
               </h2>
 
               {/* Date & Time Highlight */}
               <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="w-4 h-4" />
-                  <span>Mar 08, 2026</span>
+                  <span>Feb 22, 2026</span>
                 </div>
                 <div className="hidden sm:block w-1 h-1 bg-indigo-300 rounded-full"></div>
                 <div className="flex items-center gap-2">
@@ -257,20 +261,27 @@ export default function VotingPopup({ onClose }) {
             {/* Subtext */}
             <motion.div variants={itemVariants} className="mb-6">
               <p className="text-slate-600 font-medium leading-relaxed">
-                <span className="text-red-500 font-bold">
-                  Submissions are closed.
+                Architopia 2.0 is arriving soon! <br />
+                Additionally, please note that{" "}
+                <span className="text-slate-900 font-bold">
+                  Voting for Student Project Awards 2025
                 </span>{" "}
-                Voting will start from 8th of March. Kindly{" "}
-                <span className="text-slate-900 font-bold underline decoration-amber-400 decoration-2">
+                will begin shortly on{" "}
+                <span className="text-amber-600 font-bold">March 8th</span>.
+                Kindly{" "}
+                <Link
+                  href="/auth/signup"
+                  className="text-slate-900 font-bold underline decoration-indigo-400 decoration-2 hover:text-indigo-600 transition-colors"
+                  onClick={handleClose}
+                >
                   SIGN UP
-                </span>{" "}
-                on our website to be able to vote for yourself, your friends,
-                and your favorite projects!
+                </Link>{" "}
+                now to be ready for both events!
               </p>
             </motion.div>
 
             {/* Timer */}
-            {!isVotingStarted ? (
+            {!isLaunched ? (
               <motion.div variants={itemVariants} className="mb-8">
                 <div className="bg-slate-50 rounded-2xl p-1 border border-slate-100">
                   <div className="grid grid-cols-4 divide-x divide-slate-200/60">
@@ -285,16 +296,16 @@ export default function VotingPopup({ onClose }) {
                   </div>
                 </div>
                 <div className="flex justify-end mt-2 items-center gap-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></div>
+                  <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse"></div>
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Voting Starts In
+                    Architopia 2.0 Launch In
                   </span>
                 </div>
               </motion.div>
             ) : (
               <div className="p-6 bg-green-50 border border-green-100 rounded-2xl mb-8 text-center">
                 <span className="text-green-700 font-bold text-lg">
-                  Voting is Live!
+                  Architopia 2.0 is LIVE!
                 </span>
               </div>
             )}
@@ -338,7 +349,7 @@ export default function VotingPopup({ onClose }) {
               className="flex flex-col sm:flex-row gap-4"
             >
               <Link
-                href="/auth/login" // CHECK THIS ROUTE IN YOUR PROJECT
+                href="/auth/login"
                 onClick={handleClose}
                 className="flex-1 group"
               >
@@ -347,7 +358,7 @@ export default function VotingPopup({ onClose }) {
                   className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-base shadow-xl shadow-slate-900/10 transition-all group-hover:-translate-y-0.5"
                 >
                   <UserPlus className="w-5 h-5 mr-2 text-slate-400 group-hover:text-white transition-colors" />
-                  Sign Up to Vote
+                  Sign Up Now
                 </Button>
               </Link>
 
@@ -361,7 +372,7 @@ export default function VotingPopup({ onClose }) {
                   size="lg"
                   className="w-full h-12 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl font-medium"
                 >
-                  Competition
+                  View Details
                   <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
               </Link>

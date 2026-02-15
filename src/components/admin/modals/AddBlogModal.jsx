@@ -27,7 +27,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchAuthors, uploadBlogImage } from "@/hooks/api";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";

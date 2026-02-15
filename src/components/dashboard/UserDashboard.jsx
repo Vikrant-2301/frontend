@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import {
   Loader2,
   Sparkles,

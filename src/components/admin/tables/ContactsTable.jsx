@@ -27,7 +27,7 @@ import {
   CheckCircle,
   MoreHorizontal,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import {
   replyToContact,
   closeContact,

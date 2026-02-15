@@ -13,7 +13,7 @@ import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 import { sendNewsletter } from "@/hooks/adminLocalApi";
 
 export default function NewsletterTable({ data = [], onDelete }) {

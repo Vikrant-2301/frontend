@@ -15,7 +15,7 @@ export const metadata = {
     type: "website",
   },
   alternates: {
-    canonical: "/blog",
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/blog`,
   },
 };
 

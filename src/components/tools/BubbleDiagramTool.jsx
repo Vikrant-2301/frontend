@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/hooks/use-toast"; // Ensure this path matches your project's toast hook
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -493,8 +493,7 @@ const BubbleDiagramTool = () => {
       const source = connectSourceRef.current;
       if (!source) {
         setConnectSource(d);
-        toast({
-          title: "Select Target",
+        toast("Select Target", {
           description: "Click the bubble you want to connect to.",
         });
       } else {
@@ -518,7 +517,7 @@ const BubbleDiagramTool = () => {
                 offsetY: 0,
               },
             ]);
-            toast({ title: "Connected!" });
+            toast.success("Connected!");
           }
           setConnectSource(null);
           setSelectedNode(null);
@@ -583,7 +582,7 @@ const BubbleDiagramTool = () => {
       };
       setNodes((prev) => [...prev, newNode]);
       setMode("move");
-      toast({ title: "Bubble Added" });
+      toast.success("Bubble Added");
     } else {
       setSelectedNode(null);
       setSelectedLink(null);
@@ -629,7 +628,7 @@ const BubbleDiagramTool = () => {
     a.download = "bubble_diagram_project.json";
     a.click();
     URL.revokeObjectURL(url);
-    toast({ title: "Project Saved" });
+    toast.success("Project Saved");
   };
 
   const loadJSON = (event) => {
@@ -650,10 +649,10 @@ const BubbleDiagramTool = () => {
           setLinks(restoredLinks);
           if (data.legendItems) setLegendItems(data.legendItems);
           if (data.canvasConfig) setCanvasConfig(data.canvasConfig);
-          toast({ title: "Project Loaded" });
+          toast.success("Project Loaded");
         }
       } catch (err) {
-        toast({ title: "Failed to load project", variant: "destructive" });
+        toast.error("Failed to load project");
       }
     };
     reader.readAsText(file);
