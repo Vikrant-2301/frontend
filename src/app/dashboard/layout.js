@@ -33,9 +33,9 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="pt-[--navbar-height]" style={{ '--navbar-height': NAVBAR_HEIGHT }}>
-      <div className="container mx-auto flex flex-row items-start gap-8 px-4 py-8">
-        <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-[--navbar-height] h-[calc(100vh_-_var(--navbar-height)_-_2rem)]">
+    <div className="pt-[80px]">
+      <div className="flex flex-row items-start gap-0 w-full">
+        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] dropdown-scrollbar overflow-y-auto">
           <DashboardSidebar user={user} isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
         </aside>
 

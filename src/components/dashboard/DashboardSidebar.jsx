@@ -44,8 +44,15 @@ const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
   const navItems = user?.role === "admin" ? adminNavItems : userNavItems;
 
   // Add "Add Blog" for members
-  if (user?.role === "member" && !navItems.find(item => item.href === "/dashboard/add-blog")) {
-    navItems.splice(1, 0, { title: "Add Blog", href: "/dashboard/add-blog", icon: FileUp });
+  if (
+    user?.role === "member" &&
+    !navItems.find((item) => item.href === "/dashboard/add-blog")
+  ) {
+    navItems.splice(1, 0, {
+      title: "Add Blog",
+      href: "/dashboard/add-blog",
+      icon: FileUp,
+    });
   }
 
   const getInitials = (name) => {
@@ -67,92 +74,110 @@ const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
   const NavButton = ({ item }) => (
     <Link href={item.href} onClick={() => setIsOpen(false)}>
       <div
-        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all relative ${
+        className={`relative w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer group overflow-hidden ${
           pathname === item.href
-            ? "text-white"
-            : "text-gray-400 hover:bg-gray-700 hover:text-white"
+            ? "text-white shadow-lg shadow-blue-900/20"
+            : "text-slate-400 hover:text-white hover:bg-white/5"
         }`}
       >
         {pathname === item.href && (
           <motion.div
             layoutId="active-pill"
-            className="absolute inset-0 bg-blue-600 rounded-lg z-0"
+            className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 z-0"
+            initial={false}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           />
         )}
-        <item.icon className="h-5 w-5 z-10" />
-        <span className="z-10">{item.title}</span>
+        <item.icon
+          className={`h-5 w-5 z-10 transition-colors duration-200 ${pathname === item.href ? "text-white" : "text-slate-400 group-hover:text-blue-400"}`}
+        />
+        <span className="z-10 relative">{item.title}</span>
+        {pathname === item.href && (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white/20 rounded-l-full blur-[2px]" />
+        )}
       </div>
     </Link>
   );
 
   const sidebarContent = (
-    <>
-      <div className="flex items-center gap-3 p-4 border-b border-gray-700/50">
-        <div className="relative">
-          <Avatar className="h-10 w-10 border border-gray-600">
-            <AvatarImage
-              src={avatarSrc}
-              alt={fullName || "User Avatar"}
-              className="object-cover"
-            />
-            <AvatarFallback className="bg-gray-800 text-gray-200">
-              {getInitials(fullName)}
-            </AvatarFallback>
-          </Avatar>
-          {/* --- OVERLAY: Only show if using default Vercel avatar (no custom image) --- */}
-          {!user?.avatarUrl && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full pointer-events-none">
-              <User className="h-4 w-4 text-white/80" />
-            </div>
-          )}
-        </div>
-
-        <div className="overflow-hidden">
-          <p
-            className="font-semibold text-white text-sm truncate"
-            title={fullName}
-          >
-            {fullName || user?.email}
-          </p>
-          <p className="text-xs text-gray-400 truncate" title={user?.email}>
-            {user?.email}
-          </p>
+    <div className="flex flex-col h-full bg-gradient-to-b from-[#0f172a] via-[#1e293b] to-[#0f172a] text-slate-300">
+      {/* Profile Section */}
+      <div className="p-6 border-b border-slate-700/50 bg-slate-900/20 backdrop-blur-sm">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <Avatar className="h-12 w-12 border-2 border-blue-500/30 shadow-md">
+              <AvatarImage
+                src={avatarSrc}
+                alt={fullName || "User Avatar"}
+                className="object-cover"
+              />
+              <AvatarFallback className="bg-slate-800 text-blue-400 font-bold">
+                {getInitials(fullName)}
+              </AvatarFallback>
+            </Avatar>
+            {/* --- OVERLAY: Only show if using default Vercel avatar (no custom image) --- */}
+            {!user?.avatarUrl && (
+              <div className="absolute bottom-0 right-0 h-3 w-3 bg-green-500 rounded-full border-2 border-[#0f172a]" />
+            )}
+          </div>
+          <div className="overflow-hidden">
+            <p
+              className="font-bold text-white text-base truncate tracking-tight"
+              title={fullName}
+            >
+              {fullName || user?.email}
+            </p>
+            <p
+              className="text-xs text-blue-400 truncate font-medium"
+              title={user?.email}
+            >
+              {user?.email}
+            </p>
+          </div>
         </div>
       </div>
 
-      <nav className="flex-grow p-4 space-y-2 overflow-y-auto">
+      {/* Navigation */}
+      <nav className="flex-grow p-4 space-y-1.5 overflow-y-auto no-scrollbar">
+        <style jsx global>{`
+          .no-scrollbar::-webkit-scrollbar {
+            display: none;
+          }
+          .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+        `}</style>
         {navItems.map((item) => (
           <NavButton key={item.href} item={item} />
         ))}
       </nav>
 
-      <div className="p-4 border-t border-gray-700">
+      {/* Logout Footer */}
+      <div className="p-4 border-t border-slate-700/50 bg-slate-900/20 backdrop-blur-sm">
         <button
           onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium hover:bg-red-800/50 hover:text-white transition-colors"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 group"
         >
-          <LogOut className="h-5 w-5" />
-          <span>Logout</span>
+          <LogOut className="h-5 w-5 group-hover:scale-110 transition-transform" />
+          <span>Sign Out</span>
         </button>
       </div>
-    </>
+    </div>
   );
 
   return (
     <>
       {/* Desktop View */}
-      <aside className="hidden lg:block h-full w-full">
-        <div className="flex flex-col h-full bg-[#111827] text-gray-300 rounded-2xl overflow-hidden">
-          {sidebarContent}
-        </div>
+      <aside className="hidden lg:block h-full w-full shadow-2xl shadow-blue-900/5 overflow-hidden border border-slate-700/30">
+        {sidebarContent}
       </aside>
 
       {/* Mobile Off-canvas View */}
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetContent
           side="left"
-          className="p-0 w-72 border-r-0 bg-[#111827] text-gray-300 flex flex-col"
+          className="p-0 w-80 border-r-0 bg-[#0f172a] text-slate-300 flex flex-col"
         >
           {sidebarContent}
         </SheetContent>

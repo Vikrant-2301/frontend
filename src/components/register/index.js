@@ -426,7 +426,31 @@ const Step2_Details = memo(({ formData, onUpdateIndividual, onUpdateTeam, handle
                                 <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-gray-500">Email</Label><Input name="mentorEmail" value={formData.mentor.mentorEmail} onChange={handleMentorChange} onBlur={(e)=>handleBlur(e, 'mentor')} className="bg-gray-50 border-gray-200 h-11"/></div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-gray-500">College</Label><Input name="mentorCollege" value={formData.mentor.mentorCollege} onChange={handleMentorChange} className="bg-gray-50 border-gray-200 h-11"/></div>
+                                <div className="space-y-1.5">
+                                    <Label className="text-xs uppercase font-bold text-gray-500">Position</Label>
+                                    <Input 
+                                        name="mentorPosition" 
+                                        value={formData.mentor.mentorPosition} 
+                                        onChange={handleMentorChange} 
+                                        onBlur={(e)=>handleBlur(e, 'mentor')}
+                                        placeholder="e.g. Assistant Professor"
+                                        className="bg-gray-50 border-gray-200 h-11"
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label className="text-xs uppercase font-bold text-gray-500">College</Label>
+                                    <Input 
+                                        name="mentorCollege" 
+                                        value={formData.mentor.mentorCollege} 
+                                        onChange={handleMentorChange} 
+                                        onBlur={(e)=>handleBlur(e, 'mentor')}
+                                        className="bg-gray-50 border-gray-200 h-11"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Updated Grid: Country & Phone */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div className="space-y-1.5">
                                     <Label className="text-xs uppercase font-bold text-gray-500">Country</Label>
                                     <MemoizedCountrySelect 
@@ -437,7 +461,6 @@ const Step2_Details = memo(({ formData, onUpdateIndividual, onUpdateTeam, handle
                                              if(country) handleMentorChange({ target: { name: 'mentorDialCode', value: country.dial_code } });
                                         }}
                                     />
-                                </div>
                             </div>
                             <div className="space-y-1.5">
                                 <Label className="text-xs uppercase font-bold text-gray-500">Phone</Label>
@@ -448,6 +471,7 @@ const Step2_Details = memo(({ formData, onUpdateIndividual, onUpdateTeam, handle
                                     onDialCodeChange={(val) => handleMentorChange({ target: { name: 'mentorDialCode', value: val } })}
                                     onPhoneChange={(e) => handleMentorChange({ target: { name: 'mentorPhoneNumber', value: e.target.value } })}
                                 />
+                            </div>
                             </div>
                         </div>
                     </motion.div>
@@ -680,7 +704,7 @@ export default function RegistrationForm() {
         if (name === 'fullName' || name === 'mentorName') return (!value?.trim() || value.length < 3) ? "Required" : '';
         if (name.includes('Email')) return !validateEmail(value) ? "Invalid email" : '';
         if (name.includes('Phone')) return !value ? "Required" : ''; 
-        if (['dob', 'collegeName', 'course', 'academicYear', 'mentorCollege'].includes(name)) return !value ? "Required" : '';
+        if (['dob', 'collegeName', 'course', 'academicYear', 'mentorCollege', 'mentorPosition'].includes(name)) return !value ? "Required" : '';
         return '';
     };
 

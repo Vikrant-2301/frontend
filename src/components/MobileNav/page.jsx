@@ -45,6 +45,12 @@ const pastCompetitions = [
 ];
 
 const featured = [
+  {
+    title: "ARCHITOPIA 2.0",
+    subtitle: "Dream Dwelling",
+    href: "/register", // Linked to registration page
+    isComingSoon: true, // New property
+  },
   { title: "The Social Hub", href: "/featured/socialhub" },
   { title: "ARCHIVEDA", href: "/featured/archiveda" },
   { title: "ARCHITOPIA", href: "/featured/architopia" },
@@ -54,6 +60,7 @@ const more = [
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Career", href: "/career" },
+  { title: "Susty", href: "/susty" },
 ];
 
 // --- Animation Variants ---
@@ -123,6 +130,12 @@ export default function MobileNav() {
       icon: Trophy,
       children: [
         {
+            title: "ARCHITOPIA 2.0",
+            subtitle: "Dream Dwelling",
+            href: "/register",
+            isComingSoon: true,
+        },
+        {
           title: "Student Project Awards 2025",
           subtitle: "Register Now",
           href: "/competitions/student-project-awards-2025",
@@ -168,7 +181,7 @@ export default function MobileNav() {
   };
 
   // UPDATED: Badge Component with Voting Soon logic
-  const Badge = ({ isLive, isVotingSoon }) => {
+  const Badge = ({ isLive, isVotingSoon, isComingSoon }) => {
     if (isLive)
       return (
         <span className="ml-2 relative flex h-2 w-2">
@@ -181,6 +194,14 @@ export default function MobileNav() {
       return (
         <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
           Voting Soon
+        </span>
+      );
+    }
+    
+    if (isComingSoon) {
+      return (
+        <span className="ml-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
+            Coming Soon
         </span>
       );
     }

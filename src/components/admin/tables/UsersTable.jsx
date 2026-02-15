@@ -44,7 +44,10 @@ import {
   MoreVertical,
   Eye,
   Loader2,
-  User, // Import User icon
+  User,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpDown,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -81,6 +84,11 @@ function UsersTable({
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [viewUser, setViewUser] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
+
+  // Pagination & Sorting State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+  const [sortOrder, setSortOrder] = useState("newest"); // "newest" | "oldest"
 
   const handleDelete = async (userId) => {
     if (window.confirm("Are you sure?")) {
@@ -126,36 +134,55 @@ function UsersTable({
   }, [activeTab, adminUsers, regularUsers, memberUsers, usersData]);
 
   const sortedList = useMemo(() => {
-    if (activeTab !== "all") return currentList;
-    return [...currentList].sort((a, b) => {
-      // Prioritize admin, then member, then user
-      const roleOrder = { admin: 3, member: 2, user: 1 };
-      return (roleOrder[b.role] || 0) - (roleOrder[a.role] || 0);
+    let list = [...currentList];
+    
+    // Sort by Date
+    list.sort((a, b) => {
+      const dateA = new Date(a.createdAt || 0);
+      const dateB = new Date(b.createdAt || 0);
+      return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
     });
-  }, [currentList, activeTab]);
+
+    return list;
+  }, [currentList, sortOrder]);
 
   const filteredUsers = useMemo(() => {
     const q = debouncedQuery.trim().toLowerCase();
-    if (!q) return sortedList;
-
-    return sortedList.filter((u) => {
-      const s = [
-        u.name,
-        `${u.firstName || ""} ${u.lastName || ""}`.trim(),
-        u.username, // UPDATED: Added username to search
-        u.email,
-        u.phoneNumber,
-        u.currentLocation,
-        u.professionalTitle,
-        u.nameOfOrganisation,
-        u.role,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return s.includes(q);
-    });
+    let result = sortedList;
+    
+    if (q) {
+      result = sortedList.filter((u) => {
+        const s = [
+          u.name,
+          `${u.firstName || ""} ${u.lastName || ""}`.trim(),
+          u.username,
+          u.email,
+          u.phoneNumber,
+          u.currentLocation,
+          u.professionalTitle,
+          u.nameOfOrganisation,
+          u.role,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return s.includes(q);
+      });
+    }
+    return result;
   }, [debouncedQuery, sortedList]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const paginatedUsers = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredUsers.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredUsers, currentPage, itemsPerPage]);
+
+  // Reset page when filter/sort changes
+  useMemo(() => {
+    setCurrentPage(1);
+  }, [activeTab, debouncedQuery, sortOrder]);
   // --- END: Optimized Filtering & Sorting ---
 
   const openViewDialog = (user) => {
@@ -216,12 +243,23 @@ function UsersTable({
       <CardHeader>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <CardTitle>All Users ({filteredUsers.length})</CardTitle>
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search users, usernames..."
-            className="w-full sm:w-auto sm:max-w-xs"
-          />
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Select value={sortOrder} onValueChange={setSortOrder}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue placeholder="Sort By" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Newest First</SelectItem>
+                <SelectItem value="oldest">Oldest First</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search users..."
+              className="w-full sm:max-w-xs"
+            />
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -247,14 +285,14 @@ function UsersTable({
               <>
                 {/* --- Mobile Card View --- */}
                 <div className="lg:hidden space-y-4">
-                  {filteredUsers.map((user, index) => (
+                  {paginatedUsers.map((user, index) => (
                     <div
                       key={user._id}
                       className="p-4 border rounded-lg bg-gray-50 space-y-4"
                     >
                       <div className="flex items-center justify-between">
                         <p className="font-bold text-lg">
-                          {`#${index + 1} `}
+                          {`#${(currentPage - 1) * itemsPerPage + index + 1} `}
                           {user.name || `${user.firstName} ${user.lastName}`}
                         </p>
                         <Badge
@@ -280,6 +318,11 @@ function UsersTable({
                           icon={<Mail size={16} />}
                           label="Email"
                           value={user.email}
+                        />
+                         <InfoLine
+                          icon={<Building size={16} />}
+                          label="Registered At"
+                          value={new Date(user.createdAt).toLocaleDateString() + " " + new Date(user.createdAt).toLocaleTimeString()}
                         />
                         {/* ... other info lines ... */}
                       </div>
@@ -333,31 +376,35 @@ function UsersTable({
                       <TableRow>
                         <TableHead className="w-[50px]">S.No.</TableHead>
                         <TableHead>User</TableHead>
-                        <TableHead>Username</TableHead>{" "}
-                        {/* UPDATED: Added Username Column */}
+                        <TableHead>Username</TableHead>
+                        <TableHead>Registered At</TableHead>
                         <TableHead>Role</TableHead>
                         <TableHead>Contact</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredUsers.map((user, index) => (
+                      {paginatedUsers.map((user, index) => (
                         <TableRow key={user._id}>
-                          <TableCell>{index + 1}</TableCell>
+                          <TableCell>
+                            {(currentPage - 1) * itemsPerPage + index + 1}
+                          </TableCell>
                           <TableCell>
                             <p className="font-bold">
-                              {user.name ||
-                                `${user.firstName} ${user.lastName}`}
+                              {user.name || `${user.firstName} ${user.lastName}`}
                             </p>
-                            <p className="text-xs text-gray-600">
-                              {user.email}
-                            </p>
+                            <p className="text-xs text-gray-600">{user.email}</p>
                           </TableCell>
-                          {/* UPDATED: Added Username Cell */}
                           <TableCell>
                             <p className="text-sm text-blue-600 font-medium">
                               {user.username ? `@${user.username}` : "-"}
                             </p>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col">
+                                <span className="text-sm font-medium">{new Date(user.createdAt).toLocaleDateString()}</span>
+                                <span className="text-xs text-gray-500">{new Date(user.createdAt).toLocaleTimeString()}</span>
+                            </div>
                           </TableCell>
                           <TableCell>
                             <Badge
@@ -365,7 +412,7 @@ function UsersTable({
                                 user.role === "admin"
                                   ? "destructive"
                                   : user.role === "member"
-                                  ? "default" // Or a specific color for members
+                                  ? "default"
                                   : "secondary"
                               }
                             >
@@ -413,6 +460,35 @@ function UsersTable({
                       ))}
                     </TableBody>
                   </Table>
+                </div>
+                
+                {/* Pagination Controls */}
+                <div className="flex justify-between items-center mt-4">
+                  <div className="text-sm text-muted-foreground">
+                    Page {currentPage} of {totalPages}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setCurrentPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      disabled={currentPage === totalPages}
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </>
             ) : (

@@ -31,6 +31,11 @@ const pastCompetitions = [
 
 const featured = [
   {
+    title: "ARCHITOPIA 2.0: Dream Dwelling",
+    href: "/register", // Linked to registration page
+    isComingSoon: true, // New property
+  },
+  {
     title: "The Social Hub: Reimagining Community Spaces",
     href: "/featured/socialhub",
   },
@@ -48,6 +53,7 @@ const more = [
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Career", href: "/career" },
+  { title: "Susty", href: "/susty" },
 ];
 
 // --- NavigationItems Component ---
@@ -64,6 +70,13 @@ export function NavigationItems() {
     title: "Student Project Awards 2025",
     href: "/competitions/student-project-awards-2025",
     ...competitionStatus,
+  };
+
+  // New Competition Item
+  const architopia2 = {
+    title: "ARCHITOPIA 2.0: Dream Dwelling",
+    href: "/register",
+    isComingSoon: true,
   };
 
   return (
@@ -100,11 +113,27 @@ export function NavigationItems() {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
+            <Link href="/voting" passHref legacyBehavior>
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Voting
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+
+          <NavigationMenuItem>
             <NavigationMenuTrigger>Competition</NavigationMenuTrigger>
             <NavigationMenuContent className="  bg-gray-100/[0.99] p-4 md:w-[450px] lg:w-[550px] rounded-lg shadow-md">
               <div className="grid gap-4">
                 <div>
                   <ul className="space-y-2">
+                    {/* New Architopia 2.0 Item - MOVED TO TOP */}
+                    <ListItem
+                      key={architopia2.title}
+                      title={architopia2.title}
+                      href={architopia2.href}
+                      isComingSoon={architopia2.isComingSoon}
+                    />
+                    {/* Existing Current Competition */}
                     <ListItem
                       key={currentCompetition.title}
                       title={currentCompetition.title}
@@ -141,6 +170,7 @@ export function NavigationItems() {
                     key={item.title}
                     title={item.title}
                     href={item.href}
+                    isComingSoon={item.isComingSoon}
                   />
                 ))}
               </ul>
@@ -214,7 +244,8 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     isUpcoming,
     isLiveSoon,
     isLive,
-    isVotingSoon, // Added Prop
+    isVotingSoon,
+    isComingSoon, // Added Prop
     children,
     ...rest
   } = props;
@@ -231,7 +262,6 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
         </span>
       );
     }
-    // NEW: Badge for Voting Soon
     if (isVotingSoon) {
       return (
         <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
@@ -252,6 +282,14 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
           Upcoming
         </span>
       );
+    }
+    // NEW: Badge for Coming Soon
+    if (isComingSoon) {
+        return (
+          <span className="ml-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+            Coming Soon
+          </span>
+        );
     }
     return null;
   };

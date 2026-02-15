@@ -1,90 +1,107 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
-  BarChart,
-  Bar,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import axios from "axios"; // Use your api hook if preferred
 
-export const SampleCharts = () => {
-  const [data, setData] = useState({
-    userRegistrations: [],
-    blogEngagement: [],
-  });
+export const SampleCharts = ({ users = [] }) => {
+  
+  const chartData = useMemo(() => {
+    // --- User Growth (Last 6 Months) ---
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5); 
+    sixMonthsAgo.setDate(1); 
 
-  useEffect(() => {
-    // Fetch real data
-    const fetchData = async () => {
-      try {
-        const token = localStorage.getItem("jwtToken");
-        const res = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/admin/charts`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-        setData(res.data);
-      } catch (e) {
-        console.error(e);
+    const months = [];
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(sixMonthsAgo);
+      d.setMonth(d.getMonth() + i);
+      months.push(d.toLocaleString("default", { month: "short", year: "2-digit" }));
+    }
+
+    // Initialize counts for these months
+    const userCounts = months.reduce((acc, month) => {
+      acc[month] = 0;
+      return acc;
+    }, {});
+
+    users.forEach((user) => {
+      const d = new Date(user.createdAt);
+      if (d >= sixMonthsAgo) {
+        const key = d.toLocaleString("default", { month: "short", year: "2-digit" });
+        if (userCounts[key] !== undefined) {
+          userCounts[key]++;
+        }
       }
-    };
-    fetchData();
-  }, []);
+    });
+
+    const userChartData = Object.keys(userCounts).map((key) => ({
+      name: key,
+      users: userCounts[key],
+    }));
+
+    return userChartData;
+  }, [users]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* User Registrations Chart */}
-      <Card>
-        <CardHeader>
-          <CardTitle>New Users (Last 6 Months)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={data.userRegistrations}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Line
+    <Card className="col-span-1 lg:col-span-2 shadow-sm border-none bg-white/50 backdrop-blur-sm">
+      <CardHeader>
+        <CardTitle className="text-xl font-bold text-gray-800">User Growth Overview</CardTitle>
+        <p className="text-sm text-gray-500">New user registrations over the last 6 months</p>
+      </CardHeader>
+      <CardContent>
+        <div className="h-[350px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+              <XAxis 
+                dataKey="name" 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fill: '#6b7280', fontSize: 12 }} 
+                dy={10}
+              />
+              <YAxis 
+                allowDecimals={false} 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fill: '#6b7280', fontSize: 12 }} 
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: '#fff', 
+                  borderRadius: '8px', 
+                  border: 'none', 
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' 
+                }}
+                itemStyle={{ color: '#6366f1' }}
+              />
+              <Area
                 type="monotone"
                 dataKey="users"
-                stroke="#8884d8"
+                stroke="#6366f1"
                 strokeWidth={3}
+                fillOpacity={1}
+                fill="url(#colorUsers)"
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
-        </CardContent>
-      </Card>
-
-      {/* Blog Post Stats */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Top Blog Posts (Views vs Likes)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={data.blogEngagement}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="views" fill="#8884d8" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="likes" fill="#82ca9d" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 };

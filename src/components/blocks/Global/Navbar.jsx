@@ -27,9 +27,13 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { useRouter, usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+
 // --- Enhanced Moving Ribbon with Dynamic Text ---
 const MovingRibbon = () => {
-  // Default state updated to "Voting Soon" message
+    // ... (Keep existing Ribbon logic)
+    // Default state updated to "Voting Soon" message
   const [ribbonText, setRibbonText] = useState(
     "Submissions Closed! Public Voting starts on March 8th. Sign up now to vote!",
   );
@@ -105,7 +109,12 @@ const MovingRibbon = () => {
 };
 
 const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  // Check if we are on a dashboard route
+  const isDashboard = pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin/dashboard");
+  
+  // If on dashboard, always treat as "scrolled" (fixed top, full width)
+  const [scrolled, setScrolled] = useState(isDashboard);
   const { user, logout } = useAuth();
 
   const fullName = user
@@ -119,15 +128,22 @@ const Navbar = () => {
     user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
 
   useEffect(() => {
+    // If on dashboard, we don't need scroll listener
+    if (isDashboard) {
+        setScrolled(true);
+        return;
+    }
+
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isDashboard]);
 
   return (
     <>
-      {/* ... (Ribbon logic) ... */}
-      {scrolled && <div className="h-[40px]" />}
+      {/* Scroll spacer only if NOT on dashboard (dashboard has its own padding) */}
+      {!isDashboard && scrolled && <div className="h-[40px]" />}
+      
       <nav className="flex items-center justify-center">
         <div
           className={`fixed top-0 z-50 flex w-full justify-between items-center bg-gray-100/[0.99] px-4 shadow-md transition-all duration-500 ease-in-out ${
@@ -243,8 +259,8 @@ const Navbar = () => {
           </div>
         </div>
       </nav>
-      {/* Conditionally render the ribbon when scrolled */}
-      {scrolled && <MovingRibbon />}
+      {/* Conditionally render the ribbon when scrolled AND NOT on dashboard */}
+      {scrolled && !isDashboard && <MovingRibbon />}
     </>
   );
 };

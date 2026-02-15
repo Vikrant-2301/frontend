@@ -1,33 +1,15 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
-import { Trophy, Calendar, Megaphone } from "lucide-react";
+import { Bell, Check, Info, Trophy, Calendar } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import Link from "next/link";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 
 const icons = {
-  default: <Megaphone size={18} />,
-  result: <Trophy size={18} />,
-  reminder: <Calendar size={18} />,
-};
-
-const linkify = (text) => {
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  return text.split(urlRegex).map((part, i) => {
-    if (part.match(urlRegex)) {
-      return (
-        <a
-          key={i}
-          href={part}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {part}
-        </a>
-      );
-    }
-    return part;
-  });
+  default: <Info size={16} />,
+  result: <Trophy size={16} />,
+  reminder: <Calendar size={16} />,
 };
 
 const NotificationItem = ({
@@ -38,45 +20,35 @@ const NotificationItem = ({
   isNew,
   onRead,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const isLongMessage = description.length > 120;
-
-  const handleClick = () => {
-    if (isNew) onRead(); // Mark as read when clicked
-    if (isLongMessage) setIsExpanded(!isExpanded);
-  };
-
   return (
     <div
-      className="flex items-start gap-4 py-3 cursor-pointer relative"
-      onClick={handleClick}
+      onClick={isNew ? onRead : undefined}
+      className={`
+        relative flex gap-3 p-4 transition-colors cursor-pointer border-b border-gray-50 last:border-0
+        ${isNew ? "bg-blue-50/30" : "hover:bg-gray-50"}
+      `}
     >
-      {isNew && (
-        <span className="absolute top-4 left-0 w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-      )}
-      <div
-        className={`p-2.5 bg-gray-100 text-gray-600 rounded-full mt-1 ${
-          isNew ? "ml-4" : ""
-        }`}
-      >
-        {icon}
-      </div>
-      <div className="flex-1">
-        <div className="text-sm font-semibold text-gray-900 mb-1">
-          {title || "Notification"}
+      <div className={`mt-0.5 text-gray-400`}>{icon}</div>
+      <div className="flex-1 min-w-0">
+        <div className="flex justify-between items-start gap-2">
+          <p
+            className={`text-sm font-medium ${isNew ? "text-gray-900" : "text-gray-600"}`}
+          >
+            {title || "Update"}
+          </p>
+          <span className="text-[10px] text-gray-400 whitespace-nowrap">
+            {time}
+          </span>
         </div>
-        <p className="text-sm text-gray-600">
-          {isLongMessage && !isExpanded
-            ? `${description.substring(0, 120)}...`
-            : linkify(description)}
+        <p
+          className={`text-xs mt-1 line-clamp-2 ${isNew ? "text-gray-700" : "text-gray-500"}`}
+        >
+          {description}
         </p>
-        {isLongMessage && (
-          <div className="text-xs font-semibold text-blue-600 mt-1">
-            {isExpanded ? "Read less" : "Read more"}
-          </div>
-        )}
       </div>
-      <p className="text-xs text-gray-400 whitespace-nowrap mt-1">{time}</p>
+      {isNew && (
+        <div className="absolute top-4 right-2 w-2 h-2 rounded-full bg-blue-600 ring-4 ring-blue-50/0" />
+      )}
     </div>
   );
 };
@@ -85,75 +57,78 @@ const NotificationsCard = ({ notifications: initialNotifications = [] }) => {
   const [notifications, setNotifications] = useState([]);
   const [readNotificationIds, setReadNotificationIds] = useState(new Set());
 
-  // On component load, get the list of read IDs from browser storage
   useEffect(() => {
     setNotifications(initialNotifications);
     try {
       const storedReadIds = JSON.parse(
-        localStorage.getItem("readNotifications") || "[]"
+        localStorage.getItem("readNotifications") || "[]",
       );
       setReadNotificationIds(new Set(storedReadIds));
-    } catch (error) {
-      console.error(
-        "Could not parse read notifications from localStorage",
-        error
-      );
+    } catch {
       setReadNotificationIds(new Set());
     }
   }, [initialNotifications]);
 
-  // Function to mark a single notification as read
   const handleMarkAsRead = (id) => {
     const newReadIds = new Set(readNotificationIds);
     newReadIds.add(id);
     setReadNotificationIds(newReadIds);
     localStorage.setItem(
       "readNotifications",
-      JSON.stringify(Array.from(newReadIds))
+      JSON.stringify(Array.from(newReadIds)),
     );
   };
 
-  // Function to mark all currently visible notifications as read
   const handleMarkAllRead = () => {
     const allCurrentIds = initialNotifications.map((n) => n._id);
     const newReadIds = new Set([...readNotificationIds, ...allCurrentIds]);
     setReadNotificationIds(newReadIds);
     localStorage.setItem(
       "readNotifications",
-      JSON.stringify(Array.from(newReadIds))
+      JSON.stringify(Array.from(newReadIds)),
     );
   };
 
   const getIcon = (title) => {
-    const lowerCaseTitle = title.toLowerCase();
-    if (lowerCaseTitle.includes("result")) return icons.result;
-    if (lowerCaseTitle.includes("reminder")) return icons.reminder;
+    const lower = title?.toLowerCase() || "";
+    if (lower.includes("result")) return icons.result;
+    if (lower.includes("reminder")) return icons.reminder;
     return icons.default;
   };
 
   const unreadCount = notifications.filter(
-    (n) => !readNotificationIds.has(n._id)
+    (n) => !readNotificationIds.has(n._id),
   ).length;
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-lg font-bold text-gray-900">Notifications</h3>
+    <div className="flex flex-col h-full bg-white">
+      <div className="flex items-center justify-between p-4 border-b border-gray-100">
+        <div className="flex items-center gap-2">
+          <Bell size={18} className="text-gray-900" />
+          <h3 className="font-bold text-gray-900">Notifications</h3>
+          {unreadCount > 0 && (
+            <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              {unreadCount}
+            </span>
+          )}
+        </div>
         {unreadCount > 0 && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleMarkAllRead}
-            className="text-xs font-semibold text-blue-600 hover:underline"
+            className="h-6 w-6"
+            title="Mark all read"
           >
-            Mark all as read
-          </button>
+            <Check size={14} className="text-gray-400 hover:text-blue-600" />
+          </Button>
         )}
       </div>
-      <div className="divide-y divide-gray-100 max-h-64 overflow-y-auto">
-        {notifications.length > 0 ? (
-          notifications.map((n) => {
-            // A notification is "new" if its ID is NOT in our read list
-            const isNew = !readNotificationIds.has(n._id);
-            return (
+
+      <ScrollArea className="flex-1">
+        <div>
+          {notifications.length > 0 ? (
+            notifications.map((n) => (
               <NotificationItem
                 key={n._id}
                 icon={getIcon(n.title)}
@@ -162,17 +137,17 @@ const NotificationsCard = ({ notifications: initialNotifications = [] }) => {
                 time={formatDistanceToNow(new Date(n.createdAt), {
                   addSuffix: true,
                 })}
-                isNew={isNew}
+                isNew={!readNotificationIds.has(n._id)}
                 onRead={() => handleMarkAsRead(n._id)}
               />
-            );
-          })
-        ) : (
-          <div className="text-center py-8 text-gray-500">
-            You have no new notifications.
-          </div>
-        )}
-      </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center h-48 text-center px-6">
+              <p className="text-gray-400 text-sm">No new notifications.</p>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
     </div>
   );
 };

@@ -72,6 +72,8 @@ import ContactsTable from "../tables/ContactsTable";
 import NewsletterTable from "../tables/NewsletterTable";
 import NotificationsTable from "../tables/NotificationsTable";
 import AddNotificationModal from "../modals/AddNotificationModal";
+import AdminVotingPage from "@/app/admin/dashboard/voting/page";
+import GlobalSettingsCard from "@/components/dashboard/GlobalSettingsCard";
 
 import {
   Loader2,
@@ -85,6 +87,7 @@ import {
   PenTool,
   MessageSquare,
   Mail,
+  Megaphone,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -239,6 +242,10 @@ const AdminContentArea = ({
           />
         </div>
       );
+    case "voting":
+      return <AdminVotingPage />;
+
+    // ... existing cases ...
     case "settings":
       return <SecurityPanel />;
     case "home":
@@ -246,8 +253,13 @@ const AdminContentArea = ({
       return (
         <>
           <AdminHomeStats stats={data.stats} loading={loading} />
-          <div className="mt-8">
-            <SampleCharts />
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+              <SampleCharts users={data.users} />
+            </div>
+            <div>
+              <GlobalSettingsCard />
+            </div>
           </div>
         </>
       );
@@ -376,7 +388,7 @@ export default function AdminDashboardLayout() {
     } catch (error) {
       // Partial data loaded; avoid crashing the dashboard
       toast.error(
-        "Some dashboard data failed to load, showing available data."
+        "Some dashboard data failed to load, showing available data.",
       );
     } finally {
       setLoading(false);
@@ -585,7 +597,7 @@ export default function AdminDashboardLayout() {
 
   const handleDeleteCompetition = createDeleteHandler(
     deleteCompetition,
-    "competition"
+    "competition",
   );
 
   const handlers = {
@@ -594,7 +606,7 @@ export default function AdminDashboardLayout() {
     handleDeletePost: createDeleteHandler(deletePost, "post"),
     handleDeleteCertification: createDeleteHandler(
       deleteCertification,
-      "certificate"
+      "certificate",
     ),
     handleDeleteBlog: createDeleteHandler(deleteBlog, "blog post"),
     handleApproveBlog,
@@ -633,12 +645,12 @@ export default function AdminDashboardLayout() {
     handleDeleteContact: createDeleteHandler(deleteAdminContact, "message"),
     handleDeleteSubscriber: createDeleteHandler(
       deleteAdminSubscriber,
-      "subscriber"
+      "subscriber",
     ),
     handleOpenAddNotificationModal: () => setIsAddNotificationModalOpen(true),
     handleDeleteNotification: createDeleteHandler(
       deleteNotification,
-      "notification"
+      "notification",
     ),
     handleOpenAddCompetitionModal,
     handleOpenEditCompetitionModal,
@@ -658,12 +670,9 @@ export default function AdminDashboardLayout() {
   const NAVBAR_HEIGHT = "80px";
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 pt-[--navbar-height]"
-      style={{ "--navbar-height": NAVBAR_HEIGHT }}
-    >
-      <div className="container mx-auto flex flex-row items-start gap-8 px-4 py-8">
-        <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-[calc(var(--navbar-height)_+_2rem)] h-[calc(100vh_-_var(--navbar-height)_-_4rem)]">
+    <div className="min-h-screen bg-gray-50">
+      <div className="flex flex-row items-start gap-0 w-full">
+        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] dropdown-scrollbar overflow-y-auto">
           <AdminSidebar
             user={user}
             currentView={currentView}
@@ -728,7 +737,7 @@ export default function AdminDashboardLayout() {
               loading: "Sending notification...",
               success: "Notification sent",
               error: "Failed to send notification",
-            }
+            },
           );
           setIsAddNotificationModalOpen(false);
           fetchData();
@@ -773,75 +782,112 @@ export default function AdminDashboardLayout() {
 // The stats component for the dashboard home, now using the StatCard component
 const AdminHomeStats = ({ stats, loading }) => {
   const statCards = [
-    { title: "Total Users", key: "users", icon: "Users", color: "blue" },
     {
-      title: "Total Courses",
-      key: "courses",
-      icon: "BookOpen",
-      color: "green",
-    },
-    {
-      title: "Total User Posts",
-      key: "posts",
-      icon: "FileText",
-      color: "yellow",
+      title: "Total Users",
+      key: "users",
+      icon: Users,
+      color: "from-blue-500 to-cyan-400",
+      bg: "bg-blue-50",
     },
     {
       title: "Total Blog Posts",
       key: "blogs",
-      icon: "Newspaper",
-      color: "orange",
+      icon: Newspaper,
+      color: "from-orange-500 to-amber-400",
+      bg: "bg-orange-50",
     },
-    { title: "Total Authors", key: "authors", icon: "PenTool", color: "teal" },
+    {
+      title: "Total Authors",
+      key: "authors",
+      icon: PenTool,
+      color: "from-emerald-500 to-teal-400",
+      bg: "bg-emerald-50",
+    },
     {
       title: "Total Certifications",
       key: "certs",
-      icon: "Award",
-      color: "purple",
+      icon: Award,
+      color: "from-violet-500 to-purple-400",
+      bg: "bg-purple-50",
     },
     {
       title: "Total Registrations",
       key: "regs",
-      icon: "BadgeCheck",
-      color: "pink",
+      icon: BadgeCheck,
+      color: "from-pink-500 to-rose-400",
+      bg: "bg-pink-50",
     },
     {
       title: "Support Messages",
       key: "messages",
-      icon: "MessageSquare",
-      color: "indigo",
+      icon: MessageSquare,
+      color: "from-indigo-500 to-blue-400",
+      bg: "bg-indigo-50",
     },
-    { title: "Newsletter Subs", key: "subs", icon: "Mail", color: "cyan" },
+    {
+      title: "Newsletter Subs",
+      key: "subs",
+      icon: Mail,
+      color: "from-cyan-500 to-sky-400",
+      bg: "bg-cyan-50",
+    },
     {
       title: "Notifications",
       key: "notifs",
-      icon: "Megaphone",
-      color: "orange",
+      icon: Megaphone,
+      color: "from-yellow-400 to-orange-400",
+      bg: "bg-yellow-50",
     },
   ];
 
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[...Array(8)].map((_, i) => (
+          <div key={i} className="h-40 bg-gray-100 rounded-3xl animate-pulse" />
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {statCards.map(({ key, title, icon, color }) =>
-        loading ? (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 m-6">
+      {statCards.map(({ key, title, icon: Icon, color, bg }) => (
+        <div
+          key={key}
+          className="relative group p-6 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+        >
+          {/* Background Decor */}
           <div
-            key={key}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 animate-pulse"
-          >
-            <div className="h-4 w-2/3 bg-gray-200 rounded mb-4"></div>
-            <div className="h-8 w-1/2 bg-gray-200 rounded"></div>
-            <div className="h-4 w-full bg-gray-200 rounded mt-4"></div>
-          </div>
-        ) : (
-          <StatCard
-            key={key}
-            title={title}
-            value={stats[key] || 0}
-            icon={icon} // Pass icon name as string
-            color={color} // Pass color name as string
+            className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${color} opacity-10 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110`}
           />
-        )
-      )}
+
+          <div className="relative z-10">
+            <div
+              className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-white shadow-lg mb-4 group-hover:rotate-6 transition-transform`}
+            >
+              <Icon className="w-6 h-6" />
+            </div>
+
+            <h3 className="text-gray-500 text-sm font-semibold tracking-wide uppercase">
+              {title}
+            </h3>
+            <div className="flex items-baseline gap-2 mt-1">
+              <span className="text-3xl font-black text-gray-800 tracking-tight">
+                {stats[key] || 0}
+              </span>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${bg} ${color.replace("from-", "text-").split(" ")[0]}`}
+              >
+                +12%
+              </span>
+            </div>
+            <p className="text-gray-400 text-xs mt-2 font-medium">
+              Updated just now
+            </p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

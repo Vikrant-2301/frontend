@@ -7,7 +7,15 @@ const API_BASE_URL = isDevelopment
     : 'https://backend-09d7.onrender.com/api/v1';
 
 const getAuthHeaders = () => {
-    const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
+    let token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken') || localStorage.getItem('token') || sessionStorage.getItem('token');
+
+    // Validate token is not "undefined" or "null" string
+    if (token && (token === 'undefined' || token === 'null')) {
+        localStorage.removeItem('jwtToken');
+        sessionStorage.removeItem('jwtToken');
+        token = null;
+    }
+
     return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -126,3 +134,17 @@ export const deleteAdminContact = async (id) => api.delete(`/contacts/${id}`);
 
 export const fetchAdminSubscribers = async () => (await api.get('/newsletter')).data;
 export const deleteAdminSubscriber = async (id) => api.delete(`/newsletter/${id}`);
+
+// --- VOTING SYSTEM ---
+export const fetchVotingProjects = async () => (await api.get('/voting')).data;
+export const castVote = async (projectId) => (await api.post('/voting/vote', { projectId })).data;
+export const createVotingProject = async (projectData) => (await api.post('/voting', projectData)).data;
+export const updateVotingProject = async (id, projectData) => (await api.put(`/voting/${id}`, projectData)).data;
+export const addManualVotes = async (id, count) => (await api.post(`/voting/admin/vote/${id}`, { count })).data;
+export const deleteVotingProject = async (id) => api.delete(`/voting/${id}`);
+export const fetchAllVotes = async () => (await api.get('/voting/admin/votes')).data;
+export const fetchVotingStats = async () => (await api.get('/voting/admin/stats')).data;
+
+// --- SYSTEM SETTINGS ---
+export const fetchSystemSettings = async () => (await api.get('/settings')).data;
+export const updateSystemSettings = async (settings) => (await api.put('/settings', settings)).data;
