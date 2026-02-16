@@ -14,7 +14,7 @@ const formatTime = (time) => {
 export default function RegisterPage() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  
+
   // 2. State for the live countdown
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -44,7 +44,7 @@ export default function RegisterPage() {
   useEffect(() => {
     const calculateTimeLeft = () => {
       const difference = targetDate - new Date();
-      
+
       if (difference > 0) {
         return {
           days: Math.floor(difference / (1000 * 60 * 60 * 24)),
@@ -77,13 +77,13 @@ export default function RegisterPage() {
   // 6. The "Closed" State (Modern Design)
   return (
     <div className="relative min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-white overflow-hidden selection:bg-emerald-500/30">
-      
+
       {/* Background Grid & Spotlights */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-emerald-500 opacity-20 blur-[100px]"></div>
-      
+
       <div className="relative z-10 flex flex-col items-center space-y-12 px-4">
-        
+
         {/* Main Title Block */}
         <div className="text-center space-y-2">
           <h1 className="text-6xl md:text-9xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-600">
@@ -102,7 +102,7 @@ export default function RegisterPage() {
               </span>
               <span className="text-[10px] md:text-xs text-zinc-600 uppercase tracking-widest mt-1">Days</span>
             </div>
-            
+
             <span className="text-2xl md:text-4xl text-zinc-700 animate-pulse">:</span>
 
             {/* Hours */}

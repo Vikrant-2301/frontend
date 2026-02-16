@@ -118,23 +118,52 @@ MemoizedCountrySelect.displayName = "MemoizedCountrySelect";
 
 // Optimized Phone Input (Fixed Input Issue & Double Flag)
 const MemoizedPhoneInput = memo(({ dialCode, countryCode, phoneNumber, onDialCodeChange, onPhoneChange, error }) => {
-    const dialCodeItems = useMemo(() => countries.map(c => (
-        <SelectItem key={c.code} value={c.dial_code} className="pl-2">
-            <div className="flex items-center gap-2 w-full">
-                <FlagImage countryCode={c.code} />
-                <span className="font-medium text-gray-700 w-12">{c.dial_code}</span>
-                <span className="text-xs text-gray-400 truncate flex-1">{c.name}</span>
-            </div>
-        </SelectItem>
-    )), []);
+
+    // 1. Create unique values for items: "dial_code###country_code"
+    const dialCodeItems = useMemo(() => countries.map(c => {
+        const uniqueValue = `${c.dial_code}###${c.code}`;
+        return (
+            <SelectItem key={c.code} value={uniqueValue} className="pl-2">
+                <div className="flex items-center gap-2 w-full">
+                    <FlagImage countryCode={c.code} />
+                    <span className="font-medium text-gray-700 w-12">{c.dial_code}</span>
+                    <span className="text-xs text-gray-400 truncate flex-1">{c.name}</span>
+                </div>
+            </SelectItem>
+        );
+    }), []);
+
+    // 2. Determine current controlled value based on props
+    // We try to match both dialCode and countryCode first, then just dialCode
+    const currentSelectValue = useMemo(() => {
+        if (!dialCode) return "+91###IN"; // Default
+
+        // Try exact match with countryCode if available
+        if (countryCode) {
+            const exactMatch = countries.find(c => c.dial_code === dialCode && c.code === countryCode);
+            if (exactMatch) return `${exactMatch.dial_code}###${exactMatch.code}`;
+        }
+
+        // Fallback: find first country with this dial code
+        const fuzzyMatch = countries.find(c => c.dial_code === dialCode);
+        if (fuzzyMatch) return `${fuzzyMatch.dial_code}###${fuzzyMatch.code}`;
+
+        return "+91###IN"; // Ultimate fallback
+    }, [dialCode, countryCode]);
+
+    // 3. Handle change: extract dial code from unique value
+    const handleValueChange = useCallback((val) => {
+        const [newDialCode] = val.split("###");
+        if (newDialCode) onDialCodeChange(newDialCode);
+    }, [onDialCodeChange]);
 
     return (
         <div className={`flex items-center w-full rounded-md border bg-white ring-offset-background focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-1 ${error ? 'border-red-500' : 'border-gray-200'}`}>
-            <Select value={dialCode} onValueChange={onDialCodeChange}>
+            <Select value={currentSelectValue} onValueChange={handleValueChange}>
                 <SelectTrigger className="w-[100px] border-0 focus:ring-0 shadow-none rounded-r-none bg-gray-50 text-gray-700 h-10 font-medium px-2">
-                    {/* FIXED: Removed SelectValue to prevent double flag rendering */}
                     <div className="flex items-center gap-2">
-                        <FlagImage countryCode={countryCode} />
+                        {/* We use current value to verify what to show, but simpler to just show props */}
+                        <FlagImage countryCode={currentSelectValue.split("###")[1]} />
                         <span className="text-sm">{dialCode || "+91"}</span>
                     </div>
                 </SelectTrigger>
