@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image"; // Added for Logo
+import Image from "next/image";
 import { createPortal } from "react-dom";
 import {
   Menu,
@@ -25,7 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// --- Navigation Data (No icons for sub-items) ---
+// --- Navigation Data ---
 const pastCompetitions = [
   {
     title: "The Social Hub",
@@ -48,8 +48,9 @@ const featured = [
   {
     title: "ARCHITOPIA 2.0",
     subtitle: "Dream Dwelling",
-    href: "/competitions/architopia-2", // Linked to registration page
-    isComingSoon: true, // New property
+    href: "/competitions/architopia-2",
+    isComingSoon: true,
+    date: "Feb 22, 2026",
   },
   { title: "The Social Hub", href: "/featured/socialhub" },
   { title: "ARCHIVEDA", href: "/featured/archiveda" },
@@ -117,7 +118,7 @@ export default function MobileNav() {
     isUpcoming: false,
     isLiveSoon: false,
     isLive: false,
-    isVotingSoon: true, // New Status
+    isVotingSoon: true,
   };
 
   const navItems = [
@@ -132,14 +133,16 @@ export default function MobileNav() {
         {
           title: "ARCHITOPIA 2.0",
           subtitle: "Dream Dwelling",
-          href: "/register",
+          href: "/competitions/architopia-2",
           isComingSoon: true,
+          date: "Feb 22, 2026",
         },
         {
           title: "Student Project Awards 2025",
           subtitle: "Register Now",
           href: "/competitions/student-project-awards-2025",
           ...competitionStatus,
+          date: "Mar 8, 2026",
         },
         ...pastCompetitions,
       ],
@@ -180,34 +183,6 @@ export default function MobileNav() {
     setExpanded((prev) => (prev === title ? null : title));
   };
 
-  // UPDATED: Badge Component with Voting Soon logic
-  const Badge = ({ isLive, isVotingSoon, isComingSoon }) => {
-    if (isLive)
-      return (
-        <span className="ml-2 relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-        </span>
-      );
-
-    if (isVotingSoon) {
-      return (
-        <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
-          Voting Soon
-        </span>
-      );
-    }
-
-    if (isComingSoon) {
-      return (
-        <span className="ml-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
-          Coming Soon
-        </span>
-      );
-    }
-    return null;
-  };
-
   const renderOverlay = mounted
     ? createPortal(
         <AnimatePresence>
@@ -225,7 +200,6 @@ export default function MobileNav() {
               {/* --- HEADER --- */}
               <div className="flex justify-between items-center px-6 py-4 z-20 border-b border-white/5">
                 <div className="flex items-center gap-3 opacity-90">
-                  {/* LOGO REPLACEMENT */}
                   <div className="relative w-6 h-6">
                     <Image
                       src="/assets/ui/logo.png"
@@ -321,19 +295,38 @@ export default function MobileNav() {
                                       key={child.title}
                                       href={child.href}
                                       onClick={() => setIsOpen(false)}
-                                      className="group/child flex items-start gap-3"
+                                      className="group/child flex items-start gap-3 w-full justify-between"
                                     >
-                                      {/* Sub-item Icon REMOVED */}
-                                      <div>
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-lg text-white/70 group-hover/child:text-white transition-all duration-200">
-                                            {child.title}
-                                          </span>
-                                          <Badge {...child} />
-                                        </div>
+                                      {/* Left Side: Title & Subtitle */}
+                                      <div className="flex flex-col">
+                                        <span className="text-lg text-white/70 group-hover/child:text-white transition-all duration-200">
+                                          {child.title}
+                                        </span>
                                         {child.subtitle && (
                                           <span className="text-xs text-white/40 block mt-0.5 font-light">
                                             {child.subtitle}
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      {/* Right Side: Status & Date */}
+                                      <div className="flex flex-col items-end gap-1 ml-auto">
+                                        {/* Status Badge */}
+                                        {child.isVotingSoon && (
+                                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
+                                            Voting Soon
+                                          </span>
+                                        )}
+                                        {child.isComingSoon && (
+                                          <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
+                                            Coming Soon
+                                          </span>
+                                        )}
+
+                                        {/* Date */}
+                                        {child.date && (
+                                          <span className="text-[10px] font-medium text-white/40 uppercase tracking-widest whitespace-nowrap">
+                                            {child.date}
                                           </span>
                                         )}
                                       </div>

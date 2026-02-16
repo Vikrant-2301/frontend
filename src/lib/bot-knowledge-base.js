@@ -62,22 +62,26 @@ const KNOWLEDGE_BASE = [
       "active",
     ],
     answer: () => {
-      const now = new Date(); 
-      const earlyBirdEnd = new Date("2025-11-15T23:59:00+05:30");
-      const daysLeft = Math.ceil((earlyBirdEnd - now) / (1000 * 60 * 60 * 24));
+      const now = new Date();
+      const votingStart = new Date("2026-03-08T00:00:00+05:30");
+      const votingEnd = new Date("2026-03-18T23:59:00+05:30");
 
-      let deadlineInfo = "";
-      if (daysLeft > 0) {
-        deadlineInfo = `The **Early Bird** registration ends in **${daysLeft} days** (on Nov 15, 2025)!`;
+      if (now < votingStart) {
+        return {
+          text: "Registration for 'Student Project Awards 2025' is now **CLOSED**. Public requests for voting will open on **March 8, 2026**.",
+          state: "chatting",
+        };
+      } else if (now >= votingStart && now <= votingEnd) {
+        return {
+          text: "Public Voting for 'Student Project Awards 2025' is **LIVE**! You can view the shortlisted projects and cast your vote on our website.",
+          state: "chatting",
+        };
       } else {
-        deadlineInfo =
-          "The Standard Registration deadline is Dec 30, 2025.";
+        return {
+          text: "The 'Student Project Awards 2025' has concluded! Winners will be announced on **April 10, 2026**.",
+          state: "chatting",
+        };
       }
-
-      return {
-        text: `Registrations for our main competition, the **'Student Project Awards 2025'**, are LIVE! ${deadlineInfo} You can [register here](/register).`,
-        state: "chatting",
-      };
     },
   },
   {
@@ -96,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "voting",
     ],
     answer:
-      "Key dates for **'Student Project Awards 2025'**:\n• **Early Bird Ends:** Nov 15, 2025\n• **Standard Registration Ends:** Dec 30, 2025\n• **Late Registration Ends:** Jan 15, 2026\n• **Submission Deadline:** Jan 20, 2026\n• **Public Voting:** Mar 8 - Mar 18, 2026\n• **Winners Announced:** Apr 10, 2026",
+      "Key dates for **'Student Project Awards 2025'**:\n• **Registration:** Closed\n• **Submission Deadline:** Jan 20, 2026 (Passed)\n• **Public Voting:** Mar 8 - Mar 18, 2026\n• **Winners Announced:** Apr 10, 2026",
   },
   {
     keywords: ["prize", "prizes", "winnings", "award"],
@@ -135,19 +139,77 @@ const KNOWLEDGE_BASE = [
       "You (the participant) retain full copyright of your work. By entering, you just grant DiscoverArch promotional rights to publish and feature your project on our platforms (always with full credit to you).",
   },
 
+  // --- Architopia 2.0 (New Competition) ---
+  {
+    keywords: ["architopia", "dream dwelling", "architopia 2"],
+    tags: [
+      "housing competition",
+      "residential design",
+      "new competition",
+      "active",
+    ],
+    answer: () => {
+      const now = new Date();
+      const regStart = new Date("2026-02-22T00:00:00");
+      const subDeadline = new Date("2026-06-15T23:59:00"); // Using June 15 based on Rules
+
+      if (now < regStart) {
+        return {
+          text: "**Architopia 2.0: Dream Dwelling** is coming soon! Registration opens on **Feb 22, 2026**. Get ready to design a house that reflects personality and lifestyle.",
+          state: "chatting",
+        };
+      } else if (now >= regStart && now <= subDeadline) {
+        return {
+          text: "**Architopia 2.0: Dream Dwelling** is LIVE! \n• **Brief:** Design a home for a specific personality (real/fictional).\n• **Deadline:** June 15, 2026.\n• **Register:** [Click here](/competitions/architopia-2) to join now!",
+          state: "chatting",
+        };
+      } else {
+        return {
+          text: "Registration for **Architopia 2.0** has closed. Stay tuned for the results!",
+          state: "chatting",
+        };
+      }
+    },
+  },
+  {
+    keywords: ["vote", "voting", "how to vote", "public choice"],
+    tags: ["cast vote", "support project", "spa 2025 voting"],
+    answer: () => {
+      const now = new Date();
+      const votingStart = new Date("2026-03-08T00:00:00+05:30");
+      const votingEnd = new Date("2026-03-18T23:59:00+05:30");
+
+      if (now < votingStart) {
+        return {
+          text: "Voting for 'Student Project Awards 2025' opens on **March 8, 2026**. Mark your calendars!",
+          state: "chatting",
+        };
+      } else if (now >= votingStart && now <= votingEnd) {
+        return {
+          text: "Voting is **LIVE**! \n1. Log in to your account.\n2. Go to the [Voting Page](/voting).\n3. Browse projects and click 'Vote' (You can vote for multiple projects, once each).",
+          state: "chatting",
+        };
+      } else {
+        return {
+          text: "Voting for 'Student Project Awards 2025' has ended. Thanks for participating!",
+          state: "chatting",
+        };
+      }
+    },
+  },
+
   // --- Past Competitions ---
   {
-    keywords: ["past competitions", "social hub", "archiveda", "architopia"],
+    keywords: ["past competitions", "social hub", "archiveda"],
     tags: [
       "previous",
       "winners",
       "featured",
       "socialhub",
       "library",
-      "dream house",
     ],
     answer:
-      "We've hosted several successful competitions!\n• **The Social Hub:** Results are out! [See winners here](/featured/socialhub).\n• **ArchiVeda:** A library design challenge. [See winners here](/featured/archiveda).\n• **Architopia:** An architect's dream house. [See winners here](/featured/architopia).",
+      "We've hosted several successful competitions!\n• **The Social Hub:** Results are out! [See winners here](/featured/socialhub).\n• **ArchiVeda:** A library design challenge. [See winners here](/featured/archiveda).\n• **Architopia (1.0):** An architect's dream house. [See winners here](/featured/architopia).",
   },
   {
     keywords: ["jury", "judges"],
@@ -290,7 +352,7 @@ export const getSmarterBotReply = (userMessage) => {
     const primaryKeywords = item.keywords.map((k) => k.toLowerCase());
 
     for (const userWord of userWords) {
-      if (userWord.length < 4) continue; 
+      if (userWord.length < 4) continue;
       for (const kw of primaryKeywords) {
         const distance = levenshtein(userWord, kw);
         if (distance < minDistance) {
