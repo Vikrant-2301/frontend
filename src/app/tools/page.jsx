@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { Scale, Building, TrendingUp, Calculator, Network } from "lucide-react"; // Imported Network
+import { Scale, Building, TrendingUp, Calculator, Network, LayoutGrid } from "lucide-react";
 import { motion } from "framer-motion";
 
 const tools = [
   {
     name: "Bubble Diagram",
-    description: "Create professional adjacency diagrams and spatial layouts.",
+    description: "Create professional adjacency diagrams and bubble charts. Enhanced with Canva-like controls.",
     href: "/tools/bubble-diagram",
     icon: <Network className="h-8 w-8 text-white" />,
     color: "from-pink-500 to-pink-700",
+  },
+  {
+    name: "Space Planner",
+    description: "Interactive adjacency matrix and space planning tool with area analysis.",
+    href: "/tools/space-planner",
+    icon: <LayoutGrid className="h-8 w-8 text-white" />,
+    color: "from-indigo-500 to-indigo-700",
   },
   {
     name: "Scale Converter",
@@ -26,13 +33,6 @@ const tools = [
     href: "/tools/far-calculator",
     icon: <Building className="h-8 w-8 text-white" />,
     color: "from-purple-500 to-purple-700",
-  },
-  {
-    name: "Staircase Calculator",
-    description: "Calculate stair dimensions based on standard building codes.",
-    href: "/tools/stair-calculator",
-    icon: <TrendingUp className="h-8 w-8 text-white" />,
-    color: "from-teal-500 to-teal-700",
   },
   {
     name: "Salary Calculator",

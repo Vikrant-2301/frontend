@@ -34,6 +34,7 @@ const featured = [
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2", // Linked to registration page
     isComingSoon: true, // New property
+    date: "Feb 22, 2026", // Added Date
   },
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -53,7 +54,7 @@ const more = [
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Career", href: "/career" },
-  { title: "Susty", href: "/susty" },
+  { title: "Jury Panel", href: "/jury-panel" },
 ];
 
 // --- NavigationItems Component ---
@@ -70,6 +71,7 @@ export function NavigationItems() {
     title: "Student Project Awards 2025",
     href: "/competitions/student-project-awards-2025",
     ...competitionStatus,
+    date: "Mar 8, 2026", // Added Date
   };
 
   // New Competition Item
@@ -77,6 +79,7 @@ export function NavigationItems() {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2",
     isComingSoon: true,
+    date: "Feb 22, 2026", // Added Date
   };
 
   return (
@@ -132,6 +135,7 @@ export function NavigationItems() {
                       title={architopia2.title}
                       href={architopia2.href}
                       isComingSoon={architopia2.isComingSoon}
+                      date={architopia2.date}
                     />
                     {/* Existing Current Competition */}
                     <ListItem
@@ -142,6 +146,7 @@ export function NavigationItems() {
                       isLiveSoon={currentCompetition.isLiveSoon}
                       isLive={currentCompetition.isLive}
                       isVotingSoon={currentCompetition.isVotingSoon}
+                      date={currentCompetition.date}
                     />
                   </ul>
                 </div>
@@ -188,24 +193,7 @@ export function NavigationItems() {
           <NavigationMenuItem>
             <NavigationMenuTrigger>More</NavigationMenuTrigger>
             <NavigationMenuContent>
-              <ul className="grid   bg-gray-100/[0.99] gap-3 p-6 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
-                <li className="row-span-3">
-                  <Link href="/gallery" legacyBehavior passHref>
-                    <NavigationMenuLink
-                      className="flex h-full w-full select-none flex-col justify-end rounded-md bg-cover bg-center bg-no-repeat p-6 no-underline outline-none focus:shadow-md"
-                      style={{
-                        backgroundImage: 'url("/assets/ui/explore.svg")',
-                      }}
-                    >
-                      <div className="mb-2 mt-4 text-lg font-medium text-white drop-shadow">
-                        Explore
-                      </div>
-                      <p className="text-sm leading-tight text-white drop-shadow">
-                        Discover our visual archive.
-                      </p>
-                    </NavigationMenuLink>
-                  </Link>
-                </li>
+              <ul className="grid bg-gray-100/[0.99] gap-3 p-4 md:w-[400px] lg:w-[500px] grid-cols-2">
                 <ListItem
                   href="/competitions/get-certificate"
                   title="Certificate"
@@ -217,6 +205,9 @@ export function NavigationItems() {
                 </ListItem>
                 <ListItem href="/career" title="Career">
                   Join our creative team.
+                </ListItem>
+                <ListItem href="/jury-panel" title="Jury Panel">
+                  Apply to be a juror.
                 </ListItem>
               </ul>
             </NavigationMenuContent>
@@ -245,7 +236,8 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     isLiveSoon,
     isLive,
     isVotingSoon,
-    isComingSoon, // Added Prop
+    isComingSoon,
+    date, // Added Prop
     children,
     ...rest
   } = props;
@@ -315,6 +307,12 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
             </div>
             {getBadge()}
           </div>
+          {/* Display Date if available */}
+          {date && (
+            <div className="mt-1 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+              {date}
+            </div>
+          )}
         </Link>
       </NavigationMenuLink>
     </li>

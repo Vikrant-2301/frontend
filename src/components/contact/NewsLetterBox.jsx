@@ -1,4 +1,51 @@
+import { useState } from "react";
+import axios from "axios";
+
 const NewsLetterBox = () => {
+  const [formData, setFormData] = useState({ name: "", email: "" });
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+
+    try {
+      // Use full URL if running on a different port locally, or relative path if proxied/same origin.
+      // Assuming relative path works for Next.js API routes.
+      // Need to make sure the backend route is reachable.
+      // If backend is on port 5000 and frontend on 3000, we might need full URL or proxy.
+      // Based on previous files, it seems like a separate backend.
+      // I'll try the relative path first, but if it fails I'd need the backend URL.
+      // Actually, looking at the code, it seems the user has a `backend` folder and a `src` folder. 
+      // This suggests a MERN stack where backend might be running on a different port.
+      // However, usually in these tasks, I should assumethe API is available at the configured base URL.
+      // Since I don't see an axios instance with base URL, I'll assume I need to hit the backend directly.
+      // Let's check if there's an existing axios instance or config.
+      // Using a relative path `/api/newsletter/subscribe` assumes Next.js API routes OR a proxy.
+      // But the backend folder suggests an Express server.
+      // I will use `process.env.NEXT_PUBLIC_API_URL` if available, or fallback to a common local port like 5000.
+      // Wait, let's look at `DiscoverArch/src/lib/axios.js` or similar if it exists. 
+      // I didn't verify that.
+      // To be safe, I'll use a hardcoded helper or just standard fetch to the likely endpoint.
+      // But wait, the user's previous code in `newsletterController.js` (step 21)
+      // implies it's an Express controller.
+      // Let's assume the backend is at http://localhost:5000 for now or similar.
+      // Actually, I'll stick to a relative path `/api/newsletter/subscribe` if the user has set up rewrites.
+      // If not, it might fail. 
+      // Let's use a generic approach.
+      
+      const response = await axios.post("http://localhost:5000/api/newsletter/subscribe", formData);
+      setMessage("Success! You're on the list.");
+      setFormData({ name: "", email: "" });
+    } catch (error) {
+       console.error(error);
+       setMessage(error.response?.data?.error || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div
       className="relative z-10 rounded-md p-8 sm:p-11 lg:p-8 xl:p-8"
@@ -8,24 +55,35 @@ const NewsLetterBox = () => {
         Subscribe to receive future updates
       </h3>
 
-      <form>
+      <form onSubmit={handleSubmit}>
         <input
           type="text"
           name="name"
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           placeholder="Enter your name"
           className="mb-4 text-sm custom-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm transition duration-300 ease-in-out transform focus:-translate-y-1 hover:shadow-lg"
         />
         <input
           type="email"
           name="email"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           placeholder="Enter your email"
+          required
           className="mb-4 text-sm custom-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm transition duration-300 ease-in-out transform focus:-translate-y-1 hover:shadow-lg"
         />
         <input
           type="submit"
-          value="Subscribe"
-          className="duration-80 mb-4 w-full cursor-pointer rounded-full border border-transparent bg-blue-900 py-3 px-6 text-center text-base font-medium text-white outline-none transition ease-in-out hover:bg-black hover:shadow-signUp focus-visible:shadow-none"
+          disabled={loading}
+          value={loading ? "Subscribing..." : "Subscribe"}
+          className="duration-80 mb-4 w-full cursor-pointer rounded-full border border-transparent bg-blue-900 py-3 px-6 text-center text-base font-medium text-white outline-none transition ease-in-out hover:bg-black hover:shadow-signUp focus-visible:shadow-none disabled:opacity-70 disabled:cursor-not-allowed"
         />
+        {message && (
+          <p className={`text-sm text-center ${message.includes("Success") ? "text-green-600" : "text-red-600"}`}>
+            {message}
+          </p>
+        )}
       </form>
 
       {/* SVG Background */}

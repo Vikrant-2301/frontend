@@ -570,7 +570,41 @@ function UsersTable({
                 label="Email"
                 value={viewUser.email}
               />
-              {/* ... existing fields ... */}
+              <InfoLine
+                icon={<User size={16} />}
+                label="Full Name"
+                value={viewUser.name || `${viewUser.firstName || ''} ${viewUser.lastName || ''}`.trim()}
+              />
+              <InfoLine
+                icon={<Phone size={16} />}
+                label="Phone"
+                value={viewUser.phoneNumber}
+              />
+              <InfoLine
+                icon={<GraduationCap size={16} />} // Using GraduationCap for Role/Title as generic placeholder if needed, or stick to User
+                label="Role"
+                value={viewUser.role}
+              />
+              <InfoLine
+                icon={<MapPin size={16} />}
+                label="Location"
+                value={viewUser.currentLocation}
+              />
+              <InfoLine
+                icon={<Briefcase size={16} />}
+                label="Professional Title"
+                value={viewUser.professionalTitle}
+              />
+              <InfoLine
+                icon={<Building size={16} />}
+                label="Organization"
+                value={viewUser.nameOfOrganisation}
+              />
+              <InfoLine
+                icon={<User size={16} />}
+                label="Joined Date"
+                value={new Date(viewUser.createdAt).toLocaleDateString()}
+              />
             </div>
           )}
           <DialogFooter>

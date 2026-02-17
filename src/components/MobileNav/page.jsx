@@ -61,7 +61,7 @@ const more = [
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Career", href: "/career" },
-  { title: "Susty", href: "/susty" },
+  { title: "Jury Panel", href: "/jury-panel" },
 ];
 
 // --- Animation Variants ---

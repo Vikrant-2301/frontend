@@ -10,8 +10,8 @@ import Faq from "@/components/competitions/architopia-2/Faq";
 import InterestPopup from "@/components/competitions/architopia-2/InterestPopup"; // [NEW IMPORT]
 
 export const metadata = {
-  title: "Architopia 2.0 | DiscoverArch",
-  description: "Join Architopia 2.0, a premier architecture competition. Design the future and win exciting prizes.",
+  title: "Architopia 2.0: Dream Dwelling | Architecture Competition",
+  description: "Join Architopia 2.0, an international architecture competition to design a dream dwelling. Showcase your creativity and win awards.",
   alternates: {
     canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/architopia-2`,
   },
