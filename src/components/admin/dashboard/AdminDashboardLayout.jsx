@@ -31,7 +31,9 @@ import {
   addCompetition,
   updateCompetition,
   deleteCompetition,
+  fetchAdminRegistrationsDB, // IMPORT ADDED
 } from "@/hooks/api";
+
 import {
   fetchAdminContacts,
   deleteAdminContact,
@@ -101,6 +103,9 @@ const AdminContentArea = ({
   role,
   fetchData,
 }) => {
+  // Local state for registration view selector
+  const [regSource, setRegSource] = useState("student-project-award-2025");
+
   if (loading && currentView !== "home") {
     return (
       <div className="flex h-full items-center justify-center">
@@ -132,14 +137,36 @@ const AdminContentArea = ({
       );
     case "registrations":
       return (
-        <RegistrationsTable
-          registrationsData={data.registrations}
-          competitions={data.competitions}
-          onViewTeam={handlers.handleViewTeam}
-          loading={loading}
-        />
+        <div className="space-y-4">
+             <div className="flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                <h2 className="text-lg font-semibold text-gray-800">Registration Data</h2>
+                <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-gray-500">Source:</span>
+                    <select 
+                        value={regSource} 
+                        onChange={(e) => setRegSource(e.target.value)}
+                        className="p-2 text-sm border border-gray-300 rounded-md bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                    >
+                        <option value="student-project-award-2025">Student Project Award 2025 (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'student-project-award-2025').length || 0}</option>
+                        <option value="the-social-hub">The Social Hub (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'the-social-hub').length || 0}</option>
+                        <option value="archi-veda">ArchiVeda (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'archi-veda').length || 0}</option>
+                        <option value="sheet">Legacy Registrations (Sheet) - {data.registrations?.length || 0}</option>
+                    </select>
+                </div>
+            </div>
+
+            <RegistrationsTable
+            registrationsData={
+                regSource === 'sheet' 
+                ? data.registrations 
+                : (data.dbRegistrations || []).filter(r => r.competitionSlug === regSource)
+            }
+            competitions={data.competitions}
+            onViewTeam={handlers.handleViewTeam}
+            loading={loading}
+            />
+        </div>
       );
-    case "courses":
       return (
         <CoursesTable
           coursesData={data.courses}
@@ -283,6 +310,7 @@ export default function AdminDashboardLayout() {
     subscribers: [],
     registrations: [],
     competitions: [],
+    dbRegistrations: [], // Added this
     stats: {},
     adminProfile: null,
   });
@@ -332,6 +360,7 @@ export default function AdminDashboardLayout() {
         fetchAdminNotifications(),
         fetchPendingBlogs(),
         fetchAllCompetitions(),
+        fetchAdminRegistrationsDB(), // Added fetch
       ]);
       const get = (i, def = []) =>
         results[i]?.status === "fulfilled" ? results[i].value : def;
@@ -349,6 +378,77 @@ export default function AdminDashboardLayout() {
       const notifications = get(10, []);
       const pendingBlogs = get(11, []);
       const competitions = get(12, []);
+      const dbRegsVal = get(13, []); // Get DB registrations
+
+      // Normalize DB registrations
+      // Normalize and Group DB registrations by Payment ID
+      const allDbRegs = (Array.isArray(dbRegsVal) ? dbRegsVal : []).map(reg => {
+            const d = reg.registrationData || {};
+            const getVal = (keys) => {
+                for (const k of keys) {
+                    if (d[k]) return d[k];
+                    const foundKey = Object.keys(d).find(dk => dk.toLowerCase() === k.toLowerCase());
+                    if (foundKey) return d[foundKey];
+                }
+                return 'N/A';
+            };
+
+            return {
+                _id: reg._id,
+                fullName: getVal(['Name', 'Participant Name', 'Full Name', 'Name of the Participant']) !== 'N/A' ? getVal(['Name', 'Participant Name', 'Full Name', 'Name of the Participant']) : (reg.userEmail?.split('@')[0] || 'Unknown'),
+                email: reg.userEmail || getVal(['Email', 'Email Address']),
+                phoneNumber: getVal(['Phone', 'Phone Number', 'Mobile', 'Contact', 'PHONE.NO.']),
+                collegeName: getVal(['College', 'Institute', 'University', 'College Name', 'Name of the College / University']),
+                course: getVal(['Course', 'Degree', 'Program']),
+                academicYear: getVal(['Year', 'Academic Year', 'Batch']),
+                nationality: getVal(['Nationality', 'Country']),
+                paymentId: getVal(['Payment ID', 'Transaction ID', 'Payment Reference Number', 'PAYMENT ID']),
+                registrationType: 'individual',
+                teamMembers: [],
+                raw: d,
+                createdAt: reg.createdAt,
+                competitionSlug: reg.competitionId?.slug
+            };
+        });
+
+      // Group by Payment ID
+      const groupedRegs = {};
+      const individualRegs = [];
+
+      allDbRegs.forEach(reg => {
+          if (reg.paymentId && reg.paymentId !== 'N/A') {
+              if (!groupedRegs[reg.paymentId]) {
+                  groupedRegs[reg.paymentId] = [];
+              }
+              groupedRegs[reg.paymentId].push(reg);
+          } else {
+              individualRegs.push(reg);
+          }
+      });
+
+      const dbRegistrations = [
+          ...individualRegs,
+          ...Object.values(groupedRegs).map(group => {
+              if (group.length === 1) return group[0];
+              
+              // Sort group to find a "leader" or just take the first one
+              // We'll take the first one as the main entry and add others as team members
+              const mainReg = { ...group[0] };
+              mainReg.registrationType = 'team';
+              mainReg.teamMembers = group.map(m => ({
+                  name: m.fullName,
+                  email: m.email,
+                  phone: m.phoneNumber,
+                  college: m.collegeName,
+                  role: 'Member' // You could infer this if data allows
+              }));
+              // Update the main reg's name to indicate it's a team if preferred, or keep as is
+              // mainReg.fullName = `${mainReg.fullName} + ${group.length - 1} others`; 
+              return mainReg;
+          })
+      ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+
       const mergedBlogs = [
         ...blogs,
         ...pendingBlogs.map((pb) => ({
@@ -366,6 +466,7 @@ export default function AdminDashboardLayout() {
         authors,
         certifications: certs,
         registrations: regs,
+        dbRegistrations, // Add to state
         competitions,
         adminProfile,
         contacts,

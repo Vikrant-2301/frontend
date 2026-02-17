@@ -13,6 +13,14 @@ import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
 import { toast } from "sonner";
 import { sendNewsletter } from "@/hooks/adminLocalApi";
 
@@ -42,13 +50,26 @@ export default function NewsletterTable({ data = [], onDelete }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">Subscribers ({data.length})</h2>
-        <Button onClick={() => setOpen(true)} disabled={selected.length === 0} className="gap-2">
+    <Card className="w-full shadow-sm border-gray-200">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <div className="space-y-1">
+          <CardTitle className="text-2xl font-bold">
+            Subscribers ({data.length})
+          </CardTitle>
+          <CardDescription>
+            Manage your newsletter subscribers and send updates.
+          </CardDescription>
+        </div>
+        <Button
+          onClick={() => setOpen(true)}
+          disabled={selected.length === 0}
+          className="gap-2 bg-blue-600 hover:bg-blue-700"
+        >
           <Send className="w-4 h-4" /> Send Newsletter
         </Button>
-      </div>
+      </CardHeader>
+      <CardContent>
+      <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -101,22 +122,39 @@ export default function NewsletterTable({ data = [], onDelete }) {
           ))}
         </TableBody>
       </Table>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Send Newsletter</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Input placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-            <Textarea placeholder="Message" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} />
-            <p className="text-sm text-gray-500">Recipients: {selected.length}</p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={handleSend} disabled={selected.length === 0}>Send</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+      </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Send Newsletter</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <Input
+                placeholder="Subject"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+              <Textarea
+                placeholder="Message"
+                rows={6}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+              <p className="text-sm text-gray-500">
+                Recipients: {selected.length}
+              </p>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSend} disabled={selected.length === 0}>
+                Send
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
   );
 }

@@ -70,42 +70,73 @@ const calculateVisualProgress = () => {
   return 100;
 };
 
-const CompetitionBanner = ({ title, userRegistration, color = "#2563EB" }) => {
-  const [copied, setCopied] = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    // Set progress with a slight delay for smooth animation on load
-    const p = calculateVisualProgress();
-    setTimeout(() => setProgress(p), 100);
-  }, []);
-
-  // --- Logic ---
+// --- Dynamic Status Helper ---
+// --- Dynamic Status Helper ---
+const getCompetitionStatus = (comp) => {
+  if (!comp) return { status: 'Unknown', isEnded: false, isSubmissionClosed: false };
+  
   const now = new Date();
-  const nextNodeIndex = TIMELINE_NODES.findIndex((node) =>
-    isFuture(new Date(node.date))
-  );
-  const nextNode = nextNodeIndex !== -1 ? TIMELINE_NODES[nextNodeIndex] : null;
-  // If no next node, we are done
-  const activePhaseName =
-    nextNodeIndex > 0
-      ? TIMELINE_NODES[nextNodeIndex - 1].label
-      : nextNodeIndex === -1
-      ? "Completed"
-      : "Pre-Launch";
+  // Dates
+  const endDate = new Date(comp.endDate); // Submission Deadline
+  const resultDate = comp.resultDate ? new Date(comp.resultDate) : endDate;
+  
+  // 1. Explicitly Previous or Past Result Date -> ENDED
+  if (comp.status === 'previous' || isPast(resultDate)) {
+    return { status: 'Ended', isEnded: true, isSubmissionClosed: true, label: 'Competition Closed' };
+  }
+  
+  // 2. Voting / Under Review (Past Submission, Before Results) -> ACTIVE but CLOSED SUBMISSION
+  if (isPast(endDate)) {
+      return { status: 'Voting', isEnded: false, isSubmissionClosed: true, label: 'Under Review / Voting' };
+  }
+  
+  // 3. Active & Open
+  return { status: 'Active', isEnded: false, isSubmissionClosed: false, label: 'Submission Open' };
+};
 
-  const daysLeft = nextNode
-    ? differenceInDays(new Date(nextNode.date), now)
-    : 0;
+const CompetitionBanner = ({ comp, userRegistration, color = "#2563EB" }) => {
+  const [copied, setCopied] = useState(false);
+  const { status, isEnded, isSubmissionClosed, label } = getCompetitionStatus(comp);
+
+  // Use DB dates or fallbacks
+  const startDate = comp.startDate ? new Date(comp.startDate) : new Date();
+  const endDate = comp.endDate ? new Date(comp.endDate) : new Date();
+  const resultDate = comp.resultDate ? new Date(comp.resultDate) : null;
+
+  // Visual Dates for Display
+  // If isSubmissionClosed but not Ended, we are in Voting phase.
+  // show End Date as "Submission Closed: [Date]"
+  
+  // Timeline Logic
+  // If submission closed, progress is 100% of submission phase.
+  const totalDuration = differenceInMilliseconds(endDate, startDate);
+  const elapsed = differenceInMilliseconds(new Date(), startDate);
+  let progress = 100;
+  if (!isSubmissionClosed) {
+       const rawProgress = totalDuration > 0 ? (elapsed / totalDuration) * 100 : 100;
+       progress = Math.min(Math.max(rawProgress, 0), 100);
+  }
 
   // --- Team ID Formatting (Full ID) ---
-  const rawTeamId = userRegistration ? userRegistration["Payment ID"] : "N/A";
-  // Logic: archi_ + (ID without pay_/free_reg_)
-  const formattedTeamId = rawTeamId
+  const getVal = (keys) => {
+      if (!userRegistration) return null;
+      for (const k of keys) {
+          // Check for exact key
+          if (userRegistration[k]) return userRegistration[k];
+          // Check Object keys case-insensitively
+          const matchingKey = Object.keys(userRegistration).find(objKey => objKey.toLowerCase() === k.toLowerCase());
+          if (matchingKey) return userRegistration[matchingKey];
+      }
+      return null;
+  };
+  
+  const rawTeamId = getVal(["Payment ID", "PAYMENT ID", "Transaction ID"]);
+  const formattedTeamId = rawTeamId && rawTeamId !== "N/A"
     ? `archi_${rawTeamId.replace(/^(pay_|free_reg_)/, "")}`
     : "N/A";
 
   const handleCopyTeamId = () => {
+    if (formattedTeamId === "N/A") return;
     navigator.clipboard.writeText(formattedTeamId);
     setCopied(true);
     toast.success("Archicode copied to clipboard");
@@ -120,39 +151,48 @@ const CompetitionBanner = ({ title, userRegistration, color = "#2563EB" }) => {
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
             <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0"
-              style={{ backgroundColor: color }}
+              className={`w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0 ${isEnded ? 'bg-gray-400' : ''}`}
+              style={{ backgroundColor: isEnded ? undefined : color }}
             >
               <Trophy size={20} />
             </div>
             <div>
               <h3 className="text-lg font-bold text-gray-900 leading-none">
-                {title}
+                {comp.name}
               </h3>
-              <p className="text-sm text-gray-500 mt-1">Official Entry</p>
+              <p className="text-sm text-gray-500 mt-1">
+                {isEnded 
+                    ? `Ended on ${resultDate ? format(resultDate, "MMMM d, yyyy") : format(endDate, "MMMM d, yyyy")}` 
+                    : isSubmissionClosed 
+                        ? `Voting Starts: March 8, 2026` 
+                        : `Deadline: ${format(endDate, "MMMM d, yyyy")}`
+                }
+              </p>
             </div>
           </div>
         </div>
 
         {/* Right: Archicode Box */}
-        <div className="mt-4 md:mt-0">
-          <div
-            onClick={handleCopyTeamId}
-            className="group cursor-pointer flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 hover:border-gray-300 transition-colors w-full md:w-auto"
-          >
-            <div className="flex flex-col">
-              <span className="text-[10px] uppercase text-gray-400 font-semibold tracking-wider">
-                Archicode
-              </span>
-              <span className="font-mono text-sm font-medium text-gray-700">
-                {formattedTeamId}
-              </span>
+        {formattedTeamId !== "N/A" && (
+            <div className="mt-4 md:mt-0">
+            <div
+                onClick={handleCopyTeamId}
+                className="group cursor-pointer flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 hover:border-gray-300 transition-colors w-full md:w-auto"
+            >
+                <div className="flex flex-col">
+                <span className="text-[10px] uppercase text-gray-400 font-semibold tracking-wider">
+                    Archicode
+                </span>
+                <span className="font-mono text-sm font-medium text-gray-700">
+                    {formattedTeamId}
+                </span>
+                </div>
+                <div className="text-gray-400 group-hover:text-blue-600 transition-colors">
+                {copied ? <CheckCircle2 size={16} /> : <Copy size={16} />}
+                </div>
             </div>
-            <div className="text-gray-400 group-hover:text-blue-600 transition-colors">
-              {copied ? <CheckCircle2 size={16} /> : <Copy size={16} />}
             </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Middle: Timeline Section */}
@@ -160,77 +200,36 @@ const CompetitionBanner = ({ title, userRegistration, color = "#2563EB" }) => {
         <div className="flex justify-between items-end mb-4">
           <div>
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-              Current Status
+              Status
             </span>
-            <div className="text-blue-600 font-bold text-lg flex items-center gap-2">
-              {activePhaseName}
-              <span className="animate-pulse w-2 h-2 rounded-full bg-blue-500"></span>
+            <div className={`font-bold text-lg flex items-center gap-2 ${isEnded ? 'text-gray-600' : 'text-blue-600'}`}>
+              {label}
+              {!isEnded && !isSubmissionClosed && <span className="animate-pulse w-2 h-2 rounded-full bg-blue-500"></span>}
             </div>
           </div>
-          {nextNode && (
+          {!isEnded && !isSubmissionClosed && (
             <div className="text-right">
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                Next Deadline
+                Time Remaining
               </span>
               <div className="text-gray-900 font-bold text-sm flex items-center justify-end gap-1.5">
                 <Clock size={14} className="text-gray-500" />
-                {daysLeft} Days Left
+                {differenceInDays(endDate, new Date())} Days Left
               </div>
             </div>
           )}
         </div>
 
-        {/* The Professional Timeline */}
-        <div className="relative h-14 select-none">
-          {/* Track Line */}
-          <div className="absolute top-1/2 left-0 w-full h-[2px] bg-gray-100 -translate-y-1/2" />
-
-          {/* Active Progress Line */}
-          <div
-            className="absolute top-1/2 left-0 h-[2px] bg-blue-600 -translate-y-1/2 transition-all duration-1000 ease-out z-0"
-            style={{ width: `${progress}%` }}
-          />
-
-          {/* Nodes */}
-          <div className="relative w-full h-full flex justify-between items-center z-10">
-            {TIMELINE_NODES.map((node, index) => {
-              const nodeDate = new Date(node.date);
-              const isPastNode = now >= nodeDate;
-              const isNext = nextNode && nextNode.id === node.id;
-
-              return (
-                <div
-                  key={node.id}
-                  className="flex flex-col items-center group relative"
-                >
-                  {/* Dot */}
-                  <div
-                    className={`w-3 h-3 rounded-full border-2 transition-all duration-300 bg-white ${
-                      isPastNode
-                        ? "border-blue-600"
-                        : isNext
-                        ? "border-blue-600 ring-4 ring-blue-50"
-                        : "border-gray-300"
-                    }`}
-                  />
-
-                  {/* Label */}
-                  <div
-                    className={`absolute top-5 flex flex-col items-center whitespace-nowrap transition-all ${
-                      isNext || isPastNode ? "opacity-100" : "opacity-60"
-                    }`}
-                  >
-                    <span className="text-[11px] font-semibold text-gray-800">
-                      {node.label}
-                    </span>
-                    <span className="text-[10px] text-gray-400 font-medium">
-                      {format(nodeDate, "MMM d")}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        {/* Simple Progress Bar */}
+        <div className="relative h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+             <div
+                className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ease-out ${isEnded ? 'bg-gray-400' : 'bg-blue-600'}`}
+                style={{ width: `${isEnded ? 100 : progress}%` }}
+            />
+        </div>
+        <div className="flex justify-between mt-2 text-xs text-gray-400 font-medium">
+            <span>Launch</span>
+            <span>{isEnded ? 'Closed' : 'Submission'}</span>
         </div>
       </div>
 
@@ -238,60 +237,103 @@ const CompetitionBanner = ({ title, userRegistration, color = "#2563EB" }) => {
       <div className="bg-gray-50 border-t border-gray-100 px-6 py-3 flex justify-between items-center">
         <div className="flex items-center gap-2 text-xs text-gray-500">
           <Calendar size={14} />
-          <span>Timeline: Oct '25 - Apr '26</span>
+          <span>{format(startDate, "MMM yyyy")} - {resultDate ? format(resultDate, "MMM yyyy") : format(endDate, "MMM yyyy")}</span>
         </div>
-        <Link href="/dashboard/submissions">
-          <Button
-            size="sm"
-            className="bg-gray-900 hover:bg-black text-white gap-2 font-medium"
-          >
-            Submission Portal <ArrowRight size={14} />
-          </Button>
-        </Link>
+        {isEnded ? (
+            <Button size="sm" disabled variant="secondary" className="items-center gap-2">
+                Competition Ended <CheckCircle2 size={14} />
+            </Button>
+        ) : isSubmissionClosed ? (
+            <Button size="sm" disabled variant="secondary" className="items-center gap-2">
+                Submission Closed <CheckCircle2 size={14} />
+            </Button>
+        ) : (
+            <Link href={comp.submissionLink || `/dashboard/submissions`}>
+            <Button
+                size="sm"
+                className="bg-gray-900 hover:bg-black text-white gap-2 font-medium"
+            >
+                Submission Portal <ArrowRight size={14} />
+            </Button>
+            </Link>
+        )}
       </div>
     </div>
   );
 };
 
-const MyCompetitionsCard = ({ competitions = [], userRegistration }) => {
+const MyCompetitionsCard = ({ competitions = [], registrationsMap = {} }) => {
+  // Separate competitions
+  const activeCompetitions = competitions.filter(c => {
+      // It's active if it's NOT (status='previous' OR past resultDate)
+      const closingDate = c.resultDate ? new Date(c.resultDate) : new Date(c.endDate);
+      return !isPast(closingDate) && c.status !== 'previous';
+  });
+
+  const previousCompetitions = competitions.filter(c => {
+      const closingDate = c.resultDate ? new Date(c.resultDate) : new Date(c.endDate);
+      return isPast(closingDate) || c.status === 'previous';
+  });
+
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6">
-      <div className="px-1">
-        <h2 className="text-2xl font-bold text-gray-900">Active Projects</h2>
-        <p className="text-gray-500 text-sm mt-1">
-          Manage your ongoing competition entries and deadlines.
-        </p>
+    <div className="w-full max-w-5xl mx-auto space-y-8">
+      {/* Active Section */}
+      <div className="space-y-6">
+        <div className="px-1 border-b border-gray-100 pb-2">
+            <h2 className="text-2xl font-bold text-gray-900">Active Projects</h2>
+            <p className="text-gray-500 text-sm mt-1">
+            Manage your ongoing competition entries.
+            </p>
+        </div>
+
+        {activeCompetitions.length > 0 ? (
+            <div className="flex flex-col">
+            {activeCompetitions.map((comp) => (
+                <CompetitionBanner
+                key={comp._id}
+                comp={comp}
+                userRegistration={registrationsMap[comp._id]}
+                color="#2563EB"
+                />
+            ))}
+            </div>
+        ) : (
+            <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                <p className="text-gray-500 text-sm">No active competitions.</p>
+                <Link href="/competitions" className="text-blue-600 text-sm font-semibold hover:underline mt-2 inline-block">
+                    Browse Competitions
+                </Link>
+            </div>
+        )}
       </div>
 
-      {competitions.length > 0 ? (
-        <div className="flex flex-col">
-          {competitions.map((comp) => (
-            <CompetitionBanner
-              key={comp._id}
-              title={comp.name}
-              userRegistration={userRegistration}
-              color="#2563EB"
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="w-full bg-white border border-dashed border-gray-300 rounded-xl p-12 flex flex-col items-center justify-center text-center">
-          <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 text-gray-400">
-            <Trophy size={32} />
+      {/* Previous Section */}
+      {previousCompetitions.length > 0 && (
+          <div className="space-y-6 opacity-80 hover:opacity-100 transition-opacity">
+            <div className="px-1 border-b border-gray-100 pb-2">
+                <h2 className="text-xl font-bold text-gray-700">Previous Competitions</h2>
+                <p className="text-gray-500 text-sm mt-1">
+                Competitions that have ended.
+                </p>
+            </div>
+            <div className="flex flex-col">
+                {previousCompetitions.map((comp) => (
+                    <CompetitionBanner
+                    key={comp._id}
+                    comp={comp}
+                    userRegistration={registrationsMap[comp._id]}
+                    color="#64748B" // Slate color for past
+                    />
+                ))}
+            </div>
           </div>
-          <h3 className="text-lg font-bold text-gray-900">
-            No Active Projects
-          </h3>
-          <p className="text-gray-500 max-w-sm mt-2 mb-6 text-sm">
-            You haven't registered for any competitions yet.
-          </p>
-          <Link href="/competitions/student-project-awards-2025">
-            <Button variant="outline">Browse Competitions</Button>
-          </Link>
-        </div>
       )}
     </div>
   );
 };
 
 export default MyCompetitionsCard;
+
+
+
+

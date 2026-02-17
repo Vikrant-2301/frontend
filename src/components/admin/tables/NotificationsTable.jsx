@@ -1,6 +1,13 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
   Table,
   TableBody,
   TableCell,
@@ -13,13 +20,20 @@ import { Plus, Trash2 } from "lucide-react";
 
 export default function NotificationsTable({ data = [], onAdd, onDelete }) {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold">Notifications</h2>
-        <Button onClick={onAdd}>
+    <Card className="w-full shadow-sm border-gray-200">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <div className="space-y-1">
+          <CardTitle className="text-2xl font-bold">Notifications</CardTitle>
+          <CardDescription>
+            Manage system notifications sent to users.
+          </CardDescription>
+        </div>
+        <Button onClick={onAdd} className="bg-blue-600 hover:bg-blue-700">
           <Plus className="w-4 h-4 mr-2" /> New Notification
         </Button>
-      </div>
+      </CardHeader>
+      <CardContent>
+      <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -67,6 +81,8 @@ export default function NotificationsTable({ data = [], onAdd, onDelete }) {
           )}
         </TableBody>
       </Table>
-    </div>
+      </div>
+      </CardContent>
+    </Card>
   );
 }

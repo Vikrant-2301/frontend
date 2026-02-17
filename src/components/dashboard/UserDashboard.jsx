@@ -21,7 +21,7 @@ import NotificationsCard from "./profile-widgets/NotificationsCard";
 import { Button } from "@/components/ui/button";
 
 // API & Modals
-import { fetchUserByEmail, fetchSheetRegistrations } from "@/hooks/api";
+import { fetchUserByEmail, fetchSheetRegistrations, fetchMyRegistrations } from "@/hooks/api";
 import {
   createPendingBlog,
   fetchUserNotificationsLocal,
@@ -32,7 +32,8 @@ const hardcodedCompetition = {
   _id: "spa-2025-static",
   name: "Student Project Awards 2025",
   startDate: "2025-10-12T03:00:00",
-  endDate: "2026-04-10T23:59:00",
+  endDate: "2026-01-20T23:59:00",
+  resultDate: "2026-04-10T12:00:00",
 };
 
 // --- High Visibility Tile ---
@@ -83,43 +84,74 @@ const UserDashboard = () => {
         if (!authLoading) setDataLoading(false);
         return;
       }
-      setDataLoading(true);
+      
+      // 1. Fast Load: User Data & DB Registrations
       try {
-        const [fetchedUserData, dbNotifications] = await Promise.all([
+        const [fetchedUserData, dbNotifications, dbRegistrations] = await Promise.all([
           fetchUserByEmail(authUser.email),
           fetchUserNotificationsLocal(authUser.email).catch(() => []),
+          fetchMyRegistrations(authUser.email).catch(() => [])
         ]);
+
         setUserData(fetchedUserData);
-        const sorted = [...(dbNotifications || [])].sort(
+        
+        const sortedNotifs = [...(dbNotifications || [])].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
-        setNotifications(sorted);
+        setNotifications(sortedNotifs);
+
+        // Process DB Registrations immediately
+        const dbComps = [];
+        const regMap = {}; // Map compId -> registrationData
+
+        if (dbRegistrations && dbRegistrations.length > 0) {
+            dbRegistrations.forEach(reg => {
+                if (reg.competitionId) {
+                    dbComps.push(reg.competitionId);
+                    // Store the registration data mapped by competition ID (or slug)
+                    // We'll use the competition _id as key
+                    regMap[reg.competitionId._id] = reg.registrationData;
+                }
+            });
+        }
+        
+        // Update state with fast data first
+        setCompetitions(dbComps);
+        setUserRegistration(regMap); // Now storing a MAP of registrations, not just one
+        setDataLoading(false); // UI is ready!
+
+        // 2. Slow Load: Legacy Sheet Data (Background)
+        fetchSheetRegistrations()
+          .then(sheetRegistrations => {
+            const sheetReg = sheetRegistrations.find(
+                (reg) =>
+                  reg.Email &&
+                  reg.Email.toLowerCase().trim() ===
+                    authUser.email.toLowerCase().trim(),
+              );
+
+            if (sheetReg) {
+                setCompetitions(prevComps => {
+                     const isSpa2025InDB = prevComps.some(c => c.slug === 'student-project-award-2025' || c.name === "Student Project Awards 2025");
+                     if (!isSpa2025InDB) {
+                         return [...prevComps, hardcodedCompetition];
+                     }
+                     return prevComps;
+                });
+                
+                setUserRegistration(prevMap => {
+                     // Add sheet reg to map (using hardcoded ID)
+                     return { ...prevMap, [hardcodedCompetition._id]: sheetReg };
+                });
+            }
+          })
+          .catch(err => console.error("Sheet fetch error", err));
+
       } catch (error) {
-        toast.error("Could not load data.");
-      } finally {
+        console.error("Dashboard primary load failed", error);
+        toast.error("Could not load profile.");
         setDataLoading(false);
       }
-
-      try {
-        const sheetRegistrations = await Promise.race([
-          fetchSheetRegistrations(),
-          new Promise((_, rej) =>
-            setTimeout(() => rej(new Error("timeout")), 3000),
-          ),
-        ]).catch(() => []);
-        const userReg = sheetRegistrations.find(
-          (reg) =>
-            reg.Email &&
-            reg.Email.toLowerCase().trim() ===
-              authUser.email.toLowerCase().trim(),
-        );
-        let registeredCompetitions = [];
-        if (userReg) {
-          setUserRegistration(userReg);
-          registeredCompetitions.push(hardcodedCompetition);
-        }
-        setCompetitions(registeredCompetitions);
-      } catch {}
     };
     fetchDashboardData();
   }, [authUser, authLoading]);
@@ -239,7 +271,7 @@ const UserDashboard = () => {
               <div className="p-6 bg-gray-50/30 flex-1">
                 <MyCompetitionsCard
                   competitions={competitions}
-                  userRegistration={userRegistration}
+                  registrationsMap={userRegistration}
                 />
               </div>
             </div>

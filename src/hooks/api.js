@@ -2,8 +2,8 @@
 import axios from 'axios';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
-const API_BASE_URL = isDevelopment 
-    ? 'http://localhost:8000/api/v1' 
+const API_BASE_URL = isDevelopment
+    ? 'http://localhost:8000/api/v1'
     : 'https://backend-09d7.onrender.com/api/v1';
 
 const getAuthHeaders = () => {
@@ -56,7 +56,7 @@ export const updateUser = async (formData) => (await api.put('/auth/profile', fo
 export const updatePassword = async (passwordData) => (await api.post('/auth/password', passwordData)).data;
 
 // --- User-Specific Data ---
-export const fetchUserCompetitions = async () => (await api.get('/competitions/user/my-competitions')).data; 
+export const fetchUserCompetitions = async () => (await api.get('/competitions/user/my-competitions')).data;
 export const fetchUserNotifications = async () => (await api.get('/notifications')).data;
 
 // --- Admin Competition Management ---
@@ -108,19 +108,19 @@ export const deleteAuthor = async (id) => api.delete(`/authors/${id}`);
 // --- END NEW FUNCTIONS ---
 
 export const uploadBlogImage = async (formData) => {
-  // formData is expected to be a FormData object
-  // We need to set the Content-Type to 'multipart/form-data'
-  // The 'api' interceptor already adds the auth token.
-  const { data } = await api.post('/upload/image', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
-  return data; // returns { message, url, fileId }
+    // formData is expected to be a FormData object
+    // We need to set the Content-Type to 'multipart/form-data'
+    // The 'api' interceptor already adds the auth token.
+    const { data } = await api.post('/upload/image', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+    return data; // returns { message, url, fileId }
 };
 
 export const toggleFavoriteBlog = async (blogId) => {
-  return (await api.post(`/auth/profile/favorites/blog/${blogId}`)).data;
+    return (await api.post(`/auth/profile/favorites/blog/${blogId}`)).data;
 };
 
 export const fetchUserFavorites = async () => {
@@ -145,6 +145,9 @@ export const deleteVotingProject = async (id) => api.delete(`/voting/${id}`);
 export const fetchAllVotes = async () => (await api.get('/voting/admin/votes')).data;
 export const fetchVotingStats = async () => (await api.get('/voting/admin/stats')).data;
 
-// --- SYSTEM SETTINGS ---
 export const fetchSystemSettings = async () => (await api.get('/settings')).data;
 export const updateSystemSettings = async (settings) => (await api.put('/settings', settings)).data;
+
+// --- MONGODB REGISTRATIONS (NEW) ---
+export const fetchMyRegistrations = async (email) => (await axios.get(`/api/competitions/my-registrations?email=${email}`)).data;
+export const fetchAdminRegistrationsDB = async () => (await axios.get('/api/admin/registrations/database')).data;

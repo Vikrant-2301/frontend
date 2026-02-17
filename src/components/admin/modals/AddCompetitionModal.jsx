@@ -69,98 +69,145 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-2xl font-bold">
             {mode === "add" ? "Add New Competition" : "Edit Competition"}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div>
-            <Label>Name</Label>
-            <Input
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div>
-            <Label>Description</Label>
-            <Textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Start Date</Label>
-              <Input
-                type="date"
-                name="startDate"
-                value={formData.startDate}
-                onChange={handleChange}
-                required
-              />
+        <form onSubmit={handleSubmit} className="space-y-6 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Left Column: Basic Info */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold border-b pb-2">
+                Basic Information
+              </h3>
+              <div className="space-y-2">
+                <Label htmlFor="name">Competition Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  placeholder="e.g., Architopia 2024"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  required
+                  rows={5}
+                  placeholder="Enter a brief description..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="submissionLink">
+                  Submission Link (Google Form)
+                </Label>
+                <Input
+                  id="submissionLink"
+                  type="url"
+                  name="submissionLink"
+                  value={formData.submissionLink}
+                  onChange={handleChange}
+                  required
+                  placeholder="https://forms.gle/..."
+                />
+              </div>
             </div>
-            <div>
-              <Label>End Date</Label>
-              <Input
-                type="date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <Label>Submission Link (Google Form)</Label>
-            <Input
-              type="url"
-              name="submissionLink"
-              value={formData.submissionLink}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div>
-            <Label>Google Sheet Link (For Registrations)</Label>
-            <Input
-              type="url"
-              name="googleSheetLink"
-              value={formData.googleSheetLink}
-              onChange={handleChange}
-              placeholder="https://docs.google.com/spreadsheets/d/..."
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Ensure the sheet is shared with the system service account email.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Price (National)</Label>
-              <Input
-                type="number"
-                name="priceNational"
-                value={formData.priceNational}
-                onChange={handleChange}
-                required
-                min="0"
-              />
-            </div>
-            <div>
-              <Label>Price (International)</Label>
-              <Input
-                type="number"
-                name="priceInternational"
-                value={formData.priceInternational}
-                onChange={handleChange}
-                required
-                min="0"
-              />
+
+            {/* Right Column: Details & Pricing */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold border-b pb-2">
+                Timeline & Pricing
+              </h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="startDate">Start Date</Label>
+                  <Input
+                    id="startDate"
+                    type="date"
+                    name="startDate"
+                    value={formData.startDate}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="endDate">End Date</Label>
+                  <Input
+                    id="endDate"
+                    type="date"
+                    name="endDate"
+                    value={formData.endDate}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="priceNational">Price (National)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-500">
+                      ₹
+                    </span>
+                    <Input
+                      id="priceNational"
+                      type="number"
+                      name="priceNational"
+                      value={formData.priceNational}
+                      onChange={handleChange}
+                      required
+                      min="0"
+                      className="pl-7"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="priceInternational">
+                    Price (International)
+                  </Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-gray-500">
+                      $
+                    </span>
+                    <Input
+                      id="priceInternational"
+                      type="number"
+                      name="priceInternational"
+                      value={formData.priceInternational}
+                      onChange={handleChange}
+                      required
+                      min="0"
+                      className="pl-7"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="googleSheetLink">
+                  Google Sheet Link (Registrations)
+                </Label>
+                <Input
+                  id="googleSheetLink"
+                  type="url"
+                  name="googleSheetLink"
+                  value={formData.googleSheetLink}
+                  onChange={handleChange}
+                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                />
+                <p className="text-xs text-muted-foreground">
+                  Ensure the sheet is shared with the system service account.
+                </p>
+              </div>
             </div>
           </div>
           <DialogFooter>
