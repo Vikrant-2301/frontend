@@ -34,7 +34,7 @@ const featured = [
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2", // Linked to registration page
     isComingSoon: true, // New property
-    date: "Feb 22, 2026", // Added Date
+    date: "Feb 28, 2026", // Added Date
   },
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -79,7 +79,7 @@ export function NavigationItems() {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2",
     isComingSoon: true,
-    date: "Feb 22, 2026", // Added Date
+    date: "Feb 28, 2026", // Added Date
   };
 
   return (

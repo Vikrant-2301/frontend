@@ -50,7 +50,7 @@ const featured = [
     subtitle: "Dream Dwelling",
     href: "/competitions/architopia-2",
     isComingSoon: true,
-    date: "Feb 22, 2026",
+    date: "Feb 28, 2026",
   },
   { title: "The Social Hub", href: "/featured/socialhub" },
   { title: "ARCHIVEDA", href: "/featured/archiveda" },
@@ -135,7 +135,7 @@ export default function MobileNav() {
           subtitle: "Dream Dwelling",
           href: "/competitions/architopia-2",
           isComingSoon: true,
-          date: "Feb 22, 2026",
+          date: "Feb 28, 2026",
         },
         {
           title: "Student Project Awards 2025",

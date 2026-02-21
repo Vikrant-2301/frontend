@@ -33,13 +33,13 @@ export const juryData = [
     members: [
       {
         name: "Ar. Sanjay Goel",
-        image: "/assets/competitions/jury/jury_2.svg",
-        description: "Cheif Architect DesignEx Architects",
+        image: "/assets/competitions/archiveda/jury/sanjay.png",
+        description: "Cheif Architect - DesignEx Architects\nFormer Director- Ludhiana Smart City Ltd\nFormer Chairman- IIA Punjab Chapter",
         socialLink: null,
       },
       {
         name: "Ar. Amit Sharma",
-        image: "/assets/competitions/jury/jury_2.svg",
+        image: "/assets/competitions/archiveda/jury/amit.jpeg",
         description: "Founder Monarch Design Studio",
         socialLink: null,
       },
@@ -51,18 +51,100 @@ export const juryData = [
     members: [
       {
         name: "Ar. Aman Issar",
-        image: "/assets/competitions/jury/jury_2.svg",
-        description: "Founder of Unbox Design",
+        image: "/assets/competitions/architopia/jury/2.png",
+        description: "Founder, Unbox Design",
         socialLink: null,
       },
       {
         name: "Ar. Swarima Agarwal",
-        image: "/assets/competitions/jury/jury_1.svg",
-        description: "Associate Architect Unbox Design",
+        image: "/assets/competitions/architopia/jury/3.png",
+        description: "Associate Architect,\nUnbox Design",
         socialLink: null,
       },
-      
     ],
   },
-  
+  {
+    competition: "Architopia 2.0",
+    slug: "architopia-2",
+    members: [
+      {
+        name: "Ar. Bhadri Suthar",
+        image: "/assets/competitions/architopia2/jury/bhadri.png",
+        description: "Co Founder & Co Principal Designer,\ntHE gRID Architects | Research & Design Studio",
+        socialLink: null,
+      },
+      {
+        name: "Ar. Hiloni Sutaria",
+        image: "/assets/competitions/architopia2/jury/hiloni.png",
+        description: "Founder,\nHSC Designs",
+        socialLink: null,
+      },
+      {
+        name: "Ar. Mahesh Rameshwar Bangad",
+        image: "/assets/competitions/architopia2/jury/mahesh.png",
+        description: "Founder, Studio7.inc and\nChairman, AESA Pune",
+        socialLink: null,
+      },
+      {
+        name: "Dr. Naresh Chhatwani",
+        image: "/assets/competitions/architopia2/jury/naresh.png",
+        description: "Head of Department,\nIDEA, Indus University",
+        socialLink: null,
+      },
+      {
+        name: "Ar. Shailesh Patel",
+        image: "/assets/competitions/architopia2/jury/shailesh.png",
+        description: "Founder, STUDIO 926 and\nAssistant Professor, SVIT Vasad",
+        socialLink: null,
+      },
+      {
+        name: "Ar. Himmat Bhatia",
+        image: "/assets/competitions/architopia2/jury/himmat.png",
+        description: "Professor,\nLovely Professional University",
+        socialLink: null,
+      },
+    ],
+  },
+  {
+    competition: "Student Project Awards 2025",
+    slug: "spa-2025",
+    members: [
+      {
+        name: "Ar. Yatin Pandya",
+        image: "/assets/competitions/student-project-awards/jury/1.png",
+        description: "Founder Footprints E.A.R.T.H.",
+        socialLink: null,
+      },
+      {
+        name: "Ar. Amrutha Kishor",
+        image: "/assets/competitions/student-project-awards/jury/2.png",
+        description: "Founder Elemental",
+        socialLink: null,
+      },
+      {
+        name: "Dr. Silvia Covarino",
+        image: "/assets/competitions/student-project-awards/jury/3.png",
+        description: "Associate Professor,\nGerman University Cairo",
+        socialLink: null,
+      },
+      {
+        name: "Dr. Adelya Sayfutdinova",
+        image: "/assets/competitions/student-project-awards/jury/4.png",
+        description: "Associate Professor,\nKazan Federal University, Russia",
+        socialLink: null,
+      },
+      {
+        name: "Ar. S. M. Arafat Hossain",
+        image: "/assets/competitions/student-project-awards/jury/5.png",
+        description: "Assistant Professor,\nAUST, Bangladesh",
+        socialLink: null,
+      },
+      {
+        name: "Dr. Venu Shree",
+        image: "/assets/competitions/student-project-awards/jury/6.png",
+        description: "Assistant Professor,\nNIT Hamirpur",
+        socialLink: null,
+      },
+    ],
+  },
 ];

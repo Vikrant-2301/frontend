@@ -150,12 +150,12 @@ const KNOWLEDGE_BASE = [
     ],
     answer: () => {
       const now = new Date();
-      const regStart = new Date("2026-02-22T00:00:00");
+      const regStart = new Date("2026-02-28T00:00:00");
       const subDeadline = new Date("2026-06-15T23:59:00"); // Using June 15 based on Rules
 
       if (now < regStart) {
         return {
-          text: "**Architopia 2.0: Dream Dwelling** is coming soon! Registration opens on **Feb 22, 2026**. Get ready to design a house that reflects personality and lifestyle.",
+          text: "**Architopia 2.0: Dream Dwelling** is coming soon! Registration opens on **Feb 28, 2026**. Get ready to design a house that reflects personality and lifestyle.",
           state: "chatting",
         };
       } else if (now >= regStart && now <= subDeadline) {

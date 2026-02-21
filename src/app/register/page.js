@@ -24,7 +24,7 @@ export default function RegisterPage() {
   });
 
   // 3. Target Date
-  const targetDate = new Date("2026-02-22T00:00:00+05:30");
+  const targetDate = new Date("2026-02-28T00:00:00+05:30");
 
   useEffect(() => {
     const checkSettings = async () => {
@@ -138,7 +138,7 @@ export default function RegisterPage() {
         {/* Footer Info */}
         <div className="text-center space-y-1">
           <p className="text-zinc-500 font-medium">
-            Registration Begins 22nd Feb
+            Registration Begins 28th Feb
           </p>
           <p className="text-zinc-700 text-sm">
             12:00 AM IST

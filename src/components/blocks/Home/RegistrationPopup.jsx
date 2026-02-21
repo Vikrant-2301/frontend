@@ -110,8 +110,8 @@ export default function RegistrationPopup({ onClose }) {
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    // Target: Feb 22, 2026 00:00:00 IST (Architopia 2.0 Launch)
-    const targetDate = new Date("2026-02-22T00:00:00+05:30");
+    // Target: Feb 28, 2026 00:00:00 IST (Architopia 2.0 Launch)
+    const targetDate = new Date("2026-02-28T00:00:00+05:30");
 
     const calculateTimeLeft = () => {
       const total = targetDate.getTime() - new Date().getTime();
@@ -162,13 +162,14 @@ export default function RegistrationPopup({ onClose }) {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 }}
-                className="w-16 h-16 mb-6 opacity-90 filter invert brightness-0"
+                className="w-32 mb-6 opacity-90 filter invert brightness-0"
               >
                 <Image
-                  src="/assets/competitions/student-project-awards/Asset 7.svg"
-                  alt="Logo"
-                  width={64}
-                  height={64}
+                  src="/assets/ui/discoverarch.svg"
+                  alt="DiscoverArch Logo"
+                  width={128}
+                  height={40}
+                  className="w-full h-auto"
                 />
               </motion.div>
 
@@ -248,7 +249,7 @@ export default function RegistrationPopup({ onClose }) {
               <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="w-4 h-4" />
-                  <span>Feb 22, 2026</span>
+                  <span>Feb 28, 2026</span>
                 </div>
                 <div className="hidden sm:block w-1 h-1 bg-indigo-300 rounded-full"></div>
                 <div className="flex items-center gap-2">

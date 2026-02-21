@@ -13,7 +13,7 @@ import {
 const timelineEvents = [
   {
     icon: FaFlagCheckered,
-    date: "2026-02-22",
+    date: "2026-02-28",
     title: "Competition Starts",
     description: "Registration opens. The brief is released.",
   },

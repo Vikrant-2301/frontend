@@ -63,7 +63,7 @@ const fadeInUp = {
 const PageFour = () => {
   return (
     // Theme: Off-White Background
-    <div className="w-full bg-[#f9fafb] py-20 md:py-24 px-4 sm:px-6 lg:px-8 border-b border-gray-100">
+    <div className="w-full bg-[#f9fafb] pt-12 pb-20 md:pt-16 md:pb-24 px-4 sm:px-6 lg:px-8 border-b border-gray-100">
       <motion.div
         initial="hidden"
         whileInView="show"

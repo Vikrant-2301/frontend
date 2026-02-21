@@ -71,9 +71,9 @@ export default function page() {
       <TimelineBar />
       <PageTwo />
       <PageThree />
+      <Jury />
       <PageFour />
       <HowItWorks />
-      {/* <Jury /> */}
       <Faq />
     </div>
   );
