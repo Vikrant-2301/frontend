@@ -1,7 +1,6 @@
 // src/app/team/page.jsx
 "use client";
 
-import Head from "next/head";
 import { motion } from "framer-motion";
 import { coreTeam, collegeReps } from "@/data/teamData";
 import TeamMemberCard from "@/components/blocks/Home/TeamMemberCard";
@@ -71,15 +70,6 @@ export default function TeamPage() {
 
   return (
     <>
-      <Head>
-        <title>Our Team | The Creatives Behind DiscoverArch</title>
-        <meta
-          name="description"
-          content="Meet the passionate core team and dedicated college representatives. We are a collective of innovators shaping the future of architecture."
-        />
-        <link rel="canonical" href="https://discoverarch.org/team" />
-      </Head>
-
       <main className="bg-white font-sans">
         <section className="relative bg-slate-900 text-white py-28 md:py-40 text-center overflow-hidden">
           <GridPattern />

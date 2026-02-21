@@ -1,5 +1,19 @@
 import CareerPage from "@/components/blocks/Home/career";
 
+export const metadata = {
+  title: "Careers | DiscoverArch",
+  description: "Join the DiscoverArch team. Explore career opportunities and help us build the future platform for architects and designers.",
+  alternates: {
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/career`,
+  },
+  openGraph: {
+    title: "Careers | DiscoverArch",
+    description: "Join the DiscoverArch team. Explore career opportunities and help us build the future platform for architects and designers.",
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/career`,
+    type: "website",
+  },
+};
+
 const Career = () => {
   return (
     <>

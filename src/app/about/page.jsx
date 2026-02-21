@@ -1,6 +1,5 @@
 "use client";
 
-import Head from "next/head";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import AboutSectionOne from "@/components/about/AboutSectionOne";
@@ -51,15 +50,6 @@ const GridPattern = () => (
 export default function AboutPage() {
   return (
     <>
-      <Head>
-        <title>About Us | DiscoverArch</title>
-        <meta
-          name="description"
-          content="DiscoverArch is redefining how architecture is explored, shared, and celebrated through a global collective."
-        />
-        <link rel="canonical" href="https://discoverarch.org/about" />
-      </Head>
-
       <main className="bg-white font-sans">
         {/* --- Hero Section (Dark Style like Jury Page) --- */}
         <section className="relative bg-slate-900 text-white py-28 md:py-40 text-center overflow-hidden">
