@@ -2,42 +2,45 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
 function formatTeamId(paymentId) {
-    if(!paymentId) return "";
+    if (!paymentId) return "";
     const cleanedId = paymentId.startsWith('pay_') ? paymentId.substring(4) : paymentId;
     return `ARCHI_${cleanedId.toUpperCase()}`;
 }
 
 export async function POST(req) {
-  try {
-    const { individual, teamMembers, paymentId, amount, competitionName, date } = await req.json();
+    try {
+        const { individual, teamMembers, paymentId, amount, currency, competitionName, date } = await req.json();
 
-    if (!paymentId || (!individual && (!teamMembers || !Array.isArray(teamMembers) || teamMembers.length === 0))) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-    }
+        if (!paymentId || (!individual && (!teamMembers || !Array.isArray(teamMembers) || teamMembers.length === 0))) {
+            return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+        }
 
-    const fromEmail = "register.discoverarch@gmail.com";
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: fromEmail,
-        pass: process.env.GMAIL_PASS,
-      },
-    });
+        const fromEmail = "register.discoverarch@gmail.com";
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: fromEmail,
+                pass: process.env.GMAIL_PASS,
+            },
+        });
 
-    const formatCurrency = (val) => {
-        // Assuming amount is in paisa, divide by 100
-        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val / 100); 
-    };
-    
-    const totalAmount = amount ? formatCurrency(amount) : "PAID";
-    const invoiceDate = date || new Date().toLocaleDateString("en-IN", { day: 'numeric', month: 'long', year: 'numeric' });
-    const teamId = formatTeamId(paymentId);
+        const formatCurrency = (val, curr = 'INR') => {
+            // Assuming amount is in paisa/cents, divide by 100
+            return new Intl.NumberFormat(curr === 'USD' ? 'en-US' : 'en-IN', {
+                style: 'currency',
+                currency: curr
+            }).format(val / 100);
+        };
 
-    // --- ENHANCED EMAIL TEMPLATE ---
-    const sendEmail = async (name, email) => {
-      if (!name || !email) return;
+        const totalAmount = amount ? formatCurrency(amount, currency || 'INR') : "PAID";
+        const invoiceDate = date || new Date().toLocaleDateString("en-IN", { day: 'numeric', month: 'long', year: 'numeric' });
+        const teamId = formatTeamId(paymentId);
 
-      const htmlContent = `
+        // --- ENHANCED EMAIL TEMPLATE ---
+        const sendEmail = async (name, email) => {
+            if (!name || !email) return;
+
+            const htmlContent = `
         <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
         <html xmlns="http://www.w3.org/1999/xhtml">
         <head>
@@ -180,33 +183,33 @@ export async function POST(req) {
         </html>
       `;
 
-      const mailOptions = {
-        from: `"DiscoverArch" <${fromEmail}>`,
-        to: email,
-        subject: `Confirmed: Registration for ${competitionName || 'DiscoverArch Event'}`,
-        html: htmlContent,
-      };
+            const mailOptions = {
+                from: `"DiscoverArch" <${fromEmail}>`,
+                to: email,
+                subject: `Confirmed: Registration for ${competitionName || 'DiscoverArch Event'}`,
+                html: htmlContent,
+            };
 
-      await transporter.sendMail(mailOptions);
-    };
+            await transporter.sendMail(mailOptions);
+        };
 
-    let emailResults = [];
+        let emailResults = [];
 
-    if (individual) {
-      await sendEmail(individual.name, individual.email);
-      emailResults.push(individual.email);
+        if (individual) {
+            await sendEmail(individual.name, individual.email);
+            emailResults.push(individual.email);
+        }
+
+        if (teamMembers && teamMembers.length > 0) {
+            for (const member of teamMembers) {
+                await sendEmail(member.name, member.email);
+                emailResults.push(member.email);
+            }
+        }
+
+        return NextResponse.json({ message: "Emails sent", recipients: emailResults });
+    } catch (error) {
+        console.error("Email Error:", error);
+        return NextResponse.json({ error: "Failed to send emails" }, { status: 500 });
     }
-
-    if (teamMembers && teamMembers.length > 0) {
-      for (const member of teamMembers) {
-        await sendEmail(member.name, member.email);
-        emailResults.push(member.email);
-      }
-    }
-
-    return NextResponse.json({ message: "Emails sent", recipients: emailResults });
-  } catch (error) {
-    console.error("Email Error:", error);
-    return NextResponse.json({ error: "Failed to send emails" }, { status: 500 });
-  }
 }

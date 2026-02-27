@@ -24,7 +24,7 @@ export async function POST(req) {
     const amount = totalAmount; // amount in paise
     const options = {
       amount: amount.toString(),
-      currency: "INR",
+      currency: body.currency || "INR",
       receipt: shortid.generate(),
       payment_capture: 1,
       notes: {

@@ -12,14 +12,11 @@ import {
   FaUserGraduate,
   FaHeart,
 } from "react-icons/fa";
-import InterestPopup from "./InterestPopup";
 
-// --- CTA COMPONENT (Updated to Amber/Studio Theme) ---
 const CompetitionCTA = ({
   targetDate,
   onRegister,
   onDownload,
-  onShowInterest,
 }) => {
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
   const [timeLeft, setTimeLeft] = useState({});
@@ -83,16 +80,6 @@ const CompetitionCTA = ({
                 >
                 Download Brief
                 </button>
-                <div className="h-6 w-px bg-gray-300"></div>
-                <button
-                type="button"
-                onClick={onShowInterest}
-                className="inline-flex items-center gap-2 font-bold text-[#d97706] transition-all duration-200 hover:text-[#b45309] hover:scale-105 whitespace-nowrap"
-                aria-label="Show Interest"
-                >
-                <FaHeart className="text-xs animate-pulse" />
-                Show Interest
-                </button>
             </div>
           </motion.div>
         ) : (
@@ -120,15 +107,6 @@ const CompetitionCTA = ({
                 aria-label="Download Brief"
                 >
                 Download Brief
-                </button>
-                <button
-                type="button"
-                onClick={onShowInterest}
-                className="inline-flex items-center gap-2 font-bold text-[#d97706] transition-all duration-200 hover:text-[#b45309] hover:scale-105 whitespace-nowrap"
-                aria-label="Show Interest"
-                >
-                <FaHeart className="text-xs animate-pulse" />
-                Show Interest
                 </button>
             </div>
           </motion.div>
@@ -233,15 +211,6 @@ const KnowledgePartners = () => {
 
 const PageOne = () => {
   const router = useRouter();
-  const [showInterestModal, setShowInterestModal] = useState(false);
-
-  // Auto-show interest popup after a delay
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowInterestModal(true);
-    }, 2500); 
-    return () => clearTimeout(timer);
-  }, []);
 
   // Architopia 2.0 Registration Date: Feb 28, 2026
   const registrationStartDate = new Date("2026-02-28T00:00:00");
@@ -319,7 +288,6 @@ const PageOne = () => {
                 targetDate={registrationStartDate}
                 onRegister={handleRegister}
                 onDownload={handleDownloadBrief}
-                onShowInterest={() => setShowInterestModal(true)}
               />
             </div>
 
@@ -341,10 +309,6 @@ const PageOne = () => {
           <KnowledgePartners />
         </div>
       </div>
-      <InterestPopup
-        isOpen={showInterestModal}
-        onClose={() => setShowInterestModal(false)}
-      />
     </>
   );
 };

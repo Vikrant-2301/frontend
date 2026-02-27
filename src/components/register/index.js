@@ -523,7 +523,8 @@ const Step2_Details = memo(({ formData, onUpdateIndividual, onUpdateTeam, handle
 });
 Step2_Details.displayName = "Step2_Details";
 
-const Step3_Payment = memo(({ basePrice, formData, couponCode, setCouponCode, handleApplyCoupon, couponMessage, discountInfo, calculateTotal, makePayment, loading }) => {
+const Step3_Payment = memo(({ basePrice, formData, couponCode, setCouponCode, handleApplyCoupon, couponMessage, discountInfo, calculateTotal, makePayment, loading, orderCurrency }) => {
+    const currencySymbol = orderCurrency === 'USD' ? '$' : '₹';
     return (
         <div className="animate-in fade-in slide-in-from-right-4 duration-500">
             <h3 className="text-3xl font-bold text-gray-900 mb-2">Checkout & Payment</h3>
@@ -573,19 +574,19 @@ const Step3_Payment = memo(({ basePrice, formData, couponCode, setCouponCode, ha
 
                         <div className="flex justify-between items-center py-4 border-t border-gray-100">
                             <span className="text-gray-600">Subtotal</span>
-                            <span className="font-bold text-gray-900">₹{basePrice.toLocaleString()}</span>
+                            <span className="font-bold text-gray-900">{currencySymbol}{basePrice.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                         </div>
 
                         {discountInfo.value > 0 && (
                             <div className="flex justify-between items-center py-4 border-t border-gray-100 text-blue-600">
                                 <span>Discount {discountInfo.type === 'percentage' && `(${discountInfo.value * 100}%)`}</span>
-                                <span className="font-bold">- ₹{(basePrice - calculateTotal()).toLocaleString()}</span>
+                                <span className="font-bold">- {currencySymbol}{(basePrice - calculateTotal()).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                             </div>
                         )}
 
                         <div className="flex justify-between items-center pt-4 border-t border-gray-100">
                             <span className="text-gray-400 text-sm">Total Amount Payable</span>
-                            <span className="font-bold text-2xl text-gray-900">₹{calculateTotal().toLocaleString()}</span>
+                            <span className="font-bold text-2xl text-gray-900">{currencySymbol}{calculateTotal().toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                         </div>
                     </div>
                 </div>
@@ -781,22 +782,41 @@ export default function RegistrationForm() {
         });
     }, [competitions]);
 
+    const orderCurrency = useMemo(() => {
+        if (formData.registrationType === 'individual') {
+            return (formData.nationality && formData.nationality.toLowerCase() === 'india') ? 'INR' : 'USD';
+        }
+        if (formData.teamMembers && formData.teamMembers.length > 0) {
+            const hasInternational = formData.teamMembers.some(m => m.nationality && m.nationality.toLowerCase() !== 'india');
+            return hasInternational ? 'USD' : 'INR';
+        }
+        return 'INR';
+    }, [formData.registrationType, formData.nationality, formData.teamMembers]);
+
     const computeBasePrice = useCallback(() => {
         const comp = competitions.find(c => c._id === formData.competitionId);
         if (!comp) return 0;
+
         if (formData.registrationType === 'individual') {
-            const unit = formData.nationality && formData.nationality.toLowerCase() === 'india' ? comp.priceNational : comp.priceInternational;
+            const unit = orderCurrency === 'INR' ? comp.priceNational : comp.priceInternational;
             return Number(unit) || 0;
         }
         if (Array.isArray(formData.teamMembers) && formData.teamMembers.length > 0) {
             return formData.teamMembers.reduce((sum, m) => {
                 const isNat = m.nationality && m.nationality.toLowerCase() === 'india';
-                const unit = isNat ? comp.priceNational : comp.priceInternational;
-                return sum + (Number(unit) || 0);
+                let price = isNat ? Number(comp.priceNational) : Number(comp.priceInternational);
+
+                if (orderCurrency === 'USD' && isNat) {
+                    price = price / 85;
+                } else if (orderCurrency === 'INR' && !isNat) {
+                    price = price * 85;
+                }
+
+                return sum + (price || 0);
             }, 0);
         }
         return 0;
-    }, [competitions, formData.competitionId, formData.registrationType, formData.teamMembers, formData.nationality]);
+    }, [competitions, formData.competitionId, formData.registrationType, formData.teamMembers, orderCurrency]);
 
     const calculateTotal = useCallback(() => {
         const basePrice = computeBasePrice();
@@ -833,7 +853,10 @@ export default function RegistrationForm() {
             const res = await fetch("/api/razorpay", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ totalAmount: Math.max(100, Math.round(total * 100)) }),
+                body: JSON.stringify({
+                    totalAmount: Math.max(100, Math.round(total * 100)),
+                    currency: orderCurrency
+                }),
             });
             const data = await res.json();
             if (!res.ok || !data?.order?.id) {
@@ -882,6 +905,7 @@ export default function RegistrationForm() {
                         const emailPayload = {
                             paymentId: response.razorpay_payment_id,
                             amount: data.order.amount,
+                            currency: orderCurrency,
                             competitionName: formData.competitionName,
                             date: new Date().toLocaleDateString("en-IN"),
                             individual: !isTeam ? { name: formData.fullName, email: formData.email } : null,
@@ -992,7 +1016,7 @@ export default function RegistrationForm() {
                         <div className="min-h-[500px]">
                             {currentStep === 1 && <Step1_Mode formData={formData} competitions={competitions} onSelectCompetition={onSelectCompetition} handleRegistrationTypeChange={handleRegistrationTypeChange} handleTeamSizeChange={handleTeamSizeChange} />}
                             {currentStep === 2 && <Step2_Details formData={formData} onUpdateIndividual={onUpdateIndividual} onUpdateTeam={onUpdateTeam} handleInputChange={handleInputChange} handleBlur={handleBlur} errors={errors} handleMentorChange={handleMentorChange} toggleHasMentor={toggleHasMentor} />}
-                            {currentStep === 3 && <Step3_Payment basePrice={computeBasePrice()} formData={formData} couponCode={couponCode} setCouponCode={setCouponCode} handleApplyCoupon={handleApplyCoupon} couponMessage={couponMessage} discountInfo={discountInfo} calculateTotal={calculateTotal} makePayment={makePayment} loading={loading} />}
+                            {currentStep === 3 && <Step3_Payment basePrice={computeBasePrice()} formData={formData} couponCode={couponCode} setCouponCode={setCouponCode} handleApplyCoupon={handleApplyCoupon} couponMessage={couponMessage} discountInfo={discountInfo} calculateTotal={calculateTotal} makePayment={makePayment} loading={loading} orderCurrency={orderCurrency} />}
                         </div>
 
                         <div className="flex justify-between items-center mt-16 pt-8 border-t border-gray-100">
