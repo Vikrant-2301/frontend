@@ -912,7 +912,7 @@ export default function RegistrationForm() {
                             teamMembers: isTeam ? formData.teamMembers.map(m => ({ name: m.fullName, email: m.email })) : [],
                         };
 
-                        fetch("/api/email", {
+                        await fetch("/api/email", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify(emailPayload)
@@ -966,9 +966,7 @@ export default function RegistrationForm() {
                                 : [{ name: formData.fullName, email: formData.email }];
                             params.set("members", JSON.stringify(membersList));
 
-                            if (typeof window !== 'undefined') {
-                                window.location.href = `/register/success?${params.toString()}`;
-                            }
+                            router.push(`/register/success?${params.toString()}`);
                         }
                     } catch (err) {
                         toast.error("An error occurred after payment.");

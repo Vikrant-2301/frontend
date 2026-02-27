@@ -69,7 +69,7 @@ export default function page() {
       <PageThree />
       <PageFour />
       <HowItWorks />
-      {/* <Jury /> */}
+      <Jury />
       <Faq />
     </div>
   );

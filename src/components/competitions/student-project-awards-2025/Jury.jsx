@@ -1,172 +1,133 @@
 "use client";
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiChevronDown } from "react-icons/fi";
 
-// --- Data - Simplified for "To Be Announced" state ---
-const finalJury = [
-  {
-    id: "f1",
-    name: "Jury Member 01",
-    title: "Final Jury",
-    description:
-      "A Pritzker Prize laureate known for her pioneering work in sustainable urbanism and contextual architecture.",
-  },
-  {
-    id: "f2",
-    name: "Jury Member 02",
-    title: "Final Jury",
-    description:
-      "An acclaimed architect exploring the intersection of digital fabrication and traditional craftsmanship.",
-  },
-  {
-    id: "f3",
-    name: "Jury Member 03",
-    title: "Final Jury",
-    description:
-      "A leading voice in post-colonial architectural theory and social housing, focusing on equitable designs.",
-  },
-];
+import Head from "next/head";
+import Image from "next/image";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay } from "swiper/modules";
+import "swiper/css";
+import { juryData as allJuryData } from "@/data/juryData";
 
-const preliminaryJury = [
-  { id: "p1", name: "To Be Announced", title: "Preliminary Jury" },
-  { id: "p2", name: "To Be Announced", title: "Preliminary Jury" },
-  { id: "p3", name: "To Be Announced", title: "Preliminary Jury" },
-  { id: "p4", name: "To Be Announced", title: "Preliminary Jury" },
-  { id: "p5", name: "To Be Announced", title: "Preliminary Jury" },
-  { id: "p6", name: "To Be Announced", title: "Preliminary Jury" },
-];
+const spaJuryData = allJuryData.find(c => c.slug === "spa-2025")?.members || [];
 
-// --- Animation Variants ---
-const staggerContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.1 } },
-};
-const fadeInUp = { hidden: { y: 20, opacity: 0 }, show: { y: 0, opacity: 1 } };
-const contentVariants = {
-  collapsed: {
-    opacity: 0,
-    height: 0,
-    marginTop: 0,
-    transition: { duration: 0.3, ease: "easeOut" },
-  },
-  open: {
-    opacity: 1,
-    height: "auto",
-    marginTop: "1rem",
-    transition: { duration: 0.5, ease: "easeOut" },
-  },
-};
-
-// --- MAIN JURY COMPONENT ---
 export const Jury = () => {
-  const [activeIndex, setActiveIndex] = useState(null);
-
   return (
-    <section className="w-full bg-[#EAFFDA] py-20 md:py-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-center mb-16"
-        >
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#1C0B19] uppercase tracking-wider">
-            The Esteemed Jury
-          </h1>
-          <p className="mt-4 text-xl text-gray-700 max-w-3xl mx-auto">
-            Our panel of distinguished professionals will soon be unveiled.
-          </p>
-        </motion.header>
+    <>
+      <Head>
+        <title>Student Project Awards 2025 Jury | DiscoverArch</title>
+        <meta
+          name="description"
+          content="Meet the accomplished jury panel evaluating designs for the Student Project Awards 2025."
+        />
+      </Head>
 
-        {/* --- Final Jury - Expanding Lineup --- */}
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10"
-        >
-          {finalJury.map((member) => {
-            const isActive = activeIndex === member.id;
-            return (
-              <motion.div
-                key={member.id}
-                variants={fadeInUp}
-                className="cursor-pointer"
-                onClick={() => setActiveIndex(isActive ? null : member.id)}
-              >
-                <div className="flex items-center gap-5">
-                  <div className="w-20 h-20 rounded-full bg-gray-200 animate-pulse flex-shrink-0"></div>
-                  <div className="flex-1">
-                    <h3 className="text-2xl font-bold text-[#1C0B19]">
-                      {member.name}
-                    </h3>
-                    <p className="text-md text-[#140D4F]">{member.title}</p>
-                  </div>
-                  <motion.div
-                    animate={{ rotate: isActive ? 180 : 0 }}
-                    className="text-2xl text-gray-500"
-                  >
-                    <FiChevronDown />
-                  </motion.div>
-                </div>
-                <AnimatePresence initial={false}>
-                  {isActive && (
-                    <motion.div
-                      initial="collapsed"
-                      animate="open"
-                      exit="collapsed"
-                      variants={contentVariants}
-                      className="overflow-hidden"
-                    >
-                      <p className="pl-[100px] text-gray-600 leading-relaxed">
-                        (Full biography will be revealed with the juror's
-                        announcement.)
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        <hr className="w-full border-t border-gray-900/10 my-16 md:my-20" />
-
-        {/* --- Preliminary Jury List --- */}
-        <div>
-          <motion.h3
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-3xl font-bold text-center text-[#1C0B19] mb-10"
-          >
-            Preliminary Jury
-          </motion.h3>
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            className="columns-2 md:columns-3 lg:columns-4 gap-x-8 md:gap-x-12 text-center"
-          >
-            {preliminaryJury.map((member) => (
-              <motion.div
-                key={member.id}
-                variants={fadeInUp}
-                className="mb-6 break-inside-avoid"
-              >
-                <p className="text-lg font-semibold text-[#1C0B19]">
-                  {member.name}
+      {/* Theme: Off-White Background to match page (#faf9f0) */}
+      <section className="py-24 lg:pt-32 lg:pb-16 bg-[#faf9f0]">
+        <div className="max-w-screen-xl mx-auto px-5 md:px-8">
+          {/* Section Heading */}
+          <header className="mb-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+              <div className="max-w-3xl">
+                <span className="text-[#d97706] font-extrabold tracking-[0.2em] uppercase text-[10px] md:text-xs bg-orange-100/60 px-4 py-1.5 rounded-full w-fit">
+                  Evaluation Panel
+                </span>
+                <h1 className="text-4xl md:text-6xl font-extrabold text-[#111827] mt-6 tracking-tight font-inter">
+                  Distinguished <span className="text-gray-400 font-light">Jury</span>
+                </h1>
+                <div className="w-20 h-1.5 bg-[#d97706] mt-8 mb-8 rounded-full"></div>
+                <p className="text-lg md:text-xl text-gray-500 font-inter leading-relaxed">
+                  A global panel of accomplished architects and designers come together to evaluate excellence in <strong>Student Project Awards 2025</strong>.
                 </p>
-                <p className="text-sm text-gray-600">{member.title}</p>
-              </motion.div>
+              </div>
+              <div className="hidden md:block">
+                <div className="text-4xl font-extrabold text-[#111827]/5 select-none tracking-widest">
+                  SEEKING EXCELLENCE
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Mobile Carousel */}
+          <div className="lg:hidden">
+            <Swiper
+              spaceBetween={24}
+              slidesPerView={1.2}
+              centeredSlides
+              loop
+              autoplay={{ delay: 3500, disableOnInteraction: false }}
+              modules={[Autoplay]}
+            >
+              {spaJuryData.map((member, index) => (
+                <SwiperSlide key={index}>
+                  <article
+                    className="bg-white rounded-3xl shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)] p-5 mx-2 mb-10"
+                    role="region"
+                    aria-label={`Jury Member: ${member.name}`}
+                  >
+                    <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden mb-6 bg-gray-100">
+                      <Image
+                        src={member.image}
+                        alt={`${member.name} - Jury Member`}
+                        fill
+                        className="object-cover w-full h-full"
+                      />
+                    </div>
+                    <div className="text-center px-2">
+                       <h2 className="text-2xl font-bold text-[#111827]">
+                        {member.name}
+                      </h2>
+                      <p className="text-xs font-extrabold text-[#d97706] uppercase tracking-[0.2em] mt-2 mb-3">
+                         Jury Member
+                      </p>
+                      <p className="text-sm text-gray-500 font-medium leading-relaxed whitespace-pre-line">
+                        {member.description}
+                      </p>
+                    </div>
+                  </article>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+
+          {/* Desktop Grid */}
+          <div className="hidden lg:grid grid-cols-3 gap-x-12 gap-y-24">
+            {spaJuryData.map((member, index) => (
+              <article
+                key={index}
+                className="group relative"
+                role="region"
+                aria-label={`Jury Member: ${member.name}`}
+              >
+                <div className="aspect-[4/5] relative rounded-[2rem] overflow-hidden mb-8 bg-gray-100 shadow-[0_15px_50px_-15px_rgba(0,0,0,0.1)] transition-all duration-700 group-hover:shadow-[0_25px_60px_-15px_rgba(217,119,6,0.25)] group-hover:-translate-y-2">
+                  <Image
+                    src={member.image}
+                    alt={`${member.name} - Jury Member`}
+                    fill
+                    className="object-cover w-full h-full transition-all duration-1000 group-hover:scale-110"
+                  />
+                  {/* Subtle Top Gradient for depth */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-transparent"></div>
+                </div>
+
+                <div className="text-center px-4">
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-[#111827] group-hover:text-[#d97706] transition-colors duration-300 font-inter">
+                    {member.name}
+                  </h2>
+                  <div className="flex items-center justify-center gap-3 my-3">
+                    <div className="h-px w-6 bg-[#d97706]/20"></div>
+                    <p className="text-xs font-extrabold text-[#d97706] uppercase tracking-[0.3em]">
+                       Jury Member
+                    </p>
+                    <div className="h-px w-6 bg-[#d97706]/20"></div>
+                  </div>
+                  <p className="text-base text-gray-500 leading-relaxed font-medium font-inter max-w-[280px] mx-auto whitespace-pre-line">
+                    {member.description}
+                  </p>
+                </div>
+              </article>
             ))}
-          </motion.div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
