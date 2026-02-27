@@ -184,10 +184,10 @@ export function Banner() {
             <p className="mb-6 text-gray-200">
               {/* --- MODIFICATION: Removed <a>, passHref, legacyBehavior, and stray text --- */}
               <Link
-                href="/competitions/student-project-awards-2025"
+                href="/competitions/architopia-2"
                 className="font-bold text-white hover:text-cyan-300 transition-colors border-b border-cyan-300/50 hover:border-cyan-300"
               >
-                Explore the Student Project Awards 2025
+                Explore ARCHITOPIA 2.0
               </Link>
             </p>
             <p className="text-transparent bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text font-bold">

@@ -33,8 +33,8 @@ const featured = [
   {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2", // Linked to registration page
-    isComingSoon: true, // New property
-    date: "Feb 28, 2026", // Added Date
+    isLive: true,
+    date: "Closing: Aug 16, 2026", // Added Date
   },
   {
     title: "The Social Hub: Reimagining Community Spaces",
@@ -60,26 +60,26 @@ const more = [
 // --- NavigationItems Component ---
 export function NavigationItems() {
   // UPDATED: Changed status to reflect that submissions are closed and voting is next.
-  const competitionStatus = {
+  const spaStatus = {
     isUpcoming: false,
     isLiveSoon: false,
     isLive: false,
-    isVotingSoon: true, // New Status
+    isVotingSoon: true,
   };
 
   const currentCompetition = {
     title: "Student Project Awards 2025",
     href: "/competitions/student-project-awards-2025",
-    ...competitionStatus,
-    date: "Mar 8, 2026", // Added Date
+    ...spaStatus,
+    date: "Mar 8, 2026",
   };
 
   // New Competition Item
   const architopia2 = {
     title: "ARCHITOPIA 2.0: Dream Dwelling",
     href: "/competitions/architopia-2",
-    isComingSoon: true,
-    date: "Feb 28, 2026", // Added Date
+    isLive: true,
+    date: "Closing: Aug 16, 2026",
   };
 
   return (
@@ -134,7 +134,7 @@ export function NavigationItems() {
                       key={architopia2.title}
                       title={architopia2.title}
                       href={architopia2.href}
-                      isComingSoon={architopia2.isComingSoon}
+                      isLive={architopia2.isLive}
                       date={architopia2.date}
                     />
                     {/* Existing Current Competition */}
@@ -175,6 +175,7 @@ export function NavigationItems() {
                     key={item.title}
                     title={item.title}
                     href={item.href}
+                    isLive={item.isLive}
                     isComingSoon={item.isComingSoon}
                   />
                 ))}

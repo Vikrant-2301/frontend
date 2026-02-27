@@ -55,7 +55,7 @@ const MovingRibbon = () => {
       );
     } else {
        setRibbonText(
-        "ARCHITOPIA 2.0 Starts Feb 28th! • Public Voting for Student Awards Starts on March 8th.",
+        "ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today! • Public Voting for Student Awards Starts on March 8th.",
       );
     }
     // --- END OF UPDATED LOGIC ---

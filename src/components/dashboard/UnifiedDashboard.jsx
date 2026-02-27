@@ -43,12 +43,19 @@ export default function UnifiedDashboard() {
   });
 
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // As requested, we define the competition name and submission link here
-  const SHEET_COMPETITION_NAME = "Student Project Awards 2025";
-  const SUBMISSION_FORM_LINK =
-    "https://docs.google.com/forms/d/e/1FAIpQLSc775eOC_Tpz3T7r5BXfmKIXGcfv_U0xYjYrO3QwEP0gFEplQ/viewform?usp=header";
+  // Hardcoded constants for competitions as fallback
+  const HARDCODED_COMPETITIONS = [
+      {
+        _id: "spa-2025-static",
+        name: "Student Project Awards 2025",
+        submissionLink: "https://docs.google.com/forms/d/e/1FAIpQLSc775eOC_Tpz3T7r5BXfmKIXGcfv_U0xYjYrO3QwEP0gFEplQ/viewform?usp=header"
+      },
+      {
+        _id: "architopia-2",
+        name: "ARCHITOPIA 2.0",
+        submissionLink: "https://forms.gle/iY8gERkDnCmeuNW46"
+      }
+  ];
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -65,22 +72,41 @@ export default function UnifiedDashboard() {
         ]);
 
       let registeredCompetitions = [];
-      const userSheetRegistration = sheetRegistrations.find(
+      const userSheetRegistrations = sheetRegistrations.filter(
         (reg) =>
-          reg.Email && reg.Email.toLowerCase() === user.email.toLowerCase()
+          reg.Email && reg.Email.toLowerCase().trim() === user.email.toLowerCase().trim()
       );
 
-      if (userSheetRegistration) {
-        const matchedComp = allCompetitions.find(
-          (comp) =>
-            comp.name.toLowerCase() === SHEET_COMPETITION_NAME.toLowerCase()
-        );
+      if (userSheetRegistrations.length > 0) {
+        userSheetRegistrations.forEach((reg) => {
+           const compNameStr = (reg['Competition Name'] || reg['Competition'] || '').toLowerCase();
+           let targetName = "Student Project Awards 2025";
+           if (compNameStr.includes('architopia')) {
+               targetName = "ARCHITOPIA 2.0";
+           }
+           
+           const matchedDbComp = allCompetitions.find(comp => comp.name.toLowerCase() === targetName.toLowerCase());
+           
+           const hardcodedComp = HARDCODED_COMPETITIONS.find(c => c.name === targetName);
 
-        if (matchedComp) {
-          // Add the correct submission link to the competition object
-          matchedComp.submissionLink = SUBMISSION_FORM_LINK;
-          registeredCompetitions.push(matchedComp);
-        }
+           if (hardcodedComp && matchedDbComp) {
+              matchedDbComp.submissionLink = hardcodedComp.submissionLink;
+              if (!registeredCompetitions.some(c => c._id === matchedDbComp._id)) {
+                  registeredCompetitions.push(matchedDbComp);
+              }
+           } else if (hardcodedComp) {
+              if (!registeredCompetitions.some(c => c._id === hardcodedComp._id)) {
+                  // Fallback push hardcoded shape
+                  registeredCompetitions.push({
+                      ...hardcodedComp,
+                      startDate: new Date().toISOString(),
+                      endDate: "2026-08-16T23:59:00",
+                      resultDate: "2026-08-30T12:00:00",
+                      status: "active"
+                  });
+              }
+           }
+        });
       }
 
       const commonData = { userProfile, registeredCompetitions, notifications };

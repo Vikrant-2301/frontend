@@ -13,17 +13,11 @@ import {
   FaTwitter,
   FaHashtag,
   FaUsers,
-  FaArrowRight,
+  FaTrophy,
+  FaCheckCircle,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
-import {
-  UserPlus,
-  ChevronRight,
-  Clock,
-  CalendarDays,
-  Sparkles,
-  Rocket, // Swapped Vote for Rocket for the launch theme
-} from "lucide-react";
+import { UserPlus, ChevronRight, Rocket, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // --- Animation Variants ---
@@ -90,11 +84,6 @@ const socialLinks = [
     icon: <FaUsers />,
     label: "Community",
   },
-  {
-    href: "https://wa.me/+919839101119",
-    icon: <FaWhatsapp />,
-    label: "Support",
-  },
 ];
 
 const formatTimeUnit = (value) => String(value).padStart(2, "0");
@@ -106,17 +95,18 @@ export default function RegistrationPopup({ onClose }) {
     minutes: "00",
     seconds: "00",
   });
-  const [isLaunched, setIsLaunched] = useState(false);
+  const [isVotingLive, setIsVotingLive] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    // Target: Feb 28, 2026 00:00:00 IST (Architopia 2.0 Launch)
-    const targetDate = new Date("2026-02-28T00:00:00+05:30");
+
+    // Target: March 8, 2026 00:00:00 IST (Voting Start)
+    const targetDate = new Date("2026-03-08T00:00:00+05:30");
 
     const calculateTimeLeft = () => {
       const total = targetDate.getTime() - new Date().getTime();
       if (total <= 0) {
-        setIsLaunched(true);
+        setIsVotingLive(true);
         return;
       }
       setTimeLeft({
@@ -129,6 +119,7 @@ export default function RegistrationPopup({ onClose }) {
 
     calculateTimeLeft();
     const interval = setInterval(calculateTimeLeft, 1000);
+
     return () => {
       document.body.style.overflow = "auto";
       clearInterval(interval);
@@ -141,81 +132,141 @@ export default function RegistrationPopup({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xl p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xl p-4 sm:p-8">
       <motion.div
         variants={modalVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="relative w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl overflow-hidden grid md:grid-cols-12 border border-white/20 ring-1 ring-black/5"
+        className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl flex flex-col md:flex-row border border-white/20 ring-1 ring-black/5 overflow-hidden"
       >
-        {/* === LEFT COLUMN (Details & Context) === */}
-        <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 bg-slate-950 text-white relative overflow-hidden group">
-          {/* Background Effects */}
+        {/* === MOBILE CLOSE BUTTON === */}
+        <button
+          onClick={handleClose}
+          className="absolute top-4 right-4 p-2.5 rounded-full bg-slate-100/80 backdrop-blur-sm text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition-all z-50 md:hidden block"
+        >
+          <FaTimes />
+        </button>
+
+        {/* === LEFT COLUMN: Visuals & Context (Indigo/Blue Theme) === */}
+        <div className="hidden md:flex flex-col justify-between p-8 xl:p-10 bg-slate-950 text-white relative overflow-hidden group w-full md:w-5/12 shrink-0">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
-          <div className="relative z-10 h-full flex flex-col justify-between">
+          <div className="relative z-10 w-full h-full flex flex-col justify-between">
             <div>
               {/* Logo Area */}
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 }}
-                className="w-32 mb-6 opacity-90 filter invert brightness-0"
+                className="w-40 mb-8"
               >
-                <Image
-                  src="/assets/ui/discoverarch.svg"
+                <img
+                  src="/assets/ui/full_logo.png"
                   alt="DiscoverArch Logo"
-                  width={128}
-                  height={40}
-                  className="w-full h-auto"
+                  className="w-full h-auto brightness-0 invert"
                 />
               </motion.div>
 
               {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-md text-indigo-400 text-[11px] font-bold uppercase tracking-widest mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/20 border border-red-500/30 backdrop-blur-md text-red-300 text-[11px] font-bold uppercase tracking-widest mb-6">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
                 </span>
-                Status: Launching Soon
+                LIVE NOW
               </div>
 
-              {/* --- Details --- */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
               >
-                <h3 className="text-xl font-semibold text-white mb-2 flex items-center gap-2">
-                  <Rocket className="w-5 h-5 text-indigo-400" />
-                  New Competitions
+                <h3 className="text-2xl font-semibold text-white mb-3 flex items-center gap-2">
+                  <Rocket className="w-6 h-6 text-indigo-400" />
+                  Architopia 2.0
                 </h3>
-                <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                  We are gearing up for our biggest launch yet with Architopia
-                  2.0.
+                <p className="text-slate-400 text-sm leading-relaxed mb-6">
+                  Submit your innovative Dream Dwelling designs today and win
+                  exciting prizes, internship opportunities, and global
+                  recognition!
                 </p>
-                <div className="p-3 bg-white/5 rounded-lg border border-white/10 mt-4">
-                  <p className="text-slate-300 text-xs font-medium mb-1">
-                    Also Upcoming:
-                  </p>
-                  <p className="text-white text-sm font-semibold">
-                    Student Project Awards Voting
-                  </p>
-                  <p className="text-slate-400 text-xs">Starts March 8th</p>
-                </div>
+
+                {/* Voting Countdown Box */}
+                {!isVotingLive ? (
+                  <div className="bg-indigo-900/40 rounded-2xl border border-indigo-500/20 mt-6 backdrop-blur-sm overflow-hidden text-center">
+                    <div className="bg-indigo-600/20 py-2 border-b border-indigo-500/20">
+                      <p className="text-white text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2">
+                        <CalendarDays className="w-4 h-4 text-indigo-300" />
+                        Voting Opens In
+                      </p>
+                    </div>
+                    <div className="flex justify-between items-center px-6 py-4">
+                      <div className="flex flex-col items-center">
+                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
+                          {timeLeft.days}
+                        </span>
+                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
+                          Days
+                        </span>
+                      </div>
+                      <span className="text-xl text-indigo-500 font-light">
+                        :
+                      </span>
+                      <div className="flex flex-col items-center">
+                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
+                          {timeLeft.hours}
+                        </span>
+                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
+                          Hrs
+                        </span>
+                      </div>
+                      <span className="text-xl text-indigo-500 font-light">
+                        :
+                      </span>
+                      <div className="flex flex-col items-center">
+                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
+                          {timeLeft.minutes}
+                        </span>
+                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
+                          Mins
+                        </span>
+                      </div>
+                      <span className="text-xl text-indigo-500 font-light">
+                        :
+                      </span>
+                      <div className="flex flex-col items-center">
+                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
+                          {timeLeft.seconds}
+                        </span>
+                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
+                          Secs
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-4 bg-green-500/20 rounded-xl border border-green-500/30 mt-6 backdrop-blur-sm text-center">
+                    <p className="text-white text-sm font-bold tracking-widest uppercase">
+                      Voting is Live!
+                    </p>
+                    <p className="text-green-200 text-xs mt-1">
+                      Cast your vote for the Student Project Awards.
+                    </p>
+                  </div>
+                )}
               </motion.div>
             </div>
 
             {/* Socials */}
-            <div className="flex flex-wrap gap-4 opacity-60 mt-8">
+            <div className="flex flex-wrap gap-4 opacity-70 mt-8 w-full">
               {socialLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
                   target="_blank"
-                  className="hover:text-white hover:opacity-100 transition-all hover:scale-110"
+                  className="text-white hover:text-blue-900 transition-all hover:scale-110"
                 >
                   {link.icon}
                 </a>
@@ -224,11 +275,11 @@ export default function RegistrationPopup({ onClose }) {
           </div>
         </div>
 
-        {/* === RIGHT COLUMN (Date, Timer, Action) === */}
-        <div className="col-span-12 md:col-span-7 p-6 sm:p-10 relative flex flex-col justify-center bg-white">
+        {/* === RIGHT COLUMN: Content, Actions === */}
+        <div className="w-full md:w-7/12 p-8 sm:p-10 md:p-12 relative flex flex-col justify-center bg-white">
           <button
             onClick={handleClose}
-            className="absolute top-6 right-6 p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20"
+            className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20"
           >
             <FaTimes />
           </button>
@@ -237,141 +288,148 @@ export default function RegistrationPopup({ onClose }) {
             variants={contentVariants}
             initial="hidden"
             animate="visible"
-            className="max-w-lg mx-auto w-full"
+            className="w-full flex-grow flex flex-col justify-center gap-6"
           >
-            {/* --- HEADER: Event Title --- */}
-            <motion.div variants={itemVariants} className="mb-6">
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
-                Architopia 2.0
+            {/* Header */}
+            <motion.div variants={itemVariants}>
+              <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-2 font-inter">
+                ARCHITOPIA 2.0 <br />
+                <span className="text-slate-400 font-light text-2xl md:text-3xl">
+                  Dream Dwelling
+                </span>
               </h2>
+              <div className="h-1 w-16 bg-indigo-600 rounded-full mt-3 mb-4"></div>
 
-              {/* Date & Time Highlight */}
-              <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
-                <div className="flex items-center gap-2">
-                  <CalendarDays className="w-4 h-4" />
-                  <span>Feb 28, 2026</span>
-                </div>
-                <div className="hidden sm:block w-1 h-1 bg-indigo-300 rounded-full"></div>
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span>12:00 AM IST</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Subtext */}
-            <motion.div variants={itemVariants} className="mb-6">
-              <p className="text-slate-600 font-medium leading-relaxed">
-                Architopia 2.0 is arriving soon! <br />
-                Additionally, please note that{" "}
-                <span className="text-slate-900 font-bold">
-                  Voting for Student Project Awards 2025
-                </span>{" "}
-                will begin shortly on{" "}
-                <span className="text-amber-600 font-bold">March 8th</span>.
-                Kindly{" "}
-                <Link
-                  href="/auth/signup"
-                  className="text-slate-900 font-bold underline decoration-indigo-400 decoration-2 hover:text-indigo-600 transition-colors"
-                  onClick={handleClose}
-                >
-                  SIGN UP
-                </Link>{" "}
-                now to be ready for both events!
+              <p className="text-slate-600 text-sm leading-relaxed">
+                Design a house that goes beyond walls to become a reflection of
+                personality, lifestyle, and aspirations. Translate human
+                emotions into spatial experiences.
               </p>
             </motion.div>
 
-            {/* Timer */}
-            {!isLaunched ? (
-              <motion.div variants={itemVariants} className="mb-8">
-                <div className="bg-slate-50 rounded-2xl p-1 border border-slate-100">
-                  <div className="grid grid-cols-4 divide-x divide-slate-200/60">
-                    <ModernTimerUnit value={timeLeft.days} label="DAYS" />
-                    <ModernTimerUnit value={timeLeft.hours} label="HRS" />
-                    <ModernTimerUnit value={timeLeft.minutes} label="MINS" />
-                    <ModernTimerUnit
-                      value={timeLeft.seconds}
-                      label="SECS"
-                      isLast
-                    />
+            {/* Compact Details & Prizes */}
+            <motion.div
+              variants={itemVariants}
+              className="grid grid-cols-2 gap-3"
+            >
+              <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
+                <FaTrophy className="text-indigo-500 text-xl mx-auto mb-2" />
+                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-widest block mb-1">
+                  Prizes
+                </span>
+                <span className="text-sm font-bold text-slate-900">
+                  Up to ₹20,000
+                </span>
+              </div>
+              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+                <FaCheckCircle className="text-blue-500 text-xl mx-auto mb-2" />
+                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-widest block mb-1">
+                  Opportunities
+                </span>
+                <span className="text-sm font-bold text-slate-900">
+                  Internship
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Voting Notice for Mobile ONLY */}
+            {!isVotingLive ? (
+              <motion.div
+                variants={itemVariants}
+                className="md:hidden p-4 bg-indigo-50 rounded-xl border border-indigo-100 mt-2 text-center"
+              >
+                <p className="text-slate-800 text-sm font-semibold mb-2 flex items-center justify-center gap-2">
+                  <CalendarDays className="w-4 h-4 text-indigo-500" /> Voting
+                  Opens In:
+                </p>
+                <div className="flex justify-center gap-4">
+                  <div className="flex flex-col items-center">
+                    <span className="text-xl font-bold text-indigo-600tabular-nums leading-none">
+                      {timeLeft.days}
+                    </span>
+                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
+                      Days
+                    </span>
                   </div>
-                </div>
-                <div className="flex justify-end mt-2 items-center gap-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse"></div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Architopia 2.0 Launch In
-                  </span>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
+                      {timeLeft.hours}
+                    </span>
+                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
+                      Hrs
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
+                      {timeLeft.minutes}
+                    </span>
+                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
+                      Mins
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
+                      {timeLeft.seconds}
+                    </span>
+                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
+                      Secs
+                    </span>
+                  </div>
                 </div>
               </motion.div>
             ) : (
-              <div className="p-6 bg-green-50 border border-green-100 rounded-2xl mb-8 text-center">
-                <span className="text-green-700 font-bold text-lg">
-                  Architopia 2.0 is LIVE!
-                </span>
-              </div>
-            )}
-
-            <motion.div variants={itemVariants} className="mb-6">
-              <a
-                href="https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex items-center justify-between p-3.5 rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-white hover:border-green-300 transition-all shadow-sm hover:shadow-md"
+              <motion.div
+                variants={itemVariants}
+                className="md:hidden p-4 bg-green-50 rounded-xl border border-green-200 mt-2 text-center"
               >
-                <div className="flex items-center gap-4">
-                  {/* Icon Box */}
-                  <div className="relative">
-                    <div className="w-10 h-10 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg shadow-green-200">
-                      <FaWhatsapp className="text-xl" />
-                    </div>
-                  </div>
-
-                  {/* Text */}
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-extrabold text-green-700 uppercase tracking-widest flex items-center gap-1">
-                      Don't Miss Updates <Sparkles size={8} />
-                    </span>
-                    <span className="text-sm font-bold text-slate-900 group-hover:text-green-700 transition-colors">
-                      Join Community Channel
-                    </span>
-                  </div>
-                </div>
-
-                {/* Arrow Action */}
-                <div className="pr-2 text-slate-300 group-hover:text-green-600 group-hover:translate-x-1 transition-all">
-                  <FaArrowRight />
-                </div>
-              </a>
-            </motion.div>
+                <p className="text-green-700 font-bold text-sm">
+                  Voting is LIVE!
+                </p>
+              </motion.div>
+            )}
 
             {/* Actions */}
             <motion.div
               variants={itemVariants}
-              className="flex flex-col sm:flex-row gap-4"
+              className="flex flex-col sm:flex-row flex-wrap gap-3 mt-2"
             >
               <Link
-                href="/auth/login"
+                href="/auth/signup"
                 onClick={handleClose}
                 className="flex-1 group"
               >
                 <Button
                   size="lg"
-                  className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-base shadow-xl shadow-slate-900/10 transition-all group-hover:-translate-y-0.5"
+                  className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-900/20 transition-all group-hover:-translate-y-0.5"
                 >
-                  <UserPlus className="w-5 h-5 mr-2 text-slate-400 group-hover:text-white transition-colors" />
-                  Sign Up Now
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Sign Up & Participate
                 </Button>
               </Link>
 
               <Link
-                href="/competitions/student-project-awards-2025"
+                href="/voting"
                 onClick={handleClose}
-                className="sm:w-auto"
+                className="flex-1 group"
               >
                 <Button
-                  variant="ghost"
                   size="lg"
-                  className="w-full h-12 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl font-medium"
+                  className="w-full h-12 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold shadow-lg shadow-teal-900/20 transition-all group-hover:-translate-y-0.5"
+                >
+                  <FaCheckCircle className="w-4 h-4 mr-2" />
+                  {isVotingLive ? "Cast Your Vote Now" : "View Voting Panel"}
+                </Button>
+              </Link>
+
+              <Link
+                href="/competitions/architopia-2"
+                onClick={handleClose}
+                className="flex-1 sm:flex-none group"
+              >
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto h-12 border-slate-200 text-slate-700 hover:text-indigo-700 hover:border-indigo-200 hover:bg-indigo-50 rounded-xl font-semibold transition-colors px-6"
                 >
                   View Details
                   <ChevronRight className="w-4 h-4 ml-1" />
@@ -384,15 +442,3 @@ export default function RegistrationPopup({ onClose }) {
     </div>
   );
 }
-
-// --- Helper Components ---
-const ModernTimerUnit = ({ value, label, isLast }) => (
-  <div className="flex flex-col items-center justify-center py-3 sm:py-4 relative group cursor-default hover:bg-white transition-colors rounded-xl">
-    <span className="text-3xl sm:text-4xl font-bold text-slate-900 tabular-nums leading-none tracking-tight">
-      {value}
-    </span>
-    <span className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-widest group-hover:text-indigo-500 transition-colors">
-      {label}
-    </span>
-  </div>
-);

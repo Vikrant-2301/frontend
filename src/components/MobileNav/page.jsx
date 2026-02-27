@@ -49,8 +49,8 @@ const featured = [
     title: "ARCHITOPIA 2.0",
     subtitle: "Dream Dwelling",
     href: "/competitions/architopia-2",
-    isComingSoon: true,
-    date: "Feb 28, 2026",
+    isLive: true,
+    date: "Closing: Aug 16, 2026",
   },
   { title: "The Social Hub", href: "/featured/socialhub" },
   { title: "ARCHIVEDA", href: "/featured/archiveda" },
@@ -114,7 +114,7 @@ export default function MobileNav() {
   const [mounted, setMounted] = useState(false);
 
   // UPDATED: Competition Status
-  const competitionStatus = {
+  const spaStatus = {
     isUpcoming: false,
     isLiveSoon: false,
     isLive: false,
@@ -134,14 +134,14 @@ export default function MobileNav() {
           title: "ARCHITOPIA 2.0",
           subtitle: "Dream Dwelling",
           href: "/competitions/architopia-2",
-          isComingSoon: true,
-          date: "Feb 28, 2026",
+          isLive: true,
+          date: "Closing: Aug 16, 2026",
         },
         {
           title: "Student Project Awards 2025",
           subtitle: "Register Now",
           href: "/competitions/student-project-awards-2025",
-          ...competitionStatus,
+          ...spaStatus,
           date: "Mar 8, 2026",
         },
         ...pastCompetitions,
@@ -320,6 +320,15 @@ export default function MobileNav() {
                                         {child.isComingSoon && (
                                           <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
                                             Coming Soon
+                                          </span>
+                                        )}
+                                        {child.isLive && (
+                                          <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap flex items-center gap-1.5">
+                                            <span className="relative flex h-2 w-2">
+                                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
+                                              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400"></span>
+                                            </span>
+                                            Live
                                           </span>
                                         )}
 

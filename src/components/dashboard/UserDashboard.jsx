@@ -21,13 +21,25 @@ import {
   fetchUserNotificationsLocal,
 } from "@/hooks/adminLocalApi";
 
-const hardcodedCompetition = {
-  _id: "spa-2025-static",
-  name: "Student Project Awards 2025",
-  startDate: "2025-10-12T03:00:00",
-  endDate: "2026-01-20T23:59:00",
-  resultDate: "2026-04-10T12:00:00",
-};
+const hardcodedCompetitions = [
+  {
+    _id: "spa-2025-static",
+    name: "Student Project Awards 2025",
+    slug: "student-project-award-2025",
+    startDate: "2025-10-12T03:00:00",
+    endDate: "2026-01-20T23:59:00",
+    resultDate: "2026-04-10T12:00:00",
+  },
+  {
+    _id: "architopia-2",
+    name: "Architopia 2.0",
+    slug: "architopia-2",
+    startDate: "2026-02-28T00:00:00",
+    endDate: "2026-06-05T23:59:00", // Submission Deadline
+    resultDate: "2026-08-16T12:00:00", 
+    submissionLink: "https://forms.gle/iY8gERkDnCmeuNW46"
+  }
+];
 
 // --- High Visibility Tile ---
 const BentoTile = ({ children, className, delay = 0 }) => (
@@ -115,29 +127,54 @@ const UserDashboard = () => {
         // 2. Slow Load: Legacy Sheet Data (Background)
         fetchSheetRegistrations()
           .then(sheetRegistrations => {
-            const sheetReg = sheetRegistrations.find(
+            const mySheetRegs = sheetRegistrations.filter(
                 (reg) =>
                   reg.Email &&
                   reg.Email.toLowerCase().trim() ===
                     authUser.email.toLowerCase().trim(),
               );
 
-            if (sheetReg) {
+            if (mySheetRegs.length > 0) {
                 setCompetitions(prevComps => {
-                     const isSpa2025InDB = prevComps.some(c => c.slug === 'student-project-award-2025' || c.name === "Student Project Awards 2025");
-                     if (!isSpa2025InDB) {
-                         return [...prevComps, hardcodedCompetition];
-                     }
-                     return prevComps;
+                     let newComps = [...prevComps];
+                     
+                     mySheetRegs.forEach(reg => {
+                        // Check if it's Architopia 2 or SPA 2025 based on the Competition Name column or lack thereof
+                        const compNameStr = (reg['Competition Name'] || reg['Competition'] || '').toLowerCase();
+                        let targetId = "spa-2025-static";
+                        if (compNameStr.includes('architopia')) {
+                            targetId = "architopia-2";
+                        }
+                        
+                        const hardcodedComp = hardcodedCompetitions.find(c => c._id === targetId);
+                        
+                        // Prevent duplicates and add to competitions state
+                        if (hardcodedComp) {
+                           const isAlreadyInDB = newComps.some(c => c.slug === hardcodedComp.slug || c.name === hardcodedComp.name || c._id === hardcodedComp._id);
+                           if (!isAlreadyInDB) {
+                               newComps.push(hardcodedComp);
+                           }
+                        }
+                     });
+                     
+                     return newComps;
                 });
                 
                 setUserRegistration(prevMap => {
-                     // Add sheet reg to map (using hardcoded ID)
-                     return { ...prevMap, [hardcodedCompetition._id]: sheetReg };
+                     const newMap = { ...prevMap };
+                     mySheetRegs.forEach(reg => {
+                        const compNameStr = (reg['Competition Name'] || reg['Competition'] || '').toLowerCase();
+                        let targetId = 'spa-2025-static';
+                        if (compNameStr.includes('architopia')) {
+                            targetId = 'architopia-2';
+                        }
+                        newMap[targetId] = reg;
+                     });
+                     return newMap;
                 });
             }
           })
-          .catch(err => console.error("Sheet fetch error", err));
+          .catch(err => console.error("Sheet/Competitions fetch error", err));
 
       } catch (error) {
         console.error("Dashboard primary load failed", error);
