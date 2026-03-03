@@ -492,81 +492,69 @@ function VotingPageContent() {
         )}
       </AnimatePresence>
 
-      {/* ═══════════ HERO SECTION ═══════════ */}
-      <div className="relative overflow-hidden bg-zinc-950 pt-28 md:pt-36 pb-16 md:pb-20 mb-0">
-        {/* Background radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.18),transparent)] pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(120,80,255,0.07),transparent)] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Top row: badge + stat */}
-          <div className="flex items-center justify-between mb-6">
-            {/* Status badge */}
+      {/* ═══════════ CLEAN PROFESSIONAL HERO SECTION ═══════════ */}
+      <div className="bg-zinc-950 pt-24 pb-12 md:pt-28 md:pb-16 border-b border-white/[0.08]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+          
+          {/* Status Badge */}
+          <div className="mb-6 inline-flex">
             {votingOpen ? (
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/15 border border-blue-500/30 backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-400"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                 </span>
-                <span className="text-[10px] font-bold text-blue-300 uppercase tracking-widest">
-                  Voting Live
+                <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-widest">
+                  Voting is Live
                 </span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </span>
-                <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">
-                  Preview Mode · Opens March 8th
+                <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-widest">
+                  Voting starts March 8
                 </span>
               </div>
             )}
-
-            {/* Project count chip */}
-            <div className="hidden sm:flex items-center gap-2 text-zinc-500 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
-              {projects.length} project{projects.length !== 1 ? 's' : ''} submitted
-            </div>
           </div>
 
-          {/* Title */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tighter text-white leading-none mb-4">
-            Student Project<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
-              Awards 2025
-            </span>
+          {/* Heading */}
+          <h1 className="text-[6.5vw] sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight mb-5 whitespace-nowrap">
+            Student Project Awards 2025
           </h1>
-
-          <p className="text-zinc-400 text-base md:text-lg font-medium max-w-xl mb-8">
-            Public Choice Award — explore, share, and support the best architectural student projects.
+          
+          <p className="text-zinc-400 text-sm md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+            Explore, evaluate, and support the next generation of architectural brilliance. Your vote decides the prestigious Public Choice Award.
           </p>
 
-          {/* Pre-voting info card (only shown when voting closed) */}
-          {!votingOpen && (
-            <div className="inline-flex items-start gap-3 bg-white/5 border border-white/10 backdrop-blur-sm rounded-xl px-4 py-3 mb-8">
-              <span className="text-lg mt-0.5 flex-shrink-0">🗓</span>
-              <div>
-                <p className="text-sm font-bold text-white">Voting opens March 8th &bull; 12:00 AM IST</p>
-                <p className="text-xs text-zinc-400 mt-0.5 max-w-sm">
-                  Browse all projects now, take screenshots, and share on your stories to build support before voting begins.
-                </p>
+          {/* Professional Search Bar */}
+          <div className="w-full max-w-xl mx-auto relative group z-30">
+            <div className="relative flex items-center bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-1 shadow-sm focus-within:border-zinc-600 focus-within:bg-zinc-900 transition-colors">
+              <div className="pl-4 pr-3">
+                <Search className="w-5 h-5 text-zinc-500" />
               </div>
+              <input
+                type="text"
+                placeholder="Search competitors by ID, name, or college..."
+                className="w-full bg-transparent py-3.5 text-zinc-100 placeholder:text-zinc-500 text-sm md:text-base focus:outline-none"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+              {filter && (
+                <button onClick={() => setFilter("")} className="p-3 text-zinc-500 hover:text-white transition-colors mr-1 rounded-lg">
+                   <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          )}
-
-          {/* Search bar */}
-          <div className="relative max-w-lg">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-zinc-500 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search by project name or college…"
-              className="w-full pl-11 pr-4 py-3.5 bg-white/8 border border-white/12 rounded-xl text-white placeholder:text-zinc-500 text-sm font-medium focus:outline-none focus:bg-white/10 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all backdrop-blur-sm"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
+            
+            <div className="mt-4 text-xs font-medium text-zinc-500 text-center">
+              Showing <span className="text-zinc-300 font-bold">{projects.length}</span> selected projects.
+            </div>
           </div>
+
         </div>
       </div>
 
