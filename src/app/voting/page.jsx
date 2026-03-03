@@ -23,6 +23,7 @@ import {
   Smartphone,
   Instagram,
   Users,
+  User,
   ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -259,10 +260,17 @@ const ProjectCard = ({ project, onClick }) => {
             <h3 className="text-sm md:text-base font-bold text-white leading-snug line-clamp-2 mb-1">
               {project.title}
             </h3>
+
+            {/* Students list */}
+            <p className="text-xs font-medium text-white/80 line-clamp-2 mb-2">
+              {Array.isArray(project.students) ? project.students.join(", ") : project.students}
+            </p>
+
             {/* Row 3: college */}
-            <p className="text-[11px] text-white/60 font-medium truncate">
+            <p className="text-[10px] uppercase font-bold tracking-wider text-white/60 truncate mb-1">
               {project.college}
             </p>
+
             {/* Row 4: CTA */}
             <div className="mt-3 flex items-center gap-1.5 text-blue-300">
               <span className="text-[10px] font-bold uppercase tracking-widest">View &amp; Vote</span>
@@ -286,11 +294,17 @@ const ProjectCard = ({ project, onClick }) => {
 
         {/* ── Resting info strip (always visible, hides on hover) ── */}
         <div className="px-4 pt-3 pb-4 border-t border-zinc-100 group-hover:opacity-0 group-hover:-translate-y-1 transition-all duration-300">
-          <h3 className="text-sm font-bold text-zinc-900 leading-snug line-clamp-1 mb-0.5">
+          <h3 className="text-sm font-bold text-zinc-900 leading-snug line-clamp-1 mb-1">
             {project.title}
           </h3>
+          
+          {/* Students list */}
+          <p className="text-[11px] font-medium text-zinc-600 truncate mb-1.5">
+             {Array.isArray(project.students) ? project.students.join(", ") : project.students}
+          </p>
+
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-zinc-400 font-medium truncate max-w-[75%]">
+            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider truncate max-w-[75%]">
               {project.college}
             </p>
             <span className="text-[9px] text-zinc-300 font-medium uppercase tracking-wider flex-shrink-0">
@@ -321,6 +335,7 @@ function VotingPageContent() {
   // View States
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     loadProjects();
@@ -382,6 +397,7 @@ function VotingPageContent() {
     setConfirmingVote(false);
     setIsFullScreen(false);
     setShareModalOpen(false);
+    setIsDescriptionExpanded(false);
     if (updateUrl) {
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.set("projectId", project.uniqueId || project._id);
@@ -709,59 +725,103 @@ function VotingPageContent() {
               */}
               <div className="w-full h-[65%] md:w-[35%] md:h-full flex flex-col bg-[#121214] border-t md:border-t-0 md:border-l border-white/5 relative z-20">
                 {/* Header */}
-                <div className="p-5 md:p-8 flex-shrink-0 border-b border-white/5">
-                  <div className="flex justify-between items-start mb-3 md:mb-4">
+                <div className="px-4 pt-4 md:px-6 md:pt-6 flex-shrink-0 bg-[#121214] z-10">
+                  <div className="flex justify-between items-start mb-2 md:mb-3">
                     <div className="bg-blue-600/10 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-600/20 uppercase tracking-wider">
                       ID: {selectedProject.uniqueId || selectedProject._id.slice(-8)}
                     </div>
                   </div>
 
-                  <h2 className="text-xl md:text-3xl font-bold text-white leading-tight mb-3 md:mb-4">
+                  <h2 className="text-xl md:text-2xl font-bold text-white leading-tight mb-3 md:mb-4">
                     {selectedProject.title}
                   </h2>
 
-                  <div className="space-y-2 md:space-y-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0">
-                        <School className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">
-                          College
-                        </p>
-                        <p className="text-xs md:text-sm font-medium text-zinc-300 truncate">
-                          {selectedProject.college}
-                        </p>
-                      </div>
+                  {/* Tabs */}
+                  {selectedProject.description && (
+                    <div className="flex gap-6 border-b border-white/5 w-full">
+                      <button
+                        onClick={() => setIsDescriptionExpanded(false)}
+                        className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pb-2 md:pb-3 border-b-2 transition-all ${!isDescriptionExpanded ? 'text-blue-400 border-blue-400' : 'text-zinc-500 border-transparent hover:text-zinc-300'}`}
+                      >
+                        Team Details
+                      </button>
+                      <button
+                        onClick={() => setIsDescriptionExpanded(true)}
+                        className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider pb-2 md:pb-3 border-b-2 transition-all ${isDescriptionExpanded ? 'text-blue-400 border-blue-400' : 'text-zinc-500 border-transparent hover:text-zinc-300'}`}
+                      >
+                        Description
+                      </button>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">
-                          Team
-                        </p>
-                        <p className="text-xs md:text-sm font-medium text-zinc-300 truncate">
-                          {selectedProject.students.join(", ")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  )}
+                  {/* Fallback border if no description */}
+                  {!selectedProject.description && <div className="border-b border-white/5 w-full mt-2" />}
                 </div>
 
-                {/* Description - Scrollable */}
-                <div className="flex-1 overflow-y-auto px-5 md:px-8 py-4 md:py-6 hide-scrollbar">
-                  <div className="prose prose-invert prose-sm max-w-none">
-                    <p className="whitespace-pre-wrap text-zinc-400 leading-relaxed text-xs md:text-sm">
-                      {selectedProject.description ||
-                        "No description provided."}
-                    </p>
-                  </div>
+                {/* Content Area - Scrollable */}
+                <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 md:py-5 hide-scrollbar flex flex-col">
+                  {!isDescriptionExpanded ? (
+                    /* ====== TEAM DETAILS VIEW ====== */
+                    <div className="space-y-3 md:space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-zinc-800/80 flex items-center justify-center flex-shrink-0 border border-white/5 shadow-inner">
+                          <School className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider mb-0.5">
+                            College
+                          </p>
+                          <p className="text-xs md:text-sm font-medium text-zinc-200">
+                            {selectedProject.college}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-start gap-3">
+                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-zinc-800/80 flex items-center justify-center flex-shrink-0 mt-0.5 border border-white/5 shadow-inner">
+                          <Users className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider mb-1">
+                            Team
+                          </p>
+                          <div className="space-y-0.5">
+                            {selectedProject.students.map((student, idx) => (
+                              <p key={idx} className="text-xs md:text-sm font-medium text-zinc-200 truncate">
+                                {student}
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {selectedProject.facultyMentor && (
+                        <div className="flex items-center gap-3 pt-1">
+                          <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-zinc-800/80 flex items-center justify-center flex-shrink-0 border border-white/5 shadow-inner">
+                            <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-zinc-400" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider mb-0.5">
+                              Faculty Mentor
+                            </p>
+                            <p className="text-xs md:text-sm font-medium text-zinc-200 truncate">
+                              {selectedProject.facultyMentor}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* ====== FULL DESCRIPTION VIEW ====== */
+                    <div className="prose prose-invert prose-sm max-w-none pb-4">
+                      <p className="whitespace-pre-wrap text-zinc-300/90 leading-relaxed text-xs md:text-sm font-medium">
+                        {selectedProject.description || "No description provided."}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Footer Action Area */}
-                <div className="p-5 md:p-6 bg-[#0f0f11] border-t border-white/5 flex-shrink-0 z-40 relative pb-8 md:pb-6">
+                <div className="p-4 md:p-5 bg-[#0f0f11] border-t border-white/5 flex-shrink-0 z-40 relative pb-6 md:pb-5">
                   {!confirmingVote ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">

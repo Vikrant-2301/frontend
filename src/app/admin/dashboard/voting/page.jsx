@@ -86,6 +86,7 @@ const AdminVotingPage = () => {
     title: "",
     college: "",
     students: "",
+    facultyMentor: "",
     description: "",
     images: [],
     uniqueId: "",
@@ -167,6 +168,7 @@ const AdminVotingPage = () => {
       title: "",
       college: "",
       students: "",
+      facultyMentor: "",
       description: "",
       images: [],
       uniqueId: "",
@@ -182,6 +184,7 @@ const AdminVotingPage = () => {
       students: Array.isArray(project.students)
         ? project.students.join(", ")
         : project.students,
+      facultyMentor: project.facultyMentor || "",
       description: project.description,
       images: project.images || [],
       uniqueId: project.uniqueId || "",
@@ -229,6 +232,7 @@ const AdminVotingPage = () => {
         title: "",
         college: "",
         students: "",
+        facultyMentor: "",
         description: "",
         images: [],
         uniqueId: "",
@@ -812,6 +816,24 @@ const AdminVotingPage = () => {
                       placeholder="Comma separated names"
                       className="h-11 bg-zinc-50 border-zinc-200 focus:bg-white focus:ring-2 focus:ring-zinc-900 focus:border-transparent rounded-lg transition-all duration-200 font-medium placeholder:text-zinc-400"
                       required
+                    />
+                  </div>
+
+                  {/* Faculty Mentor */}
+                  <div className="space-y-2 group">
+                    <Label className="text-zinc-700 font-semibold text-xs uppercase tracking-wider">
+                      Faculty Mentor{" "}
+                      <span className="text-zinc-400 normal-case tracking-normal font-normal">
+                        (Optional)
+                      </span>
+                    </Label>
+                    <Input
+                      value={formData.facultyMentor}
+                      onChange={(e) =>
+                        setFormData({ ...formData, facultyMentor: e.target.value })
+                      }
+                      placeholder="e.g. Dr. Jane Doe"
+                      className="h-11 bg-zinc-50 border-zinc-200 focus:bg-white focus:ring-2 focus:ring-zinc-900 focus:border-transparent rounded-lg transition-all duration-200 font-medium placeholder:text-zinc-400"
                     />
                   </div>
                 </div>
