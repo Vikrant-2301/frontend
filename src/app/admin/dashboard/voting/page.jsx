@@ -37,6 +37,7 @@ import {
   Hash,
   Eye,
   ImageIcon,
+  GripVertical,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import {
@@ -76,6 +77,9 @@ const AdminVotingPage = () => {
   // Filter State
   const [projectFilter, setProjectFilter] = useState("");
   const [voteFilter, setVoteFilter] = useState("");
+
+  // Inline order editing: map of projectId -> draft string
+  const [orderDrafts, setOrderDrafts] = useState({});
 
   // Form State
   const [formData, setFormData] = useState({
@@ -304,11 +308,29 @@ const AdminVotingPage = () => {
 
   // --- Filter Data ---
 
-  const filteredProjects = projects.filter(
-    (p) =>
-      p.title.toLowerCase().includes(projectFilter.toLowerCase()) ||
-      p.college.toLowerCase().includes(projectFilter.toLowerCase()),
-  );
+  const filteredProjects = projects
+    .filter(
+      (p) =>
+        p.title.toLowerCase().includes(projectFilter.toLowerCase()) ||
+        p.college.toLowerCase().includes(projectFilter.toLowerCase()),
+    )
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+
+  // Save display order for a single project
+  const handleSaveOrder = async (project, value) => {
+    const num = parseInt(value, 10);
+    if (isNaN(num)) return; // ignore invalid
+    if (num === (project.displayOrder ?? 0)) return; // no change
+    try {
+      await updateVotingProject(project._id, { displayOrder: num });
+      setProjects((prev) =>
+        prev.map((p) => (p._id === project._id ? { ...p, displayOrder: num } : p))
+      );
+      toast.success(`Order updated to ${num}`);
+    } catch (e) {
+      toast.error("Failed to update order");
+    }
+  };
 
   const filteredVotes = votes.filter(
     (v) =>
@@ -506,6 +528,7 @@ const AdminVotingPage = () => {
             <Table>
               <TableHeader className="bg-zinc-50">
                 <TableRow>
+                  <TableHead className="w-[72px] py-4 text-center">Order</TableHead>
                   <TableHead className="w-[100px] py-4">Image</TableHead>
                   <TableHead className="py-4">Title</TableHead>
                   <TableHead className="py-4">College</TableHead>
@@ -530,6 +553,25 @@ const AdminVotingPage = () => {
                       key={project._id}
                       className="hover:bg-zinc-50/50 transition-colors"
                     >
+                      {/* Inline order cell */}
+                      <TableCell className="text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          <GripVertical className="w-3.5 h-3.5 text-zinc-300" />
+                          <input
+                            type="number"
+                            min="0"
+                            value={orderDrafts[project._id] ?? (project.displayOrder ?? 0)}
+                            onChange={(e) =>
+                              setOrderDrafts((d) => ({ ...d, [project._id]: e.target.value }))
+                            }
+                            onBlur={(e) => handleSaveOrder(project, e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") e.target.blur();
+                            }}
+                            className="w-12 text-center text-xs font-mono border border-zinc-200 rounded-md px-1 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                          />
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <div className="h-12 w-16 rounded-md overflow-hidden bg-zinc-100 border border-zinc-200">
                           {project.images?.[0] ? (

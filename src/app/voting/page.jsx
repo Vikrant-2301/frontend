@@ -3,6 +3,10 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import Image from "next/image";
+import Lightbox from "yet-another-react-lightbox";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import "yet-another-react-lightbox/styles.css";
 import {
   Loader2,
   ThumbsUp,
@@ -19,6 +23,7 @@ import {
   Smartphone,
   Instagram,
   Users,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -161,60 +166,143 @@ const ShareModal = ({ project, isOpen, onClose }) => {
 
 // --- Modern Project Card ---
 const ProjectCard = ({ project, onClick }) => {
+  const [isLandscape, setIsLandscape] = useState(null);
+
+  useEffect(() => {
+    if (!project.images || project.images.length === 0) return;
+    const img = new window.Image();
+    img.onload = () => {
+      setIsLandscape(img.naturalWidth > img.naturalHeight);
+    };
+    img.src = project.images[0];
+  }, [project.images]);
+
+  const img1 = project.images?.[0];
+  const img2 = project.images?.[1] || project.images?.[0]; // fallback to first if only one image
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      whileHover={{ y: -8 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onClick(project)}
-      className="group cursor-pointer flex flex-col h-full"
+      className="group cursor-pointer"
     >
-      {/* Image Container - Aspect ratio tuned for consistency */}
-      <div className="relative aspect-[4/3] bg-zinc-100 rounded-2xl overflow-hidden mb-4 md:mb-5 border border-zinc-200/50 shadow-sm group-hover:shadow-xl transition-all duration-500">
-        {project.images && project.images.length > 0 ? (
-          <img
-            src={project.images[0]}
-            alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-zinc-50 text-zinc-300">
-            <School className="w-12 h-12 opacity-50" />
+      {/* ═══════════════ UNIFIED CARD ═══════════════ */}
+      <div className="relative rounded-2xl overflow-hidden bg-white border border-zinc-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.14)] hover:-translate-y-1.5 transition-all duration-500 ease-out">
+
+        {/* ── Image zone ── */}
+        <div className="relative overflow-hidden">
+          {project.images && project.images.length > 0 ? (
+            isLandscape ? (
+              /* Landscape: two images, joint zoom */
+              <div className="flex flex-col transition-transform duration-700 ease-out group-hover:scale-[1.035] origin-center">
+                <Image
+                  src={img1}
+                  alt={project.title}
+                  width={800}
+                  height={450}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  quality={80}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+                <div className="h-px bg-zinc-150" />
+                <Image
+                  src={img2}
+                  alt={`${project.title} - 2`}
+                  width={800}
+                  height={450}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  quality={80}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+              </div>
+            ) : (
+              /* Portrait: single image */
+              <Image
+                src={img1}
+                alt={project.title}
+                width={800}
+                height={800}
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                quality={80}
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+                className="transition-transform duration-700 ease-out group-hover:scale-[1.035] origin-center"
+              />
+            )
+          ) : (
+            <div className="w-full aspect-[3/4] flex items-center justify-center bg-zinc-50">
+              <School className="w-12 h-12 text-zinc-200" />
+            </div>
+          )}
+
+          {/* Dark overlay — fades in on hover, reveals detail panel */}
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 pointer-events-none" />
+
+          {/* Hover detail panel — slides up from bottom of image */}
+          <div className="absolute bottom-0 inset-x-0 p-4 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400 ease-out">
+            {/* Row 1: ID + sheets */}
+            <div className="flex items-center justify-between mb-2">
+              {project.uniqueId ? (
+                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-300 bg-blue-500/20 border border-blue-400/20 px-2 py-0.5 rounded-full">
+                  {project.uniqueId}
+                </span>
+              ) : (
+                <span />
+              )}
+              <span className="text-[9px] font-semibold text-white/50 uppercase tracking-widest">
+                {project.images?.length || 0} sheet{(project.images?.length || 0) !== 1 ? 's' : ''}
+              </span>
+            </div>
+            {/* Row 2: title */}
+            <h3 className="text-sm md:text-base font-bold text-white leading-snug line-clamp-2 mb-1">
+              {project.title}
+            </h3>
+            {/* Row 3: college */}
+            <p className="text-[11px] text-white/60 font-medium truncate">
+              {project.college}
+            </p>
+            {/* Row 4: CTA */}
+            <div className="mt-3 flex items-center gap-1.5 text-blue-300">
+              <span className="text-[10px] font-bold uppercase tracking-widest">View &amp; Vote</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </div>
           </div>
-        )}
 
-        {/* Overlay Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-        {/* Vote Badge */}
-        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur text-zinc-900 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm z-10 flex items-center gap-1">
-          <ThumbsUp className="w-3 h-3" />
-          {project.voteCount || 0}
+          {/* ── Always-visible top badges ── */}
+          {/* Vote count */}
+          <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-zinc-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm z-10 flex items-center gap-1.5 border border-zinc-100/80">
+            <ThumbsUp className="w-3 h-3 text-blue-500" />
+            {project.voteCount || 0}
+          </div>
+          {/* Admin ID on image */}
+          {project.uniqueId && (
+            <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-sm text-white/90 text-[8px] font-black uppercase tracking-[0.18em] px-2.5 py-1 rounded-full z-10 border border-white/10 group-hover:opacity-0 transition-opacity duration-300">
+              {project.uniqueId}
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* Info */}
-      <div className="px-1 flex-1 flex flex-col">
-        <h3 className="text-base md:text-lg font-bold text-zinc-900 leading-snug mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
-          {project.title}
-        </h3>
-        <p className="text-xs md:text-sm text-zinc-500 font-medium truncate mb-4">
-          {project.college}
-        </p>
-
-        <div className="mt-auto pt-4 border-t border-dashed border-zinc-100 flex justify-between items-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 md:transform md:translate-y-2 md:group-hover:translate-y-0">
-          <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">
-            View Project
-          </span>
-          <ChevronRight className="w-4 h-4 text-blue-600" />
+        {/* ── Resting info strip (always visible, hides on hover) ── */}
+        <div className="px-4 pt-3 pb-4 border-t border-zinc-100 group-hover:opacity-0 group-hover:-translate-y-1 transition-all duration-300">
+          <h3 className="text-sm font-bold text-zinc-900 leading-snug line-clamp-1 mb-0.5">
+            {project.title}
+          </h3>
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] text-zinc-400 font-medium truncate max-w-[75%]">
+              {project.college}
+            </p>
+            <span className="text-[9px] text-zinc-300 font-medium uppercase tracking-wider flex-shrink-0">
+              {project.images?.length || 0} sh
+            </span>
+          </div>
         </div>
       </div>
     </motion.div>
   );
 };
+
 
 function VotingPageContent() {
   const router = useRouter();
@@ -287,35 +375,6 @@ function VotingPageContent() {
     }
   };
 
-  if (!loading && !votingOpen) {
-      return (
-        <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-white p-6 text-center space-y-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-zinc-800/20 via-zinc-950 to-zinc-950" />
-            
-            <div className="relative z-10 space-y-6 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-medium">
-                    <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                    Student Project Awards
-                </div>
-                
-                <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
-                    Voting Starts Soon
-                </h1>
-                
-                <div className="p-6 rounded-2xl bg-zinc-900/50 border border-zinc-800 backdrop-blur-sm">
-                    <p className="text-zinc-400 text-lg mb-2">Mark your calendars</p>
-                    <p className="text-3xl md:text-4xl font-mono font-bold text-white">
-                        8th March • 12 AM IST
-                    </p>
-                </div>
-
-                <p className="text-zinc-500 max-w-md mx-auto">
-                    Get ready to support your favorite architectural projects. The voting lines will open shortly.
-                </p>
-            </div>
-        </div>
-      );
-  }
 
   const openModal = (project, updateUrl = true) => {
     setSelectedProject(project);
@@ -401,11 +460,13 @@ function VotingPageContent() {
     }
   };
 
-  const filteredProjects = projects.filter(
-    (p) =>
-      p.title.toLowerCase().includes(filter.toLowerCase()) ||
-      p.college.toLowerCase().includes(filter.toLowerCase()),
-  );
+  const filteredProjects = projects
+    .filter(
+      (p) =>
+        p.title.toLowerCase().includes(filter.toLowerCase()) ||
+        p.college.toLowerCase().includes(filter.toLowerCase()),
+    )
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 
   if (loading) {
     return (
@@ -431,66 +492,117 @@ function VotingPageContent() {
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-32 md:pt-40">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-16">
-          <div className="space-y-4 max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-              </span>
-              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">
-                Voting Live
-              </span>
-            </div>
+      {/* ═══════════ HERO SECTION ═══════════ */}
+      <div className="relative overflow-hidden bg-zinc-950 pt-28 md:pt-36 pb-16 md:pb-20 mb-0">
+        {/* Background radial glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.18),transparent)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(120,80,255,0.07),transparent)] pointer-events-none" />
 
-            {/* Responsive Typography */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter text-zinc-900 leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
-              Student Project Awards <span className="text-blue-600">2025</span>
-            </h1>
-            <p className="text-base md:text-xl text-zinc-500 font-medium">
-              Public Choice Award. Explore the gallery of student innovation.
-            </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Top row: badge + stat */}
+          <div className="flex items-center justify-between mb-6">
+            {/* Status badge */}
+            {votingOpen ? (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/15 border border-blue-500/30 backdrop-blur-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-400"></span>
+                </span>
+                <span className="text-[10px] font-bold text-blue-300 uppercase tracking-widest">
+                  Voting Live
+                </span>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 backdrop-blur-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                </span>
+                <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">
+                  Preview Mode · Opens March 8th
+                </span>
+              </div>
+            )}
+
+            {/* Project count chip */}
+            <div className="hidden sm:flex items-center gap-2 text-zinc-500 text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
+              {projects.length} project{projects.length !== 1 ? 's' : ''} submitted
+            </div>
           </div>
 
-          {/* Search Box */}
-          <div className="w-full md:w-auto min-w-[100%] md:min-w-[320px]">
-            <div className="relative group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 group-focus-within:text-blue-600 transition-colors" />
-              <input
-                type="text"
-                placeholder="Search projects..."
-                className="w-full pl-12 pr-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-4 focus:ring-blue-50 focus:bg-white focus:border-blue-600 transition-all outline-none text-zinc-900 font-medium placeholder:text-zinc-400 text-sm md:text-base"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              />
+          {/* Title */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tighter text-white leading-none mb-4">
+            Student Project<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+              Awards 2025
+            </span>
+          </h1>
+
+          <p className="text-zinc-400 text-base md:text-lg font-medium max-w-xl mb-8">
+            Public Choice Award — explore, share, and support the best architectural student projects.
+          </p>
+
+          {/* Pre-voting info card (only shown when voting closed) */}
+          {!votingOpen && (
+            <div className="inline-flex items-start gap-3 bg-white/5 border border-white/10 backdrop-blur-sm rounded-xl px-4 py-3 mb-8">
+              <span className="text-lg mt-0.5 flex-shrink-0">🗓</span>
+              <div>
+                <p className="text-sm font-bold text-white">Voting opens March 8th &bull; 12:00 AM IST</p>
+                <p className="text-xs text-zinc-400 mt-0.5 max-w-sm">
+                  Browse all projects now, take screenshots, and share on your stories to build support before voting begins.
+                </p>
+              </div>
             </div>
+          )}
+
+          {/* Search bar */}
+          <div className="relative max-w-lg">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-zinc-500 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search by project name or college…"
+              className="w-full pl-11 pr-4 py-3.5 bg-white/8 border border-white/12 rounded-xl text-white placeholder:text-zinc-500 text-sm font-medium focus:outline-none focus:bg-white/10 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all backdrop-blur-sm"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
           </div>
         </div>
+      </div>
 
-        {/* --- Grid Layout (Responsive Columns) --- */}
+      {/* ═══════════ GALLERY ═══════════ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        {/* Results info row */}
+        <div className="flex items-center justify-between mb-8">
+          <p className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">
+            {filter ? `${filteredProjects.length} result${filteredProjects.length !== 1 ? 's' : ''} for "${filter}"` : `All Projects (${filteredProjects.length})`}
+          </p>
+        </div>
+
+        {/* Grid */}
         <div className="min-h-[50vh]">
           {filteredProjects.length === 0 ? (
             <div className="text-center py-32 flex flex-col items-center opacity-50">
               <Search className="w-12 h-12 text-zinc-300 stroke-1 mb-4" />
-              <h3 className="text-lg font-bold text-zinc-900">
-                No projects found
-              </h3>
+              <h3 className="text-lg font-bold text-zinc-900">No projects found</h3>
               <p className="text-zinc-500">Try adjusting your search terms</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 md:gap-8 lg:gap-10 pb-24">
+            <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-3 gap-6 md:gap-8 lg:gap-10 pb-24 space-y-6 md:space-y-8 lg:space-y-10">
               {filteredProjects.map((project) => (
-                <ProjectCard
-                  key={project._id}
-                  project={project}
-                  onClick={openModal}
-                />
+                <div key={project._id} className="break-inside-avoid">
+                  <ProjectCard
+                    project={project}
+                    onClick={openModal}
+                  />
+                </div>
               ))}
             </div>
           )}
         </div>
       </div>
+
 
       {/* --- PRO Modal --- */}
       <AnimatePresence>
@@ -532,16 +644,23 @@ function VotingPageContent() {
                 <div className="relative z-10 w-full h-full flex items-center justify-center bg-black/20">
                   {selectedProject.images &&
                   selectedProject.images.length > 0 ? (
-                    <motion.img
+                    <motion.div
                       key={currentImageIndex}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.3 }}
-                      src={selectedProject.images[currentImageIndex]}
-                      alt="Project View"
-                      className="w-full h-full object-contain cursor-zoom-in bg-black"
+                      className="w-full h-full relative"
                       onClick={() => setIsFullScreen(true)}
-                    />
+                    >
+                      <Image
+                        src={selectedProject.images[currentImageIndex]}
+                        alt="Project View"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 65vw"
+                        quality={90}
+                        className="object-contain cursor-zoom-in bg-black"
+                      />
+                    </motion.div>
                   ) : (
                     <div className="text-zinc-500 flex flex-col items-center">
                       <School className="w-12 h-12 md:w-16 md:h-16 mb-4 opacity-50" />
@@ -559,7 +678,7 @@ function VotingPageContent() {
                     {selectedProject.images?.length || 1}
                   </div>
 
-                  <div className="flex gap-2 pointer-events-auto">
+                  <div className="flex gap-2 pointer-events-auto items-center">
                     {selectedProject.images?.length > 1 && (
                       <>
                         <button
@@ -576,6 +695,16 @@ function VotingPageContent() {
                         </button>
                       </>
                     )}
+                    
+                    <button
+                      onClick={() => setIsFullScreen(true)}
+                      className="px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-blue-600/80 text-white text-[10px] md:text-xs font-bold hover:bg-blue-600 transition-colors border border-blue-500/50 flex items-center gap-1.5 active:scale-90 mr-1"
+                      title="View & Zoom Original"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">View Original</span>
+                    </button>
+
                     <button
                       onClick={() => setIsFullScreen(true)}
                       className="p-2 md:p-2.5 rounded-full bg-black/60 text-white hover:bg-white hover:text-black transition-colors border border-white/10 active:scale-90"
@@ -595,7 +724,7 @@ function VotingPageContent() {
                 <div className="p-5 md:p-8 flex-shrink-0 border-b border-white/5">
                   <div className="flex justify-between items-start mb-3 md:mb-4">
                     <div className="bg-blue-600/10 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-600/20 uppercase tracking-wider">
-                      ID: {selectedProject._id.slice(-4)}
+                      ID: {selectedProject.uniqueId || selectedProject._id.slice(-8)}
                     </div>
                   </div>
 
@@ -666,32 +795,39 @@ function VotingPageContent() {
                         </Button>
                       </div>
 
-                      <Button
-                        onClick={handleVoteClick}
-                        disabled={userVotedProjectIds.includes(
-                          selectedProject._id,
-                        )}
-                        className={`
-                                w-full h-12 md:h-14 text-sm md:text-base font-bold rounded-xl transition-all
-                                ${
-                                  userVotedProjectIds.includes(
-                                    selectedProject._id,
-                                  )
-                                    ? "bg-green-600/10 text-green-500 hover:bg-green-600/10 cursor-not-allowed border border-green-600/20"
-                                    : "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_30px_-10px_rgba(37,99,235,0.5)]"
-                                }
-                            `}
-                      >
-                        {userVotedProjectIds.includes(selectedProject._id) ? (
-                          <span className="flex items-center gap-2">
-                            <Check className="w-5 h-5" /> Voted Successfully
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-2">
-                            <ThumbsUp className="w-5 h-5" /> Cast Your Vote
-                          </span>
-                        )}
-                      </Button>
+                      {/* Voting open: normal vote button; Voting closed: locked state */}
+                      {votingOpen ? (
+                        <Button
+                          onClick={handleVoteClick}
+                          disabled={userVotedProjectIds.includes(selectedProject._id)}
+                          className={`
+                            w-full h-12 md:h-14 text-sm md:text-base font-bold rounded-xl transition-all
+                            ${
+                              userVotedProjectIds.includes(selectedProject._id)
+                                ? "bg-green-600/10 text-green-500 hover:bg-green-600/10 cursor-not-allowed border border-green-600/20"
+                                : "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_30px_-10px_rgba(37,99,235,0.5)]"
+                            }
+                          `}
+                        >
+                          {userVotedProjectIds.includes(selectedProject._id) ? (
+                            <span className="flex items-center gap-2">
+                              <Check className="w-5 h-5" /> Voted Successfully
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-2">
+                              <ThumbsUp className="w-5 h-5" /> Cast Your Vote
+                            </span>
+                          )}
+                        </Button>
+                      ) : (
+                        <div className="w-full rounded-xl border border-amber-800/30 bg-amber-950/40 px-4 py-3.5 flex items-center gap-3">
+                          <span className="text-xl">🗓</span>
+                          <div>
+                            <p className="text-xs font-bold text-amber-300">Voting opens March 8th &bull; 12:00 AM IST</p>
+                            <p className="text-[10px] text-amber-500 mt-0.5">Share this project on your stories now to gather support!</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <motion.div
@@ -736,57 +872,39 @@ function VotingPageContent() {
         )}
       </AnimatePresence>
 
-      {/* --- Ultra Fullscreen Viewer (Z-Index 9999) --- */}
-      <AnimatePresence>
-        {isFullScreen && selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center"
-          >
-            {/* Top Bar */}
-            <div className="absolute top-0 left-0 right-0 p-4 md:p-6 z-50 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent">
-              <span className="text-white/70 font-medium text-xs md:text-sm">
-                {currentImageIndex + 1} / {selectedProject.images.length}
-              </span>
-              <button
-                onClick={() => setIsFullScreen(false)}
-                className="p-2 md:p-3 bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md transition-colors"
-              >
-                <Minimize2 className="w-5 h-5 md:w-6 md:h-6" />
-              </button>
-            </div>
-
-            {/* Main Image */}
-            <div className="w-full h-full p-2 md:p-4 flex items-center justify-center">
-              <img
-                src={selectedProject.images[currentImageIndex]}
-                alt="Fullscreen"
-                className="max-w-full max-h-full object-contain select-none"
-              />
-            </div>
-
-            {/* Nav Buttons (Large & Visible) */}
-            {selectedProject.images.length > 1 && (
-              <>
-                <button
-                  onClick={prevImage}
-                  className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 p-3 md:p-4 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-all outline-none"
-                >
-                  <ChevronLeft className="w-8 h-8 md:w-16 md:h-16" />
-                </button>
-                <button
-                  onClick={nextImage}
-                  className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 p-3 md:p-4 text-white/50 hover:text-white hover:bg-white/10 rounded-full transition-all outline-none"
-                >
-                  <ChevronRight className="w-8 h-8 md:w-16 md:h-16" />
-                </button>
-              </>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* --- Ultra Fullscreen Viewer / Lightbox --- */}
+      {selectedProject && (
+        <Lightbox
+          open={isFullScreen}
+          close={() => setIsFullScreen(false)}
+          index={currentImageIndex}
+          slides={selectedProject.images.map((img) => ({ src: img }))}
+          plugins={[Zoom]}
+          carousel={{
+            finite: true,
+          }}
+          controller={{
+            closeOnBackdropClick: true,
+          }}
+          zoom={{
+            maxZoomPixelRatio: 5,
+            zoomInMultiplier: 2,
+            doubleTapDelay: 300,
+            doubleClickDelay: 300,
+            keyboardMoveDistance: 50,
+            wheelZoomDistanceFactor: 100,
+            pinchZoomDistanceFactor: 100,
+            scrollToZoom: true,
+          }}
+          on={{
+            view: ({ index }) => setCurrentImageIndex(index),
+          }}
+          render={{
+            buttonPrev: selectedProject.images.length <= 1 ? () => null : undefined,
+            buttonNext: selectedProject.images.length <= 1 ? () => null : undefined,
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -37,13 +37,13 @@ export async function POST(req) {
 
     // 1. Save/Update in Database
     // [UPDATE]: Update the source if provided
-    const updateData = { name: name || '', isActive: true };
-    if (source) updateData.source = source;
+    const updateData = { $set: { name: name || '', isActive: true } };
+    if (source) updateData.$set.source = source;
 
     await Newsletter.findOneAndUpdate(
       { email },
       updateData,
-      { upsert: true, new: true }
+      { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
     // 2. Send Welcome Email
@@ -64,8 +64,7 @@ export async function POST(req) {
           <h2>You're on the list! 🏛️</h2>
           <p>Hi there,</p>
           <p>Thanks for showing interest in <strong>Architopia 2.0</strong>.</p>
-          <p>You've secured your spot to receive an <strong>exclusive early-bird discount</strong> as soon as registration opens.</p>
-          <p>Keep an eye on your inbox!</p>
+          <p>You've secured your spot. Keep an eye on your inbox for updates!</p>
           <br/>
           <p>Best,<br/>Team DiscoverArch</p>
         </div>

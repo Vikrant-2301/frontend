@@ -20,8 +20,8 @@ export default function ImageUploadButton({
       toast.error("Please select an image file");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("File size too large (Max 5MB)");
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("File size too large (Max 25MB)");
       return;
     }
 

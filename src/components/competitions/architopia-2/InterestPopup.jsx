@@ -183,15 +183,7 @@ export default function InterestPopup({ isOpen, onClose }) {
                       Secure your spot in the next generation of architectural
                       competitions.
                     </p>
-                    <div className="p-3 bg-white/5 rounded-lg border border-white/10 mt-4">
-                      <p className="text-slate-300 text-xs font-medium mb-1">
-                        Limited Benefit:
-                      </p>
-                      <p className="text-white text-sm font-semibold">
-                        Exclusive 20% Discount
-                      </p>
-                      <p className="text-slate-400 text-xs">For first 1000 signups</p>
-                    </div>
+
                   </motion.div>
                 </div>
 
@@ -232,20 +224,13 @@ export default function InterestPopup({ isOpen, onClose }) {
                       <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
                         Secure <span className="text-blue-600">Early Access</span>
                       </h2>
-                      <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 text-blue-700 px-4 py-2 rounded-lg font-bold text-sm sm:text-base">
-                        <Sparkles className="w-4 h-4 text-blue-500" />
-                        <span>Exclusive Launch Discount Included</span>
-                      </div>
+
                     </motion.div>
 
                     <motion.div variants={itemVariants} className="mb-8">
                       <p className="text-slate-600 font-medium leading-relaxed mb-6">
                         Architopia 2.0 is arriving soon. Join the interest list
-                        today to lock in your{" "}
-                        <span className="text-slate-900 font-bold">
-                          20% Discount Voucher
-                        </span>{" "}
-                        and be the first to receive the official brief.
+                        today to secure your spot and be the first to receive the official brief.
                       </p>
 
                       <form onSubmit={handleSubmit} className="space-y-4">
@@ -312,7 +297,7 @@ export default function InterestPopup({ isOpen, onClose }) {
                       Reservation Confirmed
                     </h3>
                     <p className="text-slate-600 font-medium mb-8 max-w-[300px]">
-                      Your 20% discount is locked. Keep an eye on your inbox for
+                      Your spot is secured. Keep an eye on your inbox for
                       the launch announcement.
                     </p>
 
