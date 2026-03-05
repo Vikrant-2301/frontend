@@ -752,11 +752,47 @@ export default function RegistrationForm() {
 
     const validateStep = () => {
         if (currentStep === 1) return formData.competitionId && formData.registrationType && (formData.registrationType !== 'team' || formData.teamSize >= 2);
-        if (currentStep === 2) return true;
+        if (currentStep === 2) {
+            let isValid = true;
+            let newErrors = {};
+
+            if (!formData.howDidYouKnow) isValid = false;
+
+            const checkParticipant = (p, prefix) => {
+                if (!p.fullName?.trim() || p.fullName.length < 3) { newErrors[`${prefix}fullName`] = "Required"; isValid = false; }
+                if (!validateEmail(p.email)) { newErrors[`${prefix}email`] = "Invalid email"; isValid = false; }
+                if (!p.phoneNumber) { newErrors[`${prefix}phoneNumber`] = "Required"; isValid = false; }
+                if (!p.dob) { newErrors[`${prefix}dob`] = "Required"; isValid = false; }
+                if (!p.collegeName?.trim()) { newErrors[`${prefix}collegeName`] = "Required"; isValid = false; }
+                if (!p.course) { newErrors[`${prefix}course`] = "Required"; isValid = false; }
+                if (!p.academicYear) { newErrors[`${prefix}academicYear`] = "Required"; isValid = false; }
+                if (p.course === 'Other' && !p.otherCourse?.trim()) { newErrors[`${prefix}otherCourse`] = "Required"; isValid = false; }
+            };
+
+            if (formData.registrationType === 'individual') {
+                checkParticipant(formData, 'individual');
+            } else {
+                formData.teamMembers.forEach((m, i) => checkParticipant(m, `team${i}`));
+            }
+
+            if (formData.hasMentor) {
+                const m = formData.mentor;
+                if (!m.mentorName?.trim() || m.mentorName.length < 3) { newErrors['mentormentorName'] = "Required"; isValid = false; }
+                if (!validateEmail(m.mentorEmail)) { newErrors['mentormentorEmail'] = "Invalid email"; isValid = false; }
+                if (!m.mentorCollege?.trim()) { newErrors['mentormentorCollege'] = "Required"; isValid = false; }
+                if (!m.mentorPosition?.trim()) { newErrors['mentormentorPosition'] = "Required"; isValid = false; }
+                if (!m.mentorPhoneNumber?.trim()) { newErrors['mentormentorPhoneNumber'] = "Required"; isValid = false; }
+            }
+
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(prev => ({ ...prev, ...newErrors }));
+            }
+            return isValid;
+        }
         return true;
     };
 
-    const handleNext = () => { if (validateStep()) nextStep(); else toast.error("Please complete all fields"); };
+    const handleNext = () => { if (validateStep()) nextStep(); else toast.error("Please complete all required fields correctly"); };
 
     const handleApplyCoupon = async () => {
         if (!couponCode) return setCouponMessage({ type: 'error', text: 'Enter code.' });
