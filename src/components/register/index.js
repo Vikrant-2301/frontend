@@ -1022,7 +1022,6 @@ export default function RegistrationForm() {
     return (
         <section className="min-h-screen bg-white font-sans text-gray-900 selection:bg-black selection:text-white">
             {loading && <Loader phase={loading} />}
-            <Toaster position="top-right" />
 
             <div className="max-w-7xl mx-auto px-6 pt-32 pb-12">
 

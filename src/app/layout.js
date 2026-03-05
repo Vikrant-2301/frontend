@@ -38,9 +38,8 @@ export default function RootLayout({ children }) {
       >
         <AuthProvider>
           <Toaster
-            position="top-center"
+            position="top-right"
             theme="dark"
-            richColors
           />
           <LoaderLayout>
             <AppWrapper>{children}</AppWrapper>
