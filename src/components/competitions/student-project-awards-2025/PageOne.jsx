@@ -127,6 +127,7 @@ const CountdownUnit = ({ value, unit }) => {
 
 const CreativeCountdown = ({ targetDate }) => {
   const [timeLeft, setTimeLeft] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
     const calculateTimeLeft = () => {
@@ -225,6 +226,7 @@ const CreativeCountdown = ({ targetDate }) => {
                 >
                   <Button
                     size="lg"
+                    onClick={() => router.push('/voting')}
                     className="group bg-yellow-400 text-black font-bold text-lg px-8 py-3 hover:bg-yellow-500 transition-all duration-300 ease-in-out hover:scale-105 hover:-translate-y-1 shadow-lg hover:shadow-yellow-400/40"
                   >
                     <span className="mr-2">Vote Now</span>
