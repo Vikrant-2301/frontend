@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { fetchVotingProjects, castVote, fetchSystemSettings } from "@/hooks/api";
 import { AnimatePresence, motion } from "framer-motion";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // --- Share Modal Component (Responsive) ---
 const ShareModal = ({ project, isOpen, onClose }) => {
@@ -238,62 +239,24 @@ const ProjectCard = ({ project, onClick }) => {
             </div>
           )}
 
-          {/* Dark overlay — fades in on hover, reveals detail panel */}
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 pointer-events-none" />
-
-          {/* Hover detail panel — slides up from bottom of image */}
-          <div className="absolute bottom-0 inset-x-0 p-4 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400 ease-out">
-            {/* Row 1: ID + sheets */}
-            <div className="flex items-center justify-between mb-2">
-              {project.uniqueId ? (
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-300 bg-blue-500/20 border border-blue-400/20 px-2 py-0.5 rounded-full">
-                  {project.uniqueId}
-                </span>
-              ) : (
-                <span />
-              )}
-              <span className="text-[9px] font-semibold text-white/50 uppercase tracking-widest">
-                {project.images?.length || 0} sheet{(project.images?.length || 0) !== 1 ? 's' : ''}
-              </span>
-            </div>
-            {/* Row 2: title */}
-            <h3 className="text-sm md:text-base font-bold text-white leading-snug line-clamp-2 mb-1">
-              {project.title}
-            </h3>
-
-            {/* Students list */}
-            <p className="text-xs font-medium text-white/80 line-clamp-2 mb-2">
-              {Array.isArray(project.students) ? project.students.join(", ") : project.students}
-            </p>
-
-            {/* Row 3: college */}
-            <p className="text-[10px] uppercase font-bold tracking-wider text-white/60 truncate mb-1">
-              {project.college}
-            </p>
-
-            {/* Row 4: CTA */}
-            <div className="mt-3 flex items-center gap-1.5 text-blue-300">
-              <span className="text-[10px] font-bold uppercase tracking-widest">View &amp; Vote</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </div>
+          {/* Dark overlay — fades in on hover showing a clean View Project button */}
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-400 z-10 flex items-center justify-center">
+             <div className="bg-white/95 text-zinc-900 px-6 py-3 rounded-full font-bold text-[11px] uppercase tracking-widest shadow-2xl flex items-center gap-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 ease-out">
+               View Project <ChevronRight className="w-4 h-4" />
+             </div>
           </div>
 
           {/* ── Always-visible top badges ── */}
-          {/* Vote count */}
-          <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-zinc-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm z-10 flex items-center gap-1.5 border border-zinc-100/80">
-            <ThumbsUp className="w-3 h-3 text-blue-500" />
-            {project.voteCount || 0}
-          </div>
-          {/* Admin ID on image */}
+          {/* Admin ID on image (Always visible) */}
           {project.uniqueId && (
-            <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-sm text-white/90 text-[8px] font-black uppercase tracking-[0.18em] px-2.5 py-1 rounded-full z-10 border border-white/10 group-hover:opacity-0 transition-opacity duration-300">
+            <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white/90 text-[9px] font-bold uppercase tracking-[0.15em] px-3 py-1.5 rounded-full z-20 border border-white/5 shadow-sm transition-opacity duration-300">
               {project.uniqueId}
             </div>
           )}
         </div>
 
-        {/* ── Resting info strip (always visible, hides on hover) ── */}
-        <div className="px-4 pt-3 pb-4 border-t border-zinc-100 group-hover:opacity-0 group-hover:-translate-y-1 transition-all duration-300">
+        {/* ── Resting info strip (always visible) ── */}
+        <div className="px-4 pt-3 pb-4 border-t border-zinc-100 bg-white transition-colors duration-300 relative z-20">
           <h3 className="text-sm font-bold text-zinc-900 leading-snug line-clamp-1 mb-1">
             {project.title}
           </h3>
@@ -303,13 +266,19 @@ const ProjectCard = ({ project, onClick }) => {
              {Array.isArray(project.students) ? project.students.join(", ") : project.students}
           </p>
 
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider truncate max-w-[75%]">
-              {project.college}
-            </p>
-            <span className="text-[9px] text-zinc-300 font-medium uppercase tracking-wider flex-shrink-0">
-              {project.images?.length || 0} sh
-            </span>
+          <div className="flex items-center justify-between mt-3">
+            <div className="flex flex-col gap-1 max-w-[65%]">
+              <p className="text-[11px] text-zinc-500 font-bold uppercase tracking-[0.05em] truncate">
+                {project.college}
+              </p>
+            </div>
+            
+            {/* Professional Vote Pill */}
+            <div className="flex items-center justify-center bg-zinc-100 hover:bg-zinc-200 transition-colors px-3 py-1.5 rounded-full border border-zinc-200/80 shadow-sm flex-shrink-0">
+              <span className="text-[11px] font-bold text-zinc-700 uppercase tracking-widest">
+                {project.voteCount || 0} Votes
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -330,6 +299,7 @@ function VotingPageContent() {
   const [confirmingVote, setConfirmingVote] = useState(false);
   const [voting, setVoting] = useState(false);
   const [filter, setFilter] = useState("");
+  const [sortBy, setSortBy] = useState("default");
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
   // View States
@@ -477,12 +447,28 @@ function VotingPageContent() {
   };
 
   const filteredProjects = projects
-    .filter(
-      (p) =>
-        p.title.toLowerCase().includes(filter.toLowerCase()) ||
-        p.college.toLowerCase().includes(filter.toLowerCase()),
-    )
-    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+    .filter((p) => {
+      const searchTerm = filter.toLowerCase();
+      const studentsStr = Array.isArray(p.students) ? p.students.join(", ") : (p.students || "");
+      return (
+        p.title?.toLowerCase().includes(searchTerm) ||
+        p.college?.toLowerCase().includes(searchTerm) ||
+        studentsStr.toLowerCase().includes(searchTerm) ||
+        p.uniqueId?.toLowerCase().includes(searchTerm)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "az") {
+        return (a.title || "").localeCompare(b.title || "");
+      } else if (sortBy === "za") {
+        return (b.title || "").localeCompare(a.title || "");
+      } else if (sortBy === "votes_high") {
+        return (b.voteCount || 0) - (a.voteCount || 0);
+      } else if (sortBy === "votes_low") {
+        return (a.voteCount || 0) - (b.voteCount || 0);
+      }
+      return (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
+    });
 
   if (loading) {
     return (
@@ -546,16 +532,16 @@ function VotingPageContent() {
             Explore, evaluate, and support the next generation of architectural brilliance. Your vote decides the prestigious Public Choice Award.
           </p>
 
-          {/* Professional Search Bar */}
-          <div className="w-full max-w-xl mx-auto relative group z-30">
-            <div className="relative flex items-center bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-1 shadow-sm focus-within:border-zinc-600 focus-within:bg-zinc-900 transition-colors">
+          {/* Professional Search Bar & Sorting */}
+          <div className="w-full max-w-3xl mx-auto relative group z-30 flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <div className="relative flex-1 flex items-center bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-1 shadow-sm focus-within:border-zinc-600 focus-within:bg-zinc-900 transition-colors">
               <div className="pl-4 pr-3">
                 <Search className="w-5 h-5 text-zinc-500" />
               </div>
               <input
                 type="text"
-                placeholder="Search competitors by ID, name, or college..."
-                className="w-full bg-transparent py-3.5 text-zinc-100 placeholder:text-zinc-500 text-sm md:text-base focus:outline-none"
+                placeholder="Search competitors by ID, name, college, or team members..."
+                className="w-full bg-transparent py-3 text-zinc-100 placeholder:text-zinc-500 text-sm md:text-base focus:outline-none"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               />
@@ -566,9 +552,24 @@ function VotingPageContent() {
               )}
             </div>
             
-            <div className="mt-4 text-xs font-medium text-zinc-500 text-center">
-              Showing <span className="text-zinc-300 font-bold">{projects.length}</span> selected projects.
+            <div className="w-[140px] sm:w-48 shrink-0 self-end sm:self-auto">
+               <Select value={sortBy} onValueChange={setSortBy}>
+                 <SelectTrigger className="w-full h-9 sm:h-full sm:min-h-[52px] bg-zinc-900/40 sm:bg-zinc-900/50 border-zinc-800/50 sm:border-zinc-800 text-zinc-400 sm:text-zinc-100 hover:border-zinc-700 focus:ring-1 focus:ring-zinc-600 rounded-lg sm:rounded-xl text-xs sm:text-sm">
+                   <SelectValue placeholder="Sort order" />
+                 </SelectTrigger>
+                 <SelectContent className="bg-zinc-900 border-zinc-800 text-zinc-100 rounded-xl shadow-xl z-[100]">
+                   <SelectItem value="default" className="focus:bg-zinc-800 cursor-pointer">Relevance</SelectItem>
+                   <SelectItem value="az" className="focus:bg-zinc-800 cursor-pointer">Alphabetical (A-Z)</SelectItem>
+                   <SelectItem value="za" className="focus:bg-zinc-800 cursor-pointer">Alphabetical (Z-A)</SelectItem>
+                   <SelectItem value="votes_high" className="focus:bg-zinc-800 cursor-pointer">Highest Votes</SelectItem>
+                   <SelectItem value="votes_low" className="focus:bg-zinc-800 cursor-pointer">Lowest Votes</SelectItem>
+                 </SelectContent>
+               </Select>
             </div>
+          </div>
+          
+          <div className="mt-4 text-xs font-medium text-zinc-500 text-center w-full max-w-3xl mx-auto">
+             Showing <span className="text-zinc-300 font-bold">{filteredProjects.length}</span> selected projects.
           </div>
 
         </div>
