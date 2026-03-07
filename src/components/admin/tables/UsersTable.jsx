@@ -48,22 +48,32 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowUpDown,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Label } from "@/components/ui/label";
+import Link from "next/link";
 
 // A reusable component for displaying a piece of information
 const InfoLine = ({ icon, label, value }) => (
   <div className="flex items-start gap-3 text-sm">
     <div className="flex-shrink-0 text-gray-500">{icon}</div>
     <div>
-      <p className="font-medium text-gray-800">{value || "Not provided"}</p>
+      <p className="font-medium text-gray-800 break-all">{value || "Not provided"}</p>
       <p className="text-xs text-gray-500">{label}</p>
     </div>
   </div>
 );
+
+// Formats phone numbers retroactively for users who didn't enter a country code
+const formatPhoneNumber = (phone) => {
+  if (!phone) return "N/A";
+  const strPhone = String(phone).trim();
+  return strPhone || "N/A";
+};
 
 function UsersTable({
   usersData,
@@ -109,6 +119,37 @@ function UsersTable({
     setNewRole(user.role);
     setAdminPassword("");
     setRoleDialogOpen(true);
+  };
+
+  const handleExportToExcel = () => {
+    if (!filteredUsers || filteredUsers.length === 0) {
+      toast.error("No users to export");
+      return;
+    }
+
+    try {
+      const exportData = filteredUsers.map((user, index) => ({
+        "S.No.": index + 1,
+        "Full Name": user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        "Username": user.username ? `@${user.username}` : "N/A",
+        "Email": user.email || "N/A",
+        "Phone Number": formatPhoneNumber(user.phoneNumber),
+        "Role": user.role || "N/A",
+        "Current Location": user.currentLocation || "N/A",
+        "Professional Title": user.professionalTitle || "N/A",
+        "Organization": user.nameOfOrganisation || "N/A",
+        "Registered At": new Date(user.createdAt).toLocaleDateString() + " " + new Date(user.createdAt).toLocaleTimeString(),
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Users");
+      XLSX.writeFile(workbook, `DiscoverArch_Users_${new Date().toISOString().split('T')[0]}.xlsx`);
+      toast.success("Excel file downloaded successfully");
+    } catch (error) {
+      toast.error("Failed to export to Excel");
+      console.error(error);
+    }
   };
 
   // --- START: Optimized Filtering & Sorting ---
@@ -243,31 +284,41 @@ function UsersTable({
       <CardHeader>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <CardTitle>All Users ({filteredUsers.length})</CardTitle>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <Select value={sortOrder} onValueChange={setSortOrder}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Sort By" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Newest First</SelectItem>
-                <SelectItem value="oldest">Oldest First</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto items-stretch sm:items-center">
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="gap-2 flex-1 sm:flex-none"
+                onClick={handleExportToExcel}
+              >
+                <Download className="h-4 w-4" />
+                Export
+              </Button>
+              <Select value={sortOrder} onValueChange={setSortOrder}>
+                <SelectTrigger className="w-[140px] flex-none">
+                  <SelectValue placeholder="Sort By" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search users..."
-              className="w-full sm:max-w-xs"
+              className="w-full sm:w-64"
             />
           </div>
         </div>
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4 mb-4">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto mb-4">
             {" "}
-            {/* Increased grid cols */}
-            <TabsTrigger value="all">All ({usersData.length})</TabsTrigger>
+            {/* Responsive grid cols */}
+            <TabsTrigger value="all" className="whitespace-nowrap">All ({usersData.length})</TabsTrigger>
             <TabsTrigger value="user">
               Users ({regularUsers.length})
             </TabsTrigger>
@@ -312,7 +363,19 @@ function UsersTable({
                         <InfoLine
                           icon={<User size={16} />}
                           label="Username"
-                          value={user.username ? `@${user.username}` : "N/A"}
+                          value={
+                            user.username ? (
+                              <Link
+                                href={`/profile/${user.username}`}
+                                target="_blank"
+                                className="text-blue-600 hover:underline"
+                              >
+                                @{user.username}
+                              </Link>
+                            ) : (
+                              "N/A"
+                            )
+                          }
                         />
                         <InfoLine
                           icon={<Mail size={16} />}
@@ -396,9 +459,17 @@ function UsersTable({
                             <p className="text-xs text-gray-600">{user.email}</p>
                           </TableCell>
                           <TableCell>
-                            <p className="text-sm text-blue-600 font-medium">
-                              {user.username ? `@${user.username}` : "-"}
-                            </p>
+                            {user.username ? (
+                              <Link
+                                href={`/profile/${user.username}`}
+                                target="_blank"
+                                className="text-sm text-blue-600 font-medium hover:underline"
+                              >
+                                @{user.username}
+                              </Link>
+                            ) : (
+                              <p className="text-sm text-blue-600 font-medium">-</p>
+                            )}
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col">
@@ -420,7 +491,7 @@ function UsersTable({
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <p className="text-xs">{user.phoneNumber}</p>
+                            <p className="text-xs">{formatPhoneNumber(user.phoneNumber)}</p>
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
@@ -563,7 +634,19 @@ function UsersTable({
               <InfoLine
                 icon={<User size={16} />}
                 label="Username"
-                value={viewUser.username ? `@${viewUser.username}` : "N/A"}
+                value={
+                  viewUser.username ? (
+                    <Link
+                      href={`/profile/${viewUser.username}`}
+                      target="_blank"
+                      className="text-blue-600 hover:underline"
+                    >
+                      @{viewUser.username}
+                    </Link>
+                  ) : (
+                    "N/A"
+                  )
+                }
               />
               <InfoLine
                 icon={<Mail size={16} />}
@@ -578,7 +661,7 @@ function UsersTable({
               <InfoLine
                 icon={<Phone size={16} />}
                 label="Phone"
-                value={viewUser.phoneNumber}
+                value={formatPhoneNumber(viewUser.phoneNumber)}
               />
               <InfoLine
                 icon={<GraduationCap size={16} />} // Using GraduationCap for Role/Title as generic placeholder if needed, or stick to User

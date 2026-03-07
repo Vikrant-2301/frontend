@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { updateUser } from "@/hooks/api";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 
 export default function CompleteProfileModal({
   isOpen,
@@ -110,12 +112,13 @@ export default function CompleteProfileModal({
             </div>
             <div>
               <Label>Phone Number <span className="text-red-500">*</span></Label>
-              <Input
-                name="phoneNumber"
-                type="tel"
+              <PhoneInput
+                international
+                defaultCountry="IN"
                 value={formData.phoneNumber}
-                onChange={handleChange}
-                placeholder="e.g., 1234567890"
+                onChange={(value) => setFormData({ ...formData, phoneNumber: value })}
+                placeholder="e.g., +91 1234567890"
+                className="flex h-10 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-zinc-900 focus-within:ring-offset-2"
                 required
               />
             </div>

@@ -29,6 +29,8 @@ import {
 import { toast } from "sonner";
 import { updateUser } from "@/hooks/api";
 import ImageUploadButton from "@/components/ui/ImageUploadButton";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 
 export default function EditProfileModal({
   isOpen,
@@ -168,31 +170,34 @@ export default function EditProfileModal({
               <TabsContent value="basic" className="space-y-5">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>First Name</Label>
+                    <Label>First Name <span className="text-red-500">*</span></Label>
                     <Input
                       name="firstName"
                       value={formData.firstName}
                       onChange={handleChange}
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Last Name</Label>
+                    <Label>Last Name <span className="text-red-500">*</span></Label>
                     <Input
                       name="lastName"
                       value={formData.lastName}
                       onChange={handleChange}
+                      required
                     />
                   </div>
                 </div>
 
                 {/* --- USERNAME FIELD WITH HINT --- */}
                 <div className="space-y-2">
-                  <Label>Username</Label>
+                  <Label>Username <span className="text-red-500">*</span></Label>
                   <Input
                     name="username"
                     value={formData.username}
                     onChange={handleChange}
                     placeholder="unique_username"
+                    required
                   />
                   <div className="flex items-start gap-2 p-2 bg-amber-50 border border-amber-200 rounded-md text-[11px] text-amber-800">
                     <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -204,12 +209,13 @@ export default function EditProfileModal({
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Professional Title</Label>
+                  <Label>Professional Title <span className="text-red-500">*</span></Label>
                   <Input
                     name="professionalTitle"
                     value={formData.professionalTitle}
                     onChange={handleChange}
                     placeholder="e.g. Architect, Student"
+                    required
                   />
                 </div>
                 <div className="space-y-2">
@@ -224,40 +230,47 @@ export default function EditProfileModal({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Phone</Label>
-                    <Input
-                      name="phoneNumber"
+                    <Label>Phone <span className="text-red-500">*</span></Label>
+                    <PhoneInput
+                      international
+                      defaultCountry="IN"
                       value={formData.phoneNumber}
-                      onChange={handleChange}
+                      onChange={(value) => setFormData({ ...formData, phoneNumber: value })}
+                      placeholder="e.g., +91 1234567890"
+                      className="flex h-10 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-zinc-900 focus-within:ring-offset-2"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Location</Label>
+                    <Label>Location <span className="text-red-500">*</span></Label>
                     <Input
                       name="currentLocation"
                       value={formData.currentLocation}
                       onChange={handleChange}
+                      required
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Organization / College</Label>
+                    <Label>Organization / College <span className="text-red-500">*</span></Label>
                     <Input
                       name="nameOfOrganisation"
                       value={formData.nameOfOrganisation}
                       onChange={handleChange}
                       placeholder="Your Company or University"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Year of Graduation</Label>
+                    <Label>Year of Graduation <span className="text-red-500">*</span></Label>
                     <Input
                       name="yearOfGraduation"
                       value={formData.yearOfGraduation}
                       onChange={handleChange}
                       placeholder="e.g. 2025"
+                      required
                     />
                   </div>
                 </div>
