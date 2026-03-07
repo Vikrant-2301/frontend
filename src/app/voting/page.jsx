@@ -200,23 +200,25 @@ const ProjectCard = ({ project, onClick }) => {
             isLandscape ? (
               /* Landscape: two images, joint zoom */
               <div className="flex flex-col transition-transform duration-700 ease-out group-hover:scale-[1.035] origin-center">
-                <Image
+                  <Image
                   src={img1}
                   alt={project.title}
-                  width={800}
-                  height={450}
+                  width={400}
+                  height={225}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  quality={80}
+                  quality={50}
+                  loading="lazy"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
                 <div className="h-px bg-zinc-150" />
                 <Image
                   src={img2}
                   alt={`${project.title} - 2`}
-                  width={800}
-                  height={450}
+                  width={400}
+                  height={225}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  quality={80}
+                  quality={50}
+                  loading="lazy"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
@@ -225,10 +227,11 @@ const ProjectCard = ({ project, onClick }) => {
               <Image
                 src={img1}
                 alt={project.title}
-                width={800}
-                height={800}
+                width={400}
+                height={400}
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                quality={80}
+                quality={50}
+                loading="lazy"
                 style={{ width: '100%', height: 'auto', display: 'block' }}
                 className="transition-transform duration-700 ease-out group-hover:scale-[1.035] origin-center"
               />
@@ -306,6 +309,7 @@ function VotingPageContent() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [modalImageLoading, setModalImageLoading] = useState(true);
 
   useEffect(() => {
     loadProjects();
@@ -368,6 +372,7 @@ function VotingPageContent() {
     setIsFullScreen(false);
     setShareModalOpen(false);
     setIsDescriptionExpanded(false);
+    setModalImageLoading(true);
     if (updateUrl) {
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.set("projectId", project.uniqueId || project._id);
@@ -431,6 +436,7 @@ function VotingPageContent() {
       setCurrentImageIndex(
         (prev) => (prev + 1) % selectedProject.images.length,
       );
+      setModalImageLoading(true);
     }
   };
 
@@ -443,6 +449,7 @@ function VotingPageContent() {
           (prev - 1 + selectedProject.images.length) %
           selectedProject.images.length,
       );
+      setModalImageLoading(true);
     }
   };
 
@@ -657,13 +664,45 @@ function VotingPageContent() {
                       className="w-full h-full relative"
                       onClick={() => setIsFullScreen(true)}
                     >
+                      {modalImageLoading && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center z-0 bg-[#09090b]/80 backdrop-blur-[2px]">
+                          <div className="relative flex flex-col items-center">
+                            <div className="relative flex items-center justify-center w-16 h-16 md:w-20 md:h-20 mb-6">
+                              {/* Glowing background */}
+                              <div className="absolute inset-0 bg-blue-500/10 rounded-full blur-xl animate-pulse"></div>
+                              
+                              {/* Outer rotating ring */}
+                              <div className="absolute inset-0 rounded-full border-2 border-white/5 border-t-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)] animate-spin" style={{ animationDuration: '1.5s' }}></div>
+                              
+                              {/* Inner rotating ring */}
+                              <div className="absolute inset-2 rounded-full border-2 border-white/5 border-b-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.3)] animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }}></div>
+                              
+                              {/* Center pulsing icon */}
+                              <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-blue-400 animate-spin" style={{ animationDuration: '3s' }} />
+                            </div>
+                            
+                            <div className="flex flex-col items-center space-y-3">
+                              <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 animate-pulse drop-shadow-sm">
+                                Preparing Visuals
+                              </span>
+                              <div className="flex gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500/80 animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500/80 animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500/80 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                       <Image
                         src={selectedProject.images[currentImageIndex]}
                         alt="Project View"
                         fill
                         sizes="(max-width: 1024px) 100vw, 65vw"
-                        quality={90}
-                        className="object-contain cursor-zoom-in bg-black"
+                        quality={85}
+                        priority={true}
+                        onLoad={() => setModalImageLoading(false)}
+                        className={`object-contain cursor-zoom-in relative z-10 transition-opacity duration-300 ${modalImageLoading ? 'opacity-0' : 'opacity-100'}`}
                       />
                     </motion.div>
                   ) : (
