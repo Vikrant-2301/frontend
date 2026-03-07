@@ -594,9 +594,9 @@ function VotingPageContent() {
               <p className="text-zinc-500">Try adjusting your search terms</p>
             </div>
           ) : (
-            <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-3 gap-6 md:gap-8 lg:gap-10 pb-24 space-y-6 md:space-y-8 lg:space-y-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-10 pb-24 items-start">
               {filteredProjects.map((project) => (
-                <div key={project._id} className="break-inside-avoid">
+                <div key={project._id}>
                   <ProjectCard
                     project={project}
                     onClick={openModal}
