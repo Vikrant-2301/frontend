@@ -661,29 +661,35 @@ function VotingPageContent() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.3 }}
-                      className="w-full h-full relative"
+                      className="w-full h-full relative overflow-hidden"
                       onClick={() => setIsFullScreen(true)}
                     >
+                      {/* Mid Quality Image (shows directly) */}
+                      <Image
+                        src={selectedProject.images[currentImageIndex]}
+                        alt="Project View"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 65vw"
+                        quality={45} // Mid quality for fast load
+                        priority={true}
+                        onLoad={() => setModalImageLoading(false)}
+                        className={`object-contain cursor-zoom-in relative z-10 transition-opacity duration-300 ${modalImageLoading ? 'opacity-0' : 'opacity-100'}`}
+                      />
+                      
+                      {/* Loading Spinner for Mid-Quality Image */}
                       {modalImageLoading && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center z-0 bg-[#09090b]/80 backdrop-blur-[2px]">
                           <div className="relative flex flex-col items-center">
                             <div className="relative flex items-center justify-center w-16 h-16 md:w-20 md:h-20 mb-6">
-                              {/* Glowing background */}
                               <div className="absolute inset-0 bg-blue-500/10 rounded-full blur-xl animate-pulse"></div>
-                              
-                              {/* Outer rotating ring */}
                               <div className="absolute inset-0 rounded-full border-2 border-white/5 border-t-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)] animate-spin" style={{ animationDuration: '1.5s' }}></div>
-                              
-                              {/* Inner rotating ring */}
                               <div className="absolute inset-2 rounded-full border-2 border-white/5 border-b-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.3)] animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }}></div>
-                              
-                              {/* Center pulsing icon */}
                               <Loader2 className="w-6 h-6 md:w-8 md:h-8 text-blue-400 animate-spin" style={{ animationDuration: '3s' }} />
                             </div>
                             
                             <div className="flex flex-col items-center space-y-3">
                               <span className="text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 animate-pulse drop-shadow-sm">
-                                Preparing Visuals
+                                Loading Image
                               </span>
                               <div className="flex gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500/80 animate-bounce" style={{ animationDelay: '0ms' }}></span>
@@ -694,16 +700,6 @@ function VotingPageContent() {
                           </div>
                         </div>
                       )}
-                      <Image
-                        src={selectedProject.images[currentImageIndex]}
-                        alt="Project View"
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 65vw"
-                        quality={85}
-                        priority={true}
-                        onLoad={() => setModalImageLoading(false)}
-                        className={`object-contain cursor-zoom-in relative z-10 transition-opacity duration-300 ${modalImageLoading ? 'opacity-0' : 'opacity-100'}`}
-                      />
                     </motion.div>
                   ) : (
                     <div className="text-zinc-500 flex flex-col items-center">
