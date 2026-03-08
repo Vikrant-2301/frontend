@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
@@ -136,9 +136,26 @@ const AuthGraphic = ({ isRegistering, step }) => {
   );
 };
 
+import { GoogleLogin } from '@react-oauth/google';
+
 export default function AuthForm({ isRegistering }) {
   const router = useRouter();
-  const { login, forgotPassword } = useAuth();
+  const { login, forgotPassword, googleLogin } = useAuth();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        const errorParam = urlParams.get("error");
+        if (errorParam) {
+            let userMessage = decodeURIComponent(errorParam).replace(/\+/g, ' '); 
+            if (errorParam === 'AutodeskLoginFailed') userMessage = "Autodesk login failed or was cancelled.";
+            if (errorParam === 'MissingAuthCode') userMessage = "Authentication code missing from Autodesk.";
+            
+            toast.error(userMessage, { duration: 6000 });
+            router.replace(isRegistering ? "/auth/signup" : "/auth/login", { scroll: false });
+        }
+    }
+  }, [router, isRegistering]);
 
   // State
   const [step, setStep] = useState(isRegistering ? 1 : 0);
@@ -363,6 +380,31 @@ export default function AuthForm({ isRegistering }) {
             onSubmit={isRegistering ? handleSignupSubmit : handleLoginSubmit}
             className="space-y-4"
           >
+            <motion.div variants={itemVariants} className="w-full flex flex-col items-center justify-center gap-3 mb-2">
+                  <div className="flex justify-center w-full [&>div]:w-full">
+                    <GoogleLogin
+                      onSuccess={async (credentialResponse) => {
+                          try { await googleLogin(credentialResponse.credential); } catch (err) {}
+                      }}
+                      onError={() => toast.error("Google Sign-In failed or was cancelled.")}
+                      text={isRegistering ? "signup_with" : "signin_with"}
+                      theme="filled_black"
+                      shape="rectangular"
+                      logo_alignment="left"
+                      width="100%"
+                    />
+                  </div>
+                
+                <div className="relative w-full mt-4 mb-2">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-2 bg-white text-slate-500 font-medium tracking-wide text-xs uppercase">Or continue with email</span>
+                  </div>
+                </div>
+            </motion.div>
+
             {isRegistering && (
               <motion.div variants={itemVariants} className="space-y-1">
                 <Label
@@ -402,82 +444,86 @@ export default function AuthForm({ isRegistering }) {
               />
             </motion.div>
 
-            <motion.div variants={itemVariants} className="space-y-1">
-              <div className="flex items-center justify-between">
-                <Label
-                  className="text-[11px] font-bold text-slate-500 uppercase tracking-wider"
-                  htmlFor="password"
-                >
-                  Password
-                </Label>
-                {!isRegistering && (
-                  <button
-                    type="button"
-                    onClick={() => setForgotPasswordOpen(true)}
-                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-500 hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                )}
-              </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                  placeholder="••••••••"
-                  className="h-10 bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 transition-all pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            </motion.div>
-
-            {isRegistering && (
-              <motion.div variants={itemVariants} className="space-y-1">
-                <Label
-                  className="text-[11px] font-bold text-slate-500 uppercase tracking-wider"
-                  htmlFor="confirmPassword"
-                >
-                  Confirm Password
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    required
-                    placeholder="••••••••"
-                    className="h-10 bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 transition-all pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
+            <motion.div variants={itemVariants} className={isRegistering ? "grid grid-cols-2 gap-3" : "space-y-1"}>
+              <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label
+                      className="text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap"
+                      htmlFor="password"
+                    >
+                      Password
+                    </Label>
+                    {!isRegistering && (
+                      <button
+                        type="button"
+                        onClick={() => setForgotPasswordOpen(true)}
+                        className="text-[11px] font-bold text-indigo-600 hover:text-indigo-500 hover:underline"
+                      >
+                        Forgot?
+                      </button>
                     )}
-                  </button>
-                </div>
-              </motion.div>
-            )}
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      value={form.password}
+                      onChange={handleChange}
+                      required
+                      placeholder="••••••••"
+                      className="h-10 bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 transition-all pr-8"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+              </div>
+              
+              {isRegistering && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between h-[16px]">
+                        <Label
+                          className="text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap"
+                          htmlFor="confirmPassword"
+                        >
+                          Confirm
+                        </Label>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        required
+                        placeholder="••••••••"
+                        className="h-10 bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 transition-all pr-8"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+              )}
+            </motion.div>
 
             {!isRegistering && (
               <motion.div

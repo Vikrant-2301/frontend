@@ -135,7 +135,49 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const value = { user, loading, login, logout, signup, forgotPassword, setUser };
+    const googleLogin = async (credential) => {
+        setLoading(true);
+        try {
+            const { data } = await axios.post(`${API_URL}/google-login`, { credential });
+
+            const storage = localStorage; // Default to local storage for Google SSO
+            storage.setItem('jwtToken', data.token);
+            storage.setItem('email', data.email);
+            storage.setItem('role', data.role);
+
+            // Set additional Google verification items if available immediately
+            if (data.userId) storage.setItem("userId", data.userId);
+            if (data.isVerified !== undefined) storage.setItem("isVerified", data.isVerified ? "true" : "false");
+
+            const fullUser = await fetchAndSetUser(data.token, data.email);
+
+            if (fullUser) {
+                toast.success("Login successful! Redirecting...");
+
+                const returnTo = sessionStorage.getItem('returnTo') || localStorage.getItem('returnTo');
+                if (returnTo) {
+                    sessionStorage.removeItem('returnTo');
+                    localStorage.removeItem('returnTo');
+                    router.replace(returnTo);
+                } else if (fullUser.role === 'admin') {
+                    router.replace('/admin/dashboard');
+                } else {
+                    router.replace('/dashboard');
+                }
+            } else {
+                throw new Error("Could not fetch user profile after Google login.");
+            }
+
+        } catch (err) {
+            const errorMessage = err.response?.data?.error || err.message || 'Google Login failed.';
+            toast.error(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const value = { user, loading, login, logout, signup, forgotPassword, googleLogin, setUser };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

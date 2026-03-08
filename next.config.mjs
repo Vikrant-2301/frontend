@@ -20,7 +20,8 @@ const nextConfig = {
       "ui-avatars.com", // ✅ Add this line
       'images.unsplash.com',
       'ik.imagekit.io',
-      "img.youtube.com"
+      "img.youtube.com",
+      "pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev"
     ],
   },
 };

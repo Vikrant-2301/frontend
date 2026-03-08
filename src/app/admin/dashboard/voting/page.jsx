@@ -56,7 +56,7 @@ import {
   createVotingProject,
   updateVotingProject,
   deleteVotingProject,
-  uploadBlogImage,
+  uploadVotingImage,
   fetchVotingStats,
   addManualVotes,
 } from "@/hooks/api";
@@ -136,8 +136,7 @@ const AdminVotingPage = () => {
       for (const file of files) {
         const data = new FormData();
         data.append("image", file);
-        // Using existing ImageKit hook
-        const res = await uploadBlogImage(data);
+        const res = await uploadVotingImage(data);
         if (res?.url) {
           uploadedUrls.push(res.url);
         }

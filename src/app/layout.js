@@ -9,6 +9,7 @@ import Script from "next/script";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const inter = Inter({ subsets: ["latin"], preload: true });
 
@@ -36,15 +37,17 @@ export default function RootLayout({ children }) {
       <body
         className={`${inter.className} custom-scrollbar overflow-x-hidden scroll-smooth`}
       >
-        <AuthProvider>
-          <Toaster
-            position="top-right"
-            theme="dark"
-          />
-          <LoaderLayout>
-            <AppWrapper>{children}</AppWrapper>
-          </LoaderLayout>
-        </AuthProvider>
+        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "1052121970713-3kbkqb0tge8498uucj5on9tlt8aslkdc.apps.googleusercontent.com"}>
+          <AuthProvider>
+            <Toaster
+              position="top-right"
+              theme="dark"
+            />
+            <LoaderLayout>
+              <AppWrapper>{children}</AppWrapper>
+            </LoaderLayout>
+          </AuthProvider>
+        </GoogleOAuthProvider>
 
         {/* Global Floating Widgets */}
         <WhatsAppButton />

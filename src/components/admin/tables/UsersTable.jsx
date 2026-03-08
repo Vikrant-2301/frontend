@@ -131,6 +131,7 @@ function UsersTable({
       const exportData = filteredUsers.map((user, index) => ({
         "S.No.": index + 1,
         "Full Name": user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        "Auth Method": user.authProvider === 'google' ? 'Google' : 'Email/Password',
         "Username": user.username ? `@${user.username}` : "N/A",
         "Email": user.email || "N/A",
         "Phone Number": formatPhoneNumber(user.phoneNumber),
@@ -342,9 +343,12 @@ function UsersTable({
                       className="p-4 border rounded-lg bg-gray-50 space-y-4"
                     >
                       <div className="flex items-center justify-between">
-                        <p className="font-bold text-lg">
+                        <p className="font-bold text-lg flex items-center gap-2">
                           {`#${(currentPage - 1) * itemsPerPage + index + 1} `}
-                          {user.name || `${user.firstName} ${user.lastName}`}
+                          {user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim()}
+                          {user.authProvider === 'google' && (
+                            <Badge variant="outline" className="text-xs py-0 h-5">Google</Badge>
+                          )}
                         </p>
                         <Badge
                           variant={
@@ -453,8 +457,11 @@ function UsersTable({
                             {(currentPage - 1) * itemsPerPage + index + 1}
                           </TableCell>
                           <TableCell>
-                            <p className="font-bold">
-                              {user.name || `${user.firstName} ${user.lastName}`}
+                            <p className="font-bold flex items-center gap-2">
+                              {user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim()}
+                              {user.authProvider === 'google' && (
+                                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 bg-gray-100 text-gray-600 border-gray-300">Google</Badge>
+                              )}
                             </p>
                             <p className="text-xs text-gray-600">{user.email}</p>
                           </TableCell>

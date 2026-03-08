@@ -119,6 +119,15 @@ export const uploadBlogImage = async (formData) => {
     return data; // returns { message, url, fileId }
 };
 
+export const uploadVotingImage = async (formData) => {
+    const { data } = await api.post('/upload/voting-image', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+    return data;
+};
+
 export const toggleFavoriteBlog = async (blogId) => {
     return (await api.post(`/auth/profile/favorites/blog/${blogId}`)).data;
 };
@@ -137,7 +146,7 @@ export const deleteAdminSubscriber = async (id) => api.delete(`/newsletter/${id}
 
 // --- VOTING SYSTEM ---
 export const fetchVotingProjects = async () => (await api.get('/voting')).data;
-export const castVote = async (projectId) => (await api.post('/voting/vote', { projectId })).data;
+export const castVote = async (projectId, turnstileToken) => (await api.post('/voting/vote', { projectId, turnstileToken })).data;
 export const createVotingProject = async (projectData) => (await api.post('/voting', projectData)).data;
 export const updateVotingProject = async (id, projectData) => (await api.put(`/voting/${id}`, projectData)).data;
 export const addManualVotes = async (id, count) => (await api.post(`/voting/admin/vote/${id}`, { count })).data;

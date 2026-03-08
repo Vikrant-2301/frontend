@@ -32,6 +32,7 @@ import { fetchVotingProjects, castVote, fetchSystemSettings } from "@/hooks/api"
 import { AnimatePresence, motion } from "framer-motion";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Turnstile } from '@marsidev/react-turnstile';
 
 // --- Share Modal Component (Responsive) ---
 const ShareModal = ({ project, isOpen, onClose }) => {
@@ -304,6 +305,7 @@ function VotingPageContent() {
   const [filter, setFilter] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState(null);
 
   // View States
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -373,6 +375,7 @@ function VotingPageContent() {
     setShareModalOpen(false);
     setIsDescriptionExpanded(false);
     setModalImageLoading(true);
+    setTurnstileToken(null);
     if (updateUrl) {
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.set("projectId", project.uniqueId || project._id);
@@ -408,10 +411,13 @@ function VotingPageContent() {
   };
 
   const handleConfirmVote = async () => {
-    if (!selectedProject) return;
+    if (!selectedProject || !turnstileToken) {
+        if (!turnstileToken) toast.error("Please complete the human verification.");
+        return;
+    }
     try {
       setVoting(true);
-      await castVote(selectedProject._id);
+      await castVote(selectedProject._id, turnstileToken);
       toast.success("Vote confirmed!");
       setUserVotedProjectIds((prev) => [...prev, selectedProject._id]);
       setProjects((prev) =>
@@ -490,6 +496,13 @@ function VotingPageContent() {
 
   return (
     <div className="bg-white min-h-screen">
+      <div className="fixed bottom-4 right-4 z-[100] scale-75 origin-bottom-right pointer-events-auto">
+        <Turnstile
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          options={{ theme: 'auto', size: 'invisible' }}
+          onSuccess={(token) => console.log('Turnstile verified on page load')}
+        />
+      </div>
       {/* Global Share Modal (Root Level for Z-Index Safety) */}
       <AnimatePresence>
         {shareModalOpen && selectedProject && (
@@ -925,11 +938,27 @@ function VotingPageContent() {
                       <p className="text-zinc-500 text-xs mb-4">
                         You can only vote once per project.
                       </p>
+                      
+                      <div className="mb-4 flex justify-center">
+                        <Turnstile
+                          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                          onSuccess={(token) => setTurnstileToken(token)}
+                          onError={() => toast.error("Verification failed. Please try again.")}
+                          onExpire={() => setTurnstileToken(null)}
+                          options={{
+                            theme: 'dark',
+                          }}
+                        />
+                      </div>
+
                       <div className="flex gap-3">
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => setConfirmingVote(false)}
+                          onClick={() => {
+                            setConfirmingVote(false);
+                            setTurnstileToken(null);
+                          }}
                           className="flex-1 text-zinc-400 hover:text-white hover:bg-zinc-800"
                         >
                           Cancel
@@ -937,8 +966,8 @@ function VotingPageContent() {
                         <Button
                           size="sm"
                           onClick={handleConfirmVote}
-                          disabled={voting}
-                          className="flex-1 bg-blue-600 hover:bg-blue-500 text-white"
+                          disabled={voting || !turnstileToken}
+                          className="flex-1 bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {voting ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
