@@ -2,22 +2,55 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MonitorSmartphone } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowLeft, MonitorSmartphone, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
-const ToolWrapper = ({ children, title }) => {
+const ToolWrapper = ({ children, title, requireDesktop = false }) => {
   const [isMobile, setIsMobile] = useState(false);
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [hasAccess, setHasAccess] = useState(null);
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) {
+        // Build the redirect URL dynamically based on the current tool route
+        router.push(`/auth?redirect=${pathname || "/tools"}`);
+        setHasAccess(false);
+      } else {
+        setHasAccess(true);
+      }
+    }
+  }, [user, loading, router, pathname]);
 
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024); // Block on anything smaller than large tablet/desktop
     };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+    if (requireDesktop) {
+      checkMobile();
+      window.addEventListener("resize", checkMobile);
+      return () => window.removeEventListener("resize", checkMobile);
+    }
+  }, [requireDesktop]);
 
-  if (isMobile) {
+  if (loading || hasAccess === null) {
+    return (
+      <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-8 text-center bg-slate-50">
+        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-4" />
+        <p className="text-slate-500 animate-pulse">Verifying access...</p>
+      </div>
+    );
+  }
+
+  if (!hasAccess) {
+    return null; // The useEffect will handle the redirect
+  }
+
+  if (requireDesktop && isMobile) {
     return (
       <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-8 text-center">
         <MonitorSmartphone className="w-16 h-16 text-indigo-600 mb-6" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Scale, Building, TrendingUp, Calculator, Network, LayoutGrid } from "lucide-react";
+import { Scale, Building, TrendingUp, Calculator, Network, LayoutGrid, Bot } from "lucide-react";
 import { motion } from "framer-motion";
 
 const tools = [
@@ -40,6 +40,13 @@ const tools = [
     href: "/tools/salary-calculator",
     icon: <Calculator className="h-8 w-8 text-white" />,
     color: "from-amber-500 to-amber-700",
+  },
+  {
+    name: "AI Text Checker",
+    description: "Detect AI-generated content with detailed heuristic analysis.",
+    href: "/tools/ai-detector",
+    icon: <Bot className="h-8 w-8 text-white" />,
+    color: "from-emerald-500 to-emerald-700",
   },
 ];
 

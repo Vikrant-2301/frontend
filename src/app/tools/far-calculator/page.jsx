@@ -1,10 +1,13 @@
 import FARCalculator from "@/components/tools/FARCalculator";
+import ToolWrapper from "@/components/tools/ToolWrapper";
 
 const FARCalculatorPage = () => {
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <FARCalculator />
-    </div>
+    <ToolWrapper title="FAR Calculator">
+      <div className="bg-gray-50 h-full w-full overflow-y-auto">
+        <FARCalculator />
+      </div>
+    </ToolWrapper>
   );
 };
 

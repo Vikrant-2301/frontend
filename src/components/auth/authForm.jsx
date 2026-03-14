@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { useAuth } from "@/hooks/useAuth";
@@ -140,6 +140,7 @@ import { GoogleLogin } from '@react-oauth/google';
 
 export default function AuthForm({ isRegistering }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, forgotPassword, googleLogin } = useAuth();
 
   useEffect(() => {
@@ -156,6 +157,14 @@ export default function AuthForm({ isRegistering }) {
         }
     }
   }, [router, isRegistering]);
+
+  useEffect(() => {
+    // Intercept the URL 'redirect' query parameter so the login process knows where to return us
+    const returnUrl = searchParams.get("redirect");
+    if (returnUrl) {
+      sessionStorage.setItem("returnTo", returnUrl);
+    }
+  }, [searchParams]);
 
   // State
   const [step, setStep] = useState(isRegistering ? 1 : 0);

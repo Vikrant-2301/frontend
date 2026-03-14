@@ -149,7 +149,7 @@ export default function RegistrationPopup({ onClose }) {
         </button>
 
         {/* === LEFT COLUMN: Visuals & Context (Indigo/Blue Theme) === */}
-        <div className="hidden md:flex flex-col justify-between p-8 xl:p-10 bg-slate-950 text-white relative overflow-hidden group w-full md:w-5/12 shrink-0">
+        <div className="hidden md:flex flex-col justify-between p-6 xl:p-8 bg-slate-950 text-white relative overflow-hidden group w-full md:w-5/12 shrink-0">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
@@ -169,93 +169,72 @@ export default function RegistrationPopup({ onClose }) {
                 />
               </motion.div>
 
-              {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/20 border border-red-500/30 backdrop-blur-md text-red-300 text-[11px] font-bold uppercase tracking-widest mb-6">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-                </span>
-                LIVE NOW
-              </div>
+
+
+
+
 
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
+                className="mt-2 w-full"
               >
-                <h3 className="text-2xl font-semibold text-white mb-3 flex items-center gap-2">
-                  <Rocket className="w-6 h-6 text-indigo-400" />
-                  Architopia 2.0
-                </h3>
-                <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                  Submit your innovative Dream Dwelling designs today and win
-                  exciting prizes, internship opportunities, and global
-                  recognition!
-                </p>
+                {/* Modern Glassmorphic Jury Notice */}
+                <div className="group relative flex flex-col bg-slate-900/50 border border-slate-700/50 rounded-2xl overflow-hidden backdrop-blur-md shadow-2xl">
+                  
+                  {/* Thumbnail Section */}
+                  <div className="relative w-full aspect-[16/9] overflow-hidden bg-black p-1.5 sm:p-2">
+                    <a href="https://youtube.com/live/LM4p8NeNr4c?feature=share" target="_blank" rel="noreferrer" className="block relative w-full h-full rounded-xl overflow-hidden shadow-inner border border-slate-700/50">
+                      <img
+                        src="https://img.youtube.com/vi/LM4p8NeNr4c/maxresdefault.jpg"
+                        alt="Student Project Awards 2025 Live Jury"
+                        className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = "https://img.youtube.com/vi/LM4p8NeNr4c/hqdefault.jpg";
+                        }}
+                      />
+                      {/* Play Button */}
+                      <div className="absolute inset-0 flex items-center justify-center z-10 transition-transform group-hover:scale-110 duration-300">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-red-600/90 hover:bg-red-600 backdrop-blur-sm rounded-full flex items-center justify-center pl-1.5 shadow-[0_4px_14px_rgba(220,38,38,0.5)]">
+                          <FaYoutube className="text-white text-2xl sm:text-3xl" />
+                        </div>
+                      </div>
+                      {/* Live Badge */}
+                      <div className="absolute top-2 left-2 bg-red-600/90 backdrop-blur-md px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-lg border border-red-500/50">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                        </span>
+                        <span className="text-[10px] font-bold text-white tracking-widest leading-none">LIVE JURY</span>
+                      </div>
+                    </a>
+                  </div>
 
-                {/* Voting Countdown Box */}
-                {!isVotingLive ? (
-                  <div className="bg-indigo-900/40 rounded-2xl border border-indigo-500/20 mt-6 backdrop-blur-sm overflow-hidden text-center">
-                    <div className="bg-indigo-600/20 py-2 border-b border-indigo-500/20">
-                      <p className="text-white text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2">
-                        <CalendarDays className="w-4 h-4 text-indigo-300" />
-                        Voting Opens In
-                      </p>
-                    </div>
-                    <div className="flex justify-between items-center px-6 py-4">
-                      <div className="flex flex-col items-center">
-                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
-                          {timeLeft.days}
-                        </span>
-                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
-                          Days
-                        </span>
-                      </div>
-                      <span className="text-xl text-indigo-500 font-light">
-                        :
-                      </span>
-                      <div className="flex flex-col items-center">
-                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
-                          {timeLeft.hours}
-                        </span>
-                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
-                          Hrs
-                        </span>
-                      </div>
-                      <span className="text-xl text-indigo-500 font-light">
-                        :
-                      </span>
-                      <div className="flex flex-col items-center">
-                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
-                          {timeLeft.minutes}
-                        </span>
-                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
-                          Mins
-                        </span>
-                      </div>
-                      <span className="text-xl text-indigo-500 font-light">
-                        :
-                      </span>
-                      <div className="flex flex-col items-center">
-                        <span className="text-2xl font-bold text-white tabular-nums leading-none">
-                          {timeLeft.seconds}
-                        </span>
-                        <span className="text-[9px] text-indigo-300 uppercase tracking-widest mt-1">
-                          Secs
+                  {/* Info Section */}
+                  <div className="p-4 sm:p-5 relative z-10 flex flex-col gap-3 border-t border-slate-700/50 bg-slate-800/40">
+                    <div>
+                      <h4 className="text-white font-bold text-sm sm:text-base tracking-wide flex items-center gap-2">
+                        Student Project Awards 2025
+                      </h4>
+                      <div className="flex items-center gap-2 mt-1 text-slate-400 text-xs sm:text-sm">
+                        <CalendarDays className="w-4 h-4 text-red-400" />
+                        <span>
+                          22nd March • 10:00 AM <strong className="text-red-400 font-bold ml-0.5">IST</strong>
                         </span>
                       </div>
                     </div>
+                    
+                    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50 text-xs text-slate-300 leading-relaxed shadow-inner">
+                      Watch the Student Project Awards live on YouTube! 
+                      <span className="text-indigo-300 block mt-1.5">
+                        <FaCheckCircle className="inline w-3 h-3 mr-1" />
+                        Selected participants have received the Zoom meeting link via email.
+                      </span>
+                    </div>
                   </div>
-                ) : (
-                  <div className="p-4 bg-green-500/20 rounded-xl border border-green-500/30 mt-6 backdrop-blur-sm text-center">
-                    <p className="text-white text-sm font-bold tracking-widest uppercase">
-                      Voting is Live!
-                    </p>
-                    <p className="text-green-200 text-xs mt-1">
-                      Cast your vote for the Student Project Awards.
-                    </p>
-                  </div>
-                )}
+                </div>
               </motion.div>
             </div>
 
@@ -276,7 +255,7 @@ export default function RegistrationPopup({ onClose }) {
         </div>
 
         {/* === RIGHT COLUMN: Content, Actions === */}
-        <div className="w-full md:w-7/12 p-8 sm:p-10 md:p-12 relative flex flex-col justify-center bg-white">
+        <div className="w-full md:w-7/12 p-6 sm:p-8 md:p-10 relative flex flex-col justify-center bg-white">
           <button
             onClick={handleClose}
             className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20"
@@ -290,152 +269,97 @@ export default function RegistrationPopup({ onClose }) {
             animate="visible"
             className="w-full flex-grow flex flex-col justify-center gap-6"
           >
-            {/* Header */}
-            <motion.div variants={itemVariants}>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-2 font-inter">
-                ARCHITOPIA 2.0 <br />
-                <span className="text-slate-400 font-light text-2xl md:text-3xl">
-                  Dream Dwelling
-                </span>
-              </h2>
-              <div className="h-1 w-16 bg-indigo-600 rounded-full mt-3 mb-4"></div>
-
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Design a house that goes beyond walls to become a reflection of
-                personality, lifestyle, and aspirations. Translate human
-                emotions into spatial experiences.
-              </p>
-            </motion.div>
-
-            {/* Compact Details & Prizes */}
-            <motion.div
-              variants={itemVariants}
-              className="grid grid-cols-2 gap-3"
-            >
-              <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center">
-                <FaTrophy className="text-indigo-500 text-xl mx-auto mb-2" />
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-widest block mb-1">
-                  Prizes
-                </span>
-                <span className="text-sm font-bold text-slate-900">
-                  Up to ₹20,000
-                </span>
-              </div>
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
-                <FaCheckCircle className="text-blue-500 text-xl mx-auto mb-2" />
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-widest block mb-1">
-                  Opportunities
-                </span>
-                <span className="text-sm font-bold text-slate-900">
-                  Internship
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Voting Notice for Mobile ONLY */}
-            {!isVotingLive ? (
-              <motion.div
-                variants={itemVariants}
-                className="md:hidden p-4 bg-indigo-50 rounded-xl border border-indigo-100 mt-2 text-center"
-              >
-                <p className="text-slate-800 text-sm font-semibold mb-2 flex items-center justify-center gap-2">
-                  <CalendarDays className="w-4 h-4 text-indigo-500" /> Voting
-                  Opens In:
+            {/* Upscale Editorial Content Layout */}
+            <div className="flex flex-col h-full justify-center gap-8">
+              
+              {/* Event 1: Architopia */}
+              <motion.div variants={itemVariants} className="text-center sm:text-left flex flex-col gap-3">
+                <div className="inline-flex items-center justify-center sm:justify-start gap-2 mb-1">
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    Registrations Open
+                  </span>
+                </div>
+                
+                <div>
+                  <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight font-inter">
+                    ARCHITOPIA 2.0
+                  </h2>
+                  <p className="text-slate-400 font-medium text-lg tracking-widest uppercase mt-1">Dream Dwelling</p>
+                </div>
+                
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto sm:mx-0 mt-1">
+                  Design a house that goes beyond walls. Translate human emotions into spatial experiences. Participate today to win <strong className="text-slate-800">internships & prizes up to ₹20,000</strong>.
                 </p>
-                <div className="flex justify-center gap-4">
-                  <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-indigo-600tabular-nums leading-none">
-                      {timeLeft.days}
-                    </span>
-                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
-                      Days
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
-                      {timeLeft.hours}
-                    </span>
-                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
-                      Hrs
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
-                      {timeLeft.minutes}
-                    </span>
-                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
-                      Mins
-                    </span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-indigo-600 tabular-nums leading-none">
-                      {timeLeft.seconds}
-                    </span>
-                    <span className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">
-                      Secs
-                    </span>
-                  </div>
+              </motion.div>
+
+              {/* Event 2: Student Project Awards Voting */}
+              <motion.div variants={itemVariants} className="text-center sm:text-left flex flex-col gap-3">
+                
+                <div className="inline-flex items-center justify-center sm:justify-start gap-2 mt-2">
+                  <FaTrophy className="text-amber-500 text-xl" />
+                  <h3 className="text-lg font-bold text-slate-900 font-inter uppercase tracking-wide">
+                    Student Project Awards 2025
+                  </h3>
+                </div>
+                
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto sm:mx-0">
+                  Review incredible submissions from talented architecture students worldwide and cast your vote to decide the community favorite.
+                </p>
+
+                {/* Inline Minimal Voting Notice */}
+                <div className="flex justify-center sm:justify-start w-full mt-2">
+                  {!isVotingLive ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 bg-slate-50/80 border border-slate-100 rounded-2xl py-3 px-5 w-full sm:w-auto">
+                      <div className="flex items-center justify-center gap-2 text-slate-700 text-xs font-semibold sm:pr-4 sm:border-r border-slate-200">
+                        <CalendarDays className="w-4 h-4 text-indigo-500" /> Voting Opens
+                      </div>
+                      <div className="flex items-center justify-center gap-3 text-slate-800 font-medium w-full">
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.days}</span><span className="text-[10px] text-slate-400 uppercase">d</span></div>
+                        <span className="text-slate-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.hours}</span><span className="text-[10px] text-slate-400 uppercase">h</span></div>
+                        <span className="text-slate-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.minutes}</span><span className="text-[10px] text-slate-400 uppercase">m</span></div>
+                        <span className="text-slate-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.seconds}</span><span className="text-[10px] text-slate-400 uppercase">s</span></div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-3 bg-green-50/80 border border-green-200/60 text-green-700 px-6 py-3 rounded-full shadow-sm w-full sm:w-auto">
+                      <div className="flex items-center gap-2">
+                        <span className="relative flex h-2.5 w-2.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-600"></span>
+                        </span>
+                        <span className="font-bold text-sm tracking-wide">VOTING IS LIVE!</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </motion.div>
-            ) : (
-              <motion.div
-                variants={itemVariants}
-                className="md:hidden p-4 bg-green-50 rounded-xl border border-green-200 mt-2 text-center"
-              >
-                <p className="text-green-700 font-bold text-sm">
-                  Voting is LIVE!
-                </p>
+
+              {/* Action Buttons Section */}
+              <motion.div variants={itemVariants} className="mt-4 flex flex-col sm:flex-row gap-3 justify-center sm:justify-start">
+                <Link href="/voting" onClick={handleClose}>
+                  <Button className="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 shadow-md shadow-teal-900/10 transition-all font-semibold h-12 text-sm">
+                    <FaCheckCircle className="w-4 h-4 mr-2" />
+                    Enter Voting Panel
+                  </Button>
+                </Link>
+                <Link href="/auth/signup" onClick={handleClose} className="hidden sm:block">
+                  <Button variant="outline" className="w-full sm:w-auto text-slate-700 border-slate-200 hover:text-indigo-700 hover:bg-indigo-50 rounded-full px-8 transition-all font-medium h-12 text-sm">
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Register Now
+                  </Button>
+                </Link>
+                <Link href="/competitions/architopia-2" onClick={handleClose} className="hidden lg:block">
+                  <Button variant="ghost" className="w-full sm:w-auto text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-12 text-sm">
+                    Details <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
               </motion.div>
-            )}
 
-            {/* Actions */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-col sm:flex-row flex-wrap gap-3 mt-2"
-            >
-              <Link
-                href="/auth/signup"
-                onClick={handleClose}
-                className="flex-1 group"
-              >
-                <Button
-                  size="lg"
-                  className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-900/20 transition-all group-hover:-translate-y-0.5"
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Sign Up & Participate
-                </Button>
-              </Link>
-
-              <Link
-                href="/voting"
-                onClick={handleClose}
-                className="flex-1 group"
-              >
-                <Button
-                  size="lg"
-                  className="w-full h-12 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold shadow-lg shadow-teal-900/20 transition-all group-hover:-translate-y-0.5"
-                >
-                  <FaCheckCircle className="w-4 h-4 mr-2" />
-                  {isVotingLive ? "Cast Your Vote Now" : "View Voting Panel"}
-                </Button>
-              </Link>
-
-              <Link
-                href="/competitions/architopia-2"
-                onClick={handleClose}
-                className="flex-1 sm:flex-none group"
-              >
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto h-12 border-slate-200 text-slate-700 hover:text-indigo-700 hover:border-indigo-200 hover:bg-indigo-50 rounded-xl font-semibold transition-colors px-6"
-                >
-                  View Details
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </motion.div>
