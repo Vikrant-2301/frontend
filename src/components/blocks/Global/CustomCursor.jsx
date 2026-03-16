@@ -79,7 +79,7 @@ const CustomCursor = () => {
     <>
       {/* Main Cursor Dot / Caret */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] max-md:hidden"
+        className="fixed top-0 left-0 pointer-events-none z-[99999] max-md:hidden"
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
@@ -132,7 +132,7 @@ const CustomCursor = () => {
       
       {/* Custom Pointer Label (Multiplayer style) */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] max-md:hidden flex flex-col items-start drop-shadow-md"
+        className="fixed top-0 left-0 pointer-events-none z-[99999] max-md:hidden flex flex-col items-start drop-shadow-md"
         style={{
           x: cursorXSpring,
           y: cursorYSpring,
