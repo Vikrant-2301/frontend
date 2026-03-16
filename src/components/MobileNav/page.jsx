@@ -316,7 +316,7 @@ export default function MobileNav() {
                                         {/* Status Badge */}
                                         {child.isVotingSoon && (
                                           <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
-                                            Voting Soon
+                                            Voting Ending Soon
                                           </span>
                                         )}
                                         {child.isComingSoon && (

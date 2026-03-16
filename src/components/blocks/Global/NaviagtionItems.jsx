@@ -258,7 +258,7 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     if (isVotingSoon) {
       return (
         <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-          Voting Soon
+          Voting Ending Soon
         </span>
       );
     }

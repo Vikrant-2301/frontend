@@ -9,6 +9,7 @@ import Link from "next/link";
 // Import the background component from asd.jsx
 // Renaming default import to avoid conflicts
 import AsdBanner from "@/components/ui/asd";
+import { ReactTyped } from "react-typed";
 
 function NavLink({ children, href, gradient }) {
   const linkRef = useRef(null);
@@ -136,9 +137,23 @@ export function Banner() {
           className="opacity-0 text-left"
           style={{ transform: "translateY(30px)" }}
         >
-          <p className="text-gray-100 text-sm md:text-base uppercase tracking-wider font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">
-            A GLOBAL PLATFORM FOR ARCHITECTURE
-          </p>
+          <div className="text-gray-100 text-sm md:text-base uppercase tracking-wider font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.8)]">
+            A GLOBAL PLATFORM FOR{" "}
+            <ReactTyped
+              strings={[
+                "ARCHITECTURE",
+                "CREATIVITY",
+                "INNOVATION",
+                "DESIGNERS",
+                "STUDENTS",
+              ]}
+              typeSpeed={50}
+              backSpeed={60}
+              backDelay={2000}
+              loop
+              className="text-cyan-300"
+            />
+          </div>
         </div>
 
         {/* ---
