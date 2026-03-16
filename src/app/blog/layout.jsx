@@ -2,13 +2,13 @@ export const metadata = {
   title: "DiscoverArch Blog",
   description: "Insights, articles, and updates from the world of architecture and design.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/blog`,
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/blog`,
   },
   openGraph: {
     title: "DiscoverArch Blog",
     description: "Insights, articles, and updates from the world of architecture and design.",
     type: "website",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/blog`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/blog`,
   },
   twitter: {
     card: "summary_large_image",

@@ -14,16 +14,16 @@ export const metadata = {
   title: "Archiveda | DiscoverArch",
   description: "Join Archiveda, a unique architectural competition challenging your creativity and design skills.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/archiveda`,
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/archiveda`,
   },
   openGraph: {
     title: "Archiveda | DiscoverArch",
     description: "Join Archiveda, a unique architectural competition challenging your creativity and design skills.",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/archiveda`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/archiveda`,
     type: "website",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/archiveda.png`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/archiveda.png`,
         width: 1200,
         height: 630,
         alt: "Archiveda Competition",
@@ -48,16 +48,16 @@ export default function page() {
             eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
             location: {
               "@type": "VirtualLocation",
-              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/archiveda`,
+              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/archiveda`,
             },
             image: [
-              `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/archiveda.png`,
+              `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/archiveda.png`,
             ],
             description: "Join Archiveda, a unique architectural competition.",
             organizer: {
               "@type": "Organization",
               name: "DiscoverArch",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org",
+              url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org",
             },
           }),
         }}

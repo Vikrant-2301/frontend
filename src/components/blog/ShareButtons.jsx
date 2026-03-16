@@ -20,7 +20,7 @@ export const ShareButtons = ({ title, postId, initialLikeCount, likes }) => {
   // --- FIX: Get authLoading state from useAuth ---
   const { user, loading: authLoading } = useAuth(); // Get user and loading state
   const url = `${
-    process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
   }${pathname}`;
 
   // --- State for Likes ---

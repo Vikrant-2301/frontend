@@ -13,16 +13,16 @@ export const metadata = {
   title: "Architopia 2.0: Dream Dwelling | Architecture Competition",
   description: "Join Architopia 2.0, an international architecture competition to design a dream dwelling. Showcase your creativity and win awards.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/architopia-2`,
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/architopia-2`,
   },
   openGraph: {
     title: "Architopia 2.0 | DiscoverArch",
     description: "Join Architopia 2.0, a premier architecture competition. Design the future and win exciting prizes.",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/architopia-2`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/architopia-2`,
     type: "website",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/architopia.png`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/architopia.png`,
         width: 1200,
         height: 630,
         alt: "Architopia 2.0 Competition",
@@ -49,16 +49,16 @@ export default function page() {
             eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
             location: {
               "@type": "VirtualLocation",
-              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/architopia-2`,
+              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/architopia-2`,
             },
             image: [
-              `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/architopia.png`,
+              `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/architopia.png`,
             ],
             description: "Join Architopia 2.0, a premier architecture competition.",
             organizer: {
               "@type": "Organization",
               name: "DiscoverArch",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org",
+              url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org",
             },
           }),
         }}

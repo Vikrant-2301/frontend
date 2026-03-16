@@ -4,7 +4,7 @@ export const metadata = {
     "DiscoverArch is redefining how architecture is explored, shared, and celebrated through a global collective.",
   alternates: {
     canonical: `${
-      process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
     }/about`,
   },
   openGraph: {
@@ -12,7 +12,7 @@ export const metadata = {
     description:
       "DiscoverArch is redefining how architecture is explored, shared, and celebrated through a global collective.",
     url: `${
-      process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
     }/about`,
     type: "website",
   },

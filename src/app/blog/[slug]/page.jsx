@@ -70,7 +70,7 @@ export async function generateMetadata({ params }) {
   if (!post) return { title: "Not Found" };
 
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
 
   return {
     title: post.title,
@@ -111,7 +111,7 @@ export default async function BlogPostPage({ params }) {
   const readingTime = calculateReadingTime(post.content);
   const authorName = post.author?.name || "DiscoverArch Team";
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
 
   // --- JSON-LD STRUCTURED DATA ---
   const jsonLd = {

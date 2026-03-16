@@ -12,16 +12,16 @@ export const metadata = {
   title: "The Social Hub | DiscoverArch",
   description: "Join The Social Hub architecture competition. Design innovative spaces that foster community interaction and social connection. Explore the brief and winners.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/socialhub`,
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/socialhub`,
   },
   openGraph: {
     title: "The Social Hub | DiscoverArch",
     description: "Join The Social Hub architecture competition. Design innovative spaces that foster community interaction and social connection.",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/socialhub`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/socialhub`,
     type: "website",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/socialhub.png`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/socialhub.png`,
         width: 1200,
         height: 630,
         alt: "The Social Hub Competition",

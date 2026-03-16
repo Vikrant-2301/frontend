@@ -250,7 +250,7 @@ const PageOne = () => {
         <meta name="robots" content="index, follow" />
         <link
           rel="canonical"
-          href="https://discoverarch.org/competitions/architopia-2"
+          href="https://www.discoverarch.org/competitions/architopia-2"
         />
       </Head>
 

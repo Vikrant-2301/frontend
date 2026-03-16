@@ -48,7 +48,7 @@ const GridPattern = () => (
 
 const generateStructuredData = (teamMembers) => {
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
   return {
     "@context": "https://schema.org",
     "@type": "Organization",

@@ -50,7 +50,7 @@ const PageOne = () => {
         <meta name="robots" content="index, follow" />
         <link
           rel="canonical"
-          href="https://discoverarch.org/competitions/socialhub"
+          href="https://www.discoverarch.org/competitions/socialhub"
         />
       </Head>
 

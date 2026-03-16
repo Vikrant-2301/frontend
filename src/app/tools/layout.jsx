@@ -4,7 +4,7 @@ export const metadata = {
     "A suite of essential calculators and tools to streamline your architectural design workflow.",
   alternates: {
     canonical: `${
-      process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
     }/tools`,
   },
   openGraph: {
@@ -12,7 +12,7 @@ export const metadata = {
     description:
       "A suite of essential calculators and tools to streamline your architectural design workflow.",
     url: `${
-      process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
     }/tools`,
     type: "website",
   },

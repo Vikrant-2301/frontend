@@ -29,7 +29,7 @@ export default function TermsAndConditions() {
         </h5>
         <p className="mb-8 text-xl font-normal text-gray-500 lg:text-lg xl:text-base sm:px-16 xl:px-48 ">
           1.1. These Terms (hereinafter - the Terms) determine the procedure for
-          using the website https://discoverarch.org/ (hereinafter - the
+          using the website https://www.discoverarch.org/ (hereinafter - the
           Portal). The Terms are binding on all persons using the Portal who
           apply for, search, view, and / or browse architecture and design
           concept competitions (hereinafter - the Competitions) on the Portal,

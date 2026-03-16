@@ -163,7 +163,7 @@ export async function POST(req) {
                                 </table>
 
                                 <div class="btn-container">
-                                    <a href="https://discoverarch.org/dashboard" class="btn">Go to Dashboard</a>
+                                    <a href="https://www.discoverarch.org/dashboard" class="btn">Go to Dashboard</a>
                                     <p style="margin-top: 15px; font-size: 13px; color: #6b7280;">
                                         <a href="#" style="color: #4f46e5; text-decoration: none;">Download Brief</a> &nbsp;|&nbsp; <a href="#" style="color: #4f46e5; text-decoration: none;">Join WhatsApp Channel</a>
                                     </p>

@@ -15,7 +15,7 @@ import CustomCursor from "@/components/blocks/Global/CustomCursor";
 const inter = Inter({ subsets: ["latin"], preload: true });
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"),
   title: {
     default: "DiscoverArch - Discover architecture",
     template: "%s | DiscoverArch"
@@ -69,8 +69,8 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "DiscoverArch",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org",
-              logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/icon.png`,
+              url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org",
+              logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/icon.png`,
               sameAs: [
                 "https://www.instagram.com/discoverarch.org_/",
                 "https://www.linkedin.com/company/discoverarch",

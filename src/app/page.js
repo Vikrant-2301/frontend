@@ -2,7 +2,7 @@ import HomePage from "@/pages/HomePage";
 
 export const metadata = {
   alternates: {
-    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org",
+    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org",
   },
 };
 

@@ -1,7 +1,7 @@
 export const revalidate = 3600; // Re-generate sitemap every 1 hour
 
 export default async function sitemap() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
 
   // 1. Static Routes with Priority
   const routes = [

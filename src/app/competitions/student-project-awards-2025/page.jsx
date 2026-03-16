@@ -14,16 +14,16 @@ export const metadata = {
   title: "Student Project Awards 2025 | DiscoverArch",
   description: "Participate in the Student Project Awards 2025. Showcase your best architectural projects and gain global recognition.",
   alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/student-project-awards-2025`,
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/student-project-awards-2025`,
   },
   openGraph: {
     title: "Student Project Awards 2025 | DiscoverArch",
     description: "Participate in the Student Project Awards 2025. Showcase your best architectural projects and gain global recognition.",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/student-project-awards-2025`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/student-project-awards-2025`,
     type: "website",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/award.png`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/award.png`,
         width: 1200,
         height: 630,
         alt: "Student Project Awards 2025",
@@ -48,16 +48,16 @@ export default function page() {
             eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
             location: {
               "@type": "VirtualLocation",
-              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/competitions/student-project-awards-2025`,
+              url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/student-project-awards-2025`,
             },
             image: [
-              `${process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org"}/assets/ui/award.png`,
+              `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/award.png`,
             ],
             description: "Participate in the Student Project Awards 2025.",
             organizer: {
               "@type": "Organization",
               name: "DiscoverArch",
-              url: process.env.NEXT_PUBLIC_SITE_URL || "https://discoverarch.org",
+              url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org",
             },
           }),
         }}
