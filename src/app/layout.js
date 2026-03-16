@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import CustomCursor from "@/components/blocks/Global/CustomCursor";
 
 const inter = Inter({ subsets: ["latin"], preload: true });
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }) {
               theme="dark"
             />
             <LoaderLayout>
+              <CustomCursor />
               <AppWrapper>{children}</AppWrapper>
             </LoaderLayout>
           </AuthProvider>

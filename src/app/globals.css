@@ -210,6 +210,12 @@ html {
   }
 }
 
+@media (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+}
+
 /* --- FIX FOR BLOG FORMATTING --- */
 @layer base {
   .prose {

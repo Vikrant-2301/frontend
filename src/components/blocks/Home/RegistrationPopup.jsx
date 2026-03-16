@@ -100,20 +100,24 @@ export default function RegistrationPopup({ onClose }) {
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
-    // Target: March 8, 2026 00:00:00 IST (Voting Start)
-    const targetDate = new Date("2026-03-08T00:00:00+05:30");
+    // Target: March 18, 2026 11:59:59 PM IST (Voting Close)
+    const targetDate = new Date("2026-03-18T23:59:59+05:30");
 
     const calculateTimeLeft = () => {
-      const total = targetDate.getTime() - new Date().getTime();
-      if (total <= 0) {
-        setIsVotingLive(true);
+      const now = new Date().getTime();
+      const difference = targetDate.getTime() - now;
+
+      if (difference <= 0) {
+        setIsVotingLive(false);
+        setTimeLeft({ days: "00", hours: "00", minutes: "00", seconds: "00" });
         return;
       }
+      setIsVotingLive(true);
       setTimeLeft({
-        days: formatTimeUnit(Math.floor(total / (1000 * 60 * 60 * 24))),
-        hours: formatTimeUnit(Math.floor((total / (1000 * 60 * 60)) % 24)),
-        minutes: formatTimeUnit(Math.floor((total / 1000 / 60) % 60)),
-        seconds: formatTimeUnit(Math.floor((total / 1000) % 60)),
+        days: formatTimeUnit(Math.floor(difference / (1000 * 60 * 60 * 24))),
+        hours: formatTimeUnit(Math.floor((difference / (1000 * 60 * 60)) % 24)),
+        minutes: formatTimeUnit(Math.floor((difference / 1000 / 60) % 60)),
+        seconds: formatTimeUnit(Math.floor((difference / 1000) % 60)),
       });
     };
 
@@ -309,29 +313,30 @@ export default function RegistrationPopup({ onClose }) {
 
                 {/* Inline Minimal Voting Notice */}
                 <div className="flex justify-center sm:justify-start w-full mt-2">
-                  {!isVotingLive ? (
-                    <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 bg-slate-50/80 border border-slate-100 rounded-2xl py-3 px-5 w-full sm:w-auto">
-                      <div className="flex items-center justify-center gap-2 text-slate-700 text-xs font-semibold sm:pr-4 sm:border-r border-slate-200">
-                        <CalendarDays className="w-4 h-4 text-indigo-500" /> Voting Opens
+                  {isVotingLive ? (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 bg-red-50/80 border border-red-100 rounded-2xl py-3 px-4 sm:px-5 w-full shadow-sm">
+                      <div className="flex items-center justify-center gap-2 text-red-700 text-xs sm:text-sm font-bold sm:pr-4 sm:border-r border-red-200 uppercase tracking-wide whitespace-nowrap">
+                        <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5 mr-1">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-red-600"></span>
+                        </span>
+                        Voting Closes In
                       </div>
-                      <div className="flex items-center justify-center gap-3 text-slate-800 font-medium w-full">
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.days}</span><span className="text-[10px] text-slate-400 uppercase">d</span></div>
-                        <span className="text-slate-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.hours}</span><span className="text-[10px] text-slate-400 uppercase">h</span></div>
-                        <span className="text-slate-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.minutes}</span><span className="text-[10px] text-slate-400 uppercase">m</span></div>
-                        <span className="text-slate-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg tabular-nums">{timeLeft.seconds}</span><span className="text-[10px] text-slate-400 uppercase">s</span></div>
+                      <div className="flex items-center justify-center gap-2 sm:gap-3 text-red-900 font-medium w-full">
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.days}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">d</span></div>
+                        <span className="text-red-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.hours}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">h</span></div>
+                        <span className="text-red-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.minutes}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">m</span></div>
+                        <span className="text-red-300 font-light">:</span>
+                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.seconds}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">s</span></div>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center gap-3 bg-green-50/80 border border-green-200/60 text-green-700 px-6 py-3 rounded-full shadow-sm w-full sm:w-auto">
+                    <div className="flex items-center justify-center gap-3 bg-slate-100/80 border border-slate-200 text-slate-600 px-6 py-3 rounded-full shadow-sm w-full sm:w-auto">
                       <div className="flex items-center gap-2">
-                        <span className="relative flex h-2.5 w-2.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-600"></span>
-                        </span>
-                        <span className="font-bold text-sm tracking-wide">VOTING IS LIVE!</span>
+                        <FaTimes className="text-slate-400" />
+                        <span className="font-bold text-sm tracking-wide">VOTING CONCLUDED</span>
                       </div>
                     </div>
                   )}

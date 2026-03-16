@@ -307,6 +307,12 @@ function VotingPageContent() {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState(null);
 
+  // Countdown State
+  const [timeLeft, setTimeLeft] = useState({
+    days: "00", hours: "00", minutes: "00", seconds: "00"
+  });
+  const [isVotingClosedState, setIsVotingClosedState] = useState(false);
+
   // View States
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -315,6 +321,30 @@ function VotingPageContent() {
 
   useEffect(() => {
     loadProjects();
+  }, []);
+
+  useEffect(() => {
+    const targetDate = new Date("2026-03-18T23:59:59+05:30");
+    const formatTimeUnit = (value) => String(value).padStart(2, "0");
+
+    const calculateTimeLeft = () => {
+      const total = targetDate.getTime() - new Date().getTime();
+      if (total <= 0) {
+        setIsVotingClosedState(true);
+        setTimeLeft({ days: "00", hours: "00", minutes: "00", seconds: "00" });
+        return;
+      }
+      setTimeLeft({
+        days: formatTimeUnit(Math.floor(total / (1000 * 60 * 60 * 24))),
+        hours: formatTimeUnit(Math.floor((total / (1000 * 60 * 60)) % 24)),
+        minutes: formatTimeUnit(Math.floor((total / 1000 / 60) % 60)),
+        seconds: formatTimeUnit(Math.floor((total / 1000) % 60)),
+      });
+    };
+
+    calculateTimeLeft();
+    const interval = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -391,6 +421,11 @@ function VotingPageContent() {
   };
 
   const handleVoteClick = () => {
+    if (isVotingClosedState) {
+      toast.error("Voting has officially closed.");
+      return;
+    }
+    
     const token =
       localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken");
     if (!token) {
@@ -551,6 +586,58 @@ function VotingPageContent() {
           <p className="text-zinc-400 text-sm md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
             Explore, evaluate, and support the next generation of architectural brilliance. Your vote decides the prestigious Public Choice Award.
           </p>
+
+          {/* VERY GOOD DESIGN COUNTDOWN TIMER */}
+          {!isVotingClosedState ? (
+            <div className="mb-12 w-full max-w-2xl mx-auto backdrop-blur-md bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden group">
+               {/* Elegant Glow Effect */}
+               <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 via-pink-500/10 to-red-500/10 opacity-50"></div>
+               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-red-500/50 to-transparent"></div>
+               
+               <h3 className="text-red-400 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] mb-4 sm:mb-6 flex items-center gap-2">
+                 <span className="relative flex h-2.5 w-2.5">
+                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                 </span>
+                 Voting Closes In
+               </h3>
+               
+               <div className="flex items-center justify-center gap-4 sm:gap-8 w-full">
+                 {[
+                   { value: timeLeft.days, label: "Days" },
+                   { value: timeLeft.hours, label: "Hours" },
+                   { value: timeLeft.minutes, label: "Minutes" },
+                   { value: timeLeft.seconds, label: "Seconds", highlight: true },
+                 ].map((unit, i) => (
+                    <div key={unit.label} className="flex items-center">
+                      <div className="flex flex-col items-center justify-center">
+                        <div className={`text-3xl sm:text-5xl md:text-6xl font-black tabular-nums tracking-tighter ${unit.highlight ? 'text-white' : 'text-zinc-100'} drop-shadow-lg`}>
+                          {unit.value}
+                        </div>
+                        <span className={`text-[10px] sm:text-xs font-semibold uppercase tracking-widest mt-1 sm:mt-2 ${unit.highlight ? 'text-red-400' : 'text-zinc-500'}`}>
+                          {unit.label}
+                        </span>
+                      </div>
+                      {i !== 3 && (
+                        <div className="text-3xl sm:text-5xl font-light text-zinc-700 mx-2 sm:mx-4 -mt-4">:</div>
+                      )}
+                    </div>
+                 ))}
+               </div>
+               <p className="text-zinc-400 text-xs sm:text-sm mt-6 font-medium tracking-wide">
+                 Deadline: March 18, 2026, 11:59 PM IST
+               </p>
+            </div>
+          ) : (
+            <div className="mb-12 w-full max-w-lg mx-auto bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 shadow-xl flex flex-col items-center">
+               <h3 className="text-zinc-100 text-lg font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
+                 <X className="w-5 h-5 text-red-500" /> Voting Concluded
+               </h3>
+               <p className="text-zinc-400 text-sm text-center">
+                 The public voting phase has officially closed. Stay tuned for the results!
+               </p>
+            </div>
+          )}
 
           {/* Professional Search Bar & Sorting */}
           <div className="w-full max-w-3xl mx-auto relative group z-30 flex flex-col sm:flex-row gap-2 sm:gap-3">
