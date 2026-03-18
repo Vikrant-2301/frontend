@@ -29,6 +29,11 @@ import { cn } from "@/lib/utils";
 // --- Navigation Data ---
 const pastCompetitions = [
   {
+    title: "Student Project Awards 2025",
+    subtitle: "Public Choice Awards",
+    href: "/competitions/student-project-awards-2025",
+  },
+  {
     title: "The Social Hub",
     subtitle: "Reimagining Community Spaces",
     href: "/competitions/socialhub",
@@ -114,13 +119,7 @@ export default function MobileNav() {
   const [expanded, setExpanded] = useState(null);
   const [mounted, setMounted] = useState(false);
 
-  // UPDATED: Competition Status
-  const spaStatus = {
-    isUpcoming: false,
-    isLiveSoon: false,
-    isLive: false,
-    isVotingSoon: true,
-  };
+  // Voting statuses successfully cleared
 
   const navItems = [
     { title: "Home", href: "/", icon: Home },
@@ -138,13 +137,6 @@ export default function MobileNav() {
           href: "/competitions/architopia-2",
           isLive: true,
           date: "Closing: Aug 16, 2026",
-        },
-        {
-          title: "Student Project Awards 2025",
-          subtitle: "Register Now",
-          href: "/competitions/student-project-awards-2025",
-          ...spaStatus,
-          date: "Mar 8, 2026",
         },
         ...pastCompetitions,
       ],

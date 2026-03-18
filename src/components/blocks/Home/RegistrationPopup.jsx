@@ -15,6 +15,8 @@ import {
   FaUsers,
   FaTrophy,
   FaCheckCircle,
+  FaBriefcase,
+  FaCertificate,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { UserPlus, ChevronRight, Rocket, CalendarDays } from "lucide-react";
@@ -100,8 +102,8 @@ export default function RegistrationPopup({ onClose }) {
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
-    // Target: March 18, 2026 11:59:59 PM IST (Voting Close)
-    const targetDate = new Date("2026-03-18T23:59:59+05:30");
+    // Target: March 18, 2026 11:59:59 PM IST (Voting Close) - Temporarily changed for Winner Page demo
+    const targetDate = new Date("2026-03-18T23:10:00+05:30");
 
     const calculateTimeLeft = () => {
       const now = new Date().getTime();
@@ -153,7 +155,7 @@ export default function RegistrationPopup({ onClose }) {
         </button>
 
         {/* === LEFT COLUMN: Visuals & Context (Indigo/Blue Theme) === */}
-        <div className="hidden md:flex flex-col justify-between p-6 xl:p-8 bg-slate-950 text-white relative overflow-hidden group w-full md:w-5/12 shrink-0">
+        <div className="flex flex-col justify-between p-6 xl:p-8 bg-slate-950 text-white relative overflow-hidden group w-full md:w-5/12 shrink-0">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
 
@@ -295,64 +297,46 @@ export default function RegistrationPopup({ onClose }) {
                 <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto sm:mx-0 mt-1">
                   Design a house that goes beyond walls. Translate human emotions into spatial experiences. Participate today to win <strong className="text-slate-800">internships & prizes up to ₹20,000</strong>.
                 </p>
-              </motion.div>
 
-              {/* Event 2: Student Project Awards Voting */}
-              <motion.div variants={itemVariants} className="text-center sm:text-left flex flex-col gap-3">
-                
-                <div className="inline-flex items-center justify-center sm:justify-start gap-2 mt-2">
-                  <FaTrophy className="text-amber-500 text-xl" />
-                  <h3 className="text-lg font-bold text-slate-900 font-inter uppercase tracking-wide">
-                    Student Project Awards 2025
-                  </h3>
-                </div>
-                
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto sm:mx-0">
-                  Review incredible submissions from talented architecture students worldwide and cast your vote to decide the community favorite.
-                </p>
-
-                {/* Inline Minimal Voting Notice */}
-                <div className="flex justify-center sm:justify-start w-full mt-2">
-                  {isVotingLive ? (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 bg-red-50/80 border border-red-100 rounded-2xl py-3 px-4 sm:px-5 w-full shadow-sm">
-                      <div className="flex items-center justify-center gap-2 text-red-700 text-xs sm:text-sm font-bold sm:pr-4 sm:border-r border-red-200 uppercase tracking-wide whitespace-nowrap">
-                        <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5 mr-1">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-red-600"></span>
-                        </span>
-                        Voting Closes In
-                      </div>
-                      <div className="flex items-center justify-center gap-2 sm:gap-3 text-red-900 font-medium w-full">
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.days}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">d</span></div>
-                        <span className="text-red-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.hours}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">h</span></div>
-                        <span className="text-red-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.minutes}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">m</span></div>
-                        <span className="text-red-300 font-light">:</span>
-                        <div className="flex items-baseline gap-1"><span className="font-bold text-lg sm:text-xl tabular-nums">{timeLeft.seconds}</span><span className="text-[9px] sm:text-[10px] text-red-500/80 uppercase font-bold">s</span></div>
-                      </div>
+                {/* Premium Feature Highlights to fill blank space */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-6 mb-2 max-w-lg mx-auto sm:mx-0">
+                  <div className="bg-slate-50 border border-slate-200/60 p-3 sm:p-4 rounded-2xl flex items-center gap-3 sm:gap-4 shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 duration-300">
+                    <div className="bg-indigo-100/80 text-indigo-600 p-2.5 rounded-xl shadow-inner"><FaTrophy className="w-5 h-5 sm:w-6 sm:h-6"/></div>
+                    <div className="text-left flex flex-col justify-center">
+                      <p className="text-slate-900 font-extrabold text-xs sm:text-sm tracking-tight leading-none mb-1">₹20,000</p>
+                      <p className="text-slate-500 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.15em] leading-none">Prize Pool</p>
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-3 bg-slate-100/80 border border-slate-200 text-slate-600 px-6 py-3 rounded-full shadow-sm w-full sm:w-auto">
-                      <div className="flex items-center gap-2">
-                        <FaTimes className="text-slate-400" />
-                        <span className="font-bold text-sm tracking-wide">VOTING CONCLUDED</span>
-                      </div>
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200/60 p-3 sm:p-4 rounded-2xl flex items-center gap-3 sm:gap-4 shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 duration-300">
+                    <div className="bg-teal-100/80 text-teal-600 p-2.5 rounded-xl shadow-inner"><FaBriefcase className="w-5 h-5 sm:w-6 sm:h-6"/></div>
+                    <div className="text-left flex flex-col justify-center">
+                      <p className="text-slate-900 font-extrabold text-xs sm:text-sm tracking-tight leading-none mb-1">Internships</p>
+                      <p className="text-slate-500 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.15em] leading-none">Top Winners</p>
                     </div>
-                  )}
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200/60 p-3 sm:p-4 rounded-2xl flex items-center gap-3 sm:gap-4 shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 duration-300">
+                    <div className="bg-amber-100/80 text-amber-600 p-2.5 rounded-xl shadow-inner"><FaCertificate className="w-5 h-5 sm:w-6 sm:h-6"/></div>
+                    <div className="text-left flex flex-col justify-center">
+                      <p className="text-slate-900 font-extrabold text-xs sm:text-sm tracking-tight leading-none mb-1">Certificates</p>
+                      <p className="text-slate-500 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.15em] leading-none">All Participants</p>
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200/60 p-3 sm:p-4 rounded-2xl flex items-center gap-3 sm:gap-4 shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 duration-300">
+                    <div className="bg-rose-100/80 text-rose-600 p-2.5 rounded-xl shadow-inner"><FaYoutube className="w-5 h-5 sm:w-6 sm:h-6"/></div>
+                    <div className="text-left flex flex-col justify-center">
+                      <p className="text-slate-900 font-extrabold text-xs sm:text-sm tracking-tight leading-none mb-1">Live Jury</p>
+                      <p className="text-slate-500 text-[9px] sm:text-[10px] uppercase font-bold tracking-[0.15em] leading-none">Global Panel</p>
+                    </div>
+                  </div>
                 </div>
               </motion.div>
+
+              {/* Event 2: Removed as per post-voting requirements */}
 
               {/* Action Buttons Section */}
               <motion.div variants={itemVariants} className="mt-4 flex flex-col sm:flex-row gap-3 justify-center sm:justify-start">
-                <Link href="/voting" onClick={handleClose}>
-                  <Button className="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white rounded-full px-8 shadow-md shadow-teal-900/10 transition-all font-semibold h-12 text-sm">
-                    <FaCheckCircle className="w-4 h-4 mr-2" />
-                    Enter Voting Panel
-                  </Button>
-                </Link>
-                <Link href="/auth/signup" onClick={handleClose} className="hidden sm:block">
-                  <Button variant="outline" className="w-full sm:w-auto text-slate-700 border-slate-200 hover:text-indigo-700 hover:bg-indigo-50 rounded-full px-8 transition-all font-medium h-12 text-sm">
+                <Link href="/auth/signup" onClick={handleClose} className="w-full sm:w-auto">
+                  <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8 shadow-lg shadow-blue-500/20 transition-all hover:scale-105 font-bold h-12 text-sm">
                     <UserPlus className="w-4 h-4 mr-2" />
                     Register Now
                   </Button>

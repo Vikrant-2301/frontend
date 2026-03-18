@@ -44,12 +44,14 @@ const MovingRibbon = () => {
     // Architopia 2.0 Start Date - Feb 22, 2026
 
     const votingStartDate = new Date("2026-03-08T00:00:00+05:30");
+    const votingEndDate = new Date("2026-03-18T23:59:59+05:30");
     const now = new Date();
 
-    const diffTime = votingStartDate.getTime() - now.getTime();
-    const isVotingLive = diffTime <= 0;
-
-    if (isVotingLive) {
+    if (now > votingEndDate) {
+      setRibbonText(
+        "ARCHITOPIA 2.0 IS LIVE! • Public Voting for Student Awards has Concluded. Check out the spectacular Winner and Leaderboard!"
+      );
+    } else if (now >= votingStartDate) {
        setRibbonText(
         "ARCHITOPIA 2.0 IS LIVE! • Public Voting for Student Awards is NOW OPEN! Log in to cast your vote!",
       );

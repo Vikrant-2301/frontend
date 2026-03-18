@@ -16,6 +16,10 @@ import {
 // --- Data ---
 const pastCompetitions = [
   {
+    title: "Student Project Awards 2025",
+    href: "/competitions/student-project-awards-2025",
+  },
+  {
     title: "The Social Hub: Reimagining Community Spaces",
     href: "/competitions/socialhub",
   },
@@ -59,20 +63,6 @@ const more = [
 
 // --- NavigationItems Component ---
 export function NavigationItems() {
-  // UPDATED: Changed status to reflect that submissions are closed and voting is next.
-  const spaStatus = {
-    isUpcoming: false,
-    isLiveSoon: false,
-    isLive: false,
-    isVotingSoon: true,
-  };
-
-  const currentCompetition = {
-    title: "Student Project Awards 2025",
-    href: "/competitions/student-project-awards-2025",
-    ...spaStatus,
-    date: "Mar 8, 2026",
-  };
 
   // New Competition Item
   const architopia2 = {
@@ -136,17 +126,6 @@ export function NavigationItems() {
                       href={architopia2.href}
                       isLive={architopia2.isLive}
                       date={architopia2.date}
-                    />
-                    {/* Existing Current Competition */}
-                    <ListItem
-                      key={currentCompetition.title}
-                      title={currentCompetition.title}
-                      href={currentCompetition.href}
-                      isUpcoming={currentCompetition.isUpcoming}
-                      isLiveSoon={currentCompetition.isLiveSoon}
-                      isLive={currentCompetition.isLive}
-                      isVotingSoon={currentCompetition.isVotingSoon}
-                      date={currentCompetition.date}
                     />
                   </ul>
                 </div>
