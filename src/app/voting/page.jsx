@@ -892,13 +892,9 @@ function VotingPageContent() {
                         {winner.images?.[0] ? (
                           <>
                             <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0 hidden lg:block"></div>
-                            <Image 
+                            <img 
                               src={winner.images[0]} 
                               alt={winner.title} 
-                              width={1200}
-                              height={800}
-                              priority={true}
-                              quality={80}
                               className="w-full h-full object-cover transition-transform duration-[20s] hover:scale-[1.15] relative z-10" 
                             />
                           </>
@@ -1031,15 +1027,11 @@ function VotingPageContent() {
                       onClick={() => setIsFullScreen(true)}
                     >
                       {/* Mid Quality Image (shows directly) */}
-                      <Image
+                      <img
                         src={selectedProject.images[currentImageIndex]}
                         alt="Project View"
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 65vw"
-                        quality={45} // Mid quality for fast load
-                        priority={true}
                         onLoad={() => setModalImageLoading(false)}
-                        className={`object-contain cursor-zoom-in relative z-10 transition-opacity duration-300 ${modalImageLoading ? 'opacity-0' : 'opacity-100'}`}
+                        className={`w-full h-full object-contain cursor-zoom-in relative z-10 transition-opacity duration-300 ${modalImageLoading ? 'opacity-0' : 'opacity-100'}`}
                       />
                       
                       {/* Loading Spinner for Mid-Quality Image */}

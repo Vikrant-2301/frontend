@@ -24,15 +24,13 @@ import { Button } from "@/components/ui/button";
 
 // --- Animation Variants ---
 const modalVariants = {
-  hidden: { opacity: 0, scale: 0.9, y: 20, filter: "blur(10px)" },
+  hidden: { opacity: 0, y: "100vh" },
   visible: {
     opacity: 1,
-    scale: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { type: "spring", stiffness: 350, damping: 35 },
+    transition: { type: "spring", damping: 30, stiffness: 200 },
   },
-  exit: { opacity: 0, scale: 0.95, y: 10, transition: { duration: 0.2 } },
+  exit: { opacity: 0, y: "100vh", transition: { ease: "easeInOut", duration: 0.3 } },
 };
 
 const contentVariants = {
@@ -180,10 +178,15 @@ export default function RegistrationPopup({ onClose }) {
         </div>
 
         {/* ─── RIGHT COLUMN: Full-width on mobile, 7/12 on desktop ─── */}
-        <div className="w-full md:w-7/12 flex flex-col bg-white overflow-y-auto">
+        <div className="w-full md:w-7/12 flex flex-col bg-white overflow-y-auto relative">
+
+      
+          <div className="absolute top-0 right-12 md:right-24 pointer-events-none z-0 hidden sm:block">
+            <img src="/assets/ui/30.svg" alt="Lamps" className="h-24 md:h-36 w-auto drop-shadow-md opacity-90" />
+          </div>
 
           {/* Mobile-only top bar */}
-          <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
+          <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100/50 shrink-0 relative z-10 bg-white/70 backdrop-blur-md">
             <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="h-5 w-auto" />
             <button onClick={handleClose} className="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">
               <FaTimes />
@@ -191,12 +194,23 @@ export default function RegistrationPopup({ onClose }) {
           </div>
 
           {/* Desktop close button */}
-          <button onClick={handleClose} className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20">
+          <button onClick={handleClose} className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-white/80 backdrop-blur-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20 shadow-sm border border-slate-200/50">
             <FaTimes />
           </button>
 
-          <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center">
+          <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center relative z-10 mt-6 sm:mt-10 md:mt-8">
             <motion.div variants={contentVariants} initial="hidden" animate="visible" className="flex flex-col gap-5 md:gap-6">
+
+              {/* Gudhi Padwa Greeting */}
+              <motion.div variants={itemVariants} className="flex items-center gap-3 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200/60 p-3 sm:px-4 sm:py-3 rounded-2xl shadow-sm w-fit group">
+                <img src="/assets/ui/29.svg" alt="Gudhi" className="h-10 sm:h-14 w-auto drop-shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300" />
+                <div className="flex flex-col">
+                  <span className="text-orange-600 font-extrabold text-sm sm:text-base tracking-wide flex items-center gap-1.5">
+                    Happy Gudhi Padwa! ✨
+                  </span>
+                  <span className="text-orange-500 text-[10px] sm:text-xs font-semibold">Celebrate the New Year with us.</span>
+                </div>
+              </motion.div>
 
               {/* Heading */}
               <motion.div variants={itemVariants} className="flex flex-col gap-2.5">
@@ -216,6 +230,28 @@ export default function RegistrationPopup({ onClose }) {
                   Design a house that goes beyond walls. Translate human emotions into spatial experiences. Win{" "}
                   <strong className="text-slate-800">internships &amp; prizes up to ₹20,000</strong>.
                 </p>
+              </motion.div>
+
+              {/* Upcoming jury (mobile only) */}
+              <motion.div variants={itemVariants} className="md:hidden w-full">
+                <a href="https://youtube.com/live/LM4p8NeNr4c?feature=share" target="_blank" rel="noreferrer" className="relative flex items-center bg-slate-900 rounded-2xl overflow-hidden p-3 shadow-lg border border-slate-800 mt-1">
+                  <div className="w-20 h-20 shrink-0 relative rounded-lg overflow-hidden bg-black">
+                    <img src="https://img.youtube.com/vi/LM4p8NeNr4c/mqdefault.jpg" alt="Jury" className="w-full h-full object-cover opacity-80" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <FaYoutube className="text-red-500 text-2xl drop-shadow-md" />
+                    </div>
+                  </div>
+                  <div className="ml-3 flex-1 flex flex-col justify-center">
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span></span>
+                      <span className="text-[9px] font-bold text-red-500 tracking-widest uppercase">Live Jury</span>
+                    </div>
+                    <h4 className="text-white font-bold text-xs leading-tight mb-2">Student Project Awards 2025</h4>
+                    <span className="text-indigo-300 text-[10px] flex items-center gap-1">
+                       22nd March • 10:00 AM IST
+                    </span>
+                  </div>
+                </a>
               </motion.div>
 
               {/* Feature highlight grid */}
