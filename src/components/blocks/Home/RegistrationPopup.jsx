@@ -58,38 +58,13 @@ const socialLinks = [
   { href: "https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K", icon: <FaUsers />, label: "Community" },
 ];
 
-const formatTimeUnit = (value) => String(value).padStart(2, "0");
+
 
 export default function RegistrationPopup({ onClose }) {
-  const [timeLeft, setTimeLeft] = useState({ days: "00", hours: "00", minutes: "00", seconds: "00" });
-  const [isVotingLive, setIsVotingLive] = useState(false);
-
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    const targetDate = new Date("2026-03-18T23:10:00+05:30");
-
-    const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const difference = targetDate.getTime() - now;
-      if (difference <= 0) {
-        setIsVotingLive(false);
-        setTimeLeft({ days: "00", hours: "00", minutes: "00", seconds: "00" });
-        return;
-      }
-      setIsVotingLive(true);
-      setTimeLeft({
-        days: formatTimeUnit(Math.floor(difference / (1000 * 60 * 60 * 24))),
-        hours: formatTimeUnit(Math.floor((difference / (1000 * 60 * 60)) % 24)),
-        minutes: formatTimeUnit(Math.floor((difference / 1000 / 60) % 60)),
-        seconds: formatTimeUnit(Math.floor((difference / 1000) % 60)),
-      });
-    };
-
-    calculateTimeLeft();
-    const interval = setInterval(calculateTimeLeft, 1000);
     return () => {
       document.body.style.overflow = "auto";
-      clearInterval(interval);
     };
   }, []);
 
@@ -121,46 +96,39 @@ export default function RegistrationPopup({ onClose }) {
                 <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="w-full h-auto brightness-0 invert" />
               </motion.div>
 
-              {/* YouTube jury card */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                <div className="group/card relative flex flex-col bg-slate-900/50 border border-slate-700/50 rounded-2xl overflow-hidden backdrop-blur-md shadow-2xl">
-                  <div className="relative w-full aspect-[16/9] overflow-hidden bg-black p-2">
-                    <a href="https://youtube.com/live/LM4p8NeNr4c?feature=share" target="_blank" rel="noreferrer" className="block relative w-full h-full rounded-xl overflow-hidden shadow-inner border border-slate-700/50">
-                      <img
-                        src="https://img.youtube.com/vi/LM4p8NeNr4c/maxresdefault.jpg"
-                        alt="Student Project Awards 2025 Live Jury"
-                        className="w-full h-full object-cover opacity-80 group-hover/card:opacity-100 group-hover/card:scale-105 transition-all duration-700"
-                        onError={(e) => { e.target.onerror = null; e.target.src = "https://img.youtube.com/vi/LM4p8NeNr4c/hqdefault.jpg"; }}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center z-10 group-hover/card:scale-110 transition-transform duration-300">
-                        <div className="w-12 h-12 bg-red-600/90 backdrop-blur-sm rounded-full flex items-center justify-center pl-1.5 shadow-[0_4px_14px_rgba(220,38,38,0.5)]">
-                          <FaYoutube className="text-white text-2xl" />
-                        </div>
-                      </div>
-                      <div className="absolute top-2 left-2 bg-red-600/90 backdrop-blur-md px-2.5 py-1 rounded-md flex items-center gap-1.5 border border-red-500/50">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-                        </span>
-                        <span className="text-[10px] font-bold text-white tracking-widest">LIVE JURY</span>
-                      </div>
-                    </a>
+              {/* Dynamic Left Content */}
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="flex-1 flex flex-col justify-center relative mt-4">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full blur-[80px] opacity-40 animate-pulse mix-blend-screen" />
+                
+                <div className="relative z-10 space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md w-fit">
+                    <span className="flex h-2 w-2 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span className="text-xs font-semibold text-emerald-300 tracking-wider uppercase">Live Competition</span>
                   </div>
-                  <div className="p-4 flex flex-col gap-3 border-t border-slate-700/50 bg-slate-800/40">
-                    <div>
-                      <h4 className="text-white font-bold text-sm tracking-wide">Student Project Awards 2025</h4>
-                      <div className="flex items-center gap-2 mt-1 text-slate-400 text-xs">
-                        <CalendarDays className="w-4 h-4 text-red-400" />
-                        <span>22nd March • 10:00 AM <strong className="text-red-400 ml-0.5">IST</strong></span>
-                      </div>
-                    </div>
-                    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50 text-xs text-slate-300 leading-relaxed">
-                      Watch the Student Project Awards live on YouTube!
-                      <span className="text-indigo-300 block mt-1.5">
-                        <FaCheckCircle className="inline w-3 h-3 mr-1" />
-                        Selected participants have received the Zoom link via email.
-                      </span>
-                    </div>
+
+                  <h3 className="text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-tight">
+                    Shape the future <br /> of architecture.
+                  </h3>
+                  
+                  <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
+                    Join thousands of visionary students and young architects pushing the boundaries of design.
+                  </p>
+
+                  <div className="pt-4 flex items-center gap-4">
+                     <div className="flex -space-x-3">
+                        {['1','2','3','4'].map((i) => (
+                           <div key={i} className="w-8 h-8 rounded-full border-2 border-slate-900 bg-slate-800 overflow-hidden">
+                              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}Arch&backgroundColor=b6e3f4,c0aede,d1d4f9`} alt="User" className="w-full h-full object-cover" />
+                           </div>
+                        ))}
+                        <div className="w-8 h-8 rounded-full border-2 border-slate-900 bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shadow-lg">
+                           +2k
+                        </div>
+                     </div>
+                     <span className="text-xs text-indigo-300 font-medium">Already registered</span>
                   </div>
                 </div>
               </motion.div>
@@ -201,17 +169,6 @@ export default function RegistrationPopup({ onClose }) {
           <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center relative z-10 mt-6 sm:mt-10 md:mt-8">
             <motion.div variants={contentVariants} initial="hidden" animate="visible" className="flex flex-col gap-5 md:gap-6">
 
-              {/* Gudhi Padwa Greeting */}
-              <motion.div variants={itemVariants} className="flex items-center gap-3 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200/60 p-3 sm:px-4 sm:py-3 rounded-2xl shadow-sm w-fit group">
-                <img src="/assets/ui/29.svg" alt="Gudhi" className="h-10 sm:h-14 w-auto drop-shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300" />
-                <div className="flex flex-col">
-                  <span className="text-orange-600 font-extrabold text-sm sm:text-base tracking-wide flex items-center gap-1.5">
-                    Happy Gudhi Padwa! ✨
-                  </span>
-                  <span className="text-orange-500 text-[10px] sm:text-xs font-semibold">Celebrate the New Year with us.</span>
-                </div>
-              </motion.div>
-
               {/* Heading */}
               <motion.div variants={itemVariants} className="flex flex-col gap-2.5">
                 <div className="inline-flex items-center gap-2">
@@ -232,35 +189,13 @@ export default function RegistrationPopup({ onClose }) {
                 </p>
               </motion.div>
 
-              {/* Upcoming jury (mobile only) */}
-              <motion.div variants={itemVariants} className="md:hidden w-full">
-                <a href="https://youtube.com/live/LM4p8NeNr4c?feature=share" target="_blank" rel="noreferrer" className="relative flex items-center bg-slate-900 rounded-2xl overflow-hidden p-3 shadow-lg border border-slate-800 mt-1">
-                  <div className="w-20 h-20 shrink-0 relative rounded-lg overflow-hidden bg-black">
-                    <img src="https://img.youtube.com/vi/LM4p8NeNr4c/mqdefault.jpg" alt="Jury" className="w-full h-full object-cover opacity-80" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <FaYoutube className="text-red-500 text-2xl drop-shadow-md" />
-                    </div>
-                  </div>
-                  <div className="ml-3 flex-1 flex flex-col justify-center">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span></span>
-                      <span className="text-[9px] font-bold text-red-500 tracking-widest uppercase">Live Jury</span>
-                    </div>
-                    <h4 className="text-white font-bold text-xs leading-tight mb-2">Student Project Awards 2025</h4>
-                    <span className="text-indigo-300 text-[10px] flex items-center gap-1">
-                       22nd March • 10:00 AM IST
-                    </span>
-                  </div>
-                </a>
-              </motion.div>
-
               {/* Feature highlight grid */}
               <motion.div variants={itemVariants} className="grid grid-cols-2 gap-2 sm:gap-3">
                 {[
                   { icon: <FaTrophy />, bg: "bg-indigo-100/80 text-indigo-600", label: "₹20,000", sub: "Prize Pool" },
                   { icon: <FaBriefcase />, bg: "bg-teal-100/80 text-teal-600", label: "Internships", sub: "Top Winners" },
                   { icon: <FaCertificate />, bg: "bg-amber-100/80 text-amber-600", label: "Certificates", sub: "All Participants" },
-                  { icon: <FaYoutube />, bg: "bg-rose-100/80 text-rose-600", label: "Live Jury", sub: "Global Panel" },
+                  { icon: <FaUsers />, bg: "bg-rose-100/80 text-rose-600", label: "Community", sub: "Global Network" },
                 ].map(({ icon, bg, label, sub }) => (
                   <div key={label} className="bg-slate-50 border border-slate-200/60 p-3 rounded-2xl flex items-center gap-3 shadow-sm">
                     <div className={`${bg} p-2 rounded-xl flex-shrink-0`}>{icon}</div>
