@@ -21,7 +21,7 @@ export const coreTeam = [
     image: "/assets/team/Tania_1.jpg",
   },
   {
-    name: "Omm Dhal Mahapatra",
+    name: "Omm Dhal",
     image: "/assets/team/omm.jpeg",
   },
   {

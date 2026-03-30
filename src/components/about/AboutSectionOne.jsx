@@ -135,7 +135,7 @@ function WhoWeAre() {
           {/* Stat cells */}
           <div className="md:col-span-3 grid grid-rows-3 gap-3">
             {[
-              { n: "25K+", l: "Students globally" },
+              { n: "5K+", l: "Students globally" },
               { n: "18+", l: "Global media partners" },
               { n: "500K+", l: "Social media reach" },
             ].map((s, i) => (

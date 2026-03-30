@@ -111,20 +111,32 @@ export function Banner() {
   }, []);
 
   return (
-    <section className="relative h-screen overflow-hidden flex flex-col">
-      {/* Background */}
-      <div className="absolute inset-0 w-full h-full z-0">
+    <section
+      className="relative w-full overflow-hidden"
+      style={{ height: "100svh" }}
+    >
+      {/* ── Shader Background ─────────────────────────────── */}
+      <div className="absolute inset-0  z-0">
         <AsdBanner />
       </div>
 
-      {/* Overlay */}
+      {/* ── Gradient overlays ─────────────────────────────── */}
+      {/* Top fade (nav legibility) */}
       <div
         className="absolute inset-0 z-[5] pointer-events-none"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 35%, rgba(0,0,0,0.4) 65%, rgba(0,0,0,0.8) 100%)",
+            "linear-gradient(180deg, rgba(2,8,23,0.72) 0%, rgba(2,8,23,0.0) 22%, rgba(2,8,23,0.0) 55%, rgba(2,8,23,0.82) 100%)",
         }}
-      ></div>
+      />
+      {/* Left atmospheric depth */}
+      <div
+        className="absolute inset-0  pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 70% at 0% 55%, rgba(2,8,23,0.55) 0%, transparent 70%)",
+        }}
+      />
 
       {/* ---
             Main content wrapper
