@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useRef } from "react";
 
-// Original data provided by the user
+/* ─── Data ──────────────────────────────────────────────────── */
 const reviews = [
   {
     name: "Tanvi Pawde",
@@ -97,128 +97,161 @@ const reviews = [
   },
 ];
 
-// Mapping the original 'reviews' data to the new 'testimonials' format
-const testimonials = reviews.map((review) => ({
-  text: review.body,
-  image: review.img,
-  name: review.name,
-  role: review.username,
-}));
+/* ─── Styles ────────────────────────────────────────────────── */
+const CARD_GLASS = {
+  background: "rgba(255,255,255,0.032)",
+  backdropFilter: "blur(24px)",
+  borderColor: "rgba(255,255,255,0.07)",
+};
 
-// Splitting the testimonials into three columns for the layout
-const numColumns = 3;
-const testimonialsPerColumn = Math.ceil(testimonials.length / numColumns);
-const firstColumn = testimonials.slice(0, testimonialsPerColumn);
-const secondColumn = testimonials.slice(
-  testimonialsPerColumn,
-  testimonialsPerColumn * 2
-);
-const thirdColumn = testimonials.slice(testimonialsPerColumn * 2);
+/* ─── Components ────────────────────────────────────────────── */
+function TiltCard({ name, username, body, img }) {
+  const cardRef = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const xSpring = useSpring(x, { stiffness: 200, damping: 25 });
+  const ySpring = useSpring(y, { stiffness: 200, damping: 25 });
+  const rotateX = useTransform(ySpring, [-0.5, 0.5], ["8deg", "-8deg"]);
+  const rotateY = useTransform(xSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
 
-// This is the component for a single column of testimonials
-const TestimonialsColumn = ({ testimonials, className, duration = 10 }) => {
+  function onMove(e) {
+    const rect = cardRef.current.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+  function onLeave() { x.set(0); y.set(0); }
+
   return (
-    <div className={className}>
-      <motion.div
-        animate={{ translateY: "-50%" }}
-        transition={{
-          duration: duration,
-          repeat: Infinity,
-          ease: "linear",
-          repeatType: "loop",
-        }}
-        className="flex flex-col gap-6 pb-6"
-      >
-        {/* We duplicate the testimonials to create the infinite loop effect */}
-        {[...testimonials, ...testimonials].map(
-          ({ text, image, name, role }, i) => (
-            <div
-              className="relative p-8 rounded-3xl border border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white/60 backdrop-blur-xl max-w-xs w-full transition-transform hover:-translate-y-1 hover:shadow-xl"
-              key={i}
-            >
-              {/* Decorative Quote Icon Background */}
-              <div className="absolute top-6 right-6 text-blue-100/50 pointer-events-none">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M14.017 21L16.417 14.593C18.497 12.008 19.347 9.8 19.347 7.962c0-2.31-1.602-3.962-3.957-3.962-2.148 0-3.619 1.488-3.619 3.518 0 1.956 1.418 3.398 3.238 3.398 0.17 0 0.334-0.016 0.493-0.045l-1.485 5.536H14.017zM6.697 21l2.4-6.407c2.08-2.585 2.93-4.793 2.93-6.631 0-2.31-1.602-3.962-3.957-3.962-2.148 0-3.619 1.488-3.619 3.518 0 1.956 1.418 3.398 3.238 3.398 0.17 0 0.334-0.016 0.493-0.045l-1.485 5.536H6.697z" />
-                </svg>
-              </div>
+    <motion.div
+      ref={cardRef}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={{ rotateX, rotateY, perspective: "800px", ...CARD_GLASS }}
+      className="group relative flex-shrink-0 w-[280px] md:w-[320px] p-5 rounded-2xl border mx-2 cursor-default overflow-hidden"
+    >
+      <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+        style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.06) 0%, transparent 60%)" }} />
 
-              <div className="relative z-10">
-                <p className="text-[15px] leading-relaxed text-slate-700 italic">"{text}"</p>
-                <div className="flex items-center gap-4 mt-6 pt-6 border-t border-slate-200/60">
-                  <img
-                    width={48}
-                    height={48}
-                    src={image}
-                    alt={name}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-blue-50"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src =
-                        "https://placehold.co/40x40/e2e8f0/64748b?text=??";
-                    }}
-                  />
-                  <div className="flex flex-col">
-                    <div className="font-semibold tracking-tight leading-5 text-slate-900">
-                      {name}
-                    </div>
-                    <div className="leading-5 text-sm text-blue-600/80 font-medium tracking-tight mt-0.5">
-                      {role}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )
-        )}
+      <p className="text-slate-300 text-[13px] leading-relaxed line-clamp-4 font-light italic">
+        &ldquo;{body}&rdquo;
+      </p>
+
+      <div className="flex items-center gap-3 mt-5 pt-4 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+        <img 
+          src={img} 
+          alt={name} 
+          className="w-9 h-9 rounded-full bg-slate-800 border border-white/10"
+        />
+        <div className="overflow-hidden">
+          <p className="text-[13px] font-semibold text-white truncate">{name}</p>
+          <p className="text-[11px] truncate" style={{ color: "#60a5fa99" }}>{username}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function MarqueeRow({ items, reverse = false, duration = 40 }) {
+  return (
+    <div className="overflow-hidden">
+      <motion.div
+        className="flex"
+        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
+        transition={{ ease: "linear", duration, repeat: Infinity }}
+      >
+        {[...items, ...items].map((r, i) => (
+          <TiltCard key={i} {...r} />
+        ))}
       </motion.div>
     </div>
   );
-};
+}
 
-// Main component that renders the entire testimonials section
 export default function Testimonials() {
+  const row1 = reviews.slice(0, 8);
+  const row2 = reviews.slice(8);
+
   return (
-    <section className="bg-gradient-to-b from-slate-50 to-white py-24 relative font-sans overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] opacity-30 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-100/40 to-transparent rounded-full blur-3xl"></div>
-      </div>
+    <section className="relative overflow-hidden py-20 md:py-28" style={{ background: "#f5f6fa" }}>
+      <div className="absolute top-0 left-0 right-0 h-px bg-slate-200" />
 
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="flex flex-col items-center justify-center max-w-2xl mx-auto text-center"
-        >
-          <div className="border py-1 px-4 rounded-full border-slate-300 bg-white text-sm text-slate-600 mb-4">
-            Testimonials
+      {/* Header */}
+      <div className="max-w-7xl mx-auto px-6 md:px-12 mb-14 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-center gap-2 mb-4"
+            >
+              <div className="w-5 h-px" style={{ background: "#1d4ed8" }} />
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: "#1d4ed8" }}>Testimonials</span>
+              <div className="w-5 h-px" style={{ background: "#1d4ed8" }} />
+            </motion.div>
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900"
+            >
+              Voices from our community
+            </motion.h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tighter text-slate-900 mt-2">
-            What our users say
-          </h2>
-          <p className="mt-5 text-slate-600 max-w-lg">
-            See what our customers have to say about their experience working
-            with us.
-          </p>
-        </motion.div>
-
-        <div className="relative flex justify-center gap-8 mt-16 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] max-h-[800px] overflow-hidden px-4">
-          <TestimonialsColumn testimonials={firstColumn} duration={25} />
-          <TestimonialsColumn
-            testimonials={secondColumn}
-            className="hidden md:flex"
-            duration={30}
-          />
-          <TestimonialsColumn
-            testimonials={thirdColumn}
-            className="hidden lg:flex"
-            duration={28}
-          />
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-slate-500 text-sm max-w-xs leading-relaxed shrink-0"
+          >
+            Join thousands of students and architects on their design journey with DiscoverArch.
+          </motion.p>
         </div>
       </div>
+
+      {/* Marquee Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="relative py-10 mx-4 md:mx-8 lg:mx-12 rounded-2xl overflow-hidden border"
+        style={{
+          background: "linear-gradient(160deg, #02091a 0%, #04102a 100%)",
+          borderColor: "rgba(255,255,255,0.05)",
+        }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(ellipse, rgba(29,78,216,0.15) 0%, transparent 70%)" }} />
+
+        <div
+          className="space-y-6"
+          style={{
+            maskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+            WebkitMaskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+          }}
+        >
+          <MarqueeRow items={row1} reverse={false} duration={45} />
+          <MarqueeRow items={row2} reverse={true} duration={45} />
+        </div>
+      </motion.div>
+
+      {/* CTA */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="text-center mt-12 relative z-10"
+      >
+        <a href="/competitions"
+          className="group inline-flex items-center gap-2.5 px-8 py-3 rounded-full text-sm font-semibold text-white transition-all duration-300 hover:scale-105"
+          style={{ background: "#1d4ed8" }}
+        >
+          Explore Competitions
+          <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+          </svg>
+        </a>
+      </motion.div>
     </section>
   );
 }

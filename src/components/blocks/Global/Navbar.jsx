@@ -30,73 +30,48 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
-// --- Enhanced Moving Ribbon with Dynamic Text ---
-const MovingRibbon = () => {
-    // ... (Keep existing Ribbon logic)
-    // Default state updated to "Voting Soon" message
-  const [ribbonText, setRibbonText] = useState(
-    "Submissions Closed! Public Voting starts on March 8th. Sign up now to vote!",
+// --- Premium Top Information Strip ---
+const PremiumTopStrip = ({ isVisible }) => {
+  const [stripText, setStripText] = useState(
+    "Public Voting for Student Awards Starts on March 8th.",
   );
 
   useEffect(() => {
-    // --- UPDATED LOGIC ---
-    // Target: Voting Start Date - March 8, 2026 at 00:00 IST
-    // Architopia 2.0 Start Date - Feb 22, 2026
-
     const votingStartDate = new Date("2026-03-08T00:00:00+05:30");
     const votingEndDate = new Date("2026-03-18T23:59:59+05:30");
     const now = new Date();
 
     if (now > votingEndDate) {
-      setRibbonText(
-        "ARCHITOPIA 2.0 IS LIVE! • Public Voting for Student Awards has Concluded. Check out the spectacular Winner and Leaderboard!"
+      setStripText(
+        "ARCHITOPIA 2.0 IS LIVE! • Public Voting has Concluded. Check out the Winner!"
       );
     } else if (now >= votingStartDate) {
-       setRibbonText(
-        "ARCHITOPIA 2.0 IS LIVE! • Public Voting for Student Awards is NOW OPEN! Log in to cast your vote!",
+       setStripText(
+        "ARCHITOPIA 2.0 IS LIVE! • Public Voting is NOW OPEN! Log in to cast your vote!",
       );
     } else {
-       setRibbonText(
-        "ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today! • Public Voting for Student Awards Starts on March 8th.",
+       setStripText(
+        "ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today! • Voting Starts March 8th.",
       );
     }
-    // --- END OF UPDATED LOGIC ---
   }, []);
-
-  const marqueeText = Array(4).fill(ribbonText).join(" \u00A0 • \u00A0 ");
 
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ y: "-100%", opacity: 0 }}
-        animate={{ y: "0%", opacity: 1 }}
-        exit={{ y: "-100%", opacity: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-20 left-0 w-full h-12 bg-gradient-to-r from-blue-900/90 via-slate-900 to-blue-900/90 text-white flex items-center z-40 overflow-hidden shadow-lg"
-      >
+      {isVisible && (
         <motion.div
-          className="flex items-center whitespace-nowrap"
-          initial={{ x: "0%" }}
-          animate={{ x: "-100%" }}
-          transition={{
-            duration: 80,
-            repeat: Infinity,
-            ease: "linear",
-          }}
+          initial={{ y: "-100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed top-16 left-0 w-full h-[40px] bg-gradient-to-r from-slate-950 via-[#0a192f] to-slate-950 backdrop-blur-md border-b border-white/5 text-white flex items-center justify-center z-[40] shadow-md"
         >
-          <span className="flex items-center text-sm font-semibold px-24">
-            <Megaphone className="w-5 h-5 mr-4 flex-shrink-0" />
-            {marqueeText}
-          </span>
-          <span
-            className="flex items-center text-sm font-semibold px-24"
-            aria-hidden="true"
-          >
-            <Megaphone className="w-5 h-5 mr-4 flex-shrink-0" />
-            {marqueeText}
-          </span>
+          <div className="flex items-center text-[11px] md:text-xs font-semibold tracking-widest px-4 text-center text-blue-50/90 uppercase">
+            <Megaphone className="w-3.5 h-3.5 mr-2.5 text-blue-400 flex-shrink-0" />
+            <span className="truncate max-w-[90vw] md:max-w-none">{stripText}</span>
+          </div>
         </motion.div>
-      </motion.div>
+      )}
     </AnimatePresence>
   );
 };
@@ -139,10 +114,10 @@ const Navbar = () => {
       
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed top-0 z-50 flex w-full justify-between items-center bg-gray-100/[0.99] px-4 shadow-md transition-all duration-500 ease-in-out ${
+          className={`fixed z-50 flex w-full justify-between items-center px-4 md:px-6 transition-all duration-500 ease-in-out bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] ${
             scrolled
-              ? "left-0 right-0 h-20 rounded-none"
-              : "w-[90%] md:w-[95%] mt-4 rounded-lg h-16 mx-auto"
+              ? `${!isDashboard ? "top-0 h-[64px]" : "top-0 left-0 right-0 h-[80px]"} rounded-none border-t-0 border-l-0 border-r-0`
+              : `${!isDashboard ? "top-4 w-[90%] md:w-[95%] h-[64px] rounded-lg" : "w-[90%] md:w-[95%] mt-4 h-[64px] rounded-lg"} mx-auto`
           }`}
         >
           {/* Left Group */}
@@ -249,11 +224,11 @@ const Navbar = () => {
             <div className="xl:hidden flex justify-center items-center z-50">
               <MobileNav />
             </div>
-          </div>
+            </div>
         </div>
       </nav>
       {/* Conditionally render the ribbon when scrolled AND NOT on dashboard */}
-      {scrolled && !isDashboard && <MovingRibbon />}
+      {!isDashboard && <PremiumTopStrip isVisible={scrolled} />}
     </>
   );
 };

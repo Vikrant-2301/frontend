@@ -1,40 +1,104 @@
-// src/components/about/AboutStats.jsx
 "use client";
 
 import CountUp from "react-countup";
-import { Users, School, Globe, Award } from "lucide-react";
+import { motion } from "framer-motion";
 
-const statsData = [
-  { icon: Users, label: "Students Participated", count: 2500 },
-  { icon: School, label: "Colleges Worldwide", count: 250 },
-  { icon: Globe, label: "Countries Represented", count: 25 },
-  { icon: Award, label: "Projects Featured", count: 40 },
+const stats = [
+  { end: 5000, suffix: "+", label: "Students", sub: "Across all programmes" },
+  { end: 250, suffix: "+", label: "Colleges", sub: "Institutions worldwide" },
+  { end: 25, suffix: "+", label: "Countries", sub: "Global representation" },
+  {
+    end: 40,
+    suffix: "+",
+    label: "Projects Featured",
+    sub: "On the world stage",
+  },
 ];
 
 export default function AboutStats() {
   return (
-    <section className="py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 text-center">
-          {statsData.map(({ icon: Icon, label, count }, i) => (
-            <div key={i} className="flex flex-col items-center">
-              <div className="p-4 bg-blue-100 rounded-full mb-4 text-slate-800">
-                <Icon className="w-8 h-8" />
-              </div>
-              <h2 className="text-5xl font-bold text-slate-800 mb-2">
+    <section
+      className="relative py-16 md:py-20 overflow-hidden"
+      style={{ background: "#02091a" }}
+    >
+      {/* Top accent line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(29,78,216,0.6), transparent)",
+        }}
+      />
+      {/* Bottom accent line */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent)",
+        }}
+      />
+      {/* Ambient glow */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div
+          className="w-[600px] h-[180px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(ellipse, rgba(29,78,216,0.1) 0%, transparent 70%)",
+            filter: "blur(30px)",
+          }}
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border"
+          style={{
+            borderColor: "rgba(255,255,255,0.06)",
+            background: "rgba(255,255,255,0.02)",
+          }}
+        >
+          {stats.map(({ end, suffix, label, sub }, i) => (
+            <motion.div
+              key={label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{
+                duration: 0.6,
+                delay: i * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="group relative flex flex-col items-center text-center px-6 py-10 md:py-14 hover:bg-white/[0.025] transition-colors duration-500"
+              style={
+                i < stats.length - 1
+                  ? { borderRight: "1px solid rgba(255,255,255,0.05)" }
+                  : {}
+              }
+            >
+              {/* Accent top line */}
+              <div
+                className="w-5 h-[2px] rounded-full mb-7 group-hover:w-10 transition-all duration-500"
+                style={{
+                  background: "linear-gradient(90deg, #1d4ed8, #3b82f6)",
+                }}
+              />
+              <div className="text-4xl md:text-5xl font-bold text-white tracking-tight leading-none tabular-nums">
                 <CountUp
-                  end={count}
-                  duration={3}
+                  end={end}
+                  duration={2}
                   separator=","
                   enableScrollSpy
-                  scrollSpyDelay={200}
+                  scrollSpyDelay={60}
                 />
-                +
-              </h2>
-              <p className="uppercase text-sm font-semibold tracking-wide text-gray-600">
+                <span style={{ color: "#3b82f6" }}>{suffix}</span>
+              </div>
+              <p className="mt-3 text-xs font-semibold text-white/65 tracking-wide uppercase">
                 {label}
               </p>
-            </div>
+              <p className="mt-1 text-[10px] text-slate-700 tracking-wide">
+                {sub}
+              </p>
+            </motion.div>
           ))}
         </div>
       </div>

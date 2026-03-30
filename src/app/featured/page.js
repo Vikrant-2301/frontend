@@ -1,169 +1,337 @@
-// src/app/featured/page.js
-'use client'; // Required for using React hooks
+"use client";
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 
-// --- Helper function to generate image paths, with an option to exclude specific numbers ---
-const generateImagePaths = (compName, winners, specialMentions, exclusions = []) => {
+/* ─── Animation & Layout Primitives ─── */
+function SlideWords({ text, className, delay = 0 }) {
+  return (
+    <motion.h2
+      className={className}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.4 }}
+      variants={{ visible: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}
+    >
+      {text.split(" ").map((w, i) => (
+        <span key={i} className="inline-block overflow-hidden mr-[0.25em] last:mr-0">
+          <motion.span
+            className="inline-block"
+            variants={{
+              hidden: { y: "110%", opacity: 0 },
+              visible: { y: 0, opacity: 1, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+            }}
+          >
+            {w}
+          </motion.span>
+        </span>
+      ))}
+    </motion.h2>
+  );
+}
+
+function FadeLine({ children, delay = 0, className = "" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Label({ text, dark = false }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#2563eb" }} />
+      <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-700"}`}>
+        {text}
+      </span>
+    </div>
+  );
+}
+
+// --- Helper function to generate image paths ---
+const generateImagePaths = (compName, winners) => {
   const paths = [];
-  // Add paths for winners (w1, w2, w3...)
   for (let i = 1; i <= winners; i++) {
     paths.push(`/assets/competitions/${compName}/winner/w${i}-2.png`);
-    paths.push(`/assets/competitions/${compName}/winner/w${i}-3.png`);
-  }
-  // Add paths for special mentions (s1, s2, s3...), skipping excluded numbers
-  for (let i = 1; i <= specialMentions; i++) {
-    if (!exclusions.includes(i)) {
-      paths.push(`/assets/competitions/${compName}/winner/s${i}-2.png`);
-      paths.push(`/assets/competitions/${compName}/winner/s${i}-3.png`);
-    }
   }
   return paths;
 };
 
-// --- Combined Data for Competitions and their winning images ---
-const competitionsData = {
-  main: [
-    {
-      slug: 'student-project-awards-2025',
-      title: 'Student Project Awards 2025',
-      description: 'The premier annual showcase for visionary student work in architecture and design.',
-      status: 'Upcoming',
-    },
-    {
-      slug: 'socialhub',
-      title: 'The Social Hub',
-      description: 'Reimagine public spaces to foster community interaction and social connection.',
-      status: 'Completed',
-    },
-    {
-      slug: 'archiveda',
-      title: 'ArchiVeda',
-      description: 'A design challenge to create the library of the future, blending physical and digital realms.',
-      status: 'Completed',
-    },
-    {
-      slug: 'architopia',
-      title: 'Architopia',
-      description: 'Envision and design a utopian city that balances nature, technology, and human well-being.',
-      status: 'Completed',
-    },
-  ],
-  images: {
-    'social-hub': generateImagePaths('socialhub', 3, 12, [5, 6, 9, 11]),
-    // UPDATED: Changed special mentions from 10 to 9 for ArchiVeda
-    'archiveda': generateImagePaths('archiveda', 3, 9),
-  }
+// --- Combined Data for Featured ---
+const spotlightWork = {
+  title: 'Student Project Awards 2025',
+  href: '/featured/student-project-awards-2025',
+  isUpcoming: true,
+  description: 'The premier annual showcase for visionary student work in architecture and design. A platform for emerging talents to gain recognition.',
+  imageUrl: '/assets/ui/comp.png', // Replacing placeholder with an actual asset
+  startDate: "To be announced",
+  endDate: "To be announced",
+  callToAction: "View Details",
 };
 
-// --- Helper Icon Component ---
-const ArrowIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-  </svg>
-);
+const otherWorks = [
+  {
+    title: 'The Social Hub',
+    href: '/featured/socialhub',
+    category: 'Community',
+    description: 'Reimagine public spaces to foster community interaction and social connection.',
+    imageUrl: generateImagePaths('socialhub', 1)[0] || '/assets/ui/socialhub.png',
+  },
+  {
+    title: 'ArchiVeda',
+    href: '/featured/archiveda',
+    category: 'Educational',
+    description: 'A design challenge to create the library of the future, blending physical and digital realms.',
+    imageUrl: generateImagePaths('archiveda', 1)[0] || '/assets/ui/archiveda.png',
+  },
+  {
+    title: 'Architopia',
+    href: '/featured/architopia',
+    category: 'Residential',
+    description: 'Envision and design a utopian city that balances nature, technology, and human well-being.',
+    imageUrl: '/assets/ui/architopia.png',
+  },
+];
 
-export default function FeaturedPage() {
-  const competitions = competitionsData.main;
-  // Create one master array of all images to cycle through
-  const allSlideshowImages = Object.values(competitionsData.images).flat();
+const filters = ["All Works", "Community", "Educational", "Residential"];
 
-  const [slideshowIndex, setSlideshowIndex] = useState(0);
+/* ─── Premium UI Components ─── */
 
-  useEffect(() => {
-    // This interval will now cycle through the master `allSlideshowImages` array
-    const interval = setInterval(() => {
-      setSlideshowIndex((prevIndex) => (prevIndex + 1) % allSlideshowImages.length);
-    }, 3000); // Change image every 3 seconds
-
-    return () => clearInterval(interval);
-  }, [allSlideshowImages.length]); // Effect only depends on the total number of images
-
+function SpotlightHero({ current }) {
   return (
-    <div className="min-h-screen bg-zinc-50 font-sans">
-      <main className="container mx-auto px-4 lg:px-8">
-        <div className="lg:grid lg:grid-cols-2 lg:gap-16">
-          {/* Left Column: Information & Competition List */}
-          <div className="py-12 lg:py-24">
-            <div className="max-w-xl">
-              <h1 className="text-4xl md:text-5xl font-bold text-zinc-900 tracking-tighter">
-                Featured Entries
-              </h1>
-              <p className="mt-4 text-lg text-zinc-600">
-                Explore a curated selection of our most innovative competitions. Click on any title to see the winning entries.
-              </p>
-            </div>
+    <section className="relative pt-32 pb-24 md:pt-40 md:pb-32 overflow-hidden" style={{ background: "#02091a" }}>
+      {/* Editorial Grid pattern & Glows */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.02]" style={{
+        backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)",
+        backgroundSize: "72px 72px",
+      }} />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full pointer-events-none mix-blend-screen"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 60%)", filter: "blur(60px)" }} />
+      <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] rounded-full pointer-events-none mix-blend-screen"
+        style={{ background: "radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 70%)", filter: "blur(80px)" }} />
+      
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          
+          {/* Left Panel: Typography & Details */}
+          <div className="lg:col-span-6 flex flex-col justify-center">
+            <FadeLine className="mb-6">
+              <Label text={current.isUpcoming ? "Upcoming Spotlight" : "Featured Spotlight"} dark />
+            </FadeLine>
 
-            <div className="mt-12 space-y-4">
-              {/* REMOVED: onMouseEnter behavior from the Link component */}
-              {competitions.map((comp) => (
-                <Link
-                  key={comp.slug}
-                  href={`/featured/${comp.slug}`}
-                  className="group block p-6 rounded-2xl bg-white border border-zinc-200 transition-all duration-300 hover:border-teal-500 hover:shadow-lg"
+            <SlideWords
+              text={current.title}
+              className="text-[clamp(2.5rem,5vw,4.5rem)] font-extrabold tracking-tighter text-white leading-[1.05] mb-6"
+            />
+
+            <FadeLine delay={0.15}>
+              <p className="text-slate-400 text-base md:text-lg leading-relaxed max-w-lg mb-10 font-light border-l border-white/10 pl-5">
+                {current.description}
+              </p>
+            </FadeLine>
+
+            {/* Glassmorphic Date Tracker or Status */}
+            <FadeLine delay={0.25}>
+              <div className="grid grid-cols-2 gap-4 mb-10">
+                {current.startDate !== "To be announced" ? (
+                  <>
+                    <div className="p-4 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
+                      <p className="text-[10px] font-bold tracking-widest uppercase text-blue-500 mb-1">Opens</p>
+                      <p className="text-white font-medium">{current.startDate}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
+                      <p className="text-[10px] font-bold tracking-widest uppercase text-rose-500 mb-1">Deadline</p>
+                      <p className="text-white font-medium">{current.endDate}</p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="col-span-2 p-5 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
+                    <p className="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-1">Status</p>
+                    <p className="text-white font-medium">Coming Soon. Stay tuned for details!</p>
+                  </div>
+                )}
+              </div>
+            </FadeLine>
+
+            <FadeLine delay={0.35}>
+              <Link
+                href={current.href}
+                className="group relative inline-flex items-center gap-3 bg-white text-slate-900 px-8 py-4 rounded-full font-semibold text-sm hover:scale-105 transition-all duration-500 shadow-[0_0_40px_rgba(255,255,255,0.15)] overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <span className="relative z-10 uppercase tracking-wider">{current.callToAction}</span>
+                <span className="relative z-10 flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-blue-600 transition-transform duration-500 group-hover:translate-x-1 group-hover:bg-blue-100">
+                  <svg className="w-3 h-3 left-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
+              </Link>
+            </FadeLine>
+          </div>
+
+          {/* Right Panel: Floating Presentation Graphic */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, rotateY: -10 }}
+              whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              style={{ perspective: "1000px" }}
+              className="relative w-full aspect-[4/3] md:aspect-[5/4] max-w-lg"
+            >
+              <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="w-full h-full relative z-10 rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-slate-900/50 backdrop-blur-xl">
+                 <Image
+                    src={current.imageUrl}
+                    alt={current.title}
+                    fill
+                    className="object-cover transition-transform duration-700 hover:scale-105 drop-shadow-2xl"
+                  />
+                 <div className="absolute inset-0 border border-white/20 rounded-[2rem] pointer-events-none mix-blend-overlay" />
+              </motion.div>
+              {/* Diffused shadow under graphic */}
+              <div className="absolute -bottom-10 left-10 right-10 h-20 bg-blue-500/20 blur-[60px] rounded-full pointer-events-none" />
+            </motion.div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredWorks }) {
+  return (
+    <section className="relative py-24 md:py-32 bg-white overflow-hidden border-t" style={{ borderColor: 'rgba(2, 9, 26, 0.05)' }}>
+      {/* Light aesthetic glow */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(219,234,254,0.3) 0%, transparent 70%)" }} />
+
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+        
+        {/* Editorial Heading */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-12 border-b border-slate-100">
+          <div>
+            <FadeLine className="mb-4"><Label text="Featured Collections" /></FadeLine>
+            <SlideWords
+              text="Explore visionary student work."
+              className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-tight text-slate-900 leading-[1.15]"
+            />
+          </div>
+          
+          {/* Refined Filter Bar */}
+          <FadeLine delay={0.2} className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end max-w-xl">
+            {filters.map((filter) => {
+              const isActive = activeFilter === filter;
+              return (
+                <button
+                  key={filter}
+                  onClick={() => setActiveFilter(filter)}
+                  className={`relative text-xs font-semibold tracking-wider uppercase transition-colors duration-300 py-1 ${isActive ? "text-blue-600" : "text-slate-400 hover:text-slate-800"}`}
                 >
-                  <div className="flex items-start justify-between">
+                  {filter}
+                  {isActive && (
+                    <motion.div layoutId="activeFilterIndicatorWork" className="absolute -bottom-1 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
+                  )}
+                </button>
+              );
+            })}
+          </FadeLine>
+        </div>
+
+        {/* Bento Grid layout for Archives */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <AnimatePresence mode="popLayout">
+            {filteredWorks.map((work, idx) => (
+              <motion.div
+                layout
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                key={work.title}
+                className="group"
+              >
+                <Link
+                  href={work.href}
+                  className="block h-full bg-slate-50 border border-slate-100 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:border-blue-100 hover:bg-white"
+                >
+                  {/* Card Image */}
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-200">
+                    <Image
+                      src={work.imageUrl}
+                      alt={work.title}
+                      fill
+                      className="object-cover object-center transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 z-10" />
+                  </div>
+                  
+                  {/* Card Body */}
+                  <div className="p-6 md:p-8 flex flex-col justify-between" style={{ minHeight: "180px" }}>
                     <div>
-                      <h2 className="text-2xl font-semibold text-zinc-800 transition-colors duration-300 group-hover:text-teal-600">
-                        {comp.title}
-                      </h2>
-                      <p className="text-zinc-500 mt-2 line-clamp-2">
-                        {comp.description}
+                      <div className="flex items-center gap-2 mb-3">
+                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
+                           {work.category}
+                         </span>
+                      </div>
+                      <h3 className="font-bold text-slate-900 leading-tight text-xl mb-3 group-hover:text-blue-600 transition-colors">
+                        {work.title}
+                      </h3>
+                      <p className="text-slate-500 text-sm leading-relaxed font-light line-clamp-2">
+                         {work.description}
                       </p>
                     </div>
-                    <div className="hidden lg:block text-zinc-400 transition-colors duration-300 group-hover:text-teal-500 ml-4 mt-1">
-                      <ArrowIcon />
+                    
+                    <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-slate-400 group-hover:text-blue-600 transition-colors uppercase tracking-widest">
+                      Explore Project
+                      <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
+                      </svg>
                     </div>
                   </div>
-                  <div className="mt-4">
-                    <span className={`text-xs font-bold px-3 py-1 rounded-full ${
-                      comp.status === 'Upcoming' ? 'bg-blue-100 text-blue-800' :
-                      comp.status === 'Live' ? 'bg-teal-100 text-teal-800' : 
-                      'bg-zinc-100 text-zinc-800'
-                    }`}>
-                      {comp.status}
-                    </span>
-                  </div>
                 </Link>
-              ))}
-            </div>
-          </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
-          {/* Right Column: Sticky INDEPENDENT SLIDESHOW Preview */}
-          <div className="hidden lg:block lg:sticky lg:top-0 h-screen py-24">
-            <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl">
-              {/* UPDATED: Mapping over the single master array of all images */}
-              {allSlideshowImages.map((imageUrl, index) => (
-                <div
-                  key={`slideshow-image-${index}`}
-                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                    index === slideshowIndex ? 'opacity-100' : 'opacity-0'
-                  }`}
-                >
-                  {/* Blurred Background Image */}
-                  <Image
-                    src={imageUrl}
-                    alt="A featured project image from one of the competitions."
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    className="blur-2xl scale-110 brightness-75"
-                  />
-                  {/* Main Foreground Image */}
-                  <Image
-                    src={imageUrl}
-                    alt="A featured project image from one of the competitions."
-                    fill
-                    style={{ objectFit: 'contain' }}
-                    className="z-10"
-                    priority={index === 0}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {filteredWorks.length === 0 && (
+           <div className="py-20 text-center">
+             <p className="text-slate-400 font-light">No featured works found for this category.</p>
+           </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function FeaturedPage() {
+  const [activeFilter, setActiveFilter] = useState("All Works");
+  const current = spotlightWork;
+
+  const filteredWorks =
+    activeFilter === "All Works"
+      ? otherWorks
+      : otherWorks.filter((w) => w.category === activeFilter);
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600/20 selection:text-blue-900">
+      <main className="w-full">
+        <SpotlightHero current={current} />
+        <FeaturedGridSection 
+          filters={filters} 
+          activeFilter={activeFilter} 
+          setActiveFilter={setActiveFilter} 
+          filteredWorks={filteredWorks} 
+        />
       </main>
     </div>
   );

@@ -114,9 +114,9 @@ export function NavigationItems() {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <NavigationMenuTrigger>Competition</NavigationMenuTrigger>
-            <NavigationMenuContent className="  bg-gray-100/[0.99] p-4 md:w-[450px] lg:w-[550px] rounded-lg shadow-md">
-              <div className="grid gap-4">
+            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Competition</NavigationMenuTrigger>
+            <NavigationMenuContent className="-left-24 md:-left-48 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[450px] lg:w-[500px]">
+              <div className="grid gap-4 w-full">
                 <div>
                   <ul className="space-y-2">
                     {/* New Architopia 2.0 Item - MOVED TO TOP */}
@@ -146,9 +146,9 @@ export function NavigationItems() {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <NavigationMenuTrigger>Featured</NavigationMenuTrigger>
-            <NavigationMenuContent className="  bg-gray-100/[0.99] p-4 md:w-[400px] lg:w-[500px] rounded-lg shadow-md">
-              <ul className="grid gap-3">
+            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Featured</NavigationMenuTrigger>
+            <NavigationMenuContent className="-left-16 md:-left-32 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[400px] lg:w-[450px]">
+              <ul className="grid gap-3 w-full">
                 {featured.map((item) => (
                   <ListItem
                     key={item.title}
@@ -171,9 +171,9 @@ export function NavigationItems() {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <NavigationMenuTrigger>More</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid bg-gray-100/[0.99] gap-3 p-4 md:w-[400px] lg:w-[500px] grid-cols-2">
+            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">More</NavigationMenuTrigger>
+            <NavigationMenuContent className="-right-12 md:right-0 p-4 shadow-[0_24px_48px_rgba(0,0,0,0.08)] rounded-[26px] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] w-[350px] md:w-[400px] lg:w-[450px]">
+              <ul className="grid gap-3 w-full grid-cols-2">
                 <ListItem
                   href="/competitions/get-certificate"
                   title="Certificate"
@@ -225,10 +225,10 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
   const getBadge = () => {
     if (isLive) {
       return (
-        <span className="ml-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400"></span>
+        <span className="ml-2 bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shadow-sm">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
           </span>
           Live
         </span>
@@ -236,29 +236,28 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
     }
     if (isVotingSoon) {
       return (
-        <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+        <span className="ml-2 bg-amber-50 text-amber-600 border border-amber-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
           Voting Ending Soon
         </span>
       );
     }
     if (isLiveSoon) {
       return (
-        <span className="ml-2 bg-yellow-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+        <span className="ml-2 bg-yellow-50 text-yellow-600 border border-yellow-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
           Live Soon
         </span>
       );
     }
     if (isUpcoming) {
       return (
-        <span className="ml-2 bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+        <span className="ml-2 bg-blue-50 text-blue-600 border border-blue-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
           Upcoming
         </span>
       );
     }
-    // NEW: Badge for Coming Soon
     if (isComingSoon) {
       return (
-        <span className="ml-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+        <span className="ml-2 bg-slate-100 text-slate-600 border border-slate-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
           Coming Soon
         </span>
       );
@@ -273,23 +272,27 @@ const ListItem = React.forwardRef(function ListItem(props, ref) {
           ref={ref}
           href={href}
           className={cn(
-            "block select-none rounded-md p-3 leading-tight no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+            "group block select-none rounded-xl p-3.5 leading-tight no-underline outline-none transition-all duration-300 hover:bg-blue-50/50 hover:shadow-sm focus:bg-blue-50/50",
             className,
           )}
           {...rest}
         >
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium leading-snug">{title}</div>
+              <div className="text-[14px] font-[600] leading-snug text-slate-900 group-hover:text-blue-900 transition-colors">
+                {title}
+              </div>
               {children && (
-                <p className="text-sm text-muted-foreground mt-1">{children}</p>
+                <p className="text-[13px] text-slate-500 mt-1.5 font-light leading-relaxed group-hover:text-slate-700 transition-colors">
+                  {children}
+                </p>
               )}
             </div>
             {getBadge()}
           </div>
           {/* Display Date if available */}
           {date && (
-            <div className="mt-1 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+            <div className="mt-2 text-[10px] font-semibold text-slate-400 group-hover:text-blue-400/80 uppercase tracking-widest transition-colors">
               {date}
             </div>
           )}

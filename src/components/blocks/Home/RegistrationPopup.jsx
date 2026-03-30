@@ -109,8 +109,8 @@ export default function RegistrationPopup({ onClose }) {
                     <span className="text-xs font-semibold text-emerald-300 tracking-wider uppercase">Live Competition</span>
                   </div>
 
-                  <h3 className="text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-tight">
-                    Shape the future <br /> of architecture.
+                  <h3 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-[1.1]">
+                    Shape the future of<br className="hidden xl:block" /> architecture.
                   </h3>
                   
                   <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
@@ -183,10 +183,14 @@ export default function RegistrationPopup({ onClose }) {
                   </h2>
                   <p className="text-slate-400 font-medium text-sm tracking-widest uppercase mt-1">Dream Dwelling</p>
                 </div>
-                <p className="text-slate-600 text-sm leading-relaxed max-w-lg">
-                  Design a house that goes beyond walls. Translate human emotions into spatial experiences. Win{" "}
-                  <strong className="text-slate-800">internships &amp; prizes up to ₹20,000</strong>.
-                </p>
+                <div className="mt-2 pl-4 border-l-[3px] border-indigo-500/80 flex flex-col gap-2.5 bg-gradient-to-r from-indigo-50/50 to-transparent py-2 rounded-r-lg">
+                  <p className="text-slate-800 text-[15px] sm:text-base font-medium leading-relaxed max-w-lg italic">
+                    "You've already designed a house. You just haven't shown it to the world yet."
+                  </p>
+                  <p className="text-slate-500 text-sm leading-relaxed max-w-lg">
+                    Read the brief. Trust your intuition. If it feels right—<strong className="text-indigo-600 font-bold">submit your vision.</strong> Compete for internships &amp; prizes up to ₹20,000.
+                  </p>
+                </div>
               </motion.div>
 
               {/* Feature highlight grid */}

@@ -22,7 +22,7 @@ export const coreTeam = [
   },
   {
     name: "Omm Dhal Mahapatra",
-    image: "/assets/team/omm.jpg",
+    image: "/assets/team/omm.jpeg",
   },
   {
     name: "Gaurav Pal",
@@ -39,7 +39,7 @@ export const coreTeam = [
 ];
 
 export const collegeReps = [
-   {
+  {
     name: "Shikha Salhotra",
     role: "College Representative",
     image: "/assets/team/dcr/Shikha.jpg",
@@ -103,7 +103,7 @@ export const collegeReps = [
     name: "Priyanshu",
     role: "College Representative",
     image: "/assets/team/dcr/Priyanshu.jpg",
-    socialLink: null, 
+    socialLink: null,
   },
   {
     name: "Mohammad Fouad Akkad",
@@ -117,46 +117,46 @@ export const collegeReps = [
     image: "/assets/team/dcr/Modeshzwar.jpeg",
     socialLink: "https://www.linkedin.com/in/modeshzwar-s-986893310/",
   },
-   {
+  {
     name: "Narain Goushik",
     role: "College Representative",
     image: "/assets/team/dcr/Narain.jpg",
     socialLink: null,
   },
-   {
+  {
     name: "Mir Madina Munir",
     role: "College Representative",
     image: "/assets/team/dcr/Mir Madina.jpg",
     socialLink: null,
   },
-   {
+  {
     name: "Jasheen Sayed",
     role: "College Representative",
     image: "/assets/team/dcr/Jasheen.jpg",
-    socialLink:"https://www.linkedin.com/in/jasheen-sayed",
+    socialLink: "https://www.linkedin.com/in/jasheen-sayed",
   },
-   {
+  {
     name: "Priy Ranjan Yadav",
     role: "College Representative",
     image: "/assets/team/dcr/Priy Ranjan Yadav.jpg",
-    socialLink:"https://www.linkedin.com/in/priy-ranjan-yadav-138b50280",
+    socialLink: "https://www.linkedin.com/in/priy-ranjan-yadav-138b50280",
   },
-   {
+  {
     name: "Tanishka Vijay",
     role: "College Representative",
     image: "/assets/team/dcr/TANISHKA VIJAY.jpeg",
-    socialLink:"https://www.linkedin.com/in/tanishkavijay",
+    socialLink: "https://www.linkedin.com/in/tanishkavijay",
   },
-   {
+  {
     name: "Rutvik Ajaykumar Mundada",
     role: "College Representative",
     image: "/assets/team/dcr/Rutvik Ajaykumar Mundada.png",
-    socialLink:"https://www.linkedin.com/in/rutvik313",
+    socialLink: "https://www.linkedin.com/in/rutvik313",
   },
-   {
+  {
     name: "Ruhani Arora",
     role: "College Representative",
     image: "/assets/team/dcr/Ruhani Arora.jpeg",
-    socialLink:"https://www.linkedin.com/in/ruhani-arora-373445341/",
+    socialLink: "https://www.linkedin.com/in/ruhani-arora-373445341/",
   },
 ];

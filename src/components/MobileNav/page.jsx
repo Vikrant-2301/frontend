@@ -186,10 +186,11 @@ export default function MobileNav() {
               animate="open"
               exit="closed"
               variants={menuVariants}
-              className="fixed inset-0 z-[9999] bg-slate-950 w-full h-[100dvh] flex flex-col overflow-hidden origin-bottom-right"
+              className="fixed inset-0 z-[9999] bg-[#020817]/60 backdrop-blur-3xl w-full h-[100dvh] flex flex-col overflow-hidden origin-bottom-right shadow-2xl"
             >
-              {/* Background Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-950 to-blue-950/40 pointer-events-none" />
+              {/* Background Gradient & Mesh glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[#020817]/80 via-blue-950/20 to-[#020817]/90 pointer-events-none" />
+              <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none" />
 
               {/* --- HEADER --- */}
               <div className="flex justify-between items-center px-6 py-4 z-20 border-b border-white/5">
@@ -211,9 +212,9 @@ export default function MobileNav() {
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsOpen(false)}
-                  className="text-white hover:bg-white/10 rounded-full h-10 w-10 transition-colors"
+                  className="text-white/80 hover:text-white hover:bg-white/10 rounded-full h-11 w-11 transition-colors"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-6 h-6" strokeWidth={1.5} />
                 </Button>
               </div>
 
@@ -250,10 +251,10 @@ export default function MobileNav() {
                               )}
                               <span
                                 className={cn(
-                                  "text-3xl font-light tracking-tight transition-all duration-200",
+                                  "text-[32px] font-[300] tracking-[-0.02em] transition-all duration-300 ease-out",
                                   expanded === item.title
-                                    ? "text-blue-100 font-normal"
-                                    : "text-white/60 group-hover:text-white",
+                                    ? "text-blue-100 font-[400] translate-x-2"
+                                    : "text-white/60 group-hover:text-white group-hover:translate-x-1",
                                 )}
                               >
                                 {item.title}
@@ -307,20 +308,20 @@ export default function MobileNav() {
                                       <div className="flex flex-col items-end gap-1 ml-auto">
                                         {/* Status Badge */}
                                         {child.isVotingSoon && (
-                                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap">
+                                          <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap shadow-[0_0_10px_rgba(245,158,11,0.2)]">
                                             Voting Ending Soon
                                           </span>
                                         )}
                                         {child.isComingSoon && (
-                                          <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap">
+                                          <span className="px-2.5 py-0.5 rounded-full bg-slate-800/50 text-slate-300 text-[10px] font-bold uppercase tracking-wider border border-slate-700 whitespace-nowrap">
                                             Coming Soon
                                           </span>
                                         )}
                                         {child.isLive && (
-                                          <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap flex items-center gap-1.5">
-                                            <span className="relative flex h-2 w-2">
-                                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
-                                              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400"></span>
+                                          <span className="px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap flex items-center gap-1.5 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                                            <span className="relative flex h-1.5 w-1.5">
+                                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
                                             </span>
                                             Live
                                           </span>
@@ -350,7 +351,7 @@ export default function MobileNav() {
                           {item.icon && (
                             <item.icon className="w-6 h-6 text-white/40 group-hover:text-blue-400 transition-colors duration-300" />
                           )}
-                          <span className="text-3xl font-light text-white/60 group-hover:text-white transition-all duration-200 ease-out block">
+                          <span className="text-[32px] font-[300] tracking-[-0.02em] text-white/60 group-hover:text-white group-hover:translate-x-1 transition-all duration-300 ease-out block">
                             {item.title}
                           </span>
                         </Link>
@@ -367,7 +368,7 @@ export default function MobileNav() {
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.3 }}
-                    className="bg-slate-900/80 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center justify-between shadow-2xl"
+                    className="bg-[#020817]/40 backdrop-blur-2xl border border-white/5 p-3 rounded-2xl flex items-center justify-between shadow-[0_8px_40px_rgba(0,0,0,0.5)]"
                   >
                     <Link
                       href="/dashboard"
@@ -412,13 +413,13 @@ export default function MobileNav() {
                     <Link href="/auth/login" onClick={() => setIsOpen(false)}>
                       <Button
                         variant="outline"
-                        className="w-full h-12 border-white/20 text-white bg-transparent hover:bg-white/10"
+                        className="w-full h-12 rounded-xl border-white/10 text-white bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all duration-300"
                       >
                         Log In
                       </Button>
                     </Link>
                     <Link href="/auth/signup" onClick={() => setIsOpen(false)}>
-                      <Button className="w-full h-12 bg-white text-slate-950 hover:bg-gray-200 font-bold">
+                      <Button className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all duration-300 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
                         Sign Up
                       </Button>
                     </Link>
