@@ -164,8 +164,13 @@ export async function POST(req) {
 
                                 <div class="btn-container">
                                     <a href="https://www.discoverarch.org/dashboard" class="btn">Go to Dashboard</a>
-                                    <p style="margin-top: 15px; font-size: 13px; color: #6b7280;">
-                                        <a href="#" style="color: #4f46e5; text-decoration: none;">Download Brief</a> &nbsp;|&nbsp; <a href="#" style="color: #4f46e5; text-decoration: none;">Join WhatsApp Channel</a>
+
+                                    <p style="margin-top: 20px; font-size: 13px; color: #6b7280; text-align: center;">
+                                        <a href="https://www.discoverarch.org/assets/competitions/architopia2/Brief.pdf" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Download Brief</a> 
+                                        &nbsp;&nbsp;|&nbsp;&nbsp; 
+                                        <a href="https://whatsapp.com/channel/0029VaJw3riHLHQTa0e0tl1Q" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Join WhatsApp Channel</a> 
+                                        &nbsp;&nbsp;|&nbsp;&nbsp; 
+                                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfg-fYqFP0mb23_944LdoeYwa4VswSLfkk7f7D5n-RSLAQlkw/viewform?usp=header" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Submit Entry</a>
                                     </p>
                                 </div>
                             </div>
