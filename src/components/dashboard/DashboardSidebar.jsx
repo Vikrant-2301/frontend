@@ -41,19 +41,21 @@ const userNavItems = [
 const DashboardSidebar = ({ user, isOpen, setIsOpen }) => {
   const { logout } = useAuth();
   const pathname = usePathname();
-  const navItems = user?.role === "admin" ? adminNavItems : userNavItems;
-
-  // Add "Add Blog" for members
-  if (
-    user?.role === "member" &&
-    !navItems.find((item) => item.href === "/dashboard/add-blog")
-  ) {
-    navItems.splice(1, 0, {
-      title: "Add Blog",
-      href: "/dashboard/add-blog",
-      icon: FileUp,
-    });
-  }
+  // Compute navItems without mutating the shared module-level arrays
+  const navItems = React.useMemo(() => {
+    if (user?.role === "admin") return adminNavItems;
+    if (user?.role === "member") {
+      // Insert "Add Blog" after Dashboard for members
+      const items = [...userNavItems];
+      items.splice(1, 0, {
+        title: "Add Blog",
+        href: "/dashboard/add-blog",
+        icon: FileUp,
+      });
+      return items;
+    }
+    return userNavItems;
+  }, [user?.role]);
 
   const getInitials = (name) => {
     if (!name) return "U";
