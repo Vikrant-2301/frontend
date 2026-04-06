@@ -60,7 +60,7 @@ function SlideWords({ text, className }) {
 function Label({ text, dark = false }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#1d4ed8" }} />
+      
       <span
         className={`text-[10px] font-bold tracking-[0.26em] uppercase ${
           dark ? "text-blue-400" : "text-blue-700"
@@ -68,7 +68,7 @@ function Label({ text, dark = false }) {
       >
         {text}
       </span>
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#1d4ed8" }} />
+      
     </div>
   );
 }

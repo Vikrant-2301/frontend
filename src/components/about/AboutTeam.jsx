@@ -231,9 +231,7 @@ export default function AboutTeam() {
               transition={{ duration: 0.5 }}
               className="flex items-center gap-2 mb-4"
             >
-              <div className="w-5 h-px bg-blue-600" />
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-blue-500">The Collective</span>
-              <div className="w-5 h-px bg-blue-600" />
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: 14 }}
@@ -271,9 +269,7 @@ export default function AboutTeam() {
                 transition={{ duration: 0.5 }}
                 className="flex items-center gap-2 mb-4"
               >
-                <div className="w-5 h-px bg-blue-600" />
                 <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-blue-500">Campus Network</span>
-                <div className="w-5 h-px bg-blue-600" />
               </motion.div>
               <motion.h2
                 initial={{ opacity: 0, y: 12 }}

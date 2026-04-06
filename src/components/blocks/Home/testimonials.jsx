@@ -185,9 +185,9 @@ export default function Testimonials() {
               viewport={{ once: true }}
               className="flex items-center gap-2 mb-4"
             >
-              <div className="w-5 h-px" style={{ background: "#1d4ed8" }} />
+              
               <span className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: "#1d4ed8" }}>Testimonials</span>
-              <div className="w-5 h-px" style={{ background: "#1d4ed8" }} />
+              
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: 16 }}

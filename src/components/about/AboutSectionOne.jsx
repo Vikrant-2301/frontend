@@ -49,9 +49,7 @@ function FadeLine({ children, delay = 0, className = "", tag: Tag = "div" }) {
 function Label({ text, dark = false }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#1d4ed8" }} />
       <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-700"}`}>{text}</span>
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#1d4ed8" }} />
     </div>
   );
 }
@@ -450,28 +448,42 @@ export default function AboutSectionOne() {
       <section className="py-14 border-t border-slate-100 overflow-hidden bg-white">
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           className="flex items-center justify-center gap-2 mb-10">
-          <div className="w-5 h-[1.5px] rounded bg-blue-700" />
           <p className="text-slate-400 text-[9px] font-bold uppercase tracking-[0.38em]">
             Recognised By Industry Leaders 
           </p>
-          <div className="w-5 h-[1.5px] rounded bg-blue-700" />
         </motion.div>
-        <div className="relative flex overflow-hidden"
+        <style>{`
+          @keyframes scrollMarquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+          }
+          .marquee-container {
+            animation: scrollMarquee 40s linear infinite;
+          }
+          .marquee-parent:hover .marquee-container {
+            animation-play-state: paused;
+          }
+        `}</style>
+        <div className="relative flex overflow-hidden marquee-parent"
           style={{
             maskImage: "linear-gradient(90deg,transparent,black 8%,black 92%,transparent)",
             WebkitMaskImage: "linear-gradient(90deg,transparent,black 8%,black 92%,transparent)",
           }}>
-          <motion.div
-            className="flex items-center gap-12 md:gap-20 w-max"
-            animate={{ x: [0, "-50%"] }}
-            transition={{ ease: "linear", duration: 40, repeat: Infinity }}
+          <div
+            className="flex items-center gap-12 md:gap-20 w-max marquee-container"
           >
             {[...mediaPartners, ...mediaPartners, ...mediaPartners, ...mediaPartners].map((p, i) => (
-              <div key={i} className="w-20 md:w-28 flex-shrink-0 opacity-20 hover:opacity-55 grayscale hover:grayscale-0 hover:scale-105 transition-all duration-500">
+              <a 
+                href={p.url || "#"} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                key={i} 
+                className="w-20 md:w-28 flex-shrink-0 opacity-20 hover:opacity-100 grayscale hover:grayscale-0 hover:scale-105 transition-all duration-500 block"
+              >
                 <Image src={p.src} alt="" width={140} height={70} className="object-contain" />
-              </div>
+              </a>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 

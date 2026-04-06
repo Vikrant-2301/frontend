@@ -35,10 +35,8 @@ const pastCompetitions = [
 
 const featured = [
   {
-    title: "ARCHITOPIA 2.0: Dream Dwelling",
-    href: "/competitions/architopia-2", // Linked to registration page
-    isLive: true,
-    date: "Closing: Aug 16, 2026", // Added Date
+    title: "Student Project Awards 2025",
+    href: "/featured/student-project-awards-2025",
   },
   {
     title: "The Social Hub: Reimagining Community Spaces",

@@ -49,7 +49,6 @@ function FadeLine({ children, delay = 0, className = "" }) {
 function Label({ text, dark = false }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#2563eb" }} />
       <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-700"}`}>
         {text}
       </span>

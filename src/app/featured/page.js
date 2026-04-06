@@ -49,7 +49,6 @@ function FadeLine({ children, delay = 0, className = "" }) {
 function Label({ text, dark = false }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-5 h-[1.5px] rounded" style={{ background: dark ? "#3b82f6" : "#2563eb" }} />
       <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-700"}`}>
         {text}
       </span>
@@ -118,10 +117,10 @@ function SpotlightHero({ current }) {
         style={{ background: "radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 60%)", filter: "blur(60px)" }} />
       <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] rounded-full pointer-events-none mix-blend-screen"
         style={{ background: "radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 70%)", filter: "blur(80px)" }} />
-      
+
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
+
           {/* Left Panel: Typography & Details */}
           <div className="lg:col-span-6 flex flex-col justify-center">
             <FadeLine className="mb-6">
@@ -170,7 +169,7 @@ function SpotlightHero({ current }) {
                 <div className="absolute inset-0 bg-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <span className="relative z-10 uppercase tracking-wider">{current.callToAction}</span>
                 <span className="relative z-10 flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-blue-600 transition-transform duration-500 group-hover:translate-x-1 group-hover:bg-blue-100">
-                  <svg className="w-3 h-3 left-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  <svg className="w-3 h-3 left-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </span>
               </Link>
             </FadeLine>
@@ -187,13 +186,13 @@ function SpotlightHero({ current }) {
               className="relative w-full aspect-[4/3] md:aspect-[5/4] max-w-lg"
             >
               <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="w-full h-full relative z-10 rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-slate-900/50 backdrop-blur-xl">
-                 <Image
-                    src={current.imageUrl}
-                    alt={current.title}
-                    fill
-                    className="object-cover transition-transform duration-700 hover:scale-105 drop-shadow-2xl"
-                  />
-                 <div className="absolute inset-0 border border-white/20 rounded-[2rem] pointer-events-none mix-blend-overlay" />
+                <Image
+                  src={current.imageUrl}
+                  alt={current.title}
+                  fill
+                  className="object-cover transition-transform duration-700 hover:scale-105 drop-shadow-2xl"
+                />
+                <div className="absolute inset-0 border border-white/20 rounded-[2rem] pointer-events-none mix-blend-overlay" />
               </motion.div>
               {/* Diffused shadow under graphic */}
               <div className="absolute -bottom-10 left-10 right-10 h-20 bg-blue-500/20 blur-[60px] rounded-full pointer-events-none" />
@@ -214,7 +213,7 @@ function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredW
         style={{ background: "radial-gradient(circle, rgba(219,234,254,0.3) 0%, transparent 70%)" }} />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
-        
+
         {/* Editorial Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-12 border-b border-slate-100">
           <div>
@@ -224,7 +223,7 @@ function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredW
               className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-tight text-slate-900 leading-[1.15]"
             />
           </div>
-          
+
           {/* Refined Filter Bar */}
           <FadeLine delay={0.2} className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end max-w-xl">
             {filters.map((filter) => {
@@ -272,28 +271,28 @@ function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredW
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 z-10" />
                   </div>
-                  
+
                   {/* Card Body */}
                   <div className="p-6 md:p-8 flex flex-col justify-between" style={{ minHeight: "180px" }}>
                     <div>
                       <div className="flex items-center gap-2 mb-3">
-                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
-                           {work.category}
-                         </span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
+                          {work.category}
+                        </span>
                       </div>
                       <h3 className="font-bold text-slate-900 leading-tight text-xl mb-3 group-hover:text-blue-600 transition-colors">
                         {work.title}
                       </h3>
                       <p className="text-slate-500 text-sm leading-relaxed font-light line-clamp-2">
-                         {work.description}
+                        {work.description}
                       </p>
                     </div>
-                    
+
                     <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-slate-400 group-hover:text-blue-600 transition-colors uppercase tracking-widest">
                       Explore Project
                       <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
                   </div>
@@ -304,9 +303,9 @@ function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredW
         </motion.div>
 
         {filteredWorks.length === 0 && (
-           <div className="py-20 text-center">
-             <p className="text-slate-400 font-light">No featured works found for this category.</p>
-           </div>
+          <div className="py-20 text-center">
+            <p className="text-slate-400 font-light">No featured works found for this category.</p>
+          </div>
         )}
       </div>
     </section>
@@ -326,11 +325,11 @@ export default function FeaturedPage() {
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600/20 selection:text-blue-900">
       <main className="w-full">
         <SpotlightHero current={current} />
-        <FeaturedGridSection 
-          filters={filters} 
-          activeFilter={activeFilter} 
-          setActiveFilter={setActiveFilter} 
-          filteredWorks={filteredWorks} 
+        <FeaturedGridSection
+          filters={filters}
+          activeFilter={activeFilter}
+          setActiveFilter={setActiveFilter}
+          filteredWorks={filteredWorks}
         />
       </main>
     </div>

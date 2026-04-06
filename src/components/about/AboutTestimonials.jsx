@@ -114,9 +114,7 @@ export default function AboutTestimonials() {
         {/* Label */}
         <div className="gs-header mb-16 text-center">
           <div className="inline-flex items-center gap-2 mb-4">
-            <div className="w-5 h-px bg-blue-600" />
             <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-blue-400">Words from the Experts</span>
-            <div className="w-5 h-px bg-blue-600" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
             What the community says.

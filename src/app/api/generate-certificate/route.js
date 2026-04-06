@@ -1,41 +1,64 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import QRCode from "qrcode";
 
 export const dynamic = 'force-dynamic';
 
 // Helper function for the main descriptive text
-const getCertificateText = (type, position) => {
-  const competitionName = "The Social Hub";
+const getCertificateText = (type, position, competitionName = "The Social Hub") => {
+  const isSPA = competitionName === "Student Project Award 2025";
   const year = "2025";
+
+  // Use user's preferred name for display for SPA
+  const displayCompetitionName = isSPA ? "The Student Project Awards 2025" : competitionName;
+
+  // For SPA, we don't add "design competition 2025" at the end as requested
+  const suffix = isSPA ? "." : ` design competition ${year}.`;
+
   switch (type) {
     case 'winner':
-      return `<tspan>for securing the </tspan><tspan font-weight="bold">${position} Position</tspan><tspan> in </tspan><tspan font-weight="bold">${competitionName}</tspan><tspan> design competition ${year}.</tspan>`;
+      if (position && position.toLowerCase().includes("public choice")) {
+        return `<tspan>for securing </tspan><tspan font-weight="bold">1st position</tspan><tspan> in </tspan><tspan font-weight="bold">Public Choice Award</tspan><tspan> category in </tspan><tspan font-weight="bold">The Student</tspan><tspan x="50" dy="25" font-weight="bold">  Project Awards 2025</tspan><tspan>${suffix}</tspan>`;
+      }
+      const positionText = position === "Voting Winner" ? position : `${position} Position`;
+      return `<tspan>for securing the </tspan><tspan font-weight="bold">${positionText}</tspan><tspan> in </tspan><tspan font-weight="bold">${displayCompetitionName}</tspan><tspan>${suffix}</tspan>`;
     case 'honorableMention':
-      return `<tspan>for securing an </tspan><tspan font-weight="bold">Honorable Mention</tspan><tspan> in the </tspan><tspan font-weight="bold">${competitionName}</tspan><tspan> design competition ${year}.</tspan>`;
+      return `<tspan>for securing an </tspan><tspan font-weight="bold">Honorable Mention</tspan><tspan> in the </tspan><tspan font-weight="bold">${displayCompetitionName}</tspan><tspan>${suffix}</tspan>`;
     case 'top50':
-      return `<tspan>for securing a </tspan><tspan font-weight="bold">TOP 50</tspan><tspan> position in the </tspan><tspan font-weight="bold">${competitionName}</tspan><tspan> design competition ${year}.</tspan>`;
+      return `<tspan>for securing a </tspan><tspan font-weight="bold">TOP 50</tspan><tspan> position in the </tspan><tspan font-weight="bold">${displayCompetitionName}</tspan><tspan>${suffix}</tspan>`;
     case 'participation':
-      return `<tspan>for participating in the </tspan><tspan font-weight="bold">${competitionName}</tspan><tspan> design competition ${year}.</tspan>`;
+      return `<tspan>for participating in the </tspan><tspan font-weight="bold">${displayCompetitionName}</tspan><tspan>${suffix}</tspan>`;
     default:
       return '';
   }
 };
 
-// Helper for the main yellow award box (only for achievement certificate)
 const getAwardSection = (type, position) => {
-    const isAward = ["winner", "honorableMention", "top50"].includes(type);
-    if (!isAward) return '';
-  
-    let awardText = '';
-    if (type === 'winner') awardText = `${position} Position`;
-    else if (type === 'honorableMention') awardText = 'Honorable Mention';
-    else if (type === 'top50') awardText = 'TOP 50';
-  
-    return `
+  const isAward = ["winner", "honorableMention", "top50"].includes(type);
+  if (!isAward) return '';
+
+  let awardText = '';
+  if (type === 'winner') {
+    if (position && position.toLowerCase().includes("public choice")) {
+      awardText = 'Public Choice Award';
+    } else {
+      awardText = position === "Voting Winner" ? position : `${position} Position`;
+    }
+  } else if (type === 'honorableMention') {
+    awardText = 'Honorable Mention';
+  } else if (type === 'top50') {
+    awardText = 'TOP 50';
+  }
+
+  // Adjust font size for longer texts
+  let fontSize = '32px';
+  if (awardText === 'Public Choice Award' || awardText === 'Honorable Mention') fontSize = '28px';
+
+  return `
       <g transform="translate(180, 750)">
         <rect x="0" y="0" width="450" height="90" style="fill:#FFD900;"/>
-        <text xml:space="preserve" style="font-size:32px;font-family:'DM Sans', sans-serif;font-weight:bold;fill:#000000;" x="225" y="55" text-anchor="middle">
+        <text xml:space="preserve" style="font-size:${fontSize};font-family:'DM Sans', sans-serif;font-weight:bold;fill:#000000;" x="225" y="55" text-anchor="middle">
           ${awardText}
         </text>
       </g>
@@ -54,24 +77,48 @@ export async function GET(req) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    // Find competition name and issue date from certificateData
+    const { certificateData } = require("@/data/certificateData");
+    const participant = certificateData.find(p => p.certificateId === certificateId);
+    const competitionName = participant?.event || "The Social Hub";
+    const issueDate = participant?.event === "Student Project Award 2025" ? "April 10, 2026" : "August 25, 2025";
+
     // --- Core Logic: Choose the correct SVG file ---
     const isAward = ["winner", "honorableMention", "top50"].includes(type);
-    const svgFileName = isAward
-      ? "certificate-template.svg" // For winners, top50, etc.
-      : "certificate-participation.svg"; // For participants
+    const isSPA = competitionName === "Student Project Award 2025";
+
+    let svgFileName;
+    if (isSPA) {
+      svgFileName = isAward ? "spa-template.svg" : "spa-participation.svg";
+    } else {
+      svgFileName = isAward ? "certificate-template.svg" : "certificate-participation.svg";
+    }
 
     const svgPath = path.join(process.cwd(), "public", "certificates", svgFileName);
     let svgContent = await fs.readFile(svgPath, "utf-8");
 
     // Generate dynamic content
-    const certificateText = getCertificateText(type, position);
+    const certificateText = getCertificateText(type, position, competitionName);
     const awardSection = getAwardSection(type, position);
-    
+
     // Replace all placeholders
     svgContent = svgContent.replace(/{{NAME}}/g, name);
     svgContent = svgContent.replace(/{{CERTIFICATE_TEXT}}/g, certificateText);
     svgContent = svgContent.replace(/{{AWARD_SECTION}}/g, awardSection); // This will be empty for participation certs
     svgContent = svgContent.replace(/{{CERTIFICATE_ID}}/g, `DA/A/${certificateId.replace("DAA", "")}`);
+    svgContent = svgContent.replace(/{{ISSUE_DATE}}/g, issueDate);
+
+    // Generate QR code for verification
+    const verificationUrl = `https://discoverarch.org/competitions/get-certificate/${certificateId}`;
+    const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, {
+      margin: 1,
+      width: 200,
+      color: {
+        dark: "#000000",
+        light: "#ffffff"
+      }
+    });
+    svgContent = svgContent.replace(/{{QR_CODE}}/g, qrCodeDataUrl);
 
     return new NextResponse(svgContent, {
       status: 200,

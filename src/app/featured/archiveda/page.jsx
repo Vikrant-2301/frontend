@@ -71,7 +71,7 @@ export default function ArchivedaFeatured() {
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
             <p className="text-amber-500/80 tracking-[0.3em] uppercase text-sm mb-4 font-semibold">Competition Showcase</p>
-            <h1 className="text-5xl md:text-8xl font-bold tracking-tighter text-white mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tighter text-white mb-6">
               ArchiVeda
             </h1>
             <p className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">
@@ -111,7 +111,7 @@ export default function ArchivedaFeatured() {
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.4, ease: "easeOut" }}
                   >
-                    <h2 className="text-4xl xl:text-5xl font-bold tracking-tight text-white mb-6 leading-tight">
+                    <h2 className="text-3xl xl:text-4xl font-bold tracking-tight text-white mb-6 leading-tight">
                       {activePost.heading}
                     </h2>
                     
@@ -150,7 +150,7 @@ export default function ArchivedaFeatured() {
                   
                   {/* Mobile Mobile/Tablet Details (Visible only on smaller screens) */}
                   <div className="lg:hidden mb-6">
-                    <h2 className="text-3xl font-bold text-white mb-2">{item.heading}</h2>
+                    <h2 className="text-2xl font-bold text-white mb-2">{item.heading}</h2>
                     <p className="text-zinc-400">{item.studentName}</p>
                     <p className="text-zinc-500 text-sm mt-1 mb-4">{item.college}</p>
                   </div>
@@ -164,6 +164,7 @@ export default function ArchivedaFeatured() {
                       className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
                       sizes="(max-width: 1024px) 100vw, 66vw"
                       priority={idx < 2}
+                      unoptimized={true}
                     />
                     
                     {/* Hover Overlay */}

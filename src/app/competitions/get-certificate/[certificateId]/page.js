@@ -3,40 +3,152 @@
 import { useParams } from "next/navigation";
 import { certificateData } from "@/data/certificateData.js";
 import {
-  FiShare2, FiDownload, FiAlertTriangle, FiCopy, FiAward,
-  FiBookOpen, FiUser, FiCalendar, FiHash,
+  FiShare2, FiDownload, FiAlertTriangle, FiCopy,
+  FiAward, FiBookOpen, FiUser, FiCalendar, FiHash, FiExternalLink, FiCheckCircle
 } from "react-icons/fi";
+import { ShieldCheck, ArrowLeft, CheckCircle, Trophy, Star, Download, Share2, Copy, Info } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Loader2 } from "lucide-react";
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import jsPDF from "jspdf";
-import html2canvas from 'html2canvas';
+import html2canvas from "html2canvas";
 
+/* ── 3D Tilt Wrapper ── */
+function TiltWrapper({ children }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
+  const mouseX = useSpring(x, { stiffness: 150, damping: 20 });
+  const mouseY = useSpring(y, { stiffness: 150, damping: 20 });
+
+  const rotateX = useTransform(mouseY, [-0.5, 0.5], ["7deg", "-7deg"]);
+  const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-7deg", "7deg"]);
+
+  function handleMouseMove(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseXPos = event.clientX - rect.left;
+    const mouseYPos = event.clientY - rect.top;
+    x.set(mouseXPos / width - 0.5);
+    y.set(mouseYPos / height - 0.5);
+  }
+
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+      className="relative group transition-all duration-500"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ── Fade helper ── */
+function FadeLine({ children, delay = 0, className = "" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >{children}</motion.div>
+  );
+}
+
+/* ── NOT FOUND ── */
 const CertificateNotFound = () => (
-  <div className="flex flex-col items-center justify-center min-h-[60vh] text-center bg-white p-10 rounded-2xl shadow-lg max-w-lg mx-auto">
-    <FiAlertTriangle className="h-14 w-14 text-red-500 mb-4" />
-    <h1 className="text-2xl font-bold text-gray-800">Certificate Not Found</h1>
-    <p className="mt-2 text-gray-600">
-      The certificate ID is invalid. Please check the URL or verify your details again.
-    </p>
-    <Link href="/competitions/get-certificate">
-      <button className="mt-6 px-6 py-3 bg-gray-900 text-white rounded-lg shadow hover:scale-105 transition-transform">
-        Verify Again
-      </button>
-    </Link>
+  <div className="min-h-screen bg-[#020617] flex items-center justify-center p-4">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="max-w-md w-full bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 p-12 text-center shadow-2xl"
+    >
+      <div className="w-16 h-16 mx-auto rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-6">
+        <FiAlertTriangle className="h-8 w-8 text-red-400" />
+      </div>
+      <h1 className="text-2xl font-bold text-white mb-3 tracking-tight">Certificate Not Found</h1>
+      <p className="text-slate-400 text-sm leading-relaxed mb-8">
+        The certificate ID is invalid or does not exist. Please check the URL or contact support if you believe this is an error.
+      </p>
+      <Link href="/competitions/get-certificate">
+        <button className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-3.5 px-6 rounded-xl transition-all duration-300 shadow-lg shadow-blue-600/20">
+          Verify Another Certificate
+        </button>
+      </Link>
+    </motion.div>
   </div>
 );
 
+/* ── DETAIL ROW ── */
+function DetailRow({ icon, label, value }) {
+  return (
+    <div className="group flex items-center gap-3 py-2.5 border-b border-slate-100/50 last:border-0">
+      <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 transition-colors group-hover:text-blue-600">
+        {icon}
+      </div>
+      <div className="flex-grow min-w-0">
+        <p className="text-[9px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-0.5">{label}</p>
+        <p className="text-[13px] font-semibold text-slate-700 truncate group-hover:text-slate-900 transition-colors">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ── ACTION BUTTON ── */
+function ActionBtn({ label, icon, onClick, variant }) {
+  const base = "group flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-lg text-[13px] font-bold transition-all duration-300 active:scale-[0.98]";
+  const styles = {
+    solid: "bg-slate-900 text-white hover:bg-black shadow-sm",
+    outline: "border border-slate-200 text-slate-600 bg-white hover:border-slate-300 hover:bg-slate-50",
+  };
+  return (
+    <button onClick={onClick} className={`${base} ${styles[variant]}`}>
+      <span className="text-base">{icon}</span>
+      {label}
+    </button>
+  );
+}
+
+/* ── COPIED TOAST ── */
+function CopiedToast({ show }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ opacity: 0, y: 20, x: "-50%" }}
+          animate={{ opacity: 1, y: 0, x: "-50%" }}
+          exit={{ opacity: 0, y: 10, x: "-50%" }}
+          className="fixed bottom-10 left-1/2 z-50 flex items-center gap-3 bg-slate-900/95 backdrop-blur-md text-white text-sm font-bold px-6 py-3.5 rounded-2xl shadow-2xl border border-white/10"
+        >
+          <div className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center">
+            <CheckCircle className="w-4 h-4 text-green-400" />
+          </div>
+          Link copied to clipboard!
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ── MAIN ── */
 export default function CertificateDisplayPage() {
   const params = useParams();
   const { certificateId } = params;
   const [svgUrl, setSvgUrl] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const certificateRef = useRef(null);
 
-  const participant = certificateData.find(
-    (p) => p.certificateId === certificateId
-  );
+  const participant = certificateData.find((p) => p.certificateId === certificateId);
 
   useEffect(() => {
     if (participant) {
@@ -45,137 +157,270 @@ export default function CertificateDisplayPage() {
         certificateId: participant.certificateId,
         type: participant.type,
       });
-
-      if (participant.position) {
-        query.append("position", participant.position);
-      }
-
-      const apiUrl = `/api/generate-certificate?${query.toString()}`;
-      setSvgUrl(apiUrl);
+      if (participant.position) query.append("position", participant.position);
+      setSvgUrl(`/api/generate-certificate?${query.toString()}`);
     }
     setLoading(false);
   }, [participant]);
 
- const handleDownloadPDF = () => {
-    const certificateElement = document.getElementById("certificate-svg");
-    if (certificateElement) {
-        html2canvas(certificateElement, {
-            scale: 2, 
-            useCORS: true,
-            allowTaint: true
-        }).then(canvas => {
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF({
-                orientation: 'landscape',
-                unit: 'px',
-                format: [canvas.width, canvas.height]
-            });
-            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-            pdf.save(`Certificate-${participant.certificateId}.pdf`);
-        });
-    }
-};
-
-  const handleShare = async () => {
-    const awardText = getAwardText();
-    const shareData = {
-      title: 'DiscoverArch Certificate',
-      text: `I am excited to share that I secured - ${awardText} in The Social Hub design competition 2025 organised by Discoverarch .`,
-      url: window.location.href,
-    };
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        handleCopyLink();
-        alert("Share feature not supported, link copied to clipboard.");
-      }
-    } catch (err) {
-      console.error("Error sharing:", err);
-      handleCopyLink();
-      alert("Share feature not supported, link copied to clipboard.");
+  const getAwardText = () => {
+    if (!participant) return "";
+    switch (participant.type) {
+      case "winner": return participant.position ? `${participant.position} Position` : "Winner";
+      case "honorableMention": return "Honourable Mention";
+      case "top50": return "TOP 50";
+      default: return "Participation";
     }
   };
 
+  const getCompetitionName = () => {
+    if (!participant) return "The Social Hub";
+    return participant.event || "The Social Hub";
+  };
+
+  const getIssueDate = () => {
+    if (!participant) return "August 25, 2025";
+    if (participant.event === "Student Project Award 2025") return "April 10, 2026";
+    return "August 25, 2025";
+  };
+
+  const formatCertificateId = (id) => id ? id.replace("DAA", "DA/A/") : "";
+
+  const handleDownloadPDF = async () => {
+    try {
+      const response = await fetch(svgUrl);
+      const svgText = await response.text();
+
+      const img = new Image();
+      const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // Use high resolution for the PDF
+        const scale = 3;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const imgData = canvas.toDataURL("image/jpeg", 1.0);
+        const pdf = new jsPDF({
+          orientation: "landscape",
+          unit: "px",
+          format: [canvas.width, canvas.height]
+        });
+
+        pdf.addImage(imgData, "JPEG", 0, 0, canvas.width, canvas.height);
+        pdf.save(`Certificate-${participant.certificateId}.pdf`);
+
+        URL.revokeObjectURL(url);
+      };
+
+      img.src = url;
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    alert("Link copied to clipboard!");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
-  // Helper to determine the award text
-  const getAwardText = () => {
-    if (!participant) return "";
-    switch(participant.type) {
-      case 'winner': return `${participant.position} Position`;
-      case 'honorableMention': return 'Honorable Mention';
-      case 'top50': return 'TOP 50';
-      default: return 'Participation';
-    }
+  const handleShare = async () => {
+    const shareData = {
+      title: "DiscoverArch Certificate",
+      text: `I secured ${getAwardText()} in ${getCompetitionName()} competition by DiscoverArch. Check out my certificate!`,
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) { await navigator.share(shareData); }
+      else { handleCopyLink(); }
+    } catch { handleCopyLink(); }
   };
-  
-  const formatCertificateId = (id) => {
-    if (!id) return '';
-    return id.replace('DAA', 'DA/A/');
-  };
+
+  /* ── Loading ── */
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-5">
+          <div className="relative">
+            <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+            </div>
+            <div className="absolute -inset-4 bg-blue-500/20 blur-3xl rounded-full animate-pulse" />
+          </div>
+          <p className="text-slate-400 font-medium tracking-wide">Securing connection...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!participant || !svgUrl) return <CertificateNotFound />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 pt-20 pb-16 font-sans">
-      {loading ? (
-        <div className="flex flex-col items-center justify-center h-[60vh]">
-          <Loader2 className="h-12 w-12 animate-spin text-gray-700" />
-          <p className="mt-4 text-lg font-medium text-gray-700">Loading certificate...</p>
+    <div className="min-h-screen bg-[#f8fafc] font-sans selection:bg-blue-600/15 selection:text-blue-900">
+
+      {/* ── MODERN HERO — Dark Mesh Gradient ── */}
+      <section className="relative pt-24 pb-10 md:pt-32 md:pb-12 overflow-hidden bg-[#020617]">
+        {/* Animated Background Elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 blur-[100px] rounded-full animate-pulse" />
+          <div className="absolute inset-0 opacity-[0.02]" style={{
+            backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 0)`,
+            backgroundSize: '32px 32px'
+          }} />
         </div>
-      ) : !participant || !svgUrl ? (
-        <CertificateNotFound />
-      ) : (
-        <main className="container mx-auto px-4">
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
-            <div className="xl:col-span-2">
-              <div id="certificate-container" className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
-                <img id="certificate-svg" src={svgUrl} alt={`Certificate for ${participant.name}`} className="w-full" />
-              </div>
+
+        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <FadeLine delay={0.1}>
+                <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                  {participant.name}
+                </h1>
+              </FadeLine>
             </div>
-            <div className="xl:col-span-1 flex flex-col">
-              <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Certificate Details</h2>
-                <div className="space-y-5">
-                  <DetailItem icon={<FiUser />} label="Recipient" value={participant.name} />
-                  <DetailItem icon={<FiAward />} label="Award" value={getAwardText()} />
-                  <DetailItem icon={<FiBookOpen />} label="Competition" value="The Social Hub" />
-                  <DetailItem icon={<FiHash />} label="Certificate ID" value={formatCertificateId(participant.certificateId)} />
-                  <DetailItem icon={<FiCalendar />} label="Issued On" value="August 25, 2025" />
+
+            <FadeLine delay={0.2} className="hidden md:block">
+              <div className="text-right">
+                <p className="text-slate-600 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Issue Date</p>
+                <p className="text-slate-300 text-lg font-bold">{getIssueDate()}</p>
+              </div>
+            </FadeLine>
+          </div>
+        </div>
+      </section>
+
+      {/* ── MAIN CONTENT — Refined Cards ── */}
+      <section className="relative -mt-6 pb-12 px-6 md:px-12">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            {/* ── Certificate Preview (8 cols) ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-8 perspective-1000"
+            >
+              <TiltWrapper>
+                <div className="relative group">
+                  <div id="certificate-preview" className="relative rounded-xl overflow-hidden bg-white shadow-xl border border-slate-100 p-1 md:p-2">
+                    <img
+                      src={svgUrl}
+                      alt={`Certificate for ${participant.name}`}
+                      className="w-full h-auto rounded-lg block select-none pointer-events-none"
+                    />
+                  </div>
+                </div>
+              </TiltWrapper>
+
+              {/* ID Strip */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="mt-4 flex flex-wrap items-center justify-between gap-4 bg-white/80 backdrop-blur-sm rounded-xl px-5 py-3 border border-slate-100 shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold text-slate-500 font-mono">
+                      ID: {formatCertificateId(participant.certificateId)}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">DiscoverArch Verified Record</p>
+              </motion.div>
+            </motion.div>
+
+            {/* ── Side Info (4 cols) ── */}
+            <motion.div
+              initial={{ opacity: 0, x: 15 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-4 flex flex-col gap-4"
+            >
+              {/* Details Card */}
+              <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5 relative overflow-hidden">
+                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-50">
+                  <div className="p-1.5 rounded-lg bg-slate-900 text-white">
+                    <FiAward className="w-3.5 h-3.5" />
+                  </div>
+                  <h2 className="text-xs font-black text-slate-900 uppercase tracking-tight">Record</h2>
+                </div>
+
+                <div className="space-y-0.5">
+                  <DetailRow icon={<FiUser className="w-3.5 h-3.5" />} label="Recipient" value={participant.name} />
+                  <DetailRow icon={<Trophy className="w-3.5 h-3.5" />} label="Status" value={getAwardText()} />
+                  <DetailRow icon={<FiBookOpen className="w-3.5 h-3.5" />} label="Program" value={getCompetitionName()} />
+                  <DetailRow icon={<FiHash className="w-3.5 h-3.5" />} label="Certificate ID" value={formatCertificateId(participant.certificateId)} />
+                  <DetailRow icon={<FiCalendar className="w-3.5 h-3.5" />} label="Issued On" value={getIssueDate()} />
                 </div>
               </div>
-              <div className="mt-6 grid grid-cols-1 gap-4">
-                <ActionButton label="Download PDF" icon={<FiDownload />} onClick={handleDownloadPDF} variant="solid" />
-                <ActionButton label="Share Certificate" icon={<FiShare2 />} onClick={handleShare} variant="outline" />
+
+              {/* Action Hub */}
+              <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+                <div className="grid gap-2">
+                  <ActionBtn label="Download PDF" icon={<Download className="w-4 h-4" />} onClick={handleDownloadPDF} variant="solid" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <ActionBtn label="Share" icon={<Share2 className="w-4 h-4" />} onClick={handleShare} variant="outline" />
+                    <ActionBtn label="Copy Link" icon={<Copy className="w-4 h-4" />} onClick={handleCopyLink} variant="outline" />
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* ── INFORMATION SECTION ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            className="mt-12 pt-12 border-t border-slate-200"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+              <div>
+                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Verification Policy</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  This certificate is a unique digital record issued by DiscoverArch. The authenticity of this document can be verified by scanning the embedded QR code or by visiting the official verification portal with the unique Certificate ID.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Security Standards</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Our certificates use high-entropy unique identifiers and digital fingerprints to prevent tampering. Any unauthorized alteration to the visual or metadata components of this record renders it null and void.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Support & Inquiry</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  For any discrepancies regarding the information presented in this record, please contact the DiscoverArch administration at contact.discoverarch@gmail.com with your Certificate ID as reference.
+                </p>
               </div>
             </div>
-          </div>
-        </main>
-      )}
+
+
+          </motion.div>
+        </div>
+      </section>
+
+      <CopiedToast show={copied} />
+
+      <style jsx global>{`
+        .perspective-1000 {
+          perspective: 1500px;
+        }
+      `}</style>
     </div>
   );
-}
-
-function DetailItem({ icon, label, value }) {
-  return (
-    <div className="flex items-center">
-      <div className="p-2 rounded-lg bg-gray-100 text-gray-600 mr-3">{icon}</div>
-      <div>
-        <p className="text-xs text-gray-500">{label}</p>
-        <p className="font-semibold text-gray-800">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-function ActionButton({ label, icon, onClick, variant }) {
-  const baseClass = "group w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-medium transition-all";
-  const styles = {
-    solid: "bg-gray-900 text-white shadow hover:shadow-lg",
-    outline: "border border-gray-300 text-gray-800 bg-white hover:bg-gray-50",
-  };
-  return <button onClick={onClick} className={`${baseClass} ${styles[variant]}`}>{icon}{label}</button>;
 }
