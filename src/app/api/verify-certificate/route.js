@@ -74,14 +74,23 @@ export async function POST(req) {
     let errorField = "";
 
     for (const p of certificateData) {
-      const nameDistance = levenshtein(trimmedName, p.name.toLowerCase());
-      const emailDistance = levenshtein(trimmedEmail, p.email.toLowerCase());
-      const teamIdDistance = levenshtein(trimmedTeamId, p.teamId.toLowerCase());
+      const pName = p.name.toLowerCase();
+      const pEmail = p.email.toLowerCase();
+      const pTeamId = p.teamId.toLowerCase();
+
+      const nameDistance = levenshtein(trimmedName, pName);
+      const emailDistance = levenshtein(trimmedEmail, pEmail);
+      const teamIdDistance = levenshtein(trimmedTeamId, pTeamId);
       const totalDistance = nameDistance + emailDistance + teamIdDistance;
 
-      // Partial name match (first name)
-      const firstNameMatch = p.name.toLowerCase().startsWith(trimmedName);
-      if (firstNameMatch && p.email.toLowerCase() === trimmedEmail && p.teamId.toLowerCase() === trimmedTeamId) {
+      // Partial name match: if the entered name contains the stored name, or vice versa
+      const isNameMatch = pName.startsWith(trimmedName) || 
+                          trimmedName.startsWith(pName) ||
+                          trimmedName.includes(pName) ||
+                          pName.includes(trimmedName) ||
+                          nameDistance <= 3;
+
+      if (isNameMatch && pEmail === trimmedEmail && pTeamId === trimmedTeamId) {
         return NextResponse.json(
           {
             success: true,

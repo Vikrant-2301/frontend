@@ -49,18 +49,85 @@ export default function GetCertificateForm() {
       return;
     }
 
-    const { email } = formData;
+    const { email, name } = formData;
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${email}`);
       const certificateData = await response.json();
 
       if (Array.isArray(certificateData) && certificateData.length > 0) {
-        const certificate = certificateData[0];
-        const fileUrl = certificate.fileUrl;
+        // Helper to calculate Levenshtein distance for fuzzy matching
+        const levenshteinDistance = (a, b) => {
+          if (a.length === 0) return b.length;
+          if (b.length === 0) return a.length;
+          const matrix = [];
+          for (let i = 0; i <= b.length; i++) {
+            matrix[i] = [i];
+          }
+          for (let j = 0; j <= a.length; j++) {
+            matrix[0][j] = j;
+          }
+          for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+              if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                matrix[i][j] = matrix[i - 1][j - 1];
+              } else {
+                matrix[i][j] = Math.min(
+                  matrix[i - 1][j - 1] + 1,
+                  Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1)
+                );
+              }
+            }
+          }
+          return matrix[b.length][a.length];
+        };
 
-        // Open the file URL in a new tab for download
-        window.open(fileUrl, '_blank');
+        const normalize = (str) => str.toLowerCase().replace(/\s+/g, ' ').trim();
+        const enteredName = normalize(name);
+
+        let bestMatch = null;
+        let matchType = 'none';
+
+        for (const cert of certificateData) {
+          if (!cert.name) continue;
+          const certName = normalize(cert.name);
+
+          if (certName === enteredName) {
+            bestMatch = cert;
+            matchType = 'exact';
+            break;
+          }
+
+          if (matchType !== 'exact') {
+            if (enteredName.includes(certName) || certName.includes(enteredName)) {
+              bestMatch = cert;
+              matchType = 'partial';
+            } else if (matchType === 'none') {
+              const distance = levenshteinDistance(enteredName, certName);
+              if (distance <= 3) { // Allow minor spelling mistake
+                bestMatch = cert;
+                matchType = 'fuzzy';
+              }
+            }
+          }
+        }
+
+        // If no match based on name found, fallback to the first certificate just like old logic
+        // but it's better to show the name mismatch if possible. 
+        if (!bestMatch) {
+          bestMatch = certificateData[0];
+          matchType = 'mismatch';
+        }
+
+        if (bestMatch) {
+          const fileUrl = bestMatch.fileUrl;
+          if (matchType === 'partial' || matchType === 'fuzzy' || matchType === 'mismatch') {
+             const userProceeds = window.confirm(`We found a certificate under the name: "${bestMatch.name}". The spelling or length differs slightly from what you entered. Do you want to view this certificate?`);
+             if (!userProceeds) return;
+          }
+          // Open the file URL in a new tab for download
+          window.open(fileUrl, '_blank');
+        }
       } else {
         // Certificate not found
         setErrorMessage("Certificate not found. Please check your details.");

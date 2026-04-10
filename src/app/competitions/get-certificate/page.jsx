@@ -60,6 +60,7 @@ export default function GetCertificatePage() {
   const [formData, setFormData] = useState({ name: "", email: "", teamId: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
   const router = useRouter();
 
   const handleChange = (e) => {
@@ -80,16 +81,52 @@ export default function GetCertificatePage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Verification failed.");
+      
+      setIsNavigating(true);
       router.push(`/competitions/get-certificate/${data.certificateId}`);
     } catch (err) {
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans selection:bg-[#0F1F40] selection:text-white">
+    <div className="min-h-screen bg-white font-sans selection:bg-[#0F1F40] selection:text-white certificate-page">
+      <AnimatePresence>
+        {isNavigating && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-md"
+          >
+            <div className="flex flex-col items-center">
+              <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-4" />
+              <p className="text-[12px] font-bold text-slate-800 uppercase tracking-widest">
+                Loading Certificate...
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <style dangerouslySetInnerHTML={{__html: `
+        .certificate-page input:-webkit-autofill,
+        .certificate-page input:-webkit-autofill:hover, 
+        .certificate-page input:-webkit-autofill:focus, 
+        .certificate-page input:-webkit-autofill:active,
+        .certificate-page input[type="email"]:-webkit-autofill,
+        .certificate-page input[type="email"]:-webkit-autofill:hover,
+        .certificate-page input[type="email"]:-webkit-autofill:focus,
+        .certificate-page input[type="email"]:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #0A1021 inset !important;
+            box-shadow: 0 0 0 1000px #0A1021 inset !important;
+            -webkit-text-fill-color: white !important;
+            color: white !important;
+            background-color: transparent !important;
+            transition: background-color 5000s ease-in-out 0s !important;
+        }
+      `}} />
 
       {/* ── HERO STRIP — Dark navy (matches AboutSectionOne dark sections) ── */}
       <section
@@ -294,7 +331,7 @@ export default function GetCertificatePage() {
                     </div>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} className="space-y-5" style={{ colorScheme: "dark" }}>
                     {/* Full Name */}
                     <div>
                       <label
@@ -310,6 +347,7 @@ export default function GetCertificatePage() {
                         value={formData.name}
                         onChange={handleChange}
                         required
+                        autoComplete="off"
                         placeholder="Enter the name on your certificate"
                         className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition-all duration-300"
                         style={{
@@ -342,6 +380,7 @@ export default function GetCertificatePage() {
                         value={formData.email}
                         onChange={handleChange}
                         required
+                        autoComplete="off"
                         placeholder="The email you registered with"
                         className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition-all duration-300"
                         style={{
@@ -374,6 +413,7 @@ export default function GetCertificatePage() {
                         value={formData.teamId}
                         onChange={handleChange}
                         required
+                        autoComplete="off"
                         placeholder="e.g., archi_12345"
                         className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition-all duration-300"
                         style={{
