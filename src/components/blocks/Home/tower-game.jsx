@@ -43,8 +43,8 @@ const TowerGame = () => {
   };
 
   const tick = useCallback(() => {
-    if (status !== "playing" || !activeBlock) return;
     setActiveBlock((prev) => {
+      if (!prev) return prev;
       let newX = prev.x + prev.speed * prev.direction;
       if (newX <= 0) {
         newX = 0;
@@ -55,12 +55,18 @@ const TowerGame = () => {
       }
       return { ...prev, x: newX };
     });
-    frameId.current = requestAnimationFrame(tick);
-  }, [status, activeBlock]);
+  }, []);
 
   useEffect(() => {
-    if (status === "playing") frameId.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId.current);
+    let id;
+    const loop = () => {
+      tick();
+      id = requestAnimationFrame(loop);
+    };
+    if (status === "playing") {
+      id = requestAnimationFrame(loop);
+    }
+    return () => cancelAnimationFrame(id);
   }, [status, tick]);
 
   const placeBlock = () => {
@@ -96,8 +102,9 @@ const TowerGame = () => {
   };
 
   const handleInput = (e) => {
+    if (e.target.closest && e.target.closest('button')) return;
     if (e.type === "keydown" && e.key !== " ") return;
-    if (e.type !== "keydown") e.preventDefault();
+    if (e.type !== "keydown" && e.cancelable) e.preventDefault();
     if (status === "idle" || status === "gameover") initGame();
     else if (status === "playing") placeBlock();
   };
@@ -106,6 +113,18 @@ const TowerGame = () => {
     window.addEventListener("keydown", handleInput);
     return () => window.removeEventListener("keydown", handleInput);
   }, [status, activeBlock, stack]);
+
+  const boardRef = useRef(null);
+  useEffect(() => {
+    const node = boardRef.current;
+    const preventScroll = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    if (node) {
+      node.addEventListener("touchmove", preventScroll, { passive: false });
+      return () => node.removeEventListener("touchmove", preventScroll);
+    }
+  }, []);
 
   return (
     <div className="w-full h-full flex flex-col select-none touch-none gap-2.5">
@@ -142,6 +161,7 @@ const TowerGame = () => {
       {/* Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center">
         <div
+          ref={boardRef}
           className="relative rounded-xl border border-slate-200 overflow-hidden cursor-pointer touch-none bg-white shadow-inner"
           style={{
             aspectRatio: "3/4",

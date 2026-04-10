@@ -123,7 +123,7 @@ const SnakeGame = () => {
   };
 
   const handleTouchMove = (e) => {
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
   };
 
   const handleTouchEnd = (e) => {
