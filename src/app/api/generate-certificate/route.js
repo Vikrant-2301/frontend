@@ -109,7 +109,8 @@ export async function GET(req) {
     svgContent = svgContent.replace(/{{ISSUE_DATE}}/g, issueDate);
 
     // Generate QR code for verification
-    const verificationUrl = `https://discoverarch.org/competitions/get-certificate/${certificateId}`;
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
+    const verificationUrl = `${siteUrl}/competitions/get-certificate/${certificateId}`;
     const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, {
       margin: 1,
       width: 200,
