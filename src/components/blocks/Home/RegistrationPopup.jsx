@@ -187,13 +187,13 @@ export default function RegistrationPopup({ onClose }) {
                       </div>
                       <p className="text-[13px] font-extrabold text-slate-800 leading-tight">Winners Announced! 🎉</p>
                       <p className="text-[11px] text-slate-500 leading-none mt-0.5">
-                        4 prizes · 15 special mentions · Public Choice Award · All participants can download certificates.
+                        All participants can download certificates.
                       </p>
                     </div>
 
                     {/* CTA */}
                     <Link
-                      href="/featured/student-project-awards"
+                      href="/featured/student-project-awards-2025"
                       onClick={handleClose}
                       className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-black transition-all hover:scale-105 shadow-sm whitespace-nowrap"
                     >
@@ -248,6 +248,11 @@ export default function RegistrationPopup({ onClose }) {
                 <Link href="/competitions/architopia-2" onClick={handleClose} className="w-full sm:w-auto">
                   <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
                     Details <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+                <Link href="/competitions/get-certificate" onClick={handleClose} className="w-full sm:w-auto">
+                  <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
+                    Get Certificate 
                   </Button>
                 </Link>
               </motion.div>
