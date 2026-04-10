@@ -397,6 +397,19 @@ const featuredData = {
       details: "The Third Prize was awarded to Vo Doan Duc Huy from the University of Architecture, Ho Chi Minh City. This entry distinguished itself through a profound contextual understanding and an innovative approach to urban scale interventions."
     },
     {
+      slug: "public-choice-award-winner",
+      heading: "PUBLIC CHOICE AWARD WINNER",
+      imgSrc: [
+        "https://pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev/assets/competitions/student-project-awards/winner/pca.png",
+        "https://pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev/assets/competitions/student-project-awards/winner/pca-2.png",
+        "https://pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev/assets/competitions/student-project-awards/winner/pcs-3.png",
+      ],
+      description: "Public Choice Award winning project.",
+      studentName: "Chalasani Mahitha Nagasri",
+      college: "R V College of Architecture",
+      details: "Chalasani Mahitha Nagasri earned the Public Choice Award in the Student Project Awards 2025. This project captivated the audience and secured the most votes, reflecting its exceptional public appeal and design vision."
+    },
+    {
       slug: "special-mention-1",
       heading: "SPECIAL MENTION",
       imgSrc: [

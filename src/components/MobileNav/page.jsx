@@ -120,7 +120,6 @@ export default function MobileNav() {
     { title: "About", href: "/about", icon: Info },
     { title: "Blog", href: "/blog", icon: FileText },
     { title: "Resources", href: "/products", icon: Package },
-    { title: "Voting", href: "/voting", icon: Vote },
     {
       title: "Competitions",
       icon: Trophy,

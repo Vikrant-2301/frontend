@@ -19,7 +19,7 @@ import {
   FaCertificate,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
-import { UserPlus, ChevronRight, Rocket, CalendarDays } from "lucide-react";
+import { UserPlus, ChevronRight, Rocket, CalendarDays, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // --- Animation Variants ---
@@ -148,10 +148,6 @@ export default function RegistrationPopup({ onClose }) {
         {/* ─── RIGHT COLUMN: Full-width on mobile, 7/12 on desktop ─── */}
         <div className="w-full md:w-7/12 flex flex-col bg-white overflow-y-auto relative">
 
-      
-          <div className="absolute top-0 right-12 md:right-24 pointer-events-none z-0 hidden sm:block">
-            <img src="/assets/ui/30.svg" alt="Lamps" className="h-24 md:h-36 w-auto drop-shadow-md opacity-90" />
-          </div>
 
           {/* Mobile-only top bar */}
           <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100/50 shrink-0 relative z-10 bg-white/70 backdrop-blur-md">
@@ -168,7 +164,45 @@ export default function RegistrationPopup({ onClose }) {
 
           <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center relative z-10 mt-6 sm:mt-10 md:mt-8">
             <motion.div variants={contentVariants} initial="hidden" animate="visible" className="flex flex-col gap-5 md:gap-6">
+              {/* ── WINNERS ANNOUNCEMENT ── */}
+            <motion.div variants={itemVariants}>
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-400 p-[1.5px]">
+                <div className="relative rounded-[10px] bg-gradient-to-r from-amber-50 via-white to-orange-50 overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-[2.5px] bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400" />
+                  <div className="absolute -top-5 -right-5 w-24 h-24 bg-amber-300/25 rounded-full blur-xl pointer-events-none" />
 
+                  <div className="relative px-3.5 py-3 flex items-center gap-3">
+                    {/* Trophy */}
+                    <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-200/60">
+                      <FaTrophy className="text-white text-sm" />
+                    </div>
+
+                    {/* Text */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                        <span className="text-[9.5px] font-black uppercase tracking-widest text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">
+                          Results Out
+                        </span>
+                        <span className="text-[10px] text-amber-500/90 font-semibold hidden sm:inline">Student Project Awards 2025</span>
+                      </div>
+                      <p className="text-[13px] font-extrabold text-slate-800 leading-tight">Winners Announced! 🎉</p>
+                      <p className="text-[11px] text-slate-500 leading-none mt-0.5">
+                        4 prizes · 15 special mentions · Public Choice Award · All participants can download certificates.
+                      </p>
+                    </div>
+
+                    {/* CTA */}
+                    <Link
+                      href="/featured/student-project-awards"
+                      onClick={handleClose}
+                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-black transition-all hover:scale-105 shadow-sm whitespace-nowrap"
+                    >
+                      View <ArrowUpRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
               {/* Heading */}
               <motion.div variants={itemVariants} className="flex flex-col gap-2.5">
                 <div className="inline-flex items-center gap-2">
@@ -182,14 +216,6 @@ export default function RegistrationPopup({ onClose }) {
                     ARCHITOPIA 2.0
                   </h2>
                   <p className="text-slate-400 font-medium text-sm tracking-widest uppercase mt-1">Dream Dwelling</p>
-                </div>
-                <div className="mt-2 pl-4 border-l-[3px] border-indigo-500/80 flex flex-col gap-2.5 bg-gradient-to-r from-indigo-50/50 to-transparent py-2 rounded-r-lg">
-                  <p className="text-slate-800 text-[15px] sm:text-base font-medium leading-relaxed max-w-lg italic">
-                    "You've already designed a house. You just haven't shown it to the world yet."
-                  </p>
-                  <p className="text-slate-500 text-sm leading-relaxed max-w-lg">
-                    Read the brief. Trust your intuition. If it feels right—<strong className="text-indigo-600 font-bold">submit your vision.</strong> Compete for internships &amp; prizes up to ₹20,000.
-                  </p>
                 </div>
               </motion.div>
 

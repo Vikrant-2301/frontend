@@ -1391,19 +1391,9 @@ function VotingPageContent() {
   );
 }
 
+import { notFound } from "next/navigation";
+
 export default function VotingPage() {
-  return (
-    <Suspense 
-      fallback={
-        <div className="h-screen w-full flex flex-col items-center justify-center bg-white text-zinc-900 animate-pulse">
-          <Loader2 className="w-10 h-10 animate-spin mb-4 text-blue-600" />
-          <span className="text-sm font-bold uppercase tracking-widest text-zinc-400">
-            Loading Gallery...
-          </span>
-        </div>
-      }
-    >
-      <VotingPageContent />
-    </Suspense>
-  );
+  notFound();
+  return null;
 }

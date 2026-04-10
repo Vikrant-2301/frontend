@@ -12,10 +12,10 @@ export default function AppWrapper({ children }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    const popupShown = sessionStorage.getItem("popupShown");
+    const popupShown = sessionStorage.getItem("winnersPopup_v1");
     if (!popupShown) {
       setShowPopup(true);
-      sessionStorage.setItem("popupShown", "true");
+      sessionStorage.setItem("winnersPopup_v1", "true");
     }
   }, []);
 

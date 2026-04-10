@@ -33,27 +33,11 @@ import { Menu } from "lucide-react";
 // --- Premium Top Information Strip ---
 const PremiumTopStrip = ({ isVisible }) => {
   const [stripText, setStripText] = useState(
-    "Public Voting for Student Awards Starts on March 8th.",
+    "STUDENT PROJECT AWARDS 2025 • Winners Announced! Check out the winning projects! • ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today!",
   );
 
   useEffect(() => {
-    const votingStartDate = new Date("2026-03-08T00:00:00+05:30");
-    const votingEndDate = new Date("2026-03-18T23:59:59+05:30");
-    const now = new Date();
-
-    if (now > votingEndDate) {
-      setStripText(
-        "ARCHITOPIA 2.0 IS LIVE! • Public Voting has Concluded. Check out the Winner!"
-      );
-    } else if (now >= votingStartDate) {
-       setStripText(
-        "ARCHITOPIA 2.0 IS LIVE! • Public Voting is NOW OPEN! Log in to cast your vote!",
-      );
-    } else {
-       setStripText(
-        "ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today! • Voting Starts March 8th.",
-      );
-    }
+    setStripText("STUDENT PROJECT AWARDS 2025 • Winners Announced! Check out the winning projects! • ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today!");
   }, []);
 
   return (

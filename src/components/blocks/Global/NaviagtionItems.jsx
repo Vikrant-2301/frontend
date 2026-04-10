@@ -104,14 +104,6 @@ export function NavigationItems() {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <Link href="/voting" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Voting
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem>
             <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Competition</NavigationMenuTrigger>
             <NavigationMenuContent className="-left-24 md:-left-48 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[450px] lg:w-[500px]">
               <div className="grid gap-4 w-full">
