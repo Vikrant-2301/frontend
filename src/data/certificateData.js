@@ -682,7 +682,7 @@ const participants2025 = [
     createCertificate('participation', { name: "Afreen Begum", email: "afreenbegum4455@gmail.com", teamId: "archi_Rf8jVv5PGA92LT", certificateId: "DAA25119", event: "Student Project Award 2025" }),
     createCertificate('participation', { name: "Shekapuram Samatha", email: "shekapuramsamatha@gmail.com", teamId: "archi_Rf8jVv5PGA92LT", certificateId: "DAA25120", event: "Student Project Award 2025" }),
     createCertificate('participation', { name: "Garima Somani", email: "garima.ysomani@gmail.com", teamId: "archi_Rf9w7AbJozVM1k", certificateId: "DAA25121", event: "Student Project Award 2025" }),
-    createCertificate('participation', { name: "Archial Joshi", email: "2518110014@bvcoa.in", teamId: "archi_Rf9w7AbJozVM1k", certificateId: "DAA25122", event: "Student Project Award 2025" }),
+    createCertificate('participation', { name: "Payal Joshi", email: "2518110014@bvcoa.in", teamId: "archi_Rf9w7AbJozVM1k", certificateId: "DAA25122", event: "Student Project Award 2025" }),
     createCertificate('participation', { name: "Aastha Motwani", email: "aasthamot09@gmail.com", teamId: "archi_Rf9w7AbJozVM1k", certificateId: "DAA25123", event: "Student Project Award 2025" }),
     createCertificate('participation', { name: "Hita Vipulbhai Dhami", email: "hitadhami0110@gmail.com", teamId: "archi_RfAKNcykshGXuA", certificateId: "DAA25124", event: "Student Project Award 2025" }),
     createCertificate('participation', { name: "Akanksha Jagtap", email: "akankshajagtap262@gmail.com", teamId: "archi_RfAKNcykshGXuA", certificateId: "DAA25125", event: "Student Project Award 2025" }),
