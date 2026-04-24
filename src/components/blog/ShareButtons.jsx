@@ -10,27 +10,24 @@ import {
   Link as LinkIcon,
   Heart,
   Loader2,
+  Share2,
 } from "lucide-react";
-// --- IMPORTED API FUNCTIONS ---
 import { likeBlogPost, incrementBlogShares } from "@/hooks/api";
-import { useAuth } from "@/hooks/useAuth"; // Import useAuth to check login status
+import { useAuth } from "@/hooks/useAuth";
 
 export const ShareButtons = ({ title, postId, initialLikeCount, likes }) => {
   const pathname = usePathname();
-  // --- FIX: Get authLoading state from useAuth ---
-  const { user, loading: authLoading } = useAuth(); // Get user and loading state
+  const { user, loading: authLoading } = useAuth();
   const url = `${
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"
   }${pathname}`;
 
-  // --- State for Likes ---
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [userHasLiked, setUserHasLiked] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
-  // --- NEW: State for Sharing ---
   const [isSharing, setIsSharing] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // Sync with server-side props
   useEffect(() => {
     setLikeCount(initialLikeCount);
   }, [initialLikeCount]);
@@ -48,53 +45,21 @@ export const ShareButtons = ({ title, postId, initialLikeCount, likes }) => {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(url);
     toast.success("Link copied to clipboard!");
-    // Also increment share count on copy
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
     handleShare();
   };
 
-  // --- NEW: Handle Share Click ---
   const handleShare = async () => {
     if (isSharing) return;
     setIsSharing(true);
     try {
-      // Call the API to increment the share count
       await incrementBlogShares(postId);
-    } catch (error) {
-      console.error("Failed to increment share count:", error);
-      // Don't toast an error, as this is a background task
-    } finally {
-      // Set a timeout to prevent spamming the share button
-      setTimeout(() => setIsSharing(false), 3000);
-    }
+    } catch (_) {}
+    setTimeout(() => setIsSharing(false), 3000);
   };
 
-  const shareLinks = [
-    {
-      name: "Twitter",
-      icon: <Twitter size={16} />,
-      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-        url
-      )}&text=${encodeURIComponent(title)}`,
-    },
-    {
-      name: "LinkedIn",
-      icon: <Linkedin size={16} />,
-      href: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(
-        url
-      )}&title=${encodeURIComponent(title)}`,
-    },
-    {
-      name: "Facebook",
-      icon: <Facebook size={16} />,
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-        url
-      )}`,
-    },
-  ];
-
-  // --- Handle Like Click ---
   const handleLike = async () => {
-    // --- FIX: Add checks for authLoading and !user ---
     if (authLoading) {
       toast("Just a moment...", { icon: "⌛" });
       return;
@@ -103,62 +68,74 @@ export const ShareButtons = ({ title, postId, initialLikeCount, likes }) => {
       toast.error("Please log in to like this post.");
       return;
     }
-    // --- END FIX ---
     if (isLiking) return;
 
     setIsLiking(true);
-
-    // Optimistic UI update
-    const previousLikeState = userHasLiked;
-    const previousLikeCount = likeCount;
-
-    const newLikeState = !previousLikeState;
-    const newLikeCount = newLikeState
-      ? previousLikeCount + 1
-      : previousLikeCount - 1;
-
-    setUserHasLiked(newLikeState);
-    setLikeCount(newLikeCount);
+    const prev = userHasLiked;
+    const prevCount = likeCount;
+    setUserHasLiked(!prev);
+    setLikeCount(prev ? prevCount - 1 : prevCount + 1);
 
     try {
-      // Call the API
       await likeBlogPost(postId);
-    } catch (error) {
-      // Revert on failure
-      setUserHasLiked(previousLikeState);
-      setLikeCount(previousLikeCount);
+    } catch (_) {
+      setUserHasLiked(prev);
+      setLikeCount(prevCount);
       toast.error("Failed to like post. Please try again.");
     } finally {
       setIsLiking(false);
     }
   };
-  // --- END: Handle Like Click ---
+
+  const shareLinks = [
+    {
+      name: "Twitter / X",
+      icon: <Twitter size={15} />,
+      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+    },
+    {
+      name: "LinkedIn",
+      icon: <Linkedin size={15} />,
+      href: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
+    },
+    {
+      name: "Facebook",
+      icon: <Facebook size={15} />,
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    },
+  ];
 
   return (
-    <div className="space-y-3">
-      <h3 className="font-semibold text-gray-800">Share this post</h3>
-      <div className="flex gap-2 flex-wrap">
-        {/* --- Like Button --- */}
+    <div className="w-full">
+      <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2">
+        <Share2 size={12} className="text-blue-600" />
+        Share this post
+      </h3>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        {/* Like Button */}
         <button
-          title="Like post"
+          title={userHasLiked ? "Unlike" : "Like this post"}
           onClick={handleLike}
-          // --- FIX: Disable button if auth is loading ---
           disabled={isLiking || authLoading}
-          className={`flex items-center justify-center gap-2 h-10 px-4 rounded-full transition-colors ${
+          className={`flex items-center gap-2 h-10 px-4 rounded-full text-sm font-bold transition-all border ${
             userHasLiked
-              ? "bg-red-50 text-red-600 hover:bg-red-100"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-          } ${authLoading ? "cursor-wait opacity-70" : ""}`}
+              ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100 shadow-sm"
+              : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 hover:text-slate-800"
+          } ${authLoading ? "cursor-wait opacity-60" : ""}`}
         >
           {isLiking ? (
-            <Loader2 size={16} className="animate-spin" />
+            <Loader2 size={14} className="animate-spin" />
           ) : (
-            <Heart size={16} className={userHasLiked ? "fill-current" : ""} />
+            <Heart
+              size={14}
+              className={`transition-transform ${userHasLiked ? "fill-current scale-110" : ""}`}
+            />
           )}
-          <span className="font-medium text-sm">{likeCount}</span>
+          <span>{likeCount}</span>
         </button>
-        {/* --- END: Like Button --- */}
 
+        {/* Social Share Links */}
         {shareLinks.map((link) => (
           <a
             key={link.name}
@@ -166,19 +143,30 @@ export const ShareButtons = ({ title, postId, initialLikeCount, likes }) => {
             target="_blank"
             rel="noopener noreferrer"
             title={`Share on ${link.name}`}
-            // --- ADDED onClick HANDLER ---
             onClick={handleShare}
-            className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full text-gray-600 hover:bg-gray-200 hover:text-black transition-colors"
+            className="flex items-center justify-center w-10 h-10 bg-slate-50 border border-slate-200 rounded-full text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
           >
             {link.icon}
           </a>
         ))}
+
+        {/* Copy Link */}
         <button
           title="Copy link"
           onClick={copyToClipboard}
-          className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full text-gray-600 hover:bg-gray-200 hover:text-black transition-colors"
+          className={`flex items-center justify-center w-10 h-10 rounded-full text-sm border transition-all duration-200 ${
+            copied
+              ? "bg-green-50 border-green-200 text-green-600"
+              : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 hover:-translate-y-0.5 hover:shadow-sm"
+          }`}
         >
-          <LinkIcon size={16} />
+          {copied ? (
+            <span className="text-[9px] font-bold uppercase tracking-wide">
+              ✓
+            </span>
+          ) : (
+            <LinkIcon size={15} />
+          )}
         </button>
       </div>
     </div>

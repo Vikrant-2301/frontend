@@ -31,6 +31,7 @@ import { toast } from "sonner";
 
 import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
+import "katex/dist/katex.min.css";
 
 // Use dynamic import for ReactQuill to avoid SSR issues
 const ReactQuill = dynamic(() => import("react-quill"), {
@@ -58,6 +59,8 @@ const formats = [
   "link",
   "image",
   "video",
+  "formula",
+  "table",
 ];
 
 function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
@@ -234,12 +237,12 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     () => ({
       toolbar: {
         container: [
-          [{ header: "1" }, { header: "2" }, { font: [] }],
+          [{ header: "1" }, { header: "2" }, { header: "3" }, { font: [] }],
           [{ size: [] }],
           ["bold", "italic", "underline", "strike", "blockquote", "code-block"],
           [{ list: "ordered" }, { list: "bullet" }],
           [{ indent: "-1" }, { indent: "+1" }],
-          ["link", "image", "video"],
+          ["link", "image", "video", "formula"],
           ["clean"],
         ],
         handlers: {

@@ -211,30 +211,48 @@ html {
 }
 
 
-/* --- FIX FOR BLOG FORMATTING --- */
+/* =====================================================
+   BLOG CONTENT STYLES — Tables, Formulas, Typography
+   ===================================================== */
+
 @layer base {
+  /* ---- Base Prose ---- */
   .prose {
-    @apply text-gray-700;
+    @apply text-slate-700;
+    font-size: 1rem;
+    line-height: 1.75;
   }
 
   .prose h1 {
-    @apply text-4xl font-extrabold text-gray-900 mb-6;
+    @apply text-3xl font-bold text-slate-900 mb-6 mt-0;
+    letter-spacing: -0.02em;
   }
 
   .prose h2 {
-    @apply text-3xl font-bold text-gray-900 mt-10 mb-5;
+    @apply text-2xl font-bold text-slate-900 mt-12 mb-5;
+    letter-spacing: -0.015em;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
   }
 
   .prose h3 {
-    @apply text-2xl font-bold text-gray-800 mt-8 mb-4;
+    @apply text-xl font-semibold text-slate-800 mt-10 mb-4;
+    letter-spacing: -0.01em;
+  }
+
+  .prose h4 {
+    @apply text-lg font-semibold text-slate-800 mt-8 mb-3;
   }
 
   .prose p {
-    @apply leading-relaxed mb-6;
+    @apply leading-relaxed mb-6 text-slate-700;
   }
 
   .prose a {
     @apply text-blue-600 hover:text-blue-700 font-medium;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
   }
 
   .prose ul {
@@ -246,19 +264,28 @@ html {
   }
 
   .prose li {
-    @apply mb-2;
+    @apply mb-2 pl-1;
   }
 
   .prose blockquote {
-    @apply border-l-4 border-gray-300 pl-4 italic text-gray-600 mb-6;
+    border-left: 4px solid #2563eb;
+    @apply pl-6 italic text-slate-600 mb-8 mt-8;
+    background: linear-gradient(90deg, #eff6ff 0%, transparent 100%);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.5rem;
+    font-size: 1.1rem;
+  }
+
+  .prose blockquote p {
+    @apply mb-0;
   }
 
   .prose code {
-    @apply bg-gray-100 text-red-600 px-1.5 py-1 rounded-md font-mono text-sm;
+    @apply bg-slate-100 text-blue-700 px-1.5 py-0.5 rounded-md font-mono text-sm;
   }
 
   .prose pre {
-    @apply bg-gray-900 text-white p-4 rounded-lg overflow-x-auto mb-6;
+    @apply bg-slate-900 text-white p-5 rounded-xl overflow-x-auto mb-8;
   }
 
   .prose pre code {
@@ -266,27 +293,398 @@ html {
   }
 
   .prose img {
-    @apply rounded-lg shadow-md my-8;
+    @apply my-8 mx-auto block rounded-lg shadow-sm;
+    max-width: 100%;
+    display: block;
   }
 
-  /* --- ADD/UPDATE THESE RULES --- */
+  /* Image captions — always centered */
+  .prose img + em,
+  .prose img + p > em:only-child {
+    display: block;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: -1rem;
+    margin-bottom: 2rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+
   .prose figure {
-    @apply my-8 flex flex-col items-center;
-    /* Center the figure and its contents */
+    @apply my-10 flex flex-col items-center;
   }
 
   .prose figure img {
-    @apply my-0 rounded-lg shadow-lg;
-    /* Remove default margin from image inside figure and style it */
+    @apply my-0 rounded-lg shadow-sm;
+    max-width: 100%;
   }
 
-  .prose figcaption {
-    @apply text-center text-sm text-gray-500 italic mt-3 max-w-prose;
-    /* Style the caption */
+  .prose figcaption,
+  .prose .caption {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 0.6rem;
+    font-weight: 500;
+    max-width: 40ch;
   }
 
-  /* --- END OF NEW RULES --- */
-  /* --- END OF NEW RULES --- */
+  .prose strong {
+    @apply font-bold text-slate-900;
+  }
+
+  .prose em {
+    @apply italic;
+  }
+
+  /* ====================================================
+     TABLE STYLES — Full rendering for pasted HTML tables
+     ==================================================== */
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: 0.9rem;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    border: 1px solid #e2e8f0;
+  }
+
+  .prose thead {
+    background-color: #f1f5f9;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .prose thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #475569;
+    border: none;
+  }
+
+  .prose tbody tr {
+    border-bottom: 1px solid #e2e8f0;
+    transition: background 0.15s;
+    background-color: #ffffff;
+  }
+
+  .prose tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .prose tbody tr:hover {
+    background-color: #f8fafc;
+  }
+
+  .prose tbody td {
+    padding: 0.75rem 1rem;
+    color: #334155;
+    vertical-align: top;
+    border-right: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .prose tbody td:last-child {
+    border-right: none;
+  }
+
+  /* Simple table (no thead) — give first row a distinguished style */
+  .prose table:not(:has(thead)) tr:first-child td {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  /* ====================================================
+     FORMULA / MATH STYLES — KaTeX and Quill formulas
+     ==================================================== */
+
+  /* Quill formula spans */
+  .prose .ql-formula {
+    display: inline-block;
+    background: #f0f6ff;
+    border-radius: 6px;
+    padding: 0.1em 0.4em;
+    font-size: 1.05em;
+  }
+
+  /* Block-level formula containers */
+  .prose .math-display,
+  .prose .formula-block {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  /* KaTeX display math */
+  .prose .katex-display {
+    margin: 2rem 0;
+    overflow-x: auto;
+    padding: 1.25rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  /* MathJax output elements */
+  .prose mjx-container {
+    overflow-x: auto;
+    font-size: 1.1em;
+  }
+
+  .prose mjx-container[display="true"] {
+    display: flex !important;
+    justify-content: center;
+    padding: 1.25rem 1rem;
+    margin: 2rem 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  /* MathML <math> elements */
+  .prose math {
+    display: block;
+    margin: 2rem auto;
+    overflow-x: auto;
+    font-size: 1.2em;
+  }
+
+  .prose math[display="inline"],
+  .prose math:not([display]) {
+    display: inline;
+    font-size: 1em;
+  }
+
+  /* ====================================================
+     CALLOUT BOXES
+     ==================================================== */
+
+  .prose .callout {
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+  }
+
+  .prose .callout-info {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .prose .callout-tip {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .prose .callout-warning {
+    background: #fffbeb;
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  .prose .callout-caution {
+    background: #fef2f2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+}
+
+/* ── Scroll offset so fixed navbar doesn't cover headings ── */
+.prose h1[id],
+.prose h2[id],
+.prose h3[id],
+.prose h4[id],
+.prose-blog h1[id],
+.prose-blog h2[id],
+.prose-blog h3[id],
+.prose-blog h4[id] {
+  scroll-margin-top: 120px;
+}
+
+/* ── KaTeX inline fix ── */
+.katex-inline { display: inline-block; }
+.katex { font-size: 1.1em !important; }
+
+/* ── Reading progress bar ── */
+#reading-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1d4ed8, #818cf8, #6366f1);
+  z-index: 9999;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.08s linear;
+  box-shadow: 0 0 8px rgba(99,102,241,0.5);
+}
+
+/* ── prose-blog: Drop cap + enhanced styles ── */
+@layer base {
+  .prose-blog {
+    @apply text-slate-700;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  /* Drop cap on the very first paragraph */
+  .prose-blog > p:first-of-type::first-letter {
+    float: left;
+    font-size: 3.8em;
+    line-height: 0.75;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin-right: 0.1em;
+    margin-top: 0.08em;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .prose-blog h2 {
+    @apply text-xl font-bold text-slate-900 mt-12 mb-5;
+    letter-spacing: -0.015em;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .prose-blog h3 {
+    @apply text-lg font-semibold text-slate-800 mt-10 mb-4;
+    letter-spacing: -0.01em;
+  }
+
+  .prose-blog h4 {
+    @apply text-base font-semibold text-slate-800 mt-8 mb-3;
+  }
+
+  .prose-blog p {
+    @apply leading-loose mb-6 text-slate-700;
+  }
+
+  .prose-blog a {
+    @apply text-blue-600 hover:text-blue-700 font-medium;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .prose-blog ul { @apply list-disc list-outside mb-6 pl-6; }
+  .prose-blog ol { @apply list-decimal list-outside mb-6 pl-6; }
+  .prose-blog li { @apply mb-2 pl-1; }
+
+  /* Pull quote blockquote */
+  .prose-blog blockquote {
+    border-left: 4px solid #2563eb;
+    @apply pl-6 italic text-slate-600 mb-8 mt-8;
+    background: linear-gradient(90deg, #eff6ff 0%, transparent 100%);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.5rem;
+    font-size: 1.1rem;
+    position: relative;
+  }
+
+  .prose-blog blockquote::before {
+    content: '\201C';
+    font-size: 4rem;
+    color: #2563eb;
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .prose-blog blockquote p { @apply mb-0; }
+
+  .prose-blog code { @apply bg-slate-100 text-blue-700 px-1.5 py-0.5 rounded-md font-mono text-sm; }
+  .prose-blog pre { @apply bg-slate-900 text-white p-5 rounded-xl overflow-x-auto mb-8; }
+  .prose-blog pre code { @apply bg-transparent text-white p-0; }
+
+  .prose-blog img {
+    @apply my-8 mx-auto block rounded-lg shadow-md;
+    max-width: 100%;
+    display: block;
+  }
+
+  /* Image captions — always centered */
+  .prose-blog img + em,
+  .prose-blog img + p > em:only-child {
+    display: block;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: -1.25rem;
+    margin-bottom: 2rem;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .prose-blog figure { @apply my-10 flex flex-col items-center; }
+  .prose-blog figure img { @apply my-0 rounded-lg shadow-md; }
+  .prose-blog figcaption, .prose-blog .caption {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .prose-blog strong { @apply font-bold text-slate-900; }
+  .prose-blog em { @apply italic; }
+
+  /* Tables */
+  .prose-blog table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: 0.9rem;
+    overflow: hidden;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .prose-blog thead { background-color: #f1f5f9; border-bottom: 2px solid #e2e8f0; }
+  .prose-blog thead th { padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.85rem; color: #475569; }
+  .prose-blog tbody tr { border-bottom: 1px solid #e2e8f0; background-color: #ffffff; transition: background 0.15s; }
+  .prose-blog tbody tr:last-child { border-bottom: none; }
+  .prose-blog tbody tr:hover { background-color: #f8fafc; }
+  .prose-blog tbody td { padding: 0.75rem 1rem; color: #334155; vertical-align: top; border-right: 1px solid #f1f5f9; font-size: 0.9rem; line-height: 1.5; }
+  .prose-blog tbody td:last-child { border-right: none; }
+
+  /* KaTeX */
+  .prose-blog .ql-formula { display: inline-block; background: #f0f6ff; border-radius: 6px; padding: 0.1em 0.4em; font-size: 1.05em; }
+  .prose-blog .katex-display { margin: 2rem 0; overflow-x: auto; padding: 1.25rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+
+  /* Callouts */
+  .prose-blog .callout { border-radius: 10px; padding: 1rem 1.25rem; margin: 1.5rem 0; border-left: 4px solid; font-size: 0.95rem; }
+  .prose-blog .callout-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+  .prose-blog .callout-tip { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
+  .prose-blog .callout-warning { background: #fffbeb; border-color: #d97706; color: #78350f; }
+  .prose-blog .callout-caution { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
 }
 
 @layer utilities {
@@ -295,16 +693,26 @@ html {
   }
 
   @keyframes progress {
-    0% {
-      transform: translateX(-100%);
-    }
-
-    50% {
-      transform: translateX(0%);
-    }
-
-    100% {
-      transform: translateX(100%);
-    }
+    0%   { transform: translateX(-100%); }
+    50%  { transform: translateX(0%); }
+    100% { transform: translateX(100%); }
   }
 }
+
+/* ── Blog fixed sidebar — hide scrollbar ── */
+.blog-fixed-sidebar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.blog-fixed-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Print styles — hide sidebar, show full width ── */
+@media print {
+  #reading-progress,
+  .blog-fixed-sidebar,
+  .sticky { display: none !important; }
+  .prose-blog { max-width: 100% !important; font-size: 13pt !important; }
+  body { background: white !important; }
+}

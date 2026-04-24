@@ -1,28 +1,12 @@
 // src/app/blog/[slug]/page.jsx
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
-import {
-  Calendar,
-  User,
-  ArrowLeft,
-  Heart,
-  Share2,
-  Eye,
-  Clock,
-} from "lucide-react";
-import { ShareButtons } from "@/components/blog/ShareButtons";
-import { RelatedPosts } from "@/components/blog/RelatedPosts";
-import { AuthorCard } from "@/components/blog/AuthorCard";
-import { SaveButton } from "@/components/blog/SaveButton";
+import BlogPostClient from "@/components/blog/BlogPostClient";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
 
 const fetchPublicBlogBySlug = async (slug) => {
-  // CHANGED: Use 'revalidate' instead of 'no-store' for better performance (ISR)
-  // This caches the page for 1 hour, making it load instantly for users/bots
   const res = await fetch(`${API_BASE_URL}/blogs/${slug}`, {
     next: { revalidate: 3600 },
   });
@@ -125,7 +109,7 @@ export default async function BlogPostPage({ params }) {
     author: {
       "@type": "Person",
       name: authorName,
-      url: `${siteUrl}/author/${post.author?._id || "team"}`, // Update if you have author pages
+      url: `${siteUrl}/author/${post.author?._id || "team"}`,
     },
     publisher: {
       "@type": "Organization",
@@ -142,95 +126,17 @@ export default async function BlogPostPage({ params }) {
   };
 
   return (
-    <div className="bg-white min-h-screen pt-24 pb-20">
-      {/* Inject Structured Data */}
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <div className="container mx-auto px-4">
-        <div className="mb-8">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline"
-          >
-            <ArrowLeft size={16} /> Back to all posts
-          </Link>
-        </div>
-
-        <div className="lg:grid lg:grid-cols-12 lg:gap-12">
-          <article className="lg:col-span-8">
-            <div className="flex flex-wrap gap-2 mb-3">
-              {post.tags?.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-xs font-medium bg-blue-50 text-blue-700 px-3 py-1 rounded-full uppercase tracking-wider"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-6">
-              {post.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-gray-500 mb-8 text-sm">
-              <div className="flex items-center gap-2" title="Author">
-                <User size={16} />
-                <span className="font-medium">{authorName}</span>
-              </div>
-              <div className="flex items-center gap-2" title="Publish Date">
-                <Calendar size={16} />
-                <span className="font-medium">
-                  {format(new Date(post.createdAt), "MMMM dd, yyyy")}
-                </span>
-              </div>
-              <div className="flex items-center gap-2" title="Reading Time">
-                <Clock size={16} />
-                <span className="font-medium">{readingTime}</span>
-              </div>
-            </div>
-
-            <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden shadow-lg mb-10 border border-gray-100">
-              <Image
-                src={post.featuredImage}
-                alt={post.title}
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-
-            <div
-              className="prose prose-lg lg:prose-xl max-w-none prose-img:rounded-lg prose-img:shadow-md"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-
-            <AuthorCard author={post.author} />
-          </article>
-
-          <aside className="lg:col-span-4 mt-12 lg:mt-0">
-            <div className="sticky top-28 space-y-8">
-              <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
-                <div className="flex justify-between items-start">
-                  <ShareButtons
-                    title={post.title}
-                    postId={post._id}
-                    initialLikeCount={post.likeCount}
-                    likes={post.likes}
-                  />
-                  <SaveButton postId={post._id} />
-                </div>
-              </div>
-              <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
-                <RelatedPosts posts={relatedPosts} />
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </div>
+      <BlogPostClient
+        post={post}
+        relatedPosts={relatedPosts}
+        readingTime={readingTime}
+        authorName={authorName}
+      />
+    </>
   );
 }

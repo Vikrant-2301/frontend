@@ -40,37 +40,37 @@ const PremiumTopStrip = ({ isVisible }) => {
     setStripText("STUDENT PROJECT AWARDS 2025 • Winners Announced! Check out the winning projects! • ARCHITOPIA 2.0 IS LIVE! • Submit your Dream Dwelling project today!");
   }, []);
 
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ y: "-100%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: "-100%", opacity: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed top-16 left-0 w-full h-[36px] md:h-[40px] bg-gradient-to-r from-slate-950 via-[#0a192f] to-slate-950 backdrop-blur-md border-b border-white/5 text-white flex items-center z-[40] shadow-md overflow-hidden"
-        >
-          {/* Mobile: Marquee scrolling */}
-          <div className="flex md:hidden w-full overflow-hidden relative">
-            <div
-              className="flex items-center animate-marquee whitespace-nowrap"
-              style={{ "--duration": "18s", "--gap": "0px" }}
-            >
-              <Megaphone className="w-3 h-3 mx-4 text-blue-400 flex-shrink-0" />
-              <span className="text-[10px] font-semibold tracking-widest text-blue-50/90 uppercase pr-8">{stripText}</span>
-              <Megaphone className="w-3 h-3 mx-4 text-blue-400 flex-shrink-0" />
-              <span className="text-[10px] font-semibold tracking-widest text-blue-50/90 uppercase pr-8">{stripText}</span>
-            </div>
-          </div>
-          {/* Desktop: Centered static text */}
-          <div className="hidden md:flex items-center justify-center w-full gap-2.5 text-xs font-semibold tracking-widest text-blue-50/90 uppercase px-4">
-            <Megaphone className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-            <span>{stripText}</span>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  // return (
+  //   <AnimatePresence>
+  //     {isVisible && (
+  //       <motion.div
+  //         initial={{ y: "-100%", opacity: 0 }}
+  //         animate={{ y: "0%", opacity: 1 }}
+  //         exit={{ y: "-100%", opacity: 0 }}
+  //         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+  //         className="fixed top-16 left-0 w-full h-[36px] md:h-[40px] bg-gradient-to-r from-slate-950 via-[#0a192f] to-slate-950 backdrop-blur-md border-b border-white/5 text-white flex items-center z-[40] shadow-md overflow-hidden"
+  //       >
+  //         {/* Mobile: Marquee scrolling */}
+  //         <div className="flex md:hidden w-full overflow-hidden relative">
+  //           <div
+  //             className="flex items-center animate-marquee whitespace-nowrap"
+  //             style={{ "--duration": "18s", "--gap": "0px" }}
+  //           >
+  //             <Megaphone className="w-3 h-3 mx-4 text-blue-400 flex-shrink-0" />
+  //             <span className="text-[10px] font-semibold tracking-widest text-blue-50/90 uppercase pr-8">{stripText}</span>
+  //             <Megaphone className="w-3 h-3 mx-4 text-blue-400 flex-shrink-0" />
+  //             <span className="text-[10px] font-semibold tracking-widest text-blue-50/90 uppercase pr-8">{stripText}</span>
+  //           </div>
+  //         </div>
+  //         {/* Desktop: Centered static text */}
+  //         <div className="hidden md:flex items-center justify-center w-full gap-2.5 text-xs font-semibold tracking-widest text-blue-50/90 uppercase px-4">
+  //           <Megaphone className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+  //           <span>{stripText}</span>
+  //         </div>
+  //       </motion.div>
+  //     )}
+  //   </AnimatePresence>
+  // );
 };
 
 const Navbar = () => {
