@@ -24,6 +24,7 @@ const nextConfig = {
       "pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev"
     ],
   },
+  transpilePackages: ['gsap'],
 };
 
 export default nextConfig;

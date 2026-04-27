@@ -19,19 +19,18 @@ export default function AppWrapper({ children }) {
     }
   }, []);
 
+  const isAuthPage = pathname.startsWith("/auth");
+
   return (
     <>
-      {/* Navbar is now always rendered */}
-      <Navbar />
+      {!isAuthPage && <Navbar />}
 
       <div id="mobile-nav-root" />
       <main>{children}</main>
 
-      {/* Footer is now always rendered */}
-      <Footer />
+      {!isAuthPage && <Footer />}
 
-      {/* Popup will still not show on auth pages */}
-      {showPopup && !pathname.startsWith("/auth") && (
+      {showPopup && !isAuthPage && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />
       )}
     </>
