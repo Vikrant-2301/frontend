@@ -1,71 +1,64 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { useEffect } from "react";
+import { motion } from "framer-motion";
 import {
   FaTimes,
   FaInstagram,
-  FaFacebookF,
   FaLinkedinIn,
   FaYoutube,
-  FaWhatsapp,
   FaTwitter,
-  FaHashtag,
-  FaUsers,
-  FaTrophy,
-  FaCheckCircle,
-  FaBriefcase,
-  FaCertificate,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
-import { UserPlus, ChevronRight, Rocket, CalendarDays, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
-// --- Animation Variants ---
+// ─── Animation Variants ───────────────────────────────────────
+const backdropVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.3 } },
+  exit:   { opacity: 0, transition: { duration: 0.3 } },
+};
+
 const modalVariants = {
-  hidden: { opacity: 0, y: "100vh" },
-  visible: {
-    opacity: 1,
+  hidden:  { opacity: 0, scale: 0.95, y: 30, rotateX: 10 },
+  visible: { 
+    opacity: 1, 
+    scale: 1,    
     y: 0,
-    transition: { type: "spring", damping: 30, stiffness: 200 },
+    rotateX: 0,  
+    transition: { type: "spring", damping: 30, stiffness: 150, delay: 0.1 } 
   },
-  exit: { opacity: 0, y: "100vh", transition: { ease: "easeInOut", duration: 0.3 } },
+  exit:    { opacity: 0, scale: 0.95, y: 20, transition: { ease: "easeInOut", duration: 0.2 } },
 };
 
-const contentVariants = {
-  hidden: { opacity: 0, x: -10 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
+const stagger = {
+  hidden:  {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+const fadeUp = {
+  hidden:  { opacity: 0, y: 15, filter: "blur(4px)" },
+  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-// --- Data ---
-const socialLinks = [
-  { href: "https://instagram.com/discoverarch", icon: <FaInstagram />, label: "Instagram" },
-  { href: "https://www.facebook.com/discoverarch1", icon: <FaFacebookF />, label: "Facebook" },
-  { href: "https://www.linkedin.com/company/discoverarch/", icon: <FaLinkedinIn />, label: "LinkedIn" },
-  { href: "https://www.youtube.com/@discoverarch", icon: <FaYoutube />, label: "YouTube" },
-  { href: "https://x.com/discoverarch", icon: <FaTwitter />, label: "X (Twitter)" },
-  { href: "https://www.threads.com/@discoverarch", icon: <FaHashtag />, label: "Threads" },
-  { href: "https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K", icon: <FaUsers />, label: "Community" },
+// ─── Data ─────────────────────────────────────────────────────
+const affectedServices = [
+  { label: "Registration Portal",    status: "Offline" },
+  { label: "Authentication (Login)", status: "Offline" },
+  { label: "Blog Infrastructure",    status: "Degraded" },
+  { label: "Certificate Generation", status: "Offline" },
 ];
 
+const socialLinks = [
+  { href: "https://instagram.com/discoverarch",             icon: <FaInstagram />,  label: "Instagram" },
+  { href: "https://www.linkedin.com/company/discoverarch/", icon: <FaLinkedinIn />, label: "LinkedIn"  },
+  { href: "https://www.youtube.com/@discoverarch",          icon: <FaYoutube />,    label: "YouTube"   },
+  { href: "https://x.com/discoverarch",                     icon: <FaTwitter />,    label: "X"         },
+];
 
-
+// ─── Component ────────────────────────────────────────────────
 export default function RegistrationPopup({ onClose }) {
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "auto";
-    };
+    return () => { document.body.style.overflow = "auto"; };
   }, []);
 
   const handleClose = () => {
@@ -74,194 +67,155 @@ export default function RegistrationPopup({ onClose }) {
   };
 
   return (
-    /* On mobile: slides up from bottom as a sheet. On sm+: centered modal. */
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xl p-0 sm:p-6 md:p-8">
+    /* ── Backdrop ── */
+    <motion.div
+      variants={backdropVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      onClick={handleClose}
+      className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-2xl
+                 flex items-center justify-center p-4 sm:p-6 perspective-1000"
+    >
+      {/*
+        ── Modal shell ──
+        Premium Dark Glassmorphic Design
+      */}
       <motion.div
         variants={modalVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="relative w-full max-w-5xl bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl flex flex-col md:flex-row border border-white/20 ring-1 ring-black/5 overflow-hidden max-h-[92dvh] md:max-h-[88vh]"
+        onClick={(e) => e.stopPropagation()}
+        className="
+          relative w-full max-w-[28rem] landscape:max-w-4xl
+          bg-slate-950/80 backdrop-blur-xl
+          rounded-[2rem] shadow-[0_0_80px_rgba(220,38,38,0.15)]
+          border border-white/10
+          overflow-hidden
+          flex flex-col landscape:flex-row
+        "
       >
+        {/* Glow Effects */}
+        <div className="absolute -top-40 -left-40 w-80 h-80 bg-red-600/20 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-orange-600/10 rounded-full blur-[100px] pointer-events-none" />
 
-        {/* ─── LEFT COLUMN: Only visible on md+ ─── */}
-        <div className="hidden md:flex flex-col justify-between p-6 xl:p-8 bg-slate-950 text-white relative overflow-hidden group md:w-5/12 shrink-0">
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150" />
+        {/* ── Close button ── */}
+        <button
+          onClick={handleClose}
+          aria-label="Close"
+          className="absolute top-6 right-6 p-2 rounded-full text-slate-400
+                     hover:text-white hover:bg-white/10 transition-all z-30"
+        >
+          <FaTimes className="text-sm" />
+        </button>
 
-          <div className="relative z-10 flex flex-col justify-between h-full">
-            {/* Logo */}
-            <div>
-              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="w-40 mb-8">
-                <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="w-full h-auto brightness-0 invert" />
-              </motion.div>
-
-              {/* Dynamic Left Content */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="flex-1 flex flex-col justify-center relative mt-4">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full blur-[80px] opacity-40 animate-pulse mix-blend-screen" />
-                
-                <div className="relative z-10 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md w-fit">
-                    <span className="flex h-2 w-2 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span className="text-xs font-semibold text-emerald-300 tracking-wider uppercase">Live Competition</span>
-                  </div>
-
-                  <h3 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-[1.1]">
-                    Shape the future of<br className="hidden xl:block" /> architecture.
-                  </h3>
-                  
-                  <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
-                    Join thousands of visionary students and young architects pushing the boundaries of design.
-                  </p>
-
-                  <div className="pt-4 flex items-center gap-4">
-                     <div className="flex -space-x-3">
-                        {['1','2','3','4'].map((i) => (
-                           <div key={i} className="w-8 h-8 rounded-full border-2 border-slate-900 bg-slate-800 overflow-hidden">
-                              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}Arch&backgroundColor=b6e3f4,c0aede,d1d4f9`} alt="User" className="w-full h-full object-cover" />
-                           </div>
-                        ))}
-                        <div className="w-8 h-8 rounded-full border-2 border-slate-900 bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shadow-lg">
-                           +2k
-                        </div>
-                     </div>
-                     <span className="text-xs text-indigo-300 font-medium">Already registered</span>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Socials */}
-            <div className="flex flex-wrap gap-4 opacity-70 mt-8">
-              {socialLinks.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" className="text-white hover:text-blue-400 transition-all hover:scale-110">
-                  {link.icon}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ─── RIGHT COLUMN: Full-width on mobile, 7/12 on desktop ─── */}
-        <div className="w-full md:w-7/12 flex flex-col bg-white overflow-y-auto relative">
-
-
-          {/* Mobile-only top bar */}
-          <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100/50 shrink-0 relative z-10 bg-white/70 backdrop-blur-md">
-            <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="h-5 w-auto" />
-            <button onClick={handleClose} className="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">
-              <FaTimes />
-            </button>
-          </div>
-
-          {/* Desktop close button */}
-          <button onClick={handleClose} className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-white/80 backdrop-blur-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20 shadow-sm border border-slate-200/50">
-            <FaTimes />
-          </button>
-
-          <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center relative z-10 mt-6 sm:mt-10 md:mt-8">
-            <motion.div variants={contentVariants} initial="hidden" animate="visible" className="flex flex-col gap-5 md:gap-6">
-              {/* ── WINNERS ANNOUNCEMENT ── */}
-            <motion.div variants={itemVariants}>
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-400 p-[1.5px]">
-                <div className="relative rounded-[10px] bg-gradient-to-r from-amber-50 via-white to-orange-50 overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-[2.5px] bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400" />
-                  <div className="absolute -top-5 -right-5 w-24 h-24 bg-amber-300/25 rounded-full blur-xl pointer-events-none" />
-
-                  <div className="relative px-3.5 py-3 flex items-center gap-3">
-                    {/* Trophy */}
-                    <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-200/60">
-                      <FaTrophy className="text-white text-sm" />
-                    </div>
-
-                    {/* Text */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                        <span className="text-[9.5px] font-black uppercase tracking-widest text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">
-                          Results Out
-                        </span>
-                        <span className="text-[10px] text-amber-500/90 font-semibold hidden sm:inline">Student Project Awards 2025</span>
-                      </div>
-                      <p className="text-[13px] font-extrabold text-slate-800 leading-tight">Winners Announced! 🎉</p>
-                      <p className="text-[11px] text-slate-500 leading-none mt-0.5">
-                        All participants can download certificates.
-                      </p>
-                    </div>
-
-                    {/* CTA */}
-                    <Link
-                      href="/featured/student-project-awards-2025"
-                      onClick={handleClose}
-                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-black transition-all hover:scale-105 shadow-sm whitespace-nowrap"
-                    >
-                      View <ArrowUpRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
+        {/* ══════════════════════════════════
+            LEFT PANE / TOP PANE
+            ══════════════════════════════════ */}
+        <div className="relative flex flex-col landscape:w-[55%] p-8 sm:p-10 landscape:p-12 z-10">
+          
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col h-full justify-center"
+          >
+            {/* Status Badge */}
+            <motion.div variants={fadeUp} className="flex items-center gap-3 mb-8">
+              <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-red-400 text-[10px] font-bold uppercase tracking-[0.2em]">System Status</span>
+                <span className="text-white text-xs font-medium">Active Incident</span>
               </div>
             </motion.div>
-              {/* Heading */}
-              <motion.div variants={itemVariants} className="flex flex-col gap-2.5">
-                <div className="inline-flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
-                    Registrations Open
-                  </span>
-                </div>
-                <div>
-                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-                    ARCHITOPIA 2.0
-                  </h2>
-                  <p className="text-slate-400 font-medium text-sm tracking-widest uppercase mt-1">Dream Dwelling</p>
-                </div>
-              </motion.div>
 
-              {/* Feature highlight grid */}
-              <motion.div variants={itemVariants} className="grid grid-cols-2 gap-2 sm:gap-3">
-                {[
-                  { icon: <FaTrophy />, bg: "bg-indigo-100/80 text-indigo-600", label: "₹20,000", sub: "Prize Pool" },
-                  { icon: <FaBriefcase />, bg: "bg-teal-100/80 text-teal-600", label: "Internships", sub: "Top Winners" },
-                  { icon: <FaCertificate />, bg: "bg-amber-100/80 text-amber-600", label: "Certificates", sub: "All Participants" },
-                  { icon: <FaUsers />, bg: "bg-rose-100/80 text-rose-600", label: "Community", sub: "Global Network" },
-                ].map(({ icon, bg, label, sub }) => (
-                  <div key={label} className="bg-slate-50 border border-slate-200/60 p-3 rounded-2xl flex items-center gap-3 shadow-sm">
-                    <div className={`${bg} p-2 rounded-xl flex-shrink-0`}>{icon}</div>
-                    <div className="flex flex-col min-w-0">
-                      <p className="text-slate-900 font-extrabold text-xs leading-none mb-0.5 truncate">{label}</p>
-                      <p className="text-slate-500 text-[9px] uppercase font-bold tracking-[0.1em] leading-none">{sub}</p>
+            {/* Headline */}
+            <motion.div variants={fadeUp} className="space-y-4 mb-8">
+              <h2 className="text-3xl sm:text-4xl landscape:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-slate-200 to-slate-500 tracking-tight leading-[1.1]">
+                Service Disruption
+              </h2>
+              <p className="text-slate-400 text-sm sm:text-base leading-relaxed max-w-sm">
+                We are experiencing a temporary network outage. Our engineering team has identified the issue and is actively fixing it.
+              </p>
+            </motion.div>
+
+            {/* Metrics/Status Grid */}
+            <motion.div variants={fadeUp} className="grid grid-cols-2 gap-3 mt-auto">
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-sm">
+                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Impact Level</p>
+                <p className="text-slate-200 text-sm font-semibold">Critical Systems</p>
+              </div>
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-sm">
+                <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-1">Current Status</p>
+                <p className="text-slate-200 text-sm font-semibold">In Progress</p>
+              </div>
+            </motion.div>
+            
+          </motion.div>
+        </div>
+
+        {/* ══════════════════════════════════
+            RIGHT PANE / BOTTOM PANE
+            ══════════════════════════════════ */}
+        <div className="relative flex flex-col landscape:w-[45%] bg-white/5 border-t landscape:border-t-0 landscape:border-l border-white/10 p-8 sm:p-10 landscape:p-12 z-10 backdrop-blur-md">
+          
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col h-full justify-center gap-8"
+          >
+            {/* Affected Services List */}
+            <motion.div variants={fadeUp} className="space-y-3">
+              <h3 className="text-slate-400 text-[11px] font-bold uppercase tracking-[0.15em] mb-4">
+                Affected Endpoints
+              </h3>
+              <div className="space-y-2">
+                {affectedServices.map((service, idx) => (
+                  <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-white/5 hover:bg-white/5 transition-colors">
+                    <span className="text-slate-300 text-sm font-medium">{service.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[10px] font-bold uppercase tracking-wider ${service.status === 'Offline' ? 'text-red-400' : 'text-orange-400'}`}>
+                        {service.status}
+                      </span>
+                      <div className={`w-1.5 h-1.5 rounded-full ${service.status === 'Offline' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]' : 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)]'}`} />
                     </div>
                   </div>
                 ))}
-              </motion.div>
+              </div>
+            </motion.div>
 
-              {/* Action buttons — full-width on mobile */}
-              <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-2.5">
-                <Link href="/auth/signup" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8 shadow-lg shadow-blue-500/20 transition-all hover:scale-105 font-bold h-11 text-sm">
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Register Now
-                  </Button>
-                </Link>
-                <Link href="/competitions/architopia-2" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
-                    Details <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </Link>
-                <Link href="/competitions/get-certificate" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
-                    Get Certificate 
-                  </Button>
-                </Link>
-              </motion.div>
+            {/* Actions & Socials */}
+            <motion.div variants={fadeUp} className="mt-auto pt-4 space-y-6">
+              
+              <button onClick={handleClose}
+                className="w-full py-4 rounded-xl bg-white text-slate-950 font-bold text-sm tracking-wide
+                           transition-all hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]
+                           shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                Acknowledge
+              </button>
+
+              <div className="flex flex-col items-center gap-3">
+                <span className="text-slate-500 text-[10px] font-semibold uppercase tracking-widest">Live Updates</span>
+                <div className="flex items-center gap-4">
+                  {socialLinks.map((link, idx) => (
+                    <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer"
+                      className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-full">
+                      {link.icon}
+                    </a>
+                  ))}
+                </div>
+              </div>
 
             </motion.div>
-          </div>
+
+          </motion.div>
         </div>
 
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
