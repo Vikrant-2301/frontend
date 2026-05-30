@@ -1,5 +1,6 @@
 import { google } from 'googleapis';
 import { NextResponse } from 'next/server';
+import architopiaRegistrations from '../../../data/architopia_registrations.json';
 
 // Add this line to opt out of caching and ensure fresh data on every request
 export const dynamic = 'force-dynamic';
@@ -9,7 +10,8 @@ export async function GET() {
 
   if (!process.env.GOOGLE_SHEET_ID || !process.env.GOOGLE_CLIENT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
     console.error("Missing Google Sheets API credentials in .env.local");
-    return NextResponse.json({ error: 'Server configuration error: Missing API credentials.' }, { status: 500 });
+    // Fallback to local registrations if env is missing
+    return NextResponse.json(architopiaRegistrations || []);
   }
 
   try {
@@ -28,23 +30,29 @@ export async function GET() {
       range: 'Sheet1!A:S',
     });
 
+    let finalData = [...architopiaRegistrations];
+
     const rows = response.data.values;
     if (rows && rows.length > 1) {
       const header = rows[0];
-      const data = rows.slice(1).map(row => {
+      const sheetData = rows.slice(1).map(row => {
         let obj = {};
         header.forEach((key, index) => {
           obj[String(key)] = row[index] || ''; 
         });
         return obj;
       });
-      return NextResponse.json(data);
+      finalData = [...sheetData, ...architopiaRegistrations];
     }
     
-    return NextResponse.json([]);
+    return NextResponse.json(finalData);
 
   } catch (error) {
     console.error('Error fetching from Google Sheet:', error.message);
+    // Return local data even if the Google Sheet request fails
+    if (architopiaRegistrations && architopiaRegistrations.length > 0) {
+        return NextResponse.json(architopiaRegistrations);
+    }
     return NextResponse.json({ error: `Failed to fetch registration data: ${error.message}` }, { status: 500 });
   }
 }

@@ -53,7 +53,7 @@ export default function UnifiedDashboard() {
       {
         _id: "architopia-2",
         name: "ARCHITOPIA 2.0",
-        submissionLink: "https://forms.gle/iY8gERkDnCmeuNW46"
+        submissionLink: "https://docs.google.com/forms/d/e/1FAIpQLSfg-fYqFP0mb23_944LdoeYwa4VswSLfkk7f7D5n-RSLAQlkw/viewform?usp=header"
       }
   ];
 
