@@ -3,66 +3,95 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
-  FaTimes,
   FaInstagram,
   FaFacebookF,
   FaLinkedinIn,
   FaYoutube,
-  FaWhatsapp,
   FaTwitter,
   FaHashtag,
   FaUsers,
-  FaTrophy,
-  FaCheckCircle,
-  FaBriefcase,
-  FaCertificate,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
-import { UserPlus, ChevronRight, Rocket, CalendarDays, ArrowUpRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  X,
+  ChevronRight,
+  ArrowUpRight,
+  Trophy,
+  Briefcase,
+  Award,
+  Sparkles,
+  Users as UsersIcon,
+  CheckCircle2,
+  Calendar,
+  Layers,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fetchSystemSettings } from "@/hooks/api";
 
 // --- Animation Variants ---
 const modalVariants = {
-  hidden: { opacity: 0, y: "100vh" },
+  hidden: { opacity: 0, scale: 0.9, y: 30, filter: "blur(10px)" },
   visible: {
     opacity: 1,
+    scale: 1,
     y: 0,
-    transition: { type: "spring", damping: 30, stiffness: 200 },
+    filter: "blur(0px)",
+    transition: { type: "spring", damping: 25, stiffness: 180 },
   },
-  exit: { opacity: 0, y: "100vh", transition: { ease: "easeInOut", duration: 0.3 } },
+  exit: {
+    opacity: 0,
+    scale: 0.95,
+    y: 20,
+    filter: "blur(5px)",
+    transition: { ease: "easeInOut", duration: 0.3 },
+  },
 };
 
-const contentVariants = {
-  hidden: { opacity: 0, x: -10 },
-  visible: {
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  show: {
     opacity: 1,
-    x: 0,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+    transition: { staggerChildren: 0.08, delayChildren: 0.15 },
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+const slideUpItem = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", damping: 20 } },
 };
 
-// --- Data ---
 const socialLinks = [
   { href: "https://instagram.com/discoverarch", icon: <FaInstagram />, label: "Instagram" },
   { href: "https://www.facebook.com/discoverarch1", icon: <FaFacebookF />, label: "Facebook" },
   { href: "https://www.linkedin.com/company/discoverarch/", icon: <FaLinkedinIn />, label: "LinkedIn" },
   { href: "https://www.youtube.com/@discoverarch", icon: <FaYoutube />, label: "YouTube" },
-  { href: "https://x.com/discoverarch", icon: <FaTwitter />, label: "X (Twitter)" },
+  { href: "https://x.com/discoverarch", icon: <FaTwitter />, label: "X" },
   { href: "https://www.threads.com/@discoverarch", icon: <FaHashtag />, label: "Threads" },
-  { href: "https://chat.whatsapp.com/DOlLTDMAO711b4zWZtb00K", icon: <FaUsers />, label: "Community" },
 ];
 
-
-
 export default function RegistrationPopup({ onClose }) {
+  const router = useRouter();
+  const [isRegOpen, setIsRegOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
+    
+    const getSettings = async () => {
+      try {
+        const settings = await fetchSystemSettings();
+        setIsRegOpen(settings.registrationOpen);
+      } catch (error) {
+        console.error("Failed to load settings in popup:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    getSettings();
+
     return () => {
       document.body.style.overflow = "auto";
     };
@@ -73,194 +102,307 @@ export default function RegistrationPopup({ onClose }) {
     onClose();
   };
 
+  const handlePrimaryAction = () => {
+    handleClose();
+    if (isRegOpen) {
+      router.push("/register");
+    } else {
+      window.open("https://forms.gle/iY8gERkDnCmeuNW46", "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
-    /* On mobile: slides up from bottom as a sheet. On sm+: centered modal. */
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xl p-0 sm:p-6 md:p-8">
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 sm:p-6 md:p-8">
+      {/* Background click close */}
+      <div className="absolute inset-0 cursor-default" onClick={handleClose} />
+
       <motion.div
         variants={modalVariants}
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="relative w-full max-w-5xl bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl flex flex-col md:flex-row border border-white/20 ring-1 ring-black/5 overflow-hidden max-h-[92dvh] md:max-h-[88vh]"
+        className="relative w-full max-w-5xl bg-white sm:rounded-[2.5rem] rounded-t-[2rem] shadow-2xl flex flex-col md:flex-row border border-slate-200/50 overflow-hidden max-h-[92dvh] md:max-h-[85vh] z-10"
       >
+        {/* Close button (top right of entire modal) */}
+        <button
+          onClick={handleClose}
+          className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-all hover:rotate-90 z-50 border border-slate-200"
+          aria-label="Close dialog"
+        >
+          <X size={18} />
+        </button>
 
-        {/* ─── LEFT COLUMN: Only visible on md+ ─── */}
-        <div className="hidden md:flex flex-col justify-between p-6 xl:p-8 bg-slate-950 text-white relative overflow-hidden group md:w-5/12 shrink-0">
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150" />
+        {/* ─── LEFT COLUMN: Dark Cinematic Hero Panel (Hidden on Mobile) ─── */}
+        <div className="hidden md:flex flex-col justify-between p-8 bg-slate-950 text-white relative overflow-hidden md:w-5/12 shrink-0 border-r border-slate-900">
+          {/* Glowing accents */}
+          <div className="absolute top-0 right-0 w-[350px] h-[350px] bg-indigo-600/35 rounded-full blur-[90px] -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-[250px] h-[250px] bg-amber-500/15 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4" />
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] brightness-100 contrast-150" />
 
-          <div className="relative z-10 flex flex-col justify-between h-full">
+          <div className="relative z-10 flex flex-col justify-between h-full space-y-12">
             {/* Logo */}
             <div>
-              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="w-40 mb-8">
-                <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="w-full h-auto brightness-0 invert" />
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="w-36 mb-6"
+              >
+                <img
+                  src="/assets/ui/full_logo.png"
+                  alt="DiscoverArch Logo"
+                  className="w-full h-auto brightness-0 invert"
+                />
               </motion.div>
 
-              {/* Dynamic Left Content */}
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="flex-1 flex flex-col justify-center relative mt-4">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full blur-[80px] opacity-40 animate-pulse mix-blend-screen" />
-                
-                <div className="relative z-10 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md w-fit">
-                    <span className="flex h-2 w-2 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span className="text-xs font-semibold text-emerald-300 tracking-wider uppercase">Live Competition</span>
-                  </div>
-
-                  <h3 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-[1.1]">
-                    Shape the future of<br className="hidden xl:block" /> architecture.
-                  </h3>
-                  
-                  <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
-                    Join thousands of visionary students and young architects pushing the boundaries of design.
-                  </p>
-
-                  <div className="pt-4 flex items-center gap-4">
-                     <div className="flex -space-x-3">
-                        {['1','2','3','4'].map((i) => (
-                           <div key={i} className="w-8 h-8 rounded-full border-2 border-slate-900 bg-slate-800 overflow-hidden">
-                              <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}Arch&backgroundColor=b6e3f4,c0aede,d1d4f9`} alt="User" className="w-full h-full object-cover" />
-                           </div>
-                        ))}
-                        <div className="w-8 h-8 rounded-full border-2 border-slate-900 bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shadow-lg">
-                           +2k
-                        </div>
-                     </div>
-                     <span className="text-xs text-indigo-300 font-medium">Already registered</span>
-                  </div>
-                </div>
+              {/* Status Badge */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.4 }}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md w-fit"
+              >
+                <span className="flex h-2 w-2 relative">
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isRegOpen ? "bg-emerald-400" : "bg-amber-400"}`}></span>
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${isRegOpen ? "bg-emerald-500" : "bg-amber-500"}`}></span>
+                </span>
+                <span className="text-[10px] font-black tracking-widest uppercase text-white/90">
+                  {isRegOpen ? "Registrations Open" : "Submissions Open"}
+                </span>
               </motion.div>
             </div>
 
-            {/* Socials */}
-            <div className="flex flex-wrap gap-4 opacity-70 mt-8">
-              {socialLinks.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" className="text-white hover:text-blue-400 transition-all hover:scale-110">
-                  {link.icon}
-                </a>
-              ))}
+            {/* Middle Feature Area */}
+            <div className="flex-1 flex flex-col justify-center space-y-4">
+              <h3 className="text-3xl lg:text-4xl font-extrabold leading-[1.15] tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-slate-400">
+                Inspiring <br />
+                Architectural <br />
+                Rebellion.
+              </h3>
+              <p className="text-slate-400 text-sm leading-relaxed max-w-[280px]">
+                A playground for next-generation visionaries, pushing the envelope of design and spatial concepts.
+              </p>
+            </div>
+
+            {/* Bottom Section: Socials & Stats */}
+            <div className="space-y-6 pt-4 border-t border-slate-900">
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-2">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="w-7 h-7 rounded-full border border-slate-950 bg-slate-800 overflow-hidden shrink-0">
+                      <img
+                        src={`https://api.dicebear.com/7.x/avataaars/svg?seed=Arch${i}&backgroundColor=b6e3f4,c0aede`}
+                        alt="User"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <span className="text-xs font-semibold text-indigo-300">
+                  Join 2,500+ Architects
+                </span>
+              </div>
+
+              <div className="flex gap-4">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 hover:text-white transition-colors duration-200"
+                    aria-label={link.label}
+                  >
+                    <span className="text-lg">{link.icon}</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* ─── RIGHT COLUMN: Full-width on mobile, 7/12 on desktop ─── */}
-        <div className="w-full md:w-7/12 flex flex-col bg-white overflow-y-auto relative">
-
-
-          {/* Mobile-only top bar */}
-          <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100/50 shrink-0 relative z-10 bg-white/70 backdrop-blur-md">
+        {/* ─── RIGHT COLUMN: Gorgeous Premium White content Panel ─── */}
+        <div className="w-full md:w-7/12 flex flex-col bg-slate-50/50 overflow-y-auto max-h-[85vh] sm:max-h-[92dvh] md:max-h-full">
+          {/* Mobile Top Header */}
+          <div className="flex md:hidden items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100 bg-white shrink-0 sticky top-0 z-20">
             <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="h-5 w-auto" />
-            <button onClick={handleClose} className="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">
-              <FaTimes />
+            <button
+              onClick={handleClose}
+              className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+            >
+              <X size={16} />
             </button>
           </div>
 
-          {/* Desktop close button */}
-          <button onClick={handleClose} className="hidden md:flex absolute top-6 right-6 p-2 rounded-full bg-white/80 backdrop-blur-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 z-20 shadow-sm border border-slate-200/50">
-            <FaTimes />
-          </button>
-
-          <div className="flex-1 p-5 sm:p-8 md:p-10 flex flex-col justify-center relative z-10 mt-6 sm:mt-10 md:mt-8">
-            <motion.div variants={contentVariants} initial="hidden" animate="visible" className="flex flex-col gap-5 md:gap-6">
-              {/* ── WINNERS ANNOUNCEMENT ── */}
-            <motion.div variants={itemVariants}>
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-400 p-[1.5px]">
-                <div className="relative rounded-[10px] bg-gradient-to-r from-amber-50 via-white to-orange-50 overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-[2.5px] bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400" />
-                  <div className="absolute -top-5 -right-5 w-24 h-24 bg-amber-300/25 rounded-full blur-xl pointer-events-none" />
-
-                  <div className="relative px-3.5 py-3 flex items-center gap-3">
-                    {/* Trophy */}
-                    <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-200/60">
-                      <FaTrophy className="text-white text-sm" />
-                    </div>
-
-                    {/* Text */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                        <span className="text-[9.5px] font-black uppercase tracking-widest text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">
-                          Results Out
-                        </span>
-                        <span className="text-[10px] text-amber-500/90 font-semibold hidden sm:inline">Student Project Awards 2025</span>
-                      </div>
-                      <p className="text-[13px] font-extrabold text-slate-800 leading-tight">Winners Announced! 🎉</p>
-                      <p className="text-[11px] text-slate-500 leading-none mt-0.5">
-                        All participants can download certificates.
-                      </p>
-                    </div>
-
-                    {/* CTA */}
-                    <Link
-                      href="/featured/student-project-awards-2025"
-                      onClick={handleClose}
-                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-black transition-all hover:scale-105 shadow-sm whitespace-nowrap"
-                    >
-                      View <ArrowUpRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
+          <div className="flex-1 p-6 sm:p-10 flex flex-col justify-center">
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-12 space-y-3">
+                <div className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-black animate-spin" />
+                <p className="text-xs text-slate-500 font-semibold tracking-wider uppercase">Loading Competition Details...</p>
               </div>
-            </motion.div>
-              {/* Heading */}
-              <motion.div variants={itemVariants} className="flex flex-col gap-2.5">
-                <div className="inline-flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
-                    Registrations Open
-                  </span>
-                </div>
-                <div>
-                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+            ) : (
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                animate="show"
+                className="space-y-6"
+              >
+                {/* 1. Results Banner */}
+                <motion.div variants={slideUpItem}>
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-400 p-[1px] shadow-sm">
+                    <div className="relative rounded-[15px] bg-gradient-to-r from-amber-50/90 via-white to-orange-50/90 px-4 py-3 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md shadow-amber-300/30">
+                        <Trophy size={14} className="animate-bounce" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] font-black text-amber-700 tracking-wider uppercase">
+                          Results Out
+                        </p>
+                        <p className="text-xs font-bold text-slate-800 truncate">
+                          Student Project Awards 2025
+                        </p>
+                      </div>
+                      <Link
+                        href="/featured/student-project-awards-2025"
+                        onClick={handleClose}
+                        className="inline-flex items-center gap-1 text-[11px] font-black text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors"
+                      >
+                        View <ArrowUpRight size={12} />
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* 2. Heading Section */}
+                <motion.div variants={slideUpItem} className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-700">
+                    <Sparkles size={11} className="fill-indigo-700" />
+                    <span className="text-[9px] font-extrabold uppercase tracking-widest leading-none">
+                      {isRegOpen ? "Register Now" : "Submissions Active"}
+                    </span>
+                  </div>
+                  
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-none">
                     ARCHITOPIA 2.0
                   </h2>
-                  <p className="text-slate-400 font-medium text-sm tracking-widest uppercase mt-1">Dream Dwelling</p>
-                </div>
-              </motion.div>
+                  <p className="text-xs font-semibold text-slate-500 tracking-[0.2em] uppercase">
+                    Dream Dwelling Competition
+                  </p>
+                </motion.div>
 
-              {/* Feature highlight grid */}
-              <motion.div variants={itemVariants} className="grid grid-cols-2 gap-2 sm:gap-3">
-                {[
-                  { icon: <FaTrophy />, bg: "bg-indigo-100/80 text-indigo-600", label: "₹20,000", sub: "Prize Pool" },
-                  { icon: <FaBriefcase />, bg: "bg-teal-100/80 text-teal-600", label: "Internships", sub: "Top Winners" },
-                  { icon: <FaCertificate />, bg: "bg-amber-100/80 text-amber-600", label: "Certificates", sub: "All Participants" },
-                  { icon: <FaUsers />, bg: "bg-rose-100/80 text-rose-600", label: "Community", sub: "Global Network" },
-                ].map(({ icon, bg, label, sub }) => (
-                  <div key={label} className="bg-slate-50 border border-slate-200/60 p-3 rounded-2xl flex items-center gap-3 shadow-sm">
-                    <div className={`${bg} p-2 rounded-xl flex-shrink-0`}>{icon}</div>
-                    <div className="flex flex-col min-w-0">
-                      <p className="text-slate-900 font-extrabold text-xs leading-none mb-0.5 truncate">{label}</p>
-                      <p className="text-slate-500 text-[9px] uppercase font-bold tracking-[0.1em] leading-none">{sub}</p>
+                {/* 3. Description text */}
+                <motion.div variants={slideUpItem}>
+                  <p className="text-slate-600 text-sm leading-relaxed font-medium bg-white/70 p-4 rounded-xl border border-slate-100 shadow-sm">
+                    {isRegOpen ? (
+                      "Translate human emotions, habits, and dreams into architectural brilliance. Design a house for a personality of your choice (real or fictional) and compete with international designers."
+                    ) : (
+                      "Official registration is closed, and project submissions are currently being evaluated. Registered participants are required to submit their portfolios through the direct submission portal."
+                    )}
+                  </p>
+                </motion.div>
+
+                {/* 4. Highlight Grid */}
+                <motion.div variants={slideUpItem} className="grid grid-cols-2 gap-3">
+                  {[
+                    {
+                      icon: <Trophy className="text-amber-500" size={16} />,
+                      title: "₹20,000 Prize Pool",
+                      desc: "For absolute winners",
+                      bg: "bg-amber-50/50 border-amber-100",
+                    },
+                    {
+                      icon: <Briefcase className="text-indigo-500" size={16} />,
+                      title: "Top Internships",
+                      desc: "Mentorship & careers",
+                      bg: "bg-indigo-50/50 border-indigo-100",
+                    },
+                    {
+                      icon: <Award className="text-teal-500" size={16} />,
+                      title: "Certificates",
+                      desc: "To all participants",
+                      bg: "bg-teal-50/50 border-teal-100",
+                    },
+                    {
+                      icon: <UsersIcon className="text-purple-500" size={16} />,
+                      title: "Global Jury",
+                      desc: "Elite architects",
+                      bg: "bg-purple-50/50 border-purple-100",
+                    },
+                  ].map((item, index) => (
+                    <div
+                      key={index}
+                      className={`flex items-start gap-2.5 p-3 rounded-xl border bg-white shadow-sm hover:shadow-md transition-shadow`}
+                    >
+                      <div className="p-2 bg-slate-100 rounded-lg shrink-0 mt-0.5">
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold text-slate-800 leading-tight">
+                          {item.title}
+                        </p>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          {item.desc}
+                        </p>
+                      </div>
                     </div>
+                  ))}
+                </motion.div>
+
+                {/* 5. Date and Info Row */}
+                <motion.div
+                  variants={slideUpItem}
+                  className="flex flex-wrap gap-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-100 rounded-xl px-4 items-center justify-between"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Calendar size={13} className="text-indigo-600" />
+                    <span>Submission: <span className="font-bold text-slate-900">June 15, 2026</span></span>
                   </div>
-                ))}
-              </motion.div>
+                  <div className="flex items-center gap-1.5">
+                    <Layers size={13} className="text-teal-600" />
+                    <span>Eligibility: <span className="font-bold text-slate-900">Students & Architects</span></span>
+                  </div>
+                </motion.div>
 
-              {/* Action buttons — full-width on mobile */}
-              <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-2.5">
-                <Link href="/auth/signup" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8 shadow-lg shadow-blue-500/20 transition-all hover:scale-105 font-bold h-11 text-sm">
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Register Now
+                {/* 6. Buttons */}
+                <motion.div
+                  variants={slideUpItem}
+                  className="flex flex-col sm:flex-row gap-3 pt-2"
+                >
+                  <Button
+                    onClick={handlePrimaryAction}
+                    className={`flex-1 h-12 rounded-full font-bold text-sm text-white shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 ${
+                      isRegOpen
+                        ? "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25"
+                        : "bg-amber-500 hover:bg-amber-600 shadow-amber-500/25"
+                    }`}
+                  >
+                    <ArrowUpRight size={16} />
+                    {isRegOpen ? "Register Now" : "Submit Your Entry"}
                   </Button>
-                </Link>
-                <Link href="/competitions/architopia-2" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
-                    Details <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </Link>
-                <Link href="/competitions/get-certificate" onClick={handleClose} className="w-full sm:w-auto">
-                  <Button variant="ghost" className="w-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-full px-6 transition-all font-medium h-11 text-sm">
-                    Get Certificate 
-                  </Button>
-                </Link>
-              </motion.div>
 
-            </motion.div>
+                  <div className="flex gap-2 w-full sm:w-auto">
+                    <Link href="/competitions/architopia-2" onClick={handleClose} className="flex-1 sm:flex-initial">
+                      <Button
+                        variant="outline"
+                        className="w-full sm:w-auto h-12 rounded-full text-xs font-bold text-slate-700 border-slate-200 hover:bg-slate-100 px-6"
+                      >
+                        View Details
+                      </Button>
+                    </Link>
+                    <Link href="/competitions/get-certificate" onClick={handleClose} className="flex-1 sm:flex-initial">
+                      <Button
+                        variant="outline"
+                        className="w-full sm:w-auto h-12 rounded-full text-xs font-bold text-slate-700 border-slate-200 hover:bg-slate-100 px-6"
+                      >
+                        Certificate
+                      </Button>
+                    </Link>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
           </div>
         </div>
-
       </motion.div>
     </div>
   );

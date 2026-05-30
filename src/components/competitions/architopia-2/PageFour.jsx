@@ -1,7 +1,9 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { FaCalendarCheck, FaCloudArrowUp, FaArrowRight } from "react-icons/fa6";
+import { fetchSystemSettings } from "@/hooks/api";
 
 // --- DATA ---
 const rules = [
@@ -61,6 +63,29 @@ const fadeInUp = {
 
 // --- MAIN COMPONENT ---
 const PageFour = () => {
+  const router = useRouter();
+  const [isRegOpen, setIsRegOpen] = useState(false);
+
+  useEffect(() => {
+    const getSettings = async () => {
+      try {
+        const settings = await fetchSystemSettings();
+        setIsRegOpen(settings.registrationOpen);
+      } catch (error) {
+        console.error("Failed to load settings in PageFour:", error);
+      }
+    };
+    getSettings();
+  }, []);
+
+  const handleRegisterClick = () => {
+    if (isRegOpen) {
+      router.push("/register");
+    } else {
+      window.open("https://forms.gle/iY8gERkDnCmeuNW46", "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
     // Theme: Off-White Background
     <div className="w-full bg-[#f9fafb] pt-12 pb-20 md:pt-16 md:pb-24 px-4 sm:px-6 lg:px-8 border-b border-gray-100">
@@ -143,9 +168,10 @@ const PageFour = () => {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={handleRegisterClick}
                   className="w-full flex items-center justify-center gap-2 text-lg font-bold text-white bg-[#d97706] py-4 px-6 rounded-xl shadow-md hover:bg-[#b45309] hover:shadow-lg transition-all duration-300"
                 >
-                  Register Now <FaArrowRight />
+                  {isRegOpen ? "Register Now" : "Submit Your Entry"} <FaArrowRight />
                 </motion.button>
               </div>
             </div>

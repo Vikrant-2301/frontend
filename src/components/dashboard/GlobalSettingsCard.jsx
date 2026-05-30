@@ -119,7 +119,7 @@ const GlobalSettingsCard = () => {
         <div className="flex items-start gap-2 p-3 bg-blue-50 text-blue-700 rounded-lg text-xs">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>
-                <b>Note:</b> When closed, users will see the "Coming Soon" page with the countdown timer.
+                <b>Note:</b> When <b>open</b>, pages display "Register Now" (routing to the internal registration form). When <b>closed</b>, pages display "Submit Your Entry" pointing to the Google Form.
             </p>
         </div>
       </div>

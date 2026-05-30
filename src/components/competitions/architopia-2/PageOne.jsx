@@ -1,117 +1,56 @@
 "use client";
-import { useRouter } from "next/navigation";
+
 import Head from "next/head";
 import Image from "next/image";
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import {
-  FaClock,
   FaCheckCircle,
   FaMapMarkerAlt,
   FaHome,
   FaUserGraduate,
-  FaHeart,
 } from "react-icons/fa";
 
+
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import {
+  FaCheckCircle,
+  FaMapMarkerAlt,
+  FaHome,
+  FaUserGraduate,
+} from "react-icons/fa";
+import { fetchSystemSettings } from "@/hooks/api";
+
+
 const CompetitionCTA = ({
-  targetDate,
-  onRegister,
+  onSubmit,
   onDownload,
+  isRegOpen,
 }) => {
-  const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({});
-
-  useEffect(() => {
-    const checkDate = () => {
-      const difference = +new Date(targetDate) - +new Date();
-      if (difference <= 0) {
-        setIsRegistrationOpen(true);
-        setTimeLeft(null);
-        return true;
-      }
-      setIsRegistrationOpen(false);
-      setTimeLeft({
-        hours: Math.floor(difference / (1000 * 60 * 60)),
-        minutes: Math.floor((difference / 1000 / 60) % 60),
-        seconds: Math.floor((difference / 1000) % 60),
-      });
-      return false;
-    };
-
-    if (checkDate()) return;
-
-    const timer = setInterval(() => {
-      if (checkDate()) {
-        clearInterval(timer);
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
   return (
     <div className="flex flex-col md:flex-row md:items-center mt-8 md:mt-6 gap-6 md:gap-0 min-h-[3.5rem]">
-      <AnimatePresence mode="wait">
-        {!isRegistrationOpen && timeLeft ? (
-          <motion.div
-            key="countdown"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full md:w-auto"
+      <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+        {/* Dynamic CTA Button */}
+        <button
+          type="button"
+          onClick={onSubmit}
+          className="inline-flex items-center justify-center h-12 px-8 font-bold tracking-wide text-white bg-[#d97706] transition duration-200 shadow-lg rounded-full hover:bg-[#b45309] focus:outline-none hover:-translate-y-1 w-full sm:w-auto"
+        >
+          {isRegOpen ? "Register Now" : "Submit Your Entry"}
+        </button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onDownload}
+            className="inline-flex items-center font-semibold text-[#1f2937] transition-colors duration-200 hover:text-[#d97706] whitespace-nowrap"
+            aria-label="Download Brief"
           >
-            {/* Theme Change: Amber/Orange Accent */}
-            <div className="flex items-center gap-2 border-2 border-[#d97706] text-[#d97706] font-semibold px-5 py-3 rounded-full bg-orange-50 shrink-0">
-              <FaClock />
-              <span>Opens in:</span>
-              <span className="font-bold tracking-wider text-lg">
-                {String(timeLeft.hours).padStart(2, "0")}:
-                {String(timeLeft.minutes).padStart(2, "0")}:
-                {String(timeLeft.seconds).padStart(2, "0")}
-              </span>
-            </div>
-            <div className="flex items-center gap-4 w-full sm:w-auto justify-center">
-                <button
-                type="button"
-                onClick={onDownload}
-                className="inline-flex items-center font-semibold text-[#1f2937] transition-colors duration-200 hover:text-[#d97706] whitespace-nowrap"
-                aria-label="Download Brief"
-                >
-                Download Brief
-                </button>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="buttons"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto"
-          >
-            {/* Theme Change: Amber Button */}
-            <button
-              type="button"
-              onClick={onRegister}
-              className="inline-flex items-center justify-center h-12 px-8 font-bold tracking-wide text-white bg-[#d97706] transition duration-200 shadow-lg rounded-full hover:bg-[#b45309] focus:outline-none hover:-translate-y-1 w-full sm:w-auto"
-            >
-              Register Now
-            </button>
-            <div className="flex items-center gap-4">
-                <button
-                type="button"
-                onClick={onDownload}
-                className="inline-flex items-center font-semibold text-[#1f2937] transition-colors duration-200 hover:text-[#d97706] whitespace-nowrap"
-                aria-label="Download Brief"
-                >
-                Download Brief
-                </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            Download Brief
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
@@ -211,21 +150,31 @@ const KnowledgePartners = () => {
 
 const PageOne = () => {
   const router = useRouter();
+  const [isRegOpen, setIsRegOpen] = useState(false);
 
-  // Architopia 2.0 Registration Date: Feb 28, 2026
-  const registrationStartDate = new Date("2026-02-28T00:00:00");
-  const currentDate = new Date();
+  useEffect(() => {
+    const getSettings = async () => {
+      try {
+        const settings = await fetchSystemSettings();
+        setIsRegOpen(settings.registrationOpen);
+      } catch (error) {
+        console.error("Failed to load settings in PageOne:", error);
+      }
+    };
+    getSettings();
+  }, []);
 
-  const handleRegister = () => {
-    if (currentDate < registrationStartDate)
-      router.push("/competitions/countdown");
-    else router.push("/register");
+  const handleSubmit = () => {
+    if (isRegOpen) {
+      router.push("/register");
+    } else {
+      window.open("https://forms.gle/iY8gERkDnCmeuNW46", "_blank", "noopener,noreferrer");
+    }
   };
 
   const handleDownloadBrief = () => {
     const pdfUrl =
       "/assets/competitions/architopia2/Brief.pdf";
-    // Ensure this path matches where you store the new brief
     const link = document.createElement("a");
     link.href = pdfUrl;
     link.download = "Architopia-2.0-Brief.pdf";
@@ -285,9 +234,9 @@ const PageOne = () => {
               </p>
 
               <CompetitionCTA
-                targetDate={registrationStartDate}
-                onRegister={handleRegister}
+                onSubmit={handleSubmit}
                 onDownload={handleDownloadBrief}
+                isRegOpen={isRegOpen}
               />
             </div>
 
