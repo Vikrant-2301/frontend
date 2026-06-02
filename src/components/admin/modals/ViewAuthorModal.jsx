@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, ExternalLink } from "lucide-react";
+import { Loader2, ExternalLink, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Label } from "@/components/ui/label";
@@ -62,6 +62,37 @@ function ViewAuthorModal({ isOpen, onClose, author, loading }) {
                 {author.description || "No description provided."}
               </div>
             </div>
+
+            {/* Social Links Section */}
+            {(author.socials?.facebook || author.socials?.twitter || author.socials?.instagram || author.socials?.linkedin) && (
+              <div>
+                <Label className="text-base font-semibold">
+                  Social Links
+                </Label>
+                <div className="flex gap-4 mt-2">
+                  {author.socials.facebook && (
+                    <a href={author.socials.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-blue-600">
+                      <Facebook className="h-5 w-5" />
+                    </a>
+                  )}
+                  {author.socials.twitter && (
+                    <a href={author.socials.twitter} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-blue-400">
+                      <Twitter className="h-5 w-5" />
+                    </a>
+                  )}
+                  {author.socials.instagram && (
+                    <a href={author.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-pink-600">
+                      <Instagram className="h-5 w-5" />
+                    </a>
+                  )}
+                  {author.socials.linkedin && (
+                    <a href={author.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-blue-700">
+                      <Linkedin className="h-5 w-5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Articles Section */}
             <div>

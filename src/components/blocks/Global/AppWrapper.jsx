@@ -23,12 +23,16 @@ export default function AppWrapper({ children }) {
 
   return (
     <>
-      {!isAuthPage && <Navbar />}
+      <div className="print:hidden">
+        {!isAuthPage && <Navbar />}
+      </div>
 
       <div id="mobile-nav-root" />
       <main>{children}</main>
 
-      {!isAuthPage && <Footer />}
+      <div className="print:hidden">
+        {!isAuthPage && <Footer />}
+      </div>
 
       {showPopup && !isAuthPage && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />

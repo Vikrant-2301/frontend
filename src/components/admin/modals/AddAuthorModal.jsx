@@ -19,6 +19,7 @@ function AddAuthorModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     name: "",
     image: "",
     description: "",
+    socials: { facebook: "", twitter: "", instagram: "", linkedin: "" }
   });
   const [loading, setLoading] = useState(false);
 
@@ -28,12 +29,19 @@ function AddAuthorModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         name: initialData.name || "",
         image: initialData.image || "",
         description: initialData.description || "",
+        socials: {
+          facebook: initialData.socials?.facebook || "",
+          twitter: initialData.socials?.twitter || "",
+          instagram: initialData.socials?.instagram || "",
+          linkedin: initialData.socials?.linkedin || "",
+        }
       });
     } else {
       setFormData({
         name: "",
         image: "",
         description: "",
+        socials: { facebook: "", twitter: "", instagram: "", linkedin: "" }
       });
     }
   }, [initialData, mode, isOpen]);
@@ -41,6 +49,17 @@ function AddAuthorModal({ isOpen, onClose, onSubmit, initialData, mode }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSocialChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      socials: {
+        ...prev.socials,
+        [name]: value,
+      },
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -94,6 +113,52 @@ function AddAuthorModal({ isOpen, onClose, onSubmit, initialData, mode }) {
               placeholder="e.g., Senior Architect and contributing writer..."
               rows={3}
             />
+          </div>
+
+          <div className="space-y-4 border-t pt-4 mt-4">
+            <h4 className="text-sm font-medium leading-none">Social Links (Optional)</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="facebook" className="text-xs">Facebook</Label>
+                <Input
+                  id="facebook"
+                  name="facebook"
+                  value={formData.socials?.facebook || ""}
+                  onChange={handleSocialChange}
+                  placeholder="https://facebook.com/..."
+                />
+              </div>
+              <div>
+                <Label htmlFor="twitter" className="text-xs">Twitter / X</Label>
+                <Input
+                  id="twitter"
+                  name="twitter"
+                  value={formData.socials?.twitter || ""}
+                  onChange={handleSocialChange}
+                  placeholder="https://twitter.com/..."
+                />
+              </div>
+              <div>
+                <Label htmlFor="instagram" className="text-xs">Instagram</Label>
+                <Input
+                  id="instagram"
+                  name="instagram"
+                  value={formData.socials?.instagram || ""}
+                  onChange={handleSocialChange}
+                  placeholder="https://instagram.com/..."
+                />
+              </div>
+              <div>
+                <Label htmlFor="linkedin" className="text-xs">LinkedIn</Label>
+                <Input
+                  id="linkedin"
+                  name="linkedin"
+                  value={formData.socials?.linkedin || ""}
+                  onChange={handleSocialChange}
+                  placeholder="https://linkedin.com/in/..."
+                />
+              </div>
+            </div>
           </div>
 
           <DialogFooter>

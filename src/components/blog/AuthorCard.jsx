@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowUpRight } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin, ArrowUpRight } from "lucide-react";
 
 const getInitials = (name) => {
   if (!name) return "DA";
@@ -65,6 +65,32 @@ export const AuthorCard = ({ author }) => {
           <p className="text-slate-400 text-sm leading-relaxed font-light">
             {author.description || "Contributing author and architectural thinker at DiscoverArch. Passionate about design, community, and the future of the built environment."}
           </p>
+
+          {/* Social Links */}
+          {author.socials && (author.socials.facebook || author.socials.twitter || author.socials.instagram || author.socials.linkedin) && (
+            <div className="flex items-center gap-4 mt-4">
+              {author.socials.facebook && (
+                <a href={author.socials.facebook} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-500 transition-colors">
+                  <Facebook className="w-4 h-4" />
+                </a>
+              )}
+              {author.socials.twitter && (
+                <a href={author.socials.twitter} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+                  <Twitter className="w-4 h-4" />
+                </a>
+              )}
+              {author.socials.instagram && (
+                <a href={author.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-pink-500 transition-colors">
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {author.socials.linkedin && (
+                <a href={author.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-600 transition-colors">
+                  <Linkedin className="w-4 h-4" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </motion.div>

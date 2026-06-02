@@ -355,7 +355,7 @@ export default function RegistrationPopup({ onClose }) {
                 >
                   <div className="flex items-center gap-1.5">
                     <Calendar size={13} className="text-indigo-600" />
-                    <span>Submission: <span className="font-bold text-slate-900">June 15, 2026</span></span>
+                    <span>Submission: <span className="font-bold text-slate-900">June 5, 2026</span></span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Layers size={13} className="text-teal-600" />

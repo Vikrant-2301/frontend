@@ -520,7 +520,7 @@ html {
 .prose-blog h2[id],
 .prose-blog h3[id],
 .prose-blog h4[id] {
-  scroll-margin-top: 120px;
+  scroll-margin-top: 130px;
 }
 
 /* ── KaTeX inline fix ── */
@@ -561,23 +561,50 @@ html {
   }
 
   .prose-blog h2 {
-    @apply text-xl font-bold text-slate-900 mt-12 mb-5;
-    letter-spacing: -0.015em;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #e2e8f0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 3.25rem;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #e8edf5;
+    position: relative;
+  }
+
+  .prose-blog h2::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, #3b82f6, #6366f1);
+    border-radius: 9999px;
   }
 
   .prose-blog h3 {
-    @apply text-lg font-semibold text-slate-800 mt-10 mb-4;
-    letter-spacing: -0.01em;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.012em;
   }
 
   .prose-blog h4 {
-    @apply text-base font-semibold text-slate-800 mt-8 mb-3;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.008em;
   }
 
   .prose-blog p {
-    @apply leading-loose mb-6 text-slate-700;
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+    color: #3d4f63;
   }
 
   .prose-blog a {
