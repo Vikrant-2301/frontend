@@ -37,7 +37,7 @@ const timelineEvents = [
   },
   {
     icon: FaCloudArrowUp,
-    date: "2026-06-05",
+    date: "2026-06-15",
     title: "Submission Deadline",
     description: "Project upload portal closes strictly at deadline.",
   },

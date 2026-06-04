@@ -234,7 +234,7 @@ export default function RegistrationPopup({ onClose }) {
             </button>
           </div>
 
-          <div className="flex-1 p-6 sm:p-10 flex flex-col justify-center">
+          <div className="flex-1 p-3 sm:p-5 flex flex-col justify-center">
             {loading ? (
               <div className="flex flex-col items-center justify-center py-12 space-y-3">
                 <div className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-black animate-spin" />
@@ -245,33 +245,28 @@ export default function RegistrationPopup({ onClose }) {
                 variants={staggerContainer}
                 initial="hidden"
                 animate="show"
-                className="space-y-6"
+                className="space-y-3"
               >
-                {/* 1. Results Banner */}
+                {/* 0. Extension Banner */}
                 <motion.div variants={slideUpItem}>
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-400 p-[1px] shadow-sm">
-                    <div className="relative rounded-[15px] bg-gradient-to-r from-amber-50/90 via-white to-orange-50/90 px-4 py-3 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md shadow-amber-300/30">
-                        <Trophy size={14} className="animate-bounce" />
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 p-[1px] shadow-sm mb-2">
+                    <div className="relative rounded-[15px] bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/90 px-3 py-2.5 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-300/30">
+                        <Calendar size={14} className="animate-bounce" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-black text-amber-700 tracking-wider uppercase">
-                          Results Out
+                        <p className="text-[10px] font-black text-emerald-700 tracking-wider uppercase">
+                          Deadline Extended
                         </p>
                         <p className="text-xs font-bold text-slate-800 truncate">
-                          Student Project Awards 2025
+                          Architopia 2 submissions extended till 15 June
                         </p>
                       </div>
-                      <Link
-                        href="/featured/student-project-awards-2025"
-                        onClick={handleClose}
-                        className="inline-flex items-center gap-1 text-[11px] font-black text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors"
-                      >
-                        View <ArrowUpRight size={12} />
-                      </Link>
                     </div>
                   </div>
                 </motion.div>
+
+
 
                 {/* 2. Heading Section */}
                 <motion.div variants={slideUpItem} className="space-y-2">
@@ -292,7 +287,7 @@ export default function RegistrationPopup({ onClose }) {
 
                 {/* 3. Description text */}
                 <motion.div variants={slideUpItem}>
-                  <p className="text-slate-600 text-sm leading-relaxed font-medium bg-white/70 p-4 rounded-xl border border-slate-100 shadow-sm">
+                  <p className="text-slate-600 text-sm leading-relaxed font-medium bg-white/70 p-3 rounded-xl border border-slate-100 shadow-sm">
                     {isRegOpen ? (
                       "Translate human emotions, habits, and dreams into architectural brilliance. Design a house for a personality of your choice (real or fictional) and compete with international designers."
                     ) : (
@@ -302,7 +297,7 @@ export default function RegistrationPopup({ onClose }) {
                 </motion.div>
 
                 {/* 4. Highlight Grid */}
-                <motion.div variants={slideUpItem} className="grid grid-cols-2 gap-3">
+                <motion.div variants={slideUpItem} className="grid grid-cols-2 gap-2">
                   {[
                     {
                       icon: <Trophy className="text-amber-500" size={16} />,
@@ -331,9 +326,9 @@ export default function RegistrationPopup({ onClose }) {
                   ].map((item, index) => (
                     <div
                       key={index}
-                      className={`flex items-start gap-2.5 p-3 rounded-xl border bg-white shadow-sm hover:shadow-md transition-shadow`}
+                      className={`flex items-center gap-2 p-2 rounded-xl border bg-white shadow-sm hover:shadow-md transition-shadow`}
                     >
-                      <div className="p-2 bg-slate-100 rounded-lg shrink-0 mt-0.5">
+                      <div className="p-1.5 bg-slate-100 rounded-lg shrink-0">
                         {item.icon}
                       </div>
                       <div className="min-w-0">
@@ -351,11 +346,11 @@ export default function RegistrationPopup({ onClose }) {
                 {/* 5. Date and Info Row */}
                 <motion.div
                   variants={slideUpItem}
-                  className="flex flex-wrap gap-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-100 rounded-xl px-4 items-center justify-between"
+                  className="flex flex-wrap gap-4 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-100 rounded-xl px-3 items-center justify-between"
                 >
                   <div className="flex items-center gap-1.5">
                     <Calendar size={13} className="text-indigo-600" />
-                    <span>Submission: <span className="font-bold text-slate-900">June 5, 2026</span></span>
+                    <span>Submission: <span className="font-bold text-slate-900">June 15, 2026</span></span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Layers size={13} className="text-teal-600" />
@@ -366,7 +361,7 @@ export default function RegistrationPopup({ onClose }) {
                 {/* 6. Buttons */}
                 <motion.div
                   variants={slideUpItem}
-                  className="flex flex-col sm:flex-row gap-3 pt-2"
+                  className="flex flex-col sm:flex-row gap-3 pt-1"
                 >
                   <Button
                     onClick={handlePrimaryAction}

@@ -35,7 +35,7 @@ const hardcodedCompetitions = [
     name: "Architopia 2.0",
     slug: "architopia-2",
     startDate: "2026-02-28T00:00:00",
-    endDate: "2026-06-05T23:59:00", // Submission Deadline
+    endDate: "2026-06-15T23:59:00", // Submission Deadline
     resultDate: "2026-08-16T12:00:00", 
     submissionLink: "https://forms.gle/iY8gERkDnCmeuNW46"
   }
