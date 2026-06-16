@@ -20,30 +20,30 @@ export default function AppWrapper({ children }) {
   }, []);
 
   const isAuthPage = pathname.startsWith("/auth");
-  // Hide site chrome (Navbar, Footer, popup) on dashboard pages — they have their own nav
   const isDashboardPage =
     pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
 
-  const showSiteChrome = !isAuthPage && !isDashboardPage;
+  const showNavbar = !isAuthPage;
+  const showFooterAndPopup = !isAuthPage && !isDashboardPage;
 
   return (
     <>
-      {showSiteChrome && (
+      {showNavbar && (
         <div className="print:hidden">
           <Navbar />
         </div>
       )}
 
       <div id="mobile-nav-root" />
-      <main>{children}</main>
+      <main className={isDashboardPage ? "pt-[80px]" : ""}>{children}</main>
 
-      {showSiteChrome && (
+      {showFooterAndPopup && (
         <div className="print:hidden">
           <Footer />
         </div>
       )}
 
-      {showPopup && showSiteChrome && (
+      {showPopup && showFooterAndPopup && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />
       )}
     </>

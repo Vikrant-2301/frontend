@@ -1086,9 +1086,9 @@ export default function AdminDashboardLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] flex overflow-x-hidden">
+    <div className="h-[calc(100vh-80px)] bg-[#f5f5f7] flex overflow-hidden">
       {/* ── Sidebar ───────────────────────────────────────────────── */}
-      <div className="hidden lg:block flex-shrink-0 sticky top-0 h-screen z-30 overflow-hidden">
+      <div className="hidden lg:block flex-shrink-0 h-full z-30 overflow-hidden border-r border-gray-200/60">
         <AdminSidebar
           user={user}
           currentView={currentView}
@@ -1099,10 +1099,10 @@ export default function AdminDashboardLayout() {
       </div>
 
       {/* ── Main Content ──────────────────────────────────────────── */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
 
         {/* ── Top Bar ───────────────────────────────────────────── */}
-        <div className="sticky top-0 z-20 bg-[#f5f5f7]/80 backdrop-blur-md border-b border-gray-200/60 px-4 py-3 flex items-center gap-3">
+        <div className="flex-shrink-0 z-20 bg-[#f5f5f7]/80 backdrop-blur-md border-b border-gray-200/60 px-4 py-3 flex items-center gap-3">
           {/* Mobile: open drawer */}
           <button
             onClick={() => setMobileDrawerOpen(true)}
@@ -1133,7 +1133,7 @@ export default function AdminDashboardLayout() {
         </div>
 
         {/* ── Page Content ──────────────────────────────────────── */}
-        <div className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-24 lg:pb-6">
           <AdminContentArea
             currentView={currentView}
             data={data}

@@ -185,7 +185,7 @@ export default function UnifiedDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F0F5F3] flex">
+    <div className="h-[calc(100vh-80px)] bg-[#F0F5F3] flex overflow-hidden">
       <DashboardSidebar
         user={user}
         currentView={currentView}
@@ -193,7 +193,7 @@ export default function UnifiedDashboard() {
         isOpen={sidebarOpen}
         setIsOpen={setSidebarOpen}
       />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
         <DashboardHeader user={user} onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
           <AnimatePresence mode="wait">
