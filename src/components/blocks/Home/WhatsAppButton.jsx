@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { Send, Phone, Mail, ThumbsUp, ThumbsDown, X } from "lucide-react";
 import { toast } from "sonner";
 import { getSmarterBotReply } from "@/lib/bot-knowledge-base";
+import { usePathname } from "next/navigation";
 
 // --- Markdown Renderer ---
 const MarkdownRenderer = ({ text }) => {
@@ -72,11 +73,17 @@ const MarkdownRenderer = ({ text }) => {
 };
 
 export default function WhatsAppBotWidget() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const chatRef = useRef(null);
+
+  // Hide on all dashboard pages — checked AFTER all hooks
+  const isDashboard =
+    pathname?.startsWith("/dashboard") ||
+    pathname?.startsWith("/admin");
 
   // --- State for interactive forms & feedback ---
   const [botState, setBotState] = useState("chatting");
@@ -234,6 +241,8 @@ export default function WhatsAppBotWidget() {
       }
     }, 1000);
   };
+
+  if (isDashboard) return null;
 
   return (
     <>

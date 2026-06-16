@@ -30,7 +30,7 @@ export const RelatedPosts = ({ posts }) => {
               <Image
                 src={post.featuredImage} alt={post.title} fill
                 sizes="(max-width: 640px) 100vw, 33vw"
-                className="object-cover transition-transform duration-[1.5s] group-hover:scale-105"
+                className="object-cover transition-transform duration-1500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               {post.tags?.[0] && (

@@ -277,7 +277,7 @@ function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompe
                       src={comp.imageUrl}
                       alt={comp.title}
                       fill
-                      className="object-cover object-center transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                      className="object-cover object-center transition-transform duration-1200 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 z-10" />
                   </div>

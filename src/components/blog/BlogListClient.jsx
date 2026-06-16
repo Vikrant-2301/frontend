@@ -41,7 +41,7 @@ const FeaturedCard = ({ post }) => {
       <Link href={`/blog/${post.slug}`} className="block relative w-full h-[300px] md:h-[420px] rounded-2xl overflow-hidden bg-slate-900 shadow-lg">
         <Image
           src={post.featuredImage} alt={post.title} fill
-          className="object-cover object-center transition-transform duration-[2s] group-hover:scale-105 opacity-90"
+          className="object-cover object-center transition-transform duration-2000 group-hover:scale-105 opacity-90"
           priority
         />
         {/* gradient overlay bottom-up */}
@@ -94,7 +94,7 @@ const BlogCard = ({ post }) => {
   return (
     <motion.div variants={fadeUp} className="group bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-500 flex flex-col">
       <Link href={`/blog/${post.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-slate-100 shrink-0">
-        <Image src={post.featuredImage} alt={post.title} fill className="object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
+        <Image src={post.featuredImage} alt={post.title} fill className="object-cover transition-transform duration-1500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         {post.tags?.[0] && (
           <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-blue-700 shadow-sm">

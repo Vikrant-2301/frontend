@@ -28,6 +28,13 @@ module.exports = {
   		}
   	},
   	extend: {
+  		transitionDuration: {
+  			'1200': '1200ms',
+  			'1500': '1500ms',
+  			'2000': '2000ms',
+  			'8000': '8000ms',
+  			'20000': '20000ms',
+  		},
   		colors: {
   			'dark-blue': '#02398A',
   			border: 'hsl(var(--border))',

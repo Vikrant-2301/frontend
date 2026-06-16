@@ -1,65 +1,97 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
+import DashboardSidebar, { UserMobileBottomNav, UserMobileNavDrawer } from "@/components/dashboard/DashboardSidebar";
 import { motion } from "framer-motion";
 import Loader from "@/components/blocks/Global/loader";
 import { useRouter, usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
-const NAVBAR_HEIGHT = "80px";
+const STORAGE_KEY = "dashboardSidebarCollapsed";
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
-  const { user, loading, setUser } = useAuth();
+  const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    }
+    return false;
+  });
+
+  const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  // This effect protects the dashboard routes and redirects admins to admin dashboard
   useEffect(() => {
     if (!loading) {
       if (!user) {
         router.replace("/auth/login");
       } else if (user.role === "admin") {
-        // If user is an admin, redirect to admin dashboard
         router.replace("/admin/dashboard");
       }
     }
   }, [user, loading, router]);
+
+  const handleCollapsedChange = useCallback((val) => {
+    setCollapsed(val);
+  }, []);
 
   if (loading || !user) {
     return <Loader />;
   }
 
   return (
-    <div className="pt-[80px]">
-      <div className="flex flex-row items-start gap-0 w-full">
-        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] dropdown-scrollbar overflow-y-auto">
-          <DashboardSidebar user={user} isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-        </aside>
+    <div className="bg-[#f5f5f7] min-h-screen">
+      <div className="flex flex-row items-start w-full">
 
-        <div className="flex-1 min-w-0">
-          <div className="lg:hidden mb-4">
+        {/* ── Desktop Sidebar (collapsible width) ───────────────── */}
+        <div className="hidden lg:block flex-shrink-0 sticky top-0 h-screen z-30 overflow-hidden">
+          <DashboardSidebar
+            user={user}
+            isOpen={sidebarOpen}
+            setIsOpen={setSidebarOpen}
+            onCollapsedChange={handleCollapsedChange}
+          />
+        </div>
+
+        {/* ── Main Content ──────────────────────────────────────── */}
+        <div className="flex-1 min-w-0 flex flex-col">
+
+          {/* ── Mobile Top Bar ──────────────────────────────────── */}
+          <div className="lg:hidden sticky top-0 z-20 bg-[#f5f5f7]/80 backdrop-blur-md border-b border-gray-200/60 px-4 py-3 flex items-center gap-3">
             <button
-              onClick={() => setSidebarOpen(true)}
-              className="flex items-center gap-2 text-gray-600 font-semibold p-2 rounded-md hover:bg-gray-200"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="flex items-center justify-center w-9 h-9 text-gray-600 rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all"
+              aria-label="Open navigation"
             >
-              <Menu size={20} />
-              Dashboard Menu
+              <MoreHorizontal size={17} />
             </button>
+            <h1 className="text-sm font-bold text-gray-900 truncate">My Dashboard</h1>
           </div>
+
+          {/* ── Page Content ────────────────────────────────────── */}
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
+            exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.3 }}
+            className="flex-1 pb-20 lg:pb-0"
           >
             {children}
           </motion.div>
         </div>
       </div>
+
+      {/* ── Mobile Bottom Nav + Drawer ────────────────────────── */}
+      <UserMobileBottomNav user={user} />
+      <UserMobileNavDrawer
+        user={user}
+        isOpen={mobileDrawerOpen}
+        setIsOpen={setMobileDrawerOpen}
+      />
     </div>
   );
 }

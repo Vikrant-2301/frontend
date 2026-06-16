@@ -307,7 +307,7 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
             src={post.featuredImage}
             alt={post.title}
             fill
-            className="object-cover object-center opacity-48 scale-[1.02] transition-transform duration-[8s]"
+            className="object-cover object-center opacity-48 scale-[1.02] transition-transform duration-8000"
             priority
           />
           {/* Depth gradients */}

@@ -895,7 +895,7 @@ function VotingPageContent() {
                             <img 
                               src={winner.images[0]} 
                               alt={winner.title} 
-                              className="w-full h-full object-cover transition-transform duration-[20s] hover:scale-[1.15] relative z-10" 
+                              className="w-full h-full object-cover transition-transform duration-20000 hover:scale-[1.15] relative z-10" 
                             />
                           </>
                         ) : (

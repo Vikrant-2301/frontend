@@ -183,7 +183,7 @@ export default function StudentProjectAwardsFeatured() {
                       src={item.imgSrc?.[0] || '/assets/ui/banner.png'}
                       alt={item.heading ?? "Project Render"}
                       fill
-                      className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
+                      className="object-cover transition-transform duration-1500 ease-out group-hover:scale-105"
                       sizes="(max-width: 1024px) 100vw, 66vw"
                       priority={idx < 2}
                       unoptimized={true}

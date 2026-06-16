@@ -4,21 +4,13 @@
 import "@/app/globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
 
-
-const NAVBAR_HEIGHT = "80px";
-
 // This layout wraps all pages inside the /admin directory
+// No top padding needed — Navbar is hidden on admin routes via AppWrapper
 export default function AdminLayout({ children }) {
   return (
     <AuthProvider>
-
-      <div
-        className="pt-[--navbar-height]"
-        style={{ "--navbar-height": NAVBAR_HEIGHT }}
-      >
-        
-          {children}
-        
+      <div className="min-h-screen">
+        {children}
       </div>
     </AuthProvider>
   );

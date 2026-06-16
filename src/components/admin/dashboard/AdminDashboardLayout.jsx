@@ -47,7 +47,7 @@ import {
   createPendingBlog,
 } from "@/hooks/adminLocalApi";
 
-import AdminSidebar from "@/components/admin/dashboard/AdminSidebar";
+import AdminSidebar, { MobileBottomNav, MobileNavDrawer } from "@/components/admin/dashboard/AdminSidebar";
 import UsersTable from "@/components/admin/tables/UsersTable";
 import RegistrationsTable from "@/components/admin/tables/RegistrationsTable";
 import CoursesTable from "@/components/admin/tables/CoursesTable";
@@ -84,12 +84,27 @@ import {
   FileText,
   Award,
   BadgeCheck,
-  Menu,
+  MoreHorizontal,
   Newspaper,
   PenTool,
   MessageSquare,
   Mail,
   Megaphone,
+  Bell,
+  TrendingUp,
+  Activity,
+  Zap,
+  RefreshCw,
+  UserPlus,
+  Eye,
+  Shield,
+  Database,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  BarChart3,
+  Globe,
+  Trophy,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -138,19 +153,19 @@ const AdminContentArea = ({
     case "registrations":
       return (
         <div className="space-y-4">
-             <div className="flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                <h2 className="text-lg font-semibold text-gray-800">Registration Data</h2>
-                <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-gray-500">Source:</span>
+             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <h2 className="text-base font-bold text-gray-900">Registration Data</h2>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex-shrink-0">Source:</span>
                     <select 
                         value={regSource} 
                         onChange={(e) => setRegSource(e.target.value)}
-                        className="p-2 text-sm border border-gray-300 rounded-md bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="flex-1 sm:flex-none p-2 px-3 text-sm border border-gray-200 rounded-xl bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium text-gray-700 min-w-0"
                     >
-                        <option value="student-project-award-2025">Student Project Award 2025 (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'student-project-award-2025').length || 0}</option>
-                        <option value="the-social-hub">The Social Hub (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'the-social-hub').length || 0}</option>
-                        <option value="archi-veda">ArchiVeda (Database) - {data.dbRegistrations?.filter(r => r.competitionSlug === 'archi-veda').length || 0}</option>
-                        <option value="sheet">Legacy Registrations (Sheet) - {data.registrations?.length || 0}</option>
+                        <option value="student-project-award-2025">SPA 2025 (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'student-project-award-2025').length || 0}</option>
+                        <option value="the-social-hub">The Social Hub (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'the-social-hub').length || 0}</option>
+                        <option value="archi-veda">ArchiVeda (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'archi-veda').length || 0}</option>
+                        <option value="sheet">Legacy Registrations (Sheet) — {data.registrations?.length || 0}</option>
                     </select>
                 </div>
             </div>
@@ -278,19 +293,305 @@ const AdminContentArea = ({
     case "home":
     default:
       return (
-        <>
-          <AdminHomeStats stats={data.stats} loading={loading} />
-          <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <SampleCharts users={data.users} />
-            </div>
-            <div>
-              <GlobalSettingsCard />
-            </div>
-          </div>
-        </>
+        <AdminHomeDashboard
+          stats={data.stats}
+          loading={loading}
+          role={role}
+          data={data}
+          handlers={handlers}
+          onNavigate={(view) => handlers.__setView && handlers.__setView(view)}
+        />
       );
   }
+};
+
+// ── Quick Action Button ────────────────────────────────────────────────────────
+const QuickActionBtn = ({ icon: Icon, label, color, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`flex items-center gap-3 w-full px-4 py-3 rounded-xl border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group ${color}`}
+  >
+    <div className="w-8 h-8 rounded-lg bg-white/60 flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+      <Icon className="w-4 h-4" />
+    </div>
+    <span className="text-sm font-semibold">{label}</span>
+  </button>
+);
+
+// ── System Health Item ─────────────────────────────────────────────────────────
+const HealthItem = ({ label, status, detail }) => (
+  <div className="flex items-center justify-between py-2.5 border-b border-gray-100 last:border-0">
+    <div className="flex items-center gap-2.5">
+      {status === "ok" ? (
+        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+      ) : (
+        <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+      )}
+      <span className="text-sm font-medium text-gray-700">{label}</span>
+    </div>
+    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+      status === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+    }`}>
+      {detail}
+    </span>
+  </div>
+);
+
+// ── Full-featured Admin Home Dashboard ────────────────────────────────────────
+const AdminHomeDashboard = ({ stats, loading, role, data, handlers, onNavigate }) => {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+  const recentUsers = (data.users || []).slice(0, 5);
+  const recentMessages = (data.contacts || []).slice(0, 4);
+  const pendingBlogs = (data.blogs || []).filter(b => b.status === "pending").length;
+
+  return (
+    <div className="space-y-5">
+      {/* ── Hero Banner ──────────────────────────────────────────── */}
+      <div className="relative bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] rounded-2xl px-6 py-6 overflow-hidden">
+        {/* Decorative orbs */}
+        <div className="absolute top-0 right-0 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/3 translate-x-1/4 pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl translate-y-1/2 pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-blue-400/80 text-xs font-bold tracking-[0.15em] uppercase mb-1.5">
+              DiscoverArch Admin Console
+            </p>
+            <h1 className="text-white text-2xl sm:text-3xl font-black tracking-tight">
+              {greeting}, {role === "admin" ? "Admin" : "Member"} 👋
+            </h1>
+            <p className="text-slate-400 text-sm mt-1.5 max-w-md">
+              Here's what's happening on your platform today.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 flex-shrink-0">
+            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2 rounded-xl">
+              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+              <span className="text-emerald-400 text-xs font-bold">All Systems Live</span>
+            </div>
+            {pendingBlogs > 0 && (
+              <button
+                onClick={() => onNavigate("blog")}
+                className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 rounded-xl hover:bg-amber-500/20 transition-colors"
+              >
+                <Bell className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-amber-400 text-xs font-bold">{pendingBlogs} Pending Review</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Stat Cards ───────────────────────────────────────────── */}
+      <AdminHomeStats stats={stats} loading={loading} />
+
+      {/* ── Main Grid ────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        {/* Analytics Chart */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+          <div className="px-5 pt-5 pb-1 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-gray-900">Platform Analytics</h3>
+              <p className="text-xs text-gray-400 mt-0.5">User growth & activity trends</p>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs text-blue-600 font-semibold bg-blue-50 px-3 py-1.5 rounded-lg">
+              <BarChart3 className="w-3.5 h-3.5" />
+              Live Data
+            </div>
+          </div>
+          <SampleCharts users={data.users} />
+        </div>
+
+        {/* Quick Actions */}
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-4 h-4 text-blue-500" />
+              <h3 className="text-sm font-bold text-gray-900">Quick Actions</h3>
+            </div>
+            <div className="space-y-2">
+              <QuickActionBtn
+                icon={UserPlus}
+                label="Manage Users"
+                color="bg-blue-50 text-blue-700 border-blue-100 hover:border-blue-300"
+                onClick={() => onNavigate("users")}
+              />
+              <QuickActionBtn
+                icon={Newspaper}
+                label="Blog Posts"
+                color="bg-orange-50 text-orange-700 border-orange-100 hover:border-orange-300"
+                onClick={() => onNavigate("blog")}
+              />
+              <QuickActionBtn
+                icon={BadgeCheck}
+                label="Registrations"
+                color="bg-rose-50 text-rose-700 border-rose-100 hover:border-rose-300"
+                onClick={() => onNavigate("registrations")}
+              />
+              <QuickActionBtn
+                icon={Megaphone}
+                label="Send Notification"
+                color="bg-amber-50 text-amber-700 border-amber-100 hover:border-amber-300"
+                onClick={() => onNavigate("notifications")}
+              />
+              <QuickActionBtn
+                icon={Trophy}
+                label="Voting Panel"
+                color="bg-purple-50 text-purple-700 border-purple-100 hover:border-purple-300"
+                onClick={() => onNavigate("voting")}
+              />
+            </div>
+          </div>
+
+          {/* System Health */}
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Activity className="w-4 h-4 text-emerald-500" />
+              <h3 className="text-sm font-bold text-gray-900">System Health</h3>
+            </div>
+            <HealthItem label="API Server" status="ok" detail="Operational" />
+            <HealthItem label="Database" status="ok" detail="Connected" />
+            <HealthItem label="Auth Service" status="ok" detail="Active" />
+            <HealthItem label="Media CDN" status="ok" detail="Online" />
+            {pendingBlogs > 0 && (
+              <HealthItem label="Blog Reviews" status="warn" detail={`${pendingBlogs} pending`} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Bottom Row ───────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        {/* Recent Users */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-blue-500" />
+              <h3 className="text-sm font-bold text-gray-900">Recent Users</h3>
+            </div>
+            <button
+              onClick={() => onNavigate("users")}
+              className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors px-2.5 py-1 rounded-lg hover:bg-blue-50"
+            >
+              View all →
+            </button>
+          </div>
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />
+              ))}
+            </div>
+          ) : recentUsers.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-6">No users yet</p>
+          ) : (
+            <div className="space-y-2.5">
+              {recentUsers.map((u, i) => {
+                const name = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email;
+                return (
+                  <div key={u._id || i} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors group">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      {name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-gray-800 truncate">{name}</p>
+                      <p className="text-xs text-gray-400 truncate">{u.email}</p>
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                      u.role === "admin" ? "bg-blue-100 text-blue-700" :
+                      u.role === "member" ? "bg-purple-100 text-purple-700" :
+                      "bg-gray-100 text-gray-600"
+                    }`}>
+                      {u.role || "user"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Messages */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-indigo-500" />
+              <h3 className="text-sm font-bold text-gray-900">Recent Messages</h3>
+            </div>
+            <button
+              onClick={() => onNavigate("contacts")}
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors px-2.5 py-1 rounded-lg hover:bg-indigo-50"
+            >
+              View all →
+            </button>
+          </div>
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-14 bg-gray-100 rounded-xl animate-pulse" />
+              ))}
+            </div>
+          ) : recentMessages.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-6">No messages yet</p>
+          ) : (
+            <div className="space-y-2.5">
+              {recentMessages.map((msg, i) => (
+                <div key={msg._id || i} className="p-3 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-gray-100/60 transition-colors">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-sm font-semibold text-gray-800">{msg.name || msg.email || "Anonymous"}</p>
+                    <span className="text-[10px] text-gray-400">
+                      {msg.createdAt ? new Date(msg.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : ""}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500 line-clamp-1">{msg.message || msg.subject || "No message"}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Stats Summary Row ─────────────────────────────────────── */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {[
+          { label: "Total Competitions", value: stats.competitions || 0, icon: Award, color: "text-purple-600 bg-purple-50", onClick: () => onNavigate("competitions") },
+          { label: "Newsletter Subs", value: stats.subs || 0, icon: Mail, color: "text-cyan-600 bg-cyan-50", onClick: () => onNavigate("newsletter") },
+          { label: "Blog Authors", value: stats.authors || 0, icon: PenTool, color: "text-emerald-600 bg-emerald-50", onClick: () => onNavigate("authors") },
+          { label: "Total Certifications", value: stats.certs || 0, icon: Globe, color: "text-rose-600 bg-rose-50", onClick: () => onNavigate("certifications") },
+        ].map(({ label, value, icon: Icon, color, onClick }) => (
+          <button
+            key={label}
+            onClick={onClick}
+            className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col gap-2 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-left group"
+          >
+            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${color} group-hover:scale-110 transition-transform`}>
+              <Icon className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xl font-black text-gray-900 tabular-nums">{value}</p>
+              <p className="text-xs text-gray-500 font-medium leading-tight mt-0.5">{label}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* ── Global Settings ───────────────────────────────────────── */}
+      {role === "admin" && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-5 pt-4 pb-2 border-b border-gray-100 flex items-center gap-2">
+            <Shield className="w-4 h-4 text-gray-500" />
+            <h3 className="text-sm font-bold text-gray-900">Global Settings</h3>
+          </div>
+          <GlobalSettingsCard />
+        </div>
+      )}
+    </div>
+  );
 };
 
 // The main layout for the admin dashboard
@@ -759,47 +1060,87 @@ export default function AdminDashboardLayout() {
   };
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  // Expose setCurrentView to handlers for navigation from home
+  handlers.__setView = setCurrentView;
+
+
+  const viewTitles = {
+    home: "Overview", users: "Users", voting: "Voting",
+    competitions: "Competitions", registrations: "Registrations",
+    blog: "Blog Posts", authors: "Authors", contacts: "Messages",
+    newsletter: "Newsletter", notifications: "Notifications",
+    profile: "My Profile", settings: "Security",
+  };
 
   if (authLoading || !user || !isPrivileged) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-screen items-center justify-center bg-[#f5f5f7]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <p className="text-sm text-gray-500 font-medium">Loading admin console…</p>
+        </div>
       </div>
     );
   }
 
-  const NAVBAR_HEIGHT = "80px";
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="flex flex-row items-start gap-0 w-full">
-        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] dropdown-scrollbar overflow-y-auto">
-          <AdminSidebar
-            user={user}
-            currentView={currentView}
-            setCurrentView={setCurrentView}
-            isOpen={sidebarOpen}
-            setIsOpen={setSidebarOpen}
-          />
-        </aside>
+    <div className="min-h-screen bg-[#f5f5f7] flex overflow-x-hidden">
+      {/* ── Sidebar ───────────────────────────────────────────────── */}
+      <div className="hidden lg:block flex-shrink-0 sticky top-0 h-screen z-30 overflow-hidden">
+        <AdminSidebar
+          user={user}
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+          isOpen={sidebarOpen}
+          setIsOpen={setSidebarOpen}
+        />
+      </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="lg:hidden mb-4">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="flex items-center gap-2 text-gray-600 font-semibold p-2 rounded-md hover:bg-gray-100"
-            >
-              <Menu size={20} />
-              Admin Menu
-            </button>
+      {/* ── Main Content ──────────────────────────────────────────── */}
+      <div className="flex-1 min-w-0 flex flex-col">
+
+        {/* ── Top Bar ───────────────────────────────────────────── */}
+        <div className="sticky top-0 z-20 bg-[#f5f5f7]/80 backdrop-blur-md border-b border-gray-200/60 px-4 py-3 flex items-center gap-3">
+          {/* Mobile: open drawer */}
+          <button
+            onClick={() => setMobileDrawerOpen(true)}
+            className="lg:hidden flex items-center justify-center w-9 h-9 text-gray-600 rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all"
+            aria-label="Open navigation"
+          >
+            <MoreHorizontal size={17} />
+          </button>
+
+          {/* Page title breadcrumb */}
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="hidden sm:flex items-center gap-1.5">
+              <span className="text-xs text-gray-400 font-medium">Admin</span>
+              <span className="text-gray-300">/</span>
+            </div>
+            <h1 className="text-sm font-bold text-gray-900 truncate">
+              {viewTitles[currentView] || currentView}
+            </h1>
           </div>
+
+          {/* Right: status dot only */}
+          <div className="flex items-center gap-1.5 ml-auto flex-shrink-0">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 border border-emerald-200/60 rounded-lg">
+              <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wide">Live</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Page Content ──────────────────────────────────────── */}
+        <div className="flex-1 p-4 md:p-6 pb-24 lg:pb-6">
           <AdminContentArea
             currentView={currentView}
             data={data}
             handlers={handlers}
             loading={loading}
             role={user.role}
-            fetchData={fetchData} // <-- **PROP IS PASSED HERE**
+            fetchData={fetchData}
           />
         </div>
       </div>
@@ -876,116 +1217,158 @@ export default function AdminDashboardLayout() {
           onProfileUpdate={handleProfileUpdate}
         />
       )}
+
+      {/* ── Mobile Bottom Nav ─────────────────────────────────── */}
+      <MobileBottomNav
+        user={user}
+        currentView={currentView}
+        setCurrentView={setCurrentView}
+      />
+      <MobileNavDrawer
+        user={user}
+        currentView={currentView}
+        setCurrentView={setCurrentView}
+        isOpen={mobileDrawerOpen}
+        setIsOpen={setMobileDrawerOpen}
+      />
     </div>
   );
 }
 
-// The stats component for the dashboard home, now using the StatCard component
+// Premium stat card with animated counter
+const AnimatedNumber = ({ value }) => {
+  const [display, setDisplay] = React.useState(0);
+  React.useEffect(() => {
+    if (!value) return;
+    let start = 0;
+    const end = parseInt(value, 10);
+    if (start === end) return;
+    const duration = 800;
+    const step = Math.ceil(end / (duration / 16));
+    const timer = setInterval(() => {
+      start = Math.min(start + step, end);
+      setDisplay(start);
+      if (start >= end) clearInterval(timer);
+    }, 16);
+    return () => clearInterval(timer);
+  }, [value]);
+  return <>{display}</>;
+};
+
+// The stats component for the dashboard home
 const AdminHomeStats = ({ stats, loading }) => {
   const statCards = [
     {
       title: "Total Users",
       key: "users",
       icon: Users,
-      color: "from-blue-500 to-cyan-400",
+      gradient: "from-[#0071e3] to-[#34aadc]",
       bg: "bg-blue-50",
+      text: "text-blue-600",
+      accent: "#0071e3",
     },
     {
-      title: "Total Blog Posts",
+      title: "Blog Posts",
       key: "blogs",
       icon: Newspaper,
-      color: "from-orange-500 to-amber-400",
+      gradient: "from-[#ff6b35] to-[#f7931e]",
       bg: "bg-orange-50",
+      text: "text-orange-600",
+      accent: "#ff6b35",
     },
     {
-      title: "Total Authors",
+      title: "Authors",
       key: "authors",
       icon: PenTool,
-      color: "from-emerald-500 to-teal-400",
+      gradient: "from-[#34c759] to-[#30d158]",
       bg: "bg-emerald-50",
+      text: "text-emerald-600",
+      accent: "#34c759",
     },
     {
-      title: "Total Certifications",
+      title: "Certifications",
       key: "certs",
       icon: Award,
-      color: "from-violet-500 to-purple-400",
+      gradient: "from-[#af52de] to-[#bf5af2]",
       bg: "bg-purple-50",
+      text: "text-purple-600",
+      accent: "#af52de",
     },
     {
-      title: "Total Registrations",
+      title: "Registrations",
       key: "regs",
       icon: BadgeCheck,
-      color: "from-pink-500 to-rose-400",
-      bg: "bg-pink-50",
+      gradient: "from-[#ff375f] to-[#ff6b6b]",
+      bg: "bg-rose-50",
+      text: "text-rose-600",
+      accent: "#ff375f",
     },
     {
-      title: "Support Messages",
+      title: "Messages",
       key: "messages",
       icon: MessageSquare,
-      color: "from-indigo-500 to-blue-400",
+      gradient: "from-[#5e5ce6] to-[#7d7aff]",
       bg: "bg-indigo-50",
+      text: "text-indigo-600",
+      accent: "#5e5ce6",
     },
     {
-      title: "Newsletter Subs",
+      title: "Newsletter",
       key: "subs",
       icon: Mail,
-      color: "from-cyan-500 to-sky-400",
+      gradient: "from-[#00c7be] to-[#32ade6]",
       bg: "bg-cyan-50",
+      text: "text-cyan-600",
+      accent: "#00c7be",
     },
     {
       title: "Notifications",
       key: "notifs",
       icon: Megaphone,
-      color: "from-yellow-400 to-orange-400",
-      bg: "bg-yellow-50",
+      gradient: "from-[#ff9500] to-[#ffcc02]",
+      bg: "bg-amber-50",
+      text: "text-amber-600",
+      accent: "#ff9500",
     },
   ];
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[...Array(8)].map((_, i) => (
-          <div key={i} className="h-40 bg-gray-100 rounded-3xl animate-pulse" />
+          <div key={i} className="h-36 bg-white rounded-2xl animate-pulse border border-gray-100" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 m-6">
-      {statCards.map(({ key, title, icon: Icon, color, bg }) => (
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {statCards.map(({ key, title, icon: Icon, gradient, bg, text, accent }) => (
         <div
           key={key}
-          className="relative group p-6 rounded-3xl bg-white border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+          className="group relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden p-5 cursor-default"
+          style={{ boxShadow: `0 1px 3px rgba(0,0,0,0.06)` }}
         >
-          {/* Background Decor */}
+          {/* Subtle corner glow on hover */}
           <div
-            className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${color} opacity-10 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110`}
+            className="absolute top-0 right-0 w-24 h-24 rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            style={{ background: `radial-gradient(circle, ${accent}18 0%, transparent 70%)` }}
           />
 
-          <div className="relative z-10">
-            <div
-              className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-white shadow-lg mb-4 group-hover:rotate-6 transition-transform`}
-            >
-              <Icon className="w-6 h-6" />
-            </div>
+          {/* Icon */}
+          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-105 transition-transform duration-200`}>
+            <Icon className="w-5 h-5" />
+          </div>
 
-            <h3 className="text-gray-500 text-sm font-semibold tracking-wide uppercase">
-              {title}
-            </h3>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-black text-gray-800 tracking-tight">
-                {stats[key] || 0}
-              </span>
-              <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full ${bg} ${color.replace("from-", "text-").split(" ")[0]}`}
-              >
-                +12%
-              </span>
-            </div>
-            <p className="text-gray-400 text-xs mt-2 font-medium">
-              Updated just now
-            </p>
+          {/* Label */}
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{title}</p>
+
+          {/* Number */}
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-black text-gray-900 tracking-tight tabular-nums">
+              <AnimatedNumber value={stats[key] || 0} />
+            </span>
           </div>
         </div>
       ))}

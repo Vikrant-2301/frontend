@@ -1,39 +1,13 @@
 // src/components/admin/tables/RegistrationsTable.jsx
+"use client";
 import React, { useState } from "react";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Search,
-  Users as TeamIcon,
-  Mail,
-  Phone,
-  Calendar,
-  GraduationCap,
-  Building,
-  CreditCard,
-  Download,
-  Filter,
-  ChevronLeft,
-  ChevronRight,
+  Search, Users as TeamIcon, Mail, Phone, Calendar,
+  GraduationCap, Building, CreditCard, Download,
+  ChevronLeft, ChevronRight, BadgeCheck, User,
 } from "lucide-react";
-import * as XLSX from 'xlsx';
+import * as XLSX from "xlsx";
+import { motion } from "framer-motion";
 
 function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,59 +15,46 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // Safe normalize function for search
-  const normalize = (val) => String(val || "").toLowerCase();
+  const normalize = (v) => String(v || "").toLowerCase();
 
   const filteredData = registrationsData.filter((reg) => {
     const term = normalize(searchTerm);
-    const matchesSearch =
+    const matchSearch =
       normalize(reg.fullName).includes(term) ||
       normalize(reg.email).includes(term) ||
       normalize(reg.paymentId).includes(term) ||
       normalize(reg.phoneNumber).includes(term) ||
       normalize(reg.collegeName).includes(term);
-    
-    const matchesType =
+    const matchType =
       filterType === "all" ||
       (filterType === "team" && reg.registrationType === "team") ||
       (filterType === "individual" && reg.registrationType === "individual");
-
-    return matchesSearch && matchesType;
+    return matchSearch && matchType;
   });
 
-  // Pagination Logic
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
-  const handlePageChange = (newPage) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-        setCurrentPage(newPage);
-    }
-  };
-
   const exportToExcel = () => {
-    const dataToExport = filteredData.map((reg, index) => {
+    const exportData = filteredData.map((reg, i) => {
       const base = {
-        "S.No": index + 1,
-        "Payment ID": reg.paymentId || 'N/A',
-        "Type": reg.registrationType,
-        "College": reg.collegeName,
-        "Course": `${reg.course} (${reg.academicYear})`,
+        "S.No": i + 1,
+        "Payment ID": reg.paymentId || "N/A",
+        Type: reg.registrationType,
+        College: reg.collegeName,
+        Course: `${reg.course} (${reg.academicYear})`,
         "Participant Name": reg.fullName,
-        "Email": reg.email,
-        "Phone": reg.phoneNumber,
-        "Registration Date": new Date(reg.createdAt).toLocaleDateString()
+        Email: reg.email,
+        Phone: reg.phoneNumber,
+        "Registration Date": new Date(reg.createdAt).toLocaleDateString(),
       };
-
-      if (reg.registrationType === 'team' && reg.teamMembers) {
-         const teamDetails = reg.teamMembers.map(m => `${m.name} (${m.email})`).join('; \n');
-         base["Team Members"] = teamDetails;
+      if (reg.registrationType === "team" && reg.teamMembers) {
+        base["Team Members"] = reg.teamMembers.map((m) => `${m.name} (${m.email})`).join("; ");
       }
       return base;
     });
-
-    const ws = XLSX.utils.json_to_sheet(dataToExport);
+    const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Registrations");
     XLSX.writeFile(wb, "registrations_export.xlsx");
@@ -101,207 +62,305 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      <div className="space-y-3">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="h-24 bg-white rounded-2xl animate-pulse border border-gray-100" />
+        ))}
       </div>
     );
   }
 
+  const teamCount = registrationsData.filter((r) => r.registrationType === "team").length;
+  const indivCount = registrationsData.filter((r) => r.registrationType === "individual").length;
+
   return (
-    <Card className="w-full shadow-sm border-gray-100">
-      <CardHeader className="pb-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <CardTitle className="text-xl font-bold flex items-center gap-2">
-            Registrations <Badge variant="secondary" className="text-sm">{filteredData.length}</Badge>
-          </CardTitle>
-          
-          <div className="flex flex-col sm:flex-row gap-3">
-             <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Search name, phone, college..."
-                  className="pl-9 w-full sm:w-[250px] lg:w-[300px]"
-                  value={searchTerm}
-                  onChange={(e) => {
-                      setSearchTerm(e.target.value);
-                      setCurrentPage(1); // Reset page on search
-                  }}
-                />
-              </div>
-              
-              <Select value={filterType} onValueChange={(val) => {
-                  setFilterType(val);
-                  setCurrentPage(1);
-              }}>
-                <SelectTrigger className="w-full sm:w-[150px]">
-                  <Filter className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder="Filter Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="individual">Individual</SelectItem>
-                  <SelectItem value="team">Team</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Button variant="outline" onClick={exportToExcel} title="Export to Excel">
-                <Download className="h-4 w-4" />
-              </Button>
-          </div>
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-black text-gray-900 tracking-tight">Registrations</h2>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {registrationsData.length} total · {teamCount} teams · {indivCount} individuals
+          </p>
         </div>
-      </CardHeader>
-      
-      <CardContent className="p-0">
-        {/* Added overflow-x-auto but with max-width restrictions to encourage wrapping */}
-        <div className="w-full overflow-x-auto">
-          <Table className="w-full table-fixed md:table-auto"> 
-            <TableHeader className="bg-gray-50/50">
-              <TableRow>
-                <TableHead className="w-[50px] font-semibold text-gray-600">#</TableHead>
-                <TableHead className="w-[140px] font-semibold text-gray-600">Payment ID</TableHead>
-                <TableHead className="w-[30%] font-semibold text-gray-600">Participants & Details</TableHead>
-                <TableHead className="w-[25%] font-semibold text-gray-600">Institute Info</TableHead>
-                <TableHead className="w-[100px] font-semibold text-gray-600">Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedData.length > 0 ? (
-                paginatedData.map((reg, index) => (
-                  <TableRow key={reg._id} className="hover:bg-gray-50/50 align-top">
-                    {/* Serial Number */}
-                    <TableCell className="font-medium text-gray-500 py-4">
-                      {startIndex + index + 1}
-                    </TableCell>
+        <button
+          onClick={exportToExcel}
+          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-xl transition-colors shadow-sm w-fit"
+        >
+          <Download className="w-4 h-4" /> Export Excel
+        </button>
+      </div>
 
-                    {/* Payment ID */}
-                    <TableCell className="py-4">
-                      <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-1.5 font-mono text-xs bg-slate-100 w-fit px-2 py-1 rounded text-slate-600 break-all">
-                            <CreditCard className="w-3 h-3 shrink-0" />
-                            {reg.paymentId || "N/A"}
-                          </div>
-                          <span className="text-xs text-slate-400">
-                            {new Date(reg.createdAt).toLocaleDateString()}
-                          </span>
-                      </div>
-                    </TableCell>
+      {/* Filters */}
+      <div
+        className="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col sm:flex-row sm:items-center gap-3"
+        style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
+      >
+        <div className="flex items-center gap-1 flex-wrap">
+          {[
+            { key: "all", label: "All", count: registrationsData.length },
+            { key: "individual", label: "Individual", count: indivCount },
+            { key: "team", label: "Team", count: teamCount },
+          ].map((f) => (
+            <button
+              key={f.key}
+              onClick={() => { setFilterType(f.key); setCurrentPage(1); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                filterType === f.key
+                  ? "bg-gray-900 text-white shadow-sm"
+                  : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+              }`}
+            >
+              {f.label}
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                filterType === f.key ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
+              }`}>{f.count}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative sm:ml-auto w-full sm:w-auto">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+          <input
+            value={searchTerm}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+            placeholder="Search name, college, payment…"
+            className="pl-8 pr-4 h-9 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-56"
+          />
+        </div>
+      </div>
 
-                    {/* Participants */}
-                    <TableCell className="py-4">
-                      <div className="flex flex-col gap-3">
-                        {reg.registrationType === 'team' && reg.teamMembers?.length > 0 ? (
-                           <div className="space-y-3 border-l-2 border-blue-100 pl-3">
-                              {reg.teamMembers.map((member, idx) => (
-                                <div key={idx} className="relative group">
-                                    <div className="flex items-baseline gap-2">
-                                        <span className="text-xs font-mono text-blue-400">0{idx + 1}</span>
-                                        <p className="font-semibold text-gray-900 leading-tight">{member.name || "Unknown"}</p>
-                                    </div>
-                                    <div className="ml-5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 mt-1">
-                                        <span className="flex items-center gap-1">
-                                            <Mail className="w-3 h-3" /> {member.email || "N/A"}
-                                        </span>
-                                        <span className="flex items-center gap-1">
-                                            <Phone className="w-3 h-3" /> {member.phone || "N/A"}
-                                        </span>
-                                    </div>
+      {/* Table — desktop / Cards — mobile */}
+      <div
+        className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
+        style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
+      >
+        {paginatedData.length > 0 ? (
+          <>
+            {/* ── Desktop Table ── */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-100">
+                    <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider w-10">#</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Payment</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Participant(s)</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Institute</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Type</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {paginatedData.map((reg, index) => (
+                    <motion.tr
+                      key={reg._id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: index * 0.03 }}
+                      className="hover:bg-blue-50/20 transition-colors align-top"
+                    >
+                      {/* Serial */}
+                      <td className="px-5 py-4 text-xs font-medium text-gray-400">
+                        {startIndex + index + 1}
+                      </td>
+
+                      {/* Payment ID */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-1.5 bg-gray-100 w-fit px-2.5 py-1 rounded-lg font-mono text-[10px] text-gray-600 mb-1">
+                          <CreditCard className="w-3 h-3 flex-shrink-0" />
+                          {reg.paymentId || "N/A"}
+                        </div>
+                        <p className="text-[10px] text-gray-400">
+                          {new Date(reg.createdAt).toLocaleDateString()}
+                        </p>
+                      </td>
+
+                      {/* Participants */}
+                      <td className="px-5 py-4">
+                        {reg.registrationType === "team" && reg.teamMembers?.length > 0 ? (
+                          <div className="space-y-2">
+                            {reg.teamMembers.map((member, idx) => (
+                              <div key={idx} className="flex items-start gap-2">
+                                <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center text-[9px] font-bold text-blue-700 flex-shrink-0 mt-0.5">
+                                  {idx + 1}
                                 </div>
-                              ))}
-                           </div>
+                                <div>
+                                  <p className="text-sm font-bold text-gray-900 leading-tight">{member.name || "Unknown"}</p>
+                                  <div className="flex flex-wrap gap-x-3 mt-0.5">
+                                    <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                                      <Mail className="w-2.5 h-2.5" /> {member.email || "N/A"}
+                                    </span>
+                                    <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                                      <Phone className="w-2.5 h-2.5" /> {member.phone || "N/A"}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         ) : (
-                            <div>
-                                <p className="font-semibold text-gray-900 text-base leading-tight">{reg.fullName}</p>
-                                <div className="flex flex-col gap-1 text-sm text-gray-500 mt-1">
-                                    <span className="flex items-center gap-2 break-all">
-                                        <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" /> {reg.email}
-                                    </span>
-                                    <span className="flex items-center gap-2">
-                                        <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" /> {reg.phoneNumber}
-                                    </span>
-                                </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-200 flex items-center justify-center flex-shrink-0">
+                                <User className="w-3.5 h-3.5 text-emerald-700" />
+                              </div>
+                              <p className="text-sm font-bold text-gray-900">{reg.fullName}</p>
                             </div>
+                            <div className="ml-9 space-y-0.5">
+                              <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                                <Mail className="w-3 h-3" /> {reg.email}
+                              </span>
+                              <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                                <Phone className="w-3 h-3" /> {reg.phoneNumber}
+                              </span>
+                            </div>
+                          </div>
                         )}
-                      </div>
-                    </TableCell>
+                      </td>
 
-                    {/* Institute Info */}
-                    <TableCell className="py-4">
-                       <div className="space-y-1.5">
-                          <div className="flex items-start gap-2">
-                            <Building className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                            <span className="text-sm font-medium text-gray-700 leading-tight break-words">
-                                {reg.collegeName || "N/A"}
-                            </span>
+                      {/* Institute */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-start gap-2">
+                          <Building className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="text-sm font-semibold text-gray-800 leading-tight">{reg.collegeName || "N/A"}</p>
+                            <div className="flex items-center gap-1 mt-1">
+                              <GraduationCap className="w-3 h-3 text-gray-400" />
+                              <span className="text-[10px] text-gray-400 font-medium">{reg.course} · {reg.academicYear}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2 ml-6 text-xs text-gray-500">
-                             <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-                             <span className="break-words">{reg.course} • {reg.academicYear}</span>
-                          </div>
-                       </div>
-                    </TableCell>
+                        </div>
+                      </td>
 
-                    {/* Status/Type */}
-                    <TableCell className="py-4">
-                      <Badge 
-                        variant="outline" 
-                        className={`
-                            ${reg.registrationType === 'team' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}
-                            capitalize whitespace-nowrap
-                        `}
-                      >
-                         {reg.registrationType}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-48 text-center text-gray-500">
-                     <div className="flex flex-col items-center gap-2">
-                        <Search className="w-8 h-8 text-gray-300" />
-                        <p>No results found for "{searchTerm}"</p>
-                        <Button variant="link" onClick={() => { setSearchTerm(''); setFilterType('all'); }} className="text-blue-500">
-                            Clear Filters
-                        </Button>
-                     </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        
-        {/* Pagination Footer */}
-         {filteredData.length > 0 && (
-            <div className="p-4 border-t bg-gray-50 flex items-center justify-between">
-                <span className="text-sm text-gray-500">
-                    Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredData.length)} of {filteredData.length} entries
-                </span>
-                <div className="flex items-center gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
-                    >
-                        <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <span className="text-sm font-medium px-2">
-                        Page {currentPage} of {totalPages}
-                    </span>
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        disabled={currentPage === totalPages}
-                    >
-                        <ChevronRight className="h-4 w-4" />
-                    </Button>
-                </div>
+                      {/* Type badge */}
+                      <td className="px-5 py-4">
+                        {reg.registrationType === "team" ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-blue-50 text-blue-700 border-blue-200">
+                            <TeamIcon className="w-3 h-3" /> Team
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">
+                            <BadgeCheck className="w-3 h-3" /> Individual
+                          </span>
+                        )}
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-         )}
-      </CardContent>
-    </Card>
+
+            {/* ── Mobile Cards ── */}
+            <div className="sm:hidden divide-y divide-gray-100">
+              {paginatedData.map((reg, index) => (
+                <motion.div
+                  key={reg._id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.03 }}
+                  className="p-4 space-y-3"
+                >
+                  {/* Top row: index + type + date */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-gray-400">#{startIndex + index + 1}</span>
+                    <div className="flex items-center gap-2">
+                      {reg.registrationType === "team" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold bg-blue-50 text-blue-700 border-blue-200">
+                          <TeamIcon className="w-2.5 h-2.5" /> Team
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">
+                          <BadgeCheck className="w-2.5 h-2.5" /> Individual
+                        </span>
+                      )}
+                      <span className="text-[10px] text-gray-400">{new Date(reg.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+
+                  {/* Participant name */}
+                  <div>
+                    <p className="font-bold text-gray-900 text-sm">{reg.fullName}</p>
+                    <div className="flex flex-col gap-0.5 mt-1">
+                      <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                        <Mail className="w-3 h-3 flex-shrink-0" />{reg.email}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                        <Phone className="w-3 h-3 flex-shrink-0" />{reg.phoneNumber || "N/A"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* College */}
+                  <div className="flex items-start gap-2">
+                    <Building className="w-3.5 h-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs font-semibold text-gray-700 leading-tight">{reg.collegeName || "N/A"}</p>
+                      <p className="text-[10px] text-gray-400">{reg.course} · {reg.academicYear}</p>
+                    </div>
+                  </div>
+
+                  {/* Payment ID */}
+                  {reg.paymentId && reg.paymentId !== "N/A" && (
+                    <div className="flex items-center gap-1.5 bg-gray-100 w-fit px-2.5 py-1 rounded-lg font-mono text-[10px] text-gray-600">
+                      <CreditCard className="w-3 h-3 flex-shrink-0" />
+                      {reg.paymentId}
+                    </div>
+                  )}
+
+                  {/* Team members */}
+                  {reg.registrationType === "team" && reg.teamMembers?.length > 1 && (
+                    <div className="border-t border-gray-100 pt-2 space-y-1">
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Team Members</p>
+                      {reg.teamMembers.map((m, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <div className="w-5 h-5 rounded-md bg-blue-100 flex items-center justify-center text-[8px] font-bold text-blue-700 flex-shrink-0">{i + 1}</div>
+                          <span className="text-xs text-gray-600 truncate">{m.name} · {m.email}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+              <p className="text-xs text-gray-500 font-medium">
+                {startIndex + 1}–{Math.min(startIndex + itemsPerPage, filteredData.length)} of {filteredData.length}
+              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-white disabled:opacity-40 transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-xs font-bold text-gray-700 px-2">{currentPage} / {totalPages || 1}</span>
+                <button
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages || totalPages === 0}
+                  className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-white disabled:opacity-40 transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="text-center py-16">
+            <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+              <BadgeCheck className="w-5 h-5 text-gray-400" />
+            </div>
+            <p className="text-sm font-semibold text-gray-500 mb-1">No registrations found</p>
+            <button
+              onClick={() => { setSearchTerm(""); setFilterType("all"); }}
+              className="text-xs text-blue-600 font-semibold hover:text-blue-700"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
