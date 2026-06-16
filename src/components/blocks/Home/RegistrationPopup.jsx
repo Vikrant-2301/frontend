@@ -163,11 +163,10 @@ export default function RegistrationPopup({ onClose }) {
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md w-fit"
               >
                 <span className="flex h-2 w-2 relative">
-                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isRegOpen ? "bg-emerald-400" : "bg-amber-400"}`}></span>
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${isRegOpen ? "bg-emerald-500" : "bg-amber-500"}`}></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
                 </span>
                 <span className="text-[10px] font-black tracking-widest uppercase text-white/90">
-                  {isRegOpen ? "Registrations Open" : "Submissions Open"}
+                  Competition Closed
                 </span>
               </motion.div>
             </div>
@@ -247,33 +246,31 @@ export default function RegistrationPopup({ onClose }) {
                 animate="show"
                 className="space-y-3"
               >
-                {/* 0. Extension Banner */}
+                {/* 0. Evaluation Phase Banner */}
                 <motion.div variants={slideUpItem}>
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 p-[1px] shadow-sm mb-2">
-                    <div className="relative rounded-[15px] bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/90 px-3 py-2.5 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-300/30">
-                        <Calendar size={14} className="animate-bounce" />
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-400 via-purple-400 to-pink-400 p-[1px] shadow-sm mb-2">
+                    <div className="relative rounded-[15px] bg-gradient-to-r from-indigo-50/90 via-white to-purple-50/90 px-3 py-2.5 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white shadow-md shadow-indigo-300/30">
+                        <Award size={14} className="animate-pulse" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-black text-emerald-700 tracking-wider uppercase">
-                          Deadline Extended
+                        <p className="text-[10px] font-black text-indigo-700 tracking-wider uppercase">
+                          Evaluation Phase
                         </p>
                         <p className="text-xs font-bold text-slate-800 truncate">
-                          Architopia 2 submissions extended till 15 June
+                          Projects are currently under jury review
                         </p>
                       </div>
                     </div>
                   </div>
                 </motion.div>
 
-
-
                 {/* 2. Heading Section */}
                 <motion.div variants={slideUpItem} className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-700">
-                    <Sparkles size={11} className="fill-indigo-700" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-700">
+                    <CheckCircle2 size={11} className="fill-slate-700 text-white" />
                     <span className="text-[9px] font-extrabold uppercase tracking-widest leading-none">
-                      {isRegOpen ? "Register Now" : "Submissions Active"}
+                      Submissions Closed
                     </span>
                   </div>
                   
@@ -288,11 +285,7 @@ export default function RegistrationPopup({ onClose }) {
                 {/* 3. Description text */}
                 <motion.div variants={slideUpItem}>
                   <p className="text-slate-600 text-sm leading-relaxed font-medium bg-white/70 p-3 rounded-xl border border-slate-100 shadow-sm">
-                    {isRegOpen ? (
-                      "Translate human emotions, habits, and dreams into architectural brilliance. Design a house for a personality of your choice (real or fictional) and compete with international designers."
-                    ) : (
-                      "Official registration is closed, and project submissions are currently being evaluated. Registered participants are required to submit their portfolios through the direct submission portal."
-                    )}
+                    Thank you to all the incredible architects and students who participated. Official registration and submissions are now permanently closed. Our global jury is currently evaluating the extraordinary projects we received.
                   </p>
                 </motion.div>
 
@@ -350,11 +343,11 @@ export default function RegistrationPopup({ onClose }) {
                 >
                   <div className="flex items-center gap-1.5">
                     <Calendar size={13} className="text-indigo-600" />
-                    <span>Submission: <span className="font-bold text-slate-900">June 15, 2026</span></span>
+                    <span>Results On: <span className="font-bold text-slate-900">August 16, 2026</span></span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Layers size={13} className="text-teal-600" />
-                    <span>Eligibility: <span className="font-bold text-slate-900">Students & Architects</span></span>
+                    <UsersIcon size={13} className="text-teal-600" />
+                    <span>Jury: <span className="font-bold text-slate-900">Evaluating</span></span>
                   </div>
                 </motion.div>
 
@@ -364,15 +357,10 @@ export default function RegistrationPopup({ onClose }) {
                   className="flex flex-col sm:flex-row gap-3 pt-1"
                 >
                   <Button
-                    onClick={handlePrimaryAction}
-                    className={`flex-1 h-12 rounded-full font-bold text-sm text-white shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 ${
-                      isRegOpen
-                        ? "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25"
-                        : "bg-amber-500 hover:bg-amber-600 shadow-amber-500/25"
-                    }`}
+                    onClick={handleClose}
+                    className="flex-1 h-12 rounded-full font-bold text-sm text-white shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 shadow-slate-900/25"
                   >
-                    <ArrowUpRight size={16} />
-                    {isRegOpen ? "Register Now" : "Submit Your Entry"}
+                    Close
                   </Button>
 
                   <div className="flex gap-2 w-full sm:w-auto">
