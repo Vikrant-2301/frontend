@@ -288,7 +288,7 @@ const ProfileCardComponent = ({
   return (
     <div
       ref={wrapRef}
-      className={`relative touch-none ${className}`.trim()}
+      className={`relative ${className}`.trim()}
       style={{ perspective: '600px', ...cardStyle }}
     >
       {/* Behind glow */}

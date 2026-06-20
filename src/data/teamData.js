@@ -30,7 +30,7 @@ export const coreTeam = [
   },
   {
     name: "Raghav Bamral",
-    image: "/assets/team/raghav.jpg",
+    image: "/assets/team/Raghav.jpg",
   },
   {
     name: "Sonal Poddar",
