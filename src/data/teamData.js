@@ -4,12 +4,12 @@ export const coreTeam = [
   {
     name: "Pratham Garg",
     role: "Co-Founder",
-    image: "/assets/team/Pratham_1.jpg",
+    image: "/assets/team/pratham.jpg",
   },
   {
     name: "Vikrant Yadav",
     role: "Co-Founder",
-    image: "/assets/team/Vikrant_1.png",
+    image: "/assets/team/vikrant.jpg",
   },
   {
     name: "Rinku Pradhan",
@@ -26,15 +26,15 @@ export const coreTeam = [
   },
   {
     name: "Gaurav Pal",
-    image: "/assets/team/gaurav (2).jpeg",
+    image: "/assets/team/gaurav.jpg",
   },
   {
     name: "Raghav Bamral",
-    image: "/assets/team/Raghav.jpg",
+    image: "/assets/team/raghav.jpg",
   },
   {
     name: "Sonal Poddar",
-    image: "/assets/team/sonal.jpeg",
+    image: "/assets/team/sonal.jpg",
   },
 ];
 
