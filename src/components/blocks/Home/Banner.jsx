@@ -220,6 +220,14 @@ export function Banner() {
             <p className="text-transparent bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text font-bold">
               www.discoverarch.org
             </p>
+            <div className="mt-5 inline-block px-4 py-2 rounded-lg border border-cyan-500/30 bg-cyan-900/20 backdrop-blur-sm">
+              <p className="text-[11px] uppercase tracking-[0.15em] text-cyan-300 font-bold">
+                100% Free for Lifetime : Portfolios & Publishing
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.1em] text-white/60 font-medium mt-1">
+                No Paywalls • No Subscriptions • No Credits
+              </p>
+            </div>
           </div>
         </div>
       </div>

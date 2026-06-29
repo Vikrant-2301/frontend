@@ -406,7 +406,7 @@ function MissionValues() {
             <FadeLine delay={0.25}>
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { icon: "◈", title: "Radical Openness", body: "No gatekeeping. Every student, every institution, every geography." },
+                  { icon: "◈", title: "Radical Openness", body: "No gatekeeping. No paywalls. No 1-month trials. 100% free portfolios and publications for every student and professional, for a lifetime." },
                   { icon: "◉", title: "Design Excellence", body: "Open briefs and world-class jury panels in every edition." },
                   { icon: "◎", title: "Unfiltered Architectural Vision", body: "Present your most daring work to an elite global jury that is looking for the future of design not just another building." },
                   { icon: "◐", title: "Lasting Community", body: "Relationships that outlast any single competition, a career-long network." },
