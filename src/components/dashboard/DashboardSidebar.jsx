@@ -33,13 +33,13 @@ import {
 const STORAGE_KEY = "dashboardSidebarCollapsed";
 
 const userNavItems = [
-  { title: "Dashboard",      href: "/dashboard",              icon: LayoutDashboard, group: "main" },
-  { title: "My Profile",     href: "/dashboard/profile",      icon: User,            group: "main" },
-  { title: "My Portfolio",   href: "/dashboard/portfolio",    icon: LayoutTemplate,  group: "work" },
-  { title: "My Submissions", href: "/dashboard/submissions",  icon: FileUp,          group: "work" },
-  { title: "My Products",    href: "/dashboard/products",     icon: Package,         group: "work" },
-  { title: "My Favorites",   href: "/dashboard/favorites",    icon: Bookmark,        group: "work" },
-  { title: "Settings",       href: "/dashboard/settings",     icon: Settings,        group: "account" },
+  { title: "Dashboard",      href: "/dashboard",              icon: LayoutDashboard, group: "main",    tourId: "sidebar-dashboard" },
+  { title: "My Profile",     href: "/dashboard/profile",      icon: User,            group: "main",    tourId: "sidebar-profile" },
+  { title: "My Portfolio",   href: "/dashboard/portfolio",    icon: LayoutTemplate,  group: "work",    tourId: "sidebar-portfolio" },
+  { title: "My Submissions", href: "/dashboard/submissions",  icon: FileUp,          group: "work",    tourId: "sidebar-submissions" },
+  { title: "My Products",    href: "/dashboard/products",     icon: Package,         group: "work",    tourId: "sidebar-products" },
+  { title: "My Favorites",   href: "/dashboard/favorites",    icon: Bookmark,        group: "work",    tourId: "sidebar-favorites" },
+  { title: "Settings",       href: "/dashboard/settings",     icon: Settings,        group: "account", tourId: "sidebar-settings" },
 ];
 
 export const allNavItems = userNavItems;
@@ -56,6 +56,7 @@ const NavItem = ({ item, collapsed, setIsOpen }) => {
       <motion.div
         whileHover={{ x: collapsed ? 0 : 2 }}
         whileTap={{ scale: 0.97 }}
+        data-tour-id={item.tourId}
         className={`relative w-full flex items-center gap-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer group overflow-hidden
           ${collapsed ? "justify-center p-2.5" : "px-3 py-2.5"}
           ${isActive ? "text-white" : "text-slate-400 hover:text-slate-100"}`}
@@ -167,6 +168,7 @@ const SidebarContent = ({ user, collapsed, setCollapsed, setIsOpen }) => {
 
         {/* ── Navigation ────────────────────────────────────────────── */}
         <nav
+          data-tour-id="sidebar"
           className={`flex-grow overflow-y-auto space-y-4 py-3 ${collapsed ? "px-2" : "px-3"}`}
           style={{ scrollbarWidth: "none" }}
         >

@@ -6,10 +6,13 @@ import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import RegistrationPopup from "../Home/RegistrationPopup";
+import GlobalTour from "./GlobalTour";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function AppWrapper({ children }) {
   const [showPopup, setShowPopup] = useState(false);
   const pathname = usePathname();
+  const { user } = useAuth();
 
   useEffect(() => {
     const popupShown = sessionStorage.getItem("winnersPopup_v1");
@@ -47,6 +50,9 @@ export default function AppWrapper({ children }) {
       {showPopup && showFooterAndPopup && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />
       )}
+
+      {/* Global Tour Engine */}
+      <GlobalTour user={user} />
     </>
   );
 }

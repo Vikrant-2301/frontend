@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
@@ -15,7 +15,7 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
 // Components
@@ -87,6 +87,8 @@ const QuickStat = ({ icon: Icon, label, value, color, accentColor, delay }) => (
     </div>
   </FadeTile>
 );
+
+const ONBOARDING_SEEN_KEY = "da_onboarding_seen";
 
 const UserDashboard = () => {
   const { user: authUser, loading: authLoading } = useAuth();
@@ -243,12 +245,16 @@ const UserDashboard = () => {
   });
 
   return (
+    <>
     <div className="min-h-screen w-full bg-[#f5f5f7] font-sans">
       <div className="max-w-[1400px] mx-auto px-5 md:px-8 py-8 space-y-6">
 
         {/* ── HERO HEADER ── */}
         <FadeTile delay={0}>
-          <div className="relative bg-gradient-to-br from-[#1d1d1f] via-[#2a2a2e] to-[#0071e3] rounded-3xl overflow-hidden px-8 py-8 md:py-10">
+          <div
+            data-tour-id="dashboard-hero"
+            className="relative bg-gradient-to-br from-[#1d1d1f] via-[#2a2a2e] to-[#0071e3] rounded-3xl overflow-hidden px-8 py-8 md:py-10"
+          >
             {/* Background pattern */}
             <div
               className="absolute inset-0 opacity-[0.04]"
@@ -279,24 +285,37 @@ const UserDashboard = () => {
                 </p>
               </div>
 
-              {/* CTA */}
-              <Link href="/competitions">
-                <motion.div
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold px-5 py-3 rounded-2xl backdrop-blur-sm transition-colors cursor-pointer"
+              {/* CTAs */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(new Event("startGlobalTour"));
+                    }
+                  }}
+                  className="flex items-center gap-1.5 bg-white/8 hover:bg-white/15 border border-white/15 text-white/70 hover:text-white text-xs font-semibold px-3.5 py-2.5 rounded-2xl backdrop-blur-sm transition-all duration-200 cursor-pointer"
                 >
-                  <Trophy className="w-4 h-4 text-blue-300" />
-                  Browse Competitions
-                  <ArrowRight className="w-4 h-4 text-white/60" />
-                </motion.div>
-              </Link>
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
+                  Take Tour
+                </button>
+                <Link href="/competitions">
+                  <motion.div
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold px-5 py-3 rounded-2xl backdrop-blur-sm transition-colors cursor-pointer"
+                  >
+                    <Trophy className="w-4 h-4 text-blue-300" />
+                    Browse Competitions
+                    <ArrowRight className="w-4 h-4 text-white/60" />
+                  </motion.div>
+                </Link>
+              </div>
             </div>
           </div>
         </FadeTile>
 
         {/* ── QUICK STATS ROW ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-tour-id="stats-row" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <QuickStat
             icon={Layout}
             label="Active Projects"
@@ -336,7 +355,9 @@ const UserDashboard = () => {
 
           {/* LEFT: Competitions (spans 2 cols) */}
           <FadeTile delay={0.15} className="lg:col-span-2">
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden h-full"
+            <div
+              data-tour-id="competitions-card"
+              className="bg-white rounded-2xl border border-gray-100 overflow-hidden h-full"
               style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
             >
               {/* Card Header */}
@@ -367,7 +388,7 @@ const UserDashboard = () => {
           </FadeTile>
 
           {/* RIGHT: Sidebar cards */}
-          <div className="space-y-6">
+          <div data-tour-id="notifications-card" className="flex flex-col gap-6">
 
             {/* Calendar */}
             <FadeTile delay={0.2}>
@@ -415,6 +436,7 @@ const UserDashboard = () => {
             {/* Quick links tile */}
             <FadeTile delay={0.3}>
               <div
+                data-tour-id="quick-links"
                 className="bg-white rounded-2xl border border-gray-100 p-5"
                 style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
               >
@@ -442,6 +464,7 @@ const UserDashboard = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

@@ -1032,7 +1032,7 @@ export default function PortfolioOverviewPage() {
     <div className="flex gap-5 min-h-[calc(100vh-120px)]">
 
       {/* ── Sidebar ────────────────────────────────────────────────────────── */}
-      <aside className="w-[196px] flex-shrink-0">
+      <aside data-tour-id="portfolio-sidebar" className="w-[196px] flex-shrink-0">
         <div className="sticky top-5">
           <nav className="space-y-5">
             {NAV_GROUPS.map(group => (
@@ -1067,7 +1067,7 @@ export default function PortfolioOverviewPage() {
       </aside>
 
       {/* ── Content ────────────────────────────────────────────────────────── */}
-      <div className="flex-1 min-w-0">
+      <div data-tour-id="portfolio-content" className="flex-1 min-w-0">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSection}

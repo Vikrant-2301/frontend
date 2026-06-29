@@ -201,7 +201,7 @@ const Navbar = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <>
+                <div data-tour-id="nav-auth" className="flex items-center gap-2">
                   <Link href="/auth/login">
                     <Button
                       variant="ghost"
@@ -215,7 +215,7 @@ const Navbar = () => {
                       Sign Up
                     </Button>
                   </Link>
-                </>
+                </div>
               )}
             </div>
             <div className="xl:hidden flex justify-center items-center z-50">

@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/blocks/Home/WhatsAppButton";
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import IntroLoader from "@/components/blocks/Global/IntroLoader";
 
 const inter = Inter({ subsets: ["latin"], preload: true });
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }) {
         className={`${inter.className} custom-scrollbar overflow-x-hidden scroll-smooth`}
       >
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "1052121970713-3kbkqb0tge8498uucj5on9tlt8aslkdc.apps.googleusercontent.com"}>
+          <IntroLoader />
           <AuthProvider>
             <Toaster
               position="top-right"

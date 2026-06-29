@@ -88,14 +88,14 @@ export function NavigationItems() {
               </NavigationMenuLink>
             </Link>
           </NavigationMenuItem>
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-blog">
             <Link href="/blog" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 Blog
               </NavigationMenuLink>
             </Link>
           </NavigationMenuItem>
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-resources">
             <Link href="/products" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 Resources
@@ -103,7 +103,7 @@ export function NavigationItems() {
             </Link>
           </NavigationMenuItem>
 
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-competitions">
             <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Competition</NavigationMenuTrigger>
             <NavigationMenuContent className="-left-24 md:-left-48 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[450px] lg:w-[500px]">
               <div className="grid gap-4 w-full">
@@ -135,7 +135,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-featured">
             <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Featured</NavigationMenuTrigger>
             <NavigationMenuContent className="-left-16 md:-left-32 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[400px] lg:w-[450px]">
               <ul className="grid gap-3 w-full">
@@ -152,7 +152,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-tools">
             <Link href="/tools" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 Tools
@@ -160,7 +160,7 @@ export function NavigationItems() {
             </Link>
           </NavigationMenuItem>
 
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-certificate">
             <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">More</NavigationMenuTrigger>
             <NavigationMenuContent className="-right-12 md:right-0 p-4 shadow-[0_24px_48px_rgba(0,0,0,0.08)] rounded-[26px] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] w-[350px] md:w-[400px] lg:w-[450px]">
               <ul className="grid gap-3 w-full grid-cols-2">
@@ -183,7 +183,7 @@ export function NavigationItems() {
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          <NavigationMenuItem>
+          <NavigationMenuItem data-tour-id="nav-contact">
             <Link href="/contact" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 Contact

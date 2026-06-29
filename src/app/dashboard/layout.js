@@ -47,7 +47,7 @@ export default function DashboardLayout({ children }) {
       <div className="flex flex-row items-start w-full">
 
         {/* ── Desktop Sidebar (collapsible width) ───────────────── */}
-        <div className="hidden lg:block flex-shrink-0 sticky top-0 h-screen z-30 overflow-hidden">
+        <div className="hidden lg:block flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] z-30 overflow-hidden">
           <DashboardSidebar
             user={user}
             isOpen={sidebarOpen}
