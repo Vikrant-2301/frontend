@@ -16,10 +16,27 @@ export default function DarkStudioContactSection({ portfolio, userProfile, usern
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!name || !email || !message) return;
     setSending(true);
-    await new Promise(r => setTimeout(r, 1200));
-    setSending(false);
-    setSent(true);
+    try {
+      const res = await fetch(`/api/portfolio/contact/${username}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          senderName: name,
+          senderEmail: email,
+          message: message
+        })
+      });
+      if (!res.ok) throw new Error("Failed to send");
+      setSent(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      alert("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

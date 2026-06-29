@@ -28,9 +28,13 @@ export default function MinimalContactSection({ portfolio, userProfile, username
     }
     setLoading(true);
     try {
-      const res = await fetch(`/api/portfolio/${portfolio._id}/contact`, {
+      const res = await fetch(`/api/portfolio/contact/${username}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, recipientId: portfolio.userId, username })
+        body: JSON.stringify({
+          senderName: formData.name,
+          senderEmail: formData.email,
+          message: formData.message
+        })
       });
       if (!res.ok) throw new Error("Failed to send");
       toast.success("Message sent successfully!");
