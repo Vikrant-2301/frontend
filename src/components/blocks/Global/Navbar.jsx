@@ -284,7 +284,7 @@ const Navbar = () => {
           className={`fixed z-50 flex w-full justify-between items-center px-4 md:px-6 transition-all duration-500 ease-in-out bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] ${
             scrolled
               ? `${!isDashboard ? "top-0 h-[64px]" : "top-0 left-0 right-0 h-[80px]"} rounded-none border-t-0 border-l-0 border-r-0`
-              : `${!isDashboard ? "top-4 w-[calc(100%-2rem)] h-[64px] rounded-lg" : "w-[calc(100%-2rem)] mt-4 h-[64px] rounded-lg"} mx-auto`
+              : `${!isDashboard ? "top-4 w-[calc(100%-2rem)] md:w-[95%] h-[64px] rounded-lg" : "w-[calc(100%-2rem)] md:w-[95%] mt-4 h-[64px] rounded-lg"} mx-auto`
           }`}
         >
           {/* Left Group */}
@@ -309,7 +309,7 @@ const Navbar = () => {
           </div>
 
           {/* Right Group */}
-          <div className="flex items-center gap-5 md:gap-8">
+          <div className="flex items-center gap-3">
             {/* AI Orb — always visible */}
             <AIOrb />
             <div className="hidden xl:flex items-center gap-2">
