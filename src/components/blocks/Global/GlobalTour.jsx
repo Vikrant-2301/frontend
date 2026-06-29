@@ -275,16 +275,22 @@ function scrollToElement(selector) {
   }
 }
 
-function computeTooltipPosition(rect, position, tooltipW = 320, tooltipH = 200) {
+function computeTooltipPosition(rect, position, defaultTooltipW = 320, tooltipH = 200) {
   if (!rect) return { top: "50%", left: "50%", transform: "translate(-50%,-50%)" };
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const gap = 20;
 
+  const tooltipW = Math.min(defaultTooltipW, vw - 32);
   let style = {};
 
-  switch (position) {
+  let pos = position;
+  if (vw < 768 && (pos === "left" || pos === "right")) {
+    pos = "bottom";
+  }
+
+  switch (pos) {
     case "right": {
       let left = rect.x + rect.width + gap;
       let top = rect.y + rect.height / 2 - tooltipH / 2;
@@ -407,7 +413,7 @@ const TooltipCard = ({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, posS
       transition={{ type: "spring", stiffness: 340, damping: 30 }}
       className="fixed z-[9999] bg-white rounded-2xl shadow-2xl pointer-events-auto"
       style={{
-        width: "300px",
+        width: "min(300px, calc(100vw - 32px))",
         boxShadow: "0 0 0 1px rgba(0,0,0,0.07), 0 20px 60px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.1)",
         ...posStyle,
       }}
@@ -639,7 +645,7 @@ const ModalStep = ({ step, stepIndex, totalSteps, onNext, onSkip }) => {
           >
             {step.cta ? (
               /* Welcome — single Start Tour button */
-              <div className="flex items-center gap-2 justify-center">
+              <div className="flex flex-wrap items-center gap-2 justify-center">
                 <button
                   onClick={onSkip}
                   className="px-4 py-2.5 rounded-xl text-[12px] font-semibold text-slate-500 hover:text-slate-700 border border-slate-200 hover:border-slate-300 transition-all"
@@ -719,10 +725,16 @@ function TourEngine({ user, onClose }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // If user is unauthenticated, redirect dashboard/portfolio steps to the 'unauth-done' step.
+  // Filter out steps based on auth status and screen size
   const filteredSteps = TOUR_STEPS.filter((s) => {
     if (!user && (s.path === "/dashboard" || s.path === "/dashboard/portfolio" || s.id === "done")) return false;
     if (user && (s.id === "unauth-done" || s.id === "nav-auth")) return false;
+    
+    // In mobile view, directly start from dashboard steps (skip nav menu steps)
+    if (typeof window !== "undefined" && window.innerWidth < 1280) {
+      if (s.id.startsWith("nav-")) return false;
+    }
+    
     return true;
   });
 
@@ -756,7 +768,9 @@ function TourEngine({ user, onClose }) {
     setPosStyle({});
     
     // Check if we need to navigate to a different page for this step
-    if (step.path && pathname !== step.path && !pathname.startsWith(step.path)) {
+    const isExactMatch = pathname === step.path;
+    const isSubPath = step.path !== "/" && pathname.startsWith(step.path);
+    if (step.path && !isExactMatch && !isSubPath) {
       setIsNavigating(true);
       router.push(step.path);
       return; // Will re-run when pathname changes
@@ -769,6 +783,11 @@ function TourEngine({ user, onClose }) {
       // This handles dashboard data loading delays
       let attempts = 0;
       const poll = setInterval(() => {
+        // Keep ensuring mobile nav is open while searching for a nav element
+        if (typeof window !== "undefined" && window.innerWidth < 1280 && step.id.startsWith("nav-")) {
+          window.dispatchEvent(new Event("openMobileNav"));
+        }
+        
         const el = document.querySelector(step.target);
         if (el || attempts > 20) { // Max 5 seconds
           clearInterval(poll);
@@ -784,6 +803,17 @@ function TourEngine({ user, onClose }) {
       return () => clearInterval(poll);
     }
   }, [stepIndex, isModal, step, pathname, router, computeLayout]);
+
+  // When on mobile, automatically close the nav menu when moving past the nav steps
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1280 && step) {
+      if (step.id.startsWith("nav-")) {
+        window.dispatchEvent(new Event("openMobileNav"));
+      } else if (step.id !== "welcome") {
+        window.dispatchEvent(new Event("closeMobileNav"));
+      }
+    }
+  }, [step]);
 
   // Keep rect updated on resize / scroll
   useEffect(() => {

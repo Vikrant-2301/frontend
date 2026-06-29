@@ -1029,10 +1029,10 @@ export default function PortfolioOverviewPage() {
   const activeNav = allNavItems.find(n => n.id === activeSection);
 
   return (
-    <div className="flex gap-5 min-h-[calc(100vh-120px)]">
+    <div className="flex flex-col md:flex-row gap-5 min-h-[calc(100vh-120px)]">
 
       {/* ── Sidebar ────────────────────────────────────────────────────────── */}
-      <aside data-tour-id="portfolio-sidebar" className="w-[196px] flex-shrink-0">
+      <aside data-tour-id="portfolio-sidebar" className="w-full md:w-[196px] flex-shrink-0">
         <div className="sticky top-5">
           <nav className="space-y-5">
             {NAV_GROUPS.map(group => (

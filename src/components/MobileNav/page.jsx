@@ -118,11 +118,12 @@ export default function MobileNav() {
   const navItems = [
     { title: "Home", href: "/", icon: Home },
     { title: "About", href: "/about", icon: Info },
-    { title: "Blog", href: "/blog", icon: FileText },
-    { title: "Resources", href: "/products", icon: Package },
+    { title: "Blog", href: "/blog", icon: FileText, tourId: "nav-blog" },
+    { title: "Resources", href: "/products", icon: Package, tourId: "nav-resources" },
     {
       title: "Competitions",
       icon: Trophy,
+      tourId: "nav-competitions",
       children: [
         {
           title: "ARCHITOPIA 2.0",
@@ -134,10 +135,10 @@ export default function MobileNav() {
         ...pastCompetitions,
       ],
     },
-    { title: "Featured", icon: Star, children: featured },
-    { title: "Tools", href: "/tools", icon: PenTool },
-    { title: "Contact", href: "/contact", icon: Mail },
-    { title: "More", icon: Grid, children: more },
+    { title: "Featured", icon: Star, children: featured, tourId: "nav-featured" },
+    { title: "Tools", href: "/tools", icon: PenTool, tourId: "nav-tools" },
+    { title: "Contact", href: "/contact", icon: Mail, tourId: "nav-contact" },
+    { title: "More", icon: Grid, children: more, tourId: "nav-certificate" },
   ];
 
   useEffect(() => setMounted(true), []);
@@ -149,6 +150,17 @@ export default function MobileNav() {
       document.body.style.overflow = "unset";
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    const handleClose = () => setIsOpen(false);
+    window.addEventListener("openMobileNav", handleOpen);
+    window.addEventListener("closeMobileNav", handleClose);
+    return () => {
+      window.removeEventListener("openMobileNav", handleOpen);
+      window.removeEventListener("closeMobileNav", handleClose);
+    };
+  }, []);
 
   const getInitials = (name) => {
     if (!name) return "U";
@@ -222,6 +234,7 @@ export default function MobileNav() {
                       key={item.title}
                       variants={itemVariants}
                       className="w-full"
+                      data-tour-id={item.tourId}
                     >
                       {item.children ? (
                         // --- Expandable Item ---
@@ -402,6 +415,7 @@ export default function MobileNav() {
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.3 }}
                     className="grid grid-cols-2 gap-3"
+                    data-tour-id="nav-auth"
                   >
                     <Link href="/auth/login" onClick={() => setIsOpen(false)}>
                       <Button
