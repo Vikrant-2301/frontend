@@ -17,6 +17,7 @@ import {
   Sparkles,
   Home,
   Star,
+  LayoutTemplate,
 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,6 +35,7 @@ const STORAGE_KEY = "dashboardSidebarCollapsed";
 const userNavItems = [
   { title: "Dashboard",      href: "/dashboard",              icon: LayoutDashboard, group: "main" },
   { title: "My Profile",     href: "/dashboard/profile",      icon: User,            group: "main" },
+  { title: "My Portfolio",   href: "/dashboard/portfolio",    icon: LayoutTemplate,  group: "work" },
   { title: "My Submissions", href: "/dashboard/submissions",  icon: FileUp,          group: "work" },
   { title: "My Products",    href: "/dashboard/products",     icon: Package,         group: "work" },
   { title: "My Favorites",   href: "/dashboard/favorites",    icon: Bookmark,        group: "work" },
@@ -233,8 +235,8 @@ export const UserMobileBottomNav = ({ user }) => {
     const base = [
       { title: "Home",        href: "/dashboard",             icon: LayoutDashboard },
       { title: "Profile",     href: "/dashboard/profile",     icon: User },
+      { title: "Portfolio",   href: "/dashboard/portfolio",   icon: LayoutTemplate },
       { title: "Submissions", href: "/dashboard/submissions", icon: FileUp },
-      { title: "Favorites",   href: "/dashboard/favorites",   icon: Star },
       { title: "Settings",    href: "/dashboard/settings",    icon: Settings },
     ];
     return base;

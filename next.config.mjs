@@ -21,7 +21,8 @@ const nextConfig = {
       'images.unsplash.com',
       'ik.imagekit.io',
       "img.youtube.com",
-      "pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev"
+      "pub-6fdc19fa343d4306bb4458e4579273dc.r2.dev",
+      "lh3.googleusercontent.com"
     ],
   },
   transpilePackages: ['gsap'],

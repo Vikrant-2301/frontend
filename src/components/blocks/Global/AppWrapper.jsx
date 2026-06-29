@@ -22,9 +22,10 @@ export default function AppWrapper({ children }) {
   const isAuthPage = pathname.startsWith("/auth");
   const isDashboardPage =
     pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+  const isPublicPortfolioPage = pathname.startsWith("/u/");
 
-  const showNavbar = !isAuthPage;
-  const showFooterAndPopup = !isAuthPage && !isDashboardPage;
+  const showNavbar = !isAuthPage && !isPublicPortfolioPage;
+  const showFooterAndPopup = !isAuthPage && !isDashboardPage && !isPublicPortfolioPage;
 
   return (
     <>
