@@ -20,6 +20,7 @@ import {
   Mail,
   Grid,
   Vote,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -116,6 +117,7 @@ export default function MobileNav() {
   // Voting statuses successfully cleared
 
   const navItems = [
+    { title: "DiscoverArch AI", href: "/ai", icon: Sparkles, tourId: "nav-ai", isAI: true },
     { title: "Home", href: "/", icon: Home },
     { title: "About", href: "/about", icon: Info },
     { title: "Blog", href: "/blog", icon: FileText, tourId: "nav-blog" },
@@ -355,9 +357,22 @@ export default function MobileNav() {
                           className="flex items-center gap-4 py-2 group"
                         >
                           {item.icon && (
-                            <item.icon className="w-6 h-6 text-white/40 group-hover:text-blue-400 transition-colors duration-300" />
+                            <item.icon
+                              className="w-6 h-6 transition-colors duration-300"
+                              style={item.isAI ? { color: "#a855f7" } : {}}
+                              {...(!item.isAI ? { className: "w-6 h-6 text-white/40 group-hover:text-blue-400 transition-colors duration-300" } : {})}
+                            />
                           )}
-                          <span className="text-[32px] font-[300] tracking-[-0.02em] text-white/60 group-hover:text-white group-hover:translate-x-1 transition-all duration-300 ease-out block">
+                          <span
+                            className={`text-[32px] font-[300] tracking-[-0.02em] block transition-all duration-300 ease-out ${
+                              item.isAI
+                                ? "font-[700] text-transparent bg-clip-text"
+                                : "text-white/60 group-hover:text-white group-hover:translate-x-1"
+                            }`}
+                            style={item.isAI ? {
+                              backgroundImage: "linear-gradient(135deg, #c084fc, #818cf8)",
+                            } : {}}
+                          >
                             {item.title}
                           </span>
                         </Link>

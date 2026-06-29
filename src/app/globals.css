@@ -742,4 +742,20 @@ html {
   .sticky { display: none !important; }
   .prose-blog { max-width: 100% !important; font-size: 13pt !important; }
   body { background: white !important; }
-}
+}
+
+/* ── DiscoverArch AI Orb animations ── */
+@keyframes ai-orb-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-18px); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.05); }
+}
