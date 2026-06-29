@@ -51,7 +51,7 @@ function FadeLine({ children, delay = 0, className = "" }) {
 function Label({ text, dark = false }) {
   return (
     <div className="flex items-center gap-2">
-      <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-violet-400" : "text-violet-600"}`}>{text}</span>
+      <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-600"}`}>{text}</span>
     </div>
   );
 }
@@ -102,16 +102,16 @@ function HeroSection() {
       {/* SoftAurora canvas */}
       <div className="absolute inset-0 z-0 opacity-60">
         <SoftAurora
-          color1="#3730a3"
-          color2="#020614"
-          speed={0.35}
-          brightness={1.2}
-          noiseAmplitude={0.9}
-          bandHeight={0.55}
-          bandSpread={1.3}
-          noiseFrequency={2.0}
-          enableMouseInteraction={true}
-        />
+        color1="#1e3a8a"
+        color2="#020614"
+        speed={0.35}
+        brightness={1.2}
+        noiseAmplitude={0.9}
+        bandHeight={0.55}
+        bandSpread={1.3}
+        noiseFrequency={2.0}
+        enableMouseInteraction={true}
+      />
       </div>
 
       {/* Grid overlay */}
@@ -122,14 +122,14 @@ function HeroSection() {
 
       {/* Top accent line */}
       <div className="absolute top-0 left-0 right-0 h-px z-10"
-        style={{ background: "linear-gradient(90deg,transparent,rgba(139,92,246,0.6),transparent)" }} />
+        style={{ background: "linear-gradient(90deg,transparent,rgba(29,78,216,0.6),transparent)" }} />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 lg:px-24 pt-28 pb-24 md:pt-36 md:pb-32">
         <div className="max-w-4xl">
           {/* Badge */}
           <FadeLine className="mb-8">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[0.22em] uppercase border"
-              style={{ background: "rgba(139,92,246,0.12)", borderColor: "rgba(139,92,246,0.25)", color: "#a78bfa" }}>
+              style={{ background: "rgba(29,78,216,0.12)", borderColor: "rgba(29,78,216,0.28)", color: "#93c5fd" }}>
               <Sparkles className="w-3 h-3" />
               Powered by DiscoverArch Intelligence
             </span>
@@ -153,7 +153,7 @@ function HeroSection() {
             <Link
               href="/competitions"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5"
-              style={{ background: "#6d28d9" }}
+              style={{ background: "#1d4ed8" }}
             >
               Browse Competitions <ArrowRight className="w-4 h-4" />
             </Link>
@@ -214,7 +214,7 @@ function StatsSection() {
               style={i < stats.length - 1 ? { borderRight: "1px solid rgba(255,255,255,0.05)" } : {}}
             >
               <div className="w-5 h-[2px] rounded-full mb-7 group-hover:w-10 transition-all duration-500"
-                style={{ background: "linear-gradient(90deg,#6d28d9,#8b5cf6)" }} />
+                style={{ background: "linear-gradient(90deg,#1d4ed8,#3b82f6)" }} />
               <div className="text-4xl md:text-5xl font-bold text-white tracking-tight leading-none tabular-nums">
                 <AnimatedCounter to={value} suffix={suffix} />
               </div>
@@ -269,21 +269,21 @@ function WhatItDoes() {
             className="md:col-span-5 flex flex-col justify-center p-7 rounded-2xl"
             style={{ background: "#02091a" }}
           >
-            <div className="text-5xl font-serif opacity-20 text-violet-400 leading-none mb-3 select-none">&ldquo;</div>
+            <div className="text-5xl font-serif opacity-20 text-blue-400 leading-none mb-3 select-none">&ldquo;</div>
             <p className="text-sm text-white/75 leading-relaxed font-light">
               Your design work deserves a reviewer that sees technical precision, spatial creativity, and
               conceptual depth — not just surface aesthetics.
             </p>
             <div className="mt-5 flex items-center gap-2">
-              <div className="w-4 h-px bg-violet-600" />
-              <span className="text-[9px] font-bold tracking-[0.22em] uppercase text-violet-500">DiscoverArch AI</span>
+              <div className="w-4 h-px bg-blue-600" />
+              <span className="text-[9px] font-bold tracking-[0.22em] uppercase text-blue-500">DiscoverArch AI</span>
             </div>
           </motion.div>
 
           {/* Criteria cells */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
             {[
-              { label: "Originality", value: "92", color: "#7c3aed" },
+              { label: "Originality", value: "92", color: "#2563eb" },
               { label: "Technical Execution", value: "87", color: "#6366f1" },
               { label: "Sustainability", value: "78", color: "#059669" },
               { label: "Presentation", value: "95", color: "#d97706" },
@@ -332,7 +332,7 @@ function WhatItDoes() {
                 transition={{ duration: 0.5, delay: 0.06 * i }}
                 className="p-5 rounded-xl border border-slate-100 bg-slate-50 flex flex-col gap-2"
               >
-                <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#6d28d9" }} />
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#1d4ed8" }} />
                 <p className="text-sm font-semibold text-slate-800">{item.v}</p>
                 <p className="text-[11px] text-slate-400 leading-relaxed">{item.d}</p>
               </motion.div>
@@ -432,7 +432,7 @@ function HowItWorks() {
               transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
             >
               <div
-                className="group flex flex-col md:flex-row items-stretch gap-0 rounded-2xl border overflow-hidden transition-all duration-500 hover:border-violet-500/30"
+                className="group flex flex-col md:flex-row items-stretch gap-0 rounded-2xl border overflow-hidden transition-all duration-500 hover:border-blue-500/30"
                 style={{
                   borderColor: "rgba(255,255,255,0.07)",
                   background: "rgba(255,255,255,0.025)",
@@ -441,13 +441,13 @@ function HowItWorks() {
               >
                 {/* Icon panel */}
                 <div
-                  className="flex-shrink-0 flex items-center justify-center w-full md:w-48 h-36 md:h-auto transition-colors duration-500 group-hover:bg-violet-900/20"
+                  className="flex-shrink-0 flex items-center justify-center w-full md:w-48 h-36 md:h-auto transition-colors duration-500 group-hover:bg-blue-900/20"
                   style={{
                     background: i % 2 === 0 ? "rgba(109,40,217,0.07)" : "rgba(255,255,255,0.02)",
                     borderRight: "1px solid rgba(255,255,255,0.05)",
                   }}
                 >
-                  <div className="w-14 h-14 text-violet-500/60 group-hover:text-violet-400 transition-colors duration-500">
+                  <div className="w-14 h-14 text-blue-500/60 group-hover:text-blue-400 transition-colors duration-500">
                     {s.icon}
                   </div>
                 </div>
@@ -456,10 +456,10 @@ function HowItWorks() {
                 <div className="flex-1 p-7 md:p-8 flex flex-col md:flex-row gap-6 md:gap-10">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
-                      <span className="text-[9px] font-bold tracking-[0.22em] uppercase text-violet-500">{s.idx}</span>
-                      <div className="w-4 h-px bg-violet-900" />
+                      <span className="text-[9px] font-bold tracking-[0.22em] uppercase text-blue-500">{s.idx}</span>
+                      <div className="w-4 h-px bg-blue-900" />
                     </div>
-                    <h3 className="text-base md:text-lg font-bold text-white mb-1 group-hover:text-violet-50 transition-colors duration-300">{s.title}</h3>
+                    <h3 className="text-base md:text-lg font-bold text-white mb-1 group-hover:text-blue-50 transition-colors duration-300">{s.title}</h3>
                     <p className="text-xs text-slate-600 mb-4 font-medium">{s.sub}</p>
                     <p className="text-slate-400 text-sm leading-relaxed font-light">{s.body}</p>
                   </div>
@@ -468,11 +468,11 @@ function HowItWorks() {
                   <div className="flex-shrink-0 md:w-52 flex flex-col justify-center gap-2.5">
                     {s.points.map(p => (
                       <div key={p} className="flex items-center gap-2.5">
-                        <div className="w-1 h-1 rounded-full flex-shrink-0" style={{ background: "#6d28d9" }} />
+                        <div className="w-1 h-1 rounded-full flex-shrink-0" style={{ background: "#1d4ed8" }} />
                         <span className="text-[11px] text-slate-500">{p}</span>
                       </div>
                     ))}
-                    <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-violet-500 group-hover:gap-2.5 transition-all duration-300">
+                    <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-blue-400 group-hover:gap-2.5 transition-all duration-300">
                       Learn more
                       <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -510,8 +510,8 @@ function TrainingData() {
   const imgY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
 
   const sources = [
-    { icon: BookOpen, color: "#7c3aed", label: "12,000+ Past Submissions", sub: "From DiscoverArch competitions", body: "Real student entries across categories including housing, adaptive reuse, and urban design — scored, annotated, and curated by our team." },
-    { icon: FlaskConical, color: "#6366f1", label: "Architectural Literature", sub: "Academic & professional journals", body: "Peer-reviewed papers, architectural theory texts, and professional critique — forming the intellectual backbone of the model." },
+    { icon: BookOpen, color: "#2563eb", label: "12,000+ Past Submissions", sub: "From DiscoverArch competitions", body: "Real student entries across categories including housing, adaptive reuse, and urban design — scored, annotated, and curated by our team." },
+    { icon: FlaskConical, color: "#2563eb", label: "Architectural Literature", sub: "Academic & professional journals", body: "Peer-reviewed papers, architectural theory texts, and professional critique — forming the intellectual backbone of the model." },
     { icon: Star, color: "#d97706", label: "Expert Jury Feedback", sub: "Real deliberations, not synthetic data", body: "Written jury notes and scoring rationale from 40+ practicing architects and educators, providing human-calibrated signal." },
     { icon: Activity, color: "#059669", label: "Continuously Updated", sub: "Every competition improves the model", body: "Post-cycle retraining incorporates new jury feedback, keeping the model aligned with evolving architectural standards." },
   ];
@@ -519,7 +519,7 @@ function TrainingData() {
   return (
     <section className="relative py-20 md:py-28 bg-white overflow-hidden">
       <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(237,233,254,0.35) 0%, transparent 70%)" }} />
+        style={{ background: "radial-gradient(circle, rgba(219,234,254,0.35) 0%, transparent 70%)" }} />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
         <FadeLine className="mb-10"><Label text="Training Intelligence" /></FadeLine>
@@ -537,13 +537,13 @@ function TrainingData() {
           >
             <motion.div style={{ y: imgY }} className="absolute inset-0 w-full h-[115%] -top-[7.5%]">
               <div className="w-full h-full" style={{ background: "#02091a" }}>
-                <SoftAurora color1="#4c1d95" color2="#020610" speed={0.5} brightness={1.3} />
+                <SoftAurora color1="#1e3a8a" color2="#020610" speed={0.5} brightness={1.3} />
               </div>
             </motion.div>
             <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(2,9,26,0.97) 0%, rgba(2,9,26,0.3) 55%, transparent 100%)" }} />
 
             <div className="absolute top-6 left-7">
-              <p className="text-[9px] font-bold tracking-[0.25em] uppercase text-violet-400">Built on</p>
+              <p className="text-[9px] font-bold tracking-[0.25em] uppercase text-blue-400">Built on</p>
               <div className="text-5xl font-black text-white opacity-10 leading-none mt-0.5">DATA</div>
             </div>
 
@@ -553,8 +553,8 @@ function TrainingData() {
                 "Unlike generic AI, DiscoverArch AI is trained exclusively on data relevant to architecture — and nothing else."
               </p>
               <div className="mt-3 flex items-center gap-2">
-                <div className="w-4 h-px" style={{ background: "#6d28d9" }} />
-                <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-violet-400">Training Philosophy</span>
+                <div className="w-4 h-px" style={{ background: "#1d4ed8" }} />
+                <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-blue-400">Training Philosophy</span>
               </div>
             </div>
           </motion.div>
@@ -604,8 +604,8 @@ function TrainingData() {
    ══════════════════════════════════════════════════════════════════ */
 function WhyTrustIt() {
   const features = [
-    { icon: Brain, color: "#8b5cf6", title: "Architecture-Native AI", desc: "Trained exclusively on architectural submissions, jury notes, and academic literature — not fine-tuned GPT applied to architecture as a side use-case.", point: "Domain-specific from day one" },
-    { icon: Shield, color: "#6366f1", title: "Bias-Free Evaluation", desc: "All submissions are anonymised before scoring. Evaluations are grounded in design merit alone — not institutional name, location, or presenter identity.", point: "Anonymised by default" },
+    { icon: Brain, color: "#2563eb", title: "Architecture-Native AI", desc: "Trained exclusively on architectural submissions, jury notes, and academic literature — not fine-tuned GPT applied to architecture as a side use-case.", point: "Domain-specific from day one" },
+    { icon: Shield, color: "#2563eb", title: "Bias-Free Evaluation", desc: "All submissions are anonymised before scoring. Evaluations are grounded in design merit alone — not institutional name, location, or presenter identity.", point: "Anonymised by default" },
     { icon: Eye, color: "#10b981", title: "Explainable Shortlisting", desc: "Every shortlist decision comes with a detailed AI reasoning report covering all six criteria. No black box. Full transparency.", point: "Decision reports included" },
     { icon: RefreshCw, color: "#d97706", title: "Continuously Learning", desc: "Each competition cycle, jury feedback is re-integrated into the model as training signal. The AI improves with every edition.", point: "Post-cycle retraining" },
     { icon: Lock, color: "#ef4444", title: "Secure & Confidential", desc: "All submissions remain fully confidential. The AI never shares, repurposes, or trains on your design work without explicit consent.", point: "Zero data exposure" },
@@ -703,7 +703,7 @@ function CTASection() {
               <Link
                 href="/competitions"
                 className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5"
-                style={{ background: "#6d28d9" }}
+                style={{ background: "#1d4ed8" }}
               >
                 View Active Competitions
                 <ArrowRight className="w-4 h-4" />

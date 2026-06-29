@@ -54,15 +54,15 @@ const OrbWrapper = styled.div`
     cursor: pointer;
     z-index: 999999;
     filter: drop-shadow(0 0 3px rgba(255,255,255,0.6))
-      drop-shadow(0 0 8px rgba(145, 71, 255, 0.4))
-      drop-shadow(0 0 4px rgba(59, 130, 246, 0.3));
+      drop-shadow(0 0 8px rgba(29, 78, 216, 0.5))
+      drop-shadow(0 0 4px rgba(14, 165, 233, 0.4));
   }
 
   .orb:hover {
     transform: scale(1.2) translate(-50%, -50%);
     filter: drop-shadow(0 0 5px rgba(255,255,255,0.9))
-      drop-shadow(0 0 12px rgba(145, 71, 255, 0.55))
-      drop-shadow(0 3px 16px rgba(59, 130, 246, 0.35));
+      drop-shadow(0 0 12px rgba(29, 78, 216, 0.65))
+      drop-shadow(0 3px 16px rgba(14, 165, 233, 0.45));
   }
 
   .orb:active {
@@ -89,7 +89,7 @@ const OrbWrapper = styled.div`
     height: 32px;
     flex-shrink: 0;
     border-radius: 50%;
-    background-color: #7c3aed;
+    background-color: #1d4ed8;
     filter: url(#gooey-sm);
     animation: circle2 4.2s ease-in-out infinite;
   }
@@ -114,7 +114,7 @@ const OrbWrapper = styled.div`
     background-image: radial-gradient(
       ellipse at center,
       rgba(255, 255, 255, 0.75) 15%,
-      #6d28d9 50%
+      #1e40af 50%
     );
     clip-path: polygon(
       50% 25%, 65% 30%, 75% 42%, 75% 58%, 65% 70%,
@@ -149,7 +149,7 @@ const OrbWrapper = styled.div`
     border-radius: 50%;
     border: 3px solid transparent;
     mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-    background: linear-gradient(white, #6d28d9, #c026d3, #818cf8, lightyellow) border-box;
+    background: linear-gradient(white, #1d4ed8, #0ea5e9, #38bdf8, lightyellow) border-box;
     mask-composite: exclude;
   }
 
