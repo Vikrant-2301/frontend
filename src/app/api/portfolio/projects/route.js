@@ -2,6 +2,8 @@
 // GET  /api/portfolio/projects  — list all projects for user's portfolio
 // POST /api/portfolio/projects  — create a new project
 
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Portfolio from '@/lib/models/Portfolio';

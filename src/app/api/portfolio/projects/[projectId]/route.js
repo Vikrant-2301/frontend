@@ -2,6 +2,8 @@
 // PATCH  — update a project
 // DELETE — delete a project
 
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Portfolio from '@/lib/models/Portfolio';

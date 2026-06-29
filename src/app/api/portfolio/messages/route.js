@@ -1,6 +1,8 @@
 // src/app/api/portfolio/messages/route.js
 // GET /api/portfolio/messages — list all inbox messages for user's portfolio
 
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Portfolio from '@/lib/models/Portfolio';

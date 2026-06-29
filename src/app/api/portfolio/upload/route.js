@@ -3,6 +3,8 @@
 // Accepts multipart/form-data with a 'file' field.
 // Uploads the image directly to Cloudflare R2 and returns the public URL.
 
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getAuthUserFromRequest } from '@/lib/portfolioAuth';

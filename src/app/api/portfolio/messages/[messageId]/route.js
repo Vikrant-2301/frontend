@@ -2,6 +2,8 @@
 // PATCH  — mark message as read/unread
 // DELETE — delete a message
 
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Portfolio from '@/lib/models/Portfolio';
