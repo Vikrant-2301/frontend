@@ -117,7 +117,6 @@ export default function MobileNav() {
   // Voting statuses successfully cleared
 
   const navItems = [
-    { title: "DiscoverArch AI", href: "/ai", icon: Sparkles, tourId: "nav-ai", isAI: true },
     { title: "Home", href: "/", icon: Home },
     { title: "About", href: "/about", icon: Info },
     { title: "Blog", href: "/blog", icon: FileText, tourId: "nav-blog" },
@@ -200,7 +199,7 @@ export default function MobileNav() {
               <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none" />
 
               {/* --- HEADER --- */}
-              <div className="flex justify-between items-center px-6 py-4 z-20 border-b border-white/5">
+              <div className="flex justify-between items-center px-8 py-6 z-20 border-b border-white/5 min-h-[68px]">
                 <div className="flex items-center gap-3 opacity-90">
                   <div className="relative w-6 h-6">
                     <Image
@@ -226,10 +225,10 @@ export default function MobileNav() {
               </div>
 
               {/* --- NAV CONTENT --- */}
-              <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-32 custom-scrollbar relative z-10">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden px-8 pt-6 pb-36 custom-scrollbar relative z-10">
                 <motion.ul
                   variants={listVariants}
-                  className="flex flex-col gap-2 mt-6"
+                  className="flex flex-col gap-1 mt-2"
                 >
                   {navItems.map((item) => (
                     <motion.li
@@ -243,7 +242,7 @@ export default function MobileNav() {
                         <div className="group">
                           <button
                             onClick={() => toggleExpand(item.title)}
-                            className="flex items-center justify-between w-full text-left py-2"
+                            className="flex items-center justify-between w-full text-left py-3 px-2 rounded-xl hover:bg-white/5 transition-colors duration-200"
                           >
                             <div className="flex items-center gap-4">
                               {/* Parent Icon */}
@@ -259,9 +258,9 @@ export default function MobileNav() {
                               )}
                               <span
                                 className={cn(
-                                  "text-[32px] font-[300] tracking-[-0.02em] transition-all duration-300 ease-out",
+                                  "text-[26px] font-[300] tracking-[-0.02em] transition-all duration-300 ease-out leading-tight",
                                   expanded === item.title
-                                    ? "text-blue-100 font-[400] translate-x-2"
+                                    ? "text-blue-100 font-[400] translate-x-1"
                                     : "text-white/60 group-hover:text-white group-hover:translate-x-1",
                                 )}
                               >
@@ -290,9 +289,9 @@ export default function MobileNav() {
                                   stiffness: 400,
                                   damping: 30,
                                 }}
-                                className="overflow-hidden border-l-2 border-white/10 ml-[1.15rem] pl-6"
+                                className="overflow-hidden border-l border-white/10 ml-[2.2rem] pl-4"
                               >
-                                <div className="flex flex-col gap-4 py-4">
+                                <div className="flex flex-col gap-3 py-3">
                                   {item.children.map((child) => (
                                     <Link
                                       key={child.title}
@@ -354,7 +353,7 @@ export default function MobileNav() {
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
-                          className="flex items-center gap-4 py-2 group"
+                          className="flex items-center gap-4 py-3 px-2 rounded-xl group hover:bg-white/5 transition-colors duration-200"
                         >
                           {item.icon && (
                             <item.icon
@@ -364,7 +363,7 @@ export default function MobileNav() {
                             />
                           )}
                           <span
-                            className={`text-[32px] font-[300] tracking-[-0.02em] block transition-all duration-300 ease-out ${
+                            className={`text-[26px] font-[300] tracking-[-0.02em] block transition-all duration-300 ease-out leading-tight ${
                               item.isAI
                                 ? "font-[700] text-transparent bg-clip-text"
                                 : "text-white/60 group-hover:text-white group-hover:translate-x-1"
@@ -383,7 +382,7 @@ export default function MobileNav() {
               </div>
 
               {/* --- FOOTER DOCK --- */}
-              <div className="absolute bottom-0 left-0 w-full p-6 z-20">
+              <div className="absolute bottom-0 left-0 w-full px-8 pt-6 pb-8 z-20 bg-gradient-to-t from-[#020817]/90 via-[#020817]/60 to-transparent">
                 {user ? (
                   <motion.div
                     initial={{ y: 20, opacity: 0 }}
