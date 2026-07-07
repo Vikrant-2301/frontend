@@ -130,8 +130,15 @@ export default function MobileNav() {
           title: "ARCHITOPIA 2.0",
           subtitle: "Dream Dwelling",
           href: "/competitions/architopia-2",
-          isLive: true,
-          date: "Closing: Aug 16, 2026",
+          isJury: true,
+          date: "Results: Aug 16",
+        },
+        {
+          title: "THE SOCIAL HUB 2.0",
+          subtitle: "Reimagining Community Spaces",
+          href: "/competitions/socialhub-2",
+          isComingSoon: true,
+          date: "Coming Soon",
         },
         ...pastCompetitions,
       ],
@@ -317,6 +324,11 @@ export default function MobileNav() {
                                         {child.isVotingSoon && (
                                           <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap shadow-[0_0_10px_rgba(245,158,11,0.2)]">
                                             Voting Ending Soon
+                                          </span>
+                                        )}
+                                        {child.isJury && (
+                                          <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-400 text-[10px] font-bold uppercase tracking-wider border border-orange-500/30 whitespace-nowrap shadow-[0_0_10px_rgba(249,115,22,0.2)]">
+                                            Jury Evaluation
                                           </span>
                                         )}
                                         {child.isComingSoon && (

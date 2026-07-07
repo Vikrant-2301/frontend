@@ -4,34 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Calendar, Sparkles, Trophy, Users, Star, ArrowUpRight } from "lucide-react";
 
-/* ─── Animation & Layout Primitives (from AboutSectionOne) ─── */
-function SlideWords({ text, className, delay = 0 }) {
-  return (
-    <motion.h2
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
-      variants={{ visible: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}
-    >
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden mr-[0.25em] last:mr-0">
-          <motion.span
-            className="inline-block"
-            variants={{
-              hidden: { y: "110%", opacity: 0 },
-              visible: { y: 0, opacity: 1, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-            }}
-          >
-            {w}
-          </motion.span>
-        </span>
-      ))}
-    </motion.h2>
-  );
-}
-
+/* ─── Animation Primitives ─── */
 function FadeLine({ children, delay = 0, className = "" }) {
   return (
     <motion.div
@@ -46,29 +21,33 @@ function FadeLine({ children, delay = 0, className = "" }) {
   );
 }
 
-function Label({ text, dark = false }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className={`text-[10px] font-bold tracking-[0.26em] uppercase ${dark ? "text-blue-400" : "text-blue-700"}`}>
-        {text}
-      </span>
-    </div>
-  );
-}
-
 /* ─── Data Configuration ─── */
 const currentCompetitions = [
   {
     title: "ARCHITOPIA 2.0",
     href: "/competitions/architopia-2",
-    isUpcoming: false,
+    status: "Jury Evaluation",
+    badgeColor: "orange",
     category: "Residential",
-    description:
-      "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
+    description: "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
     imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
-    startDate: "22 Feb 2026",
-    endDate: "15 Jun 2026",
-    callToAction: "Enter the Competition",
+    keyDateLabel: "Results Announcement",
+    keyDateValue: "16 Aug 2026",
+    callToAction: "View Status",
+    icon: Trophy,
+  },
+  {
+    title: "THE SOCIAL HUB 2.0",
+    href: "/competitions/socialhub-2",
+    status: "Coming Soon",
+    badgeColor: "slate",
+    category: "Community",
+    description: "Reimagine inclusive community spaces that foster interaction, cultural exchange, and growth. Design socio-cultural environments for the future.",
+    imageUrl: "/assets/ui/socialhub.png",
+    keyDateLabel: "Registration Opens",
+    keyDateValue: "To be announced",
+    callToAction: "Learn More",
+    icon: Users,
   },
 ];
 
@@ -107,108 +86,130 @@ const filters = ["All Projects", "Residential", "Community", "Library Design", "
 
 /* ─── Premium UI Components ─── */
 
-function CurrentCompetitionHero({ current }) {
+function UnifiedHeader() {
   return (
-    <section className="relative pt-32 pb-24 md:pt-40 md:pb-32 overflow-hidden" style={{ background: "#02091a" }}>
-      {/* Editorial Grid pattern & Glows */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.02]" style={{
-        backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)",
-        backgroundSize: "72px 72px",
+    <section className="relative pt-36 pb-20 md:pt-48 md:pb-28 overflow-hidden bg-slate-900 text-white">
+      {/* Background Effects */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        backgroundImage: "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+        backgroundSize: "64px 64px"
       }} />
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full pointer-events-none mix-blend-screen"
-        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 60%)", filter: "blur(60px)" }} />
-      <div className="absolute bottom-0 left-[-10%] w-[500px] h-[500px] rounded-full pointer-events-none mix-blend-screen"
-        style={{ background: "radial-gradient(circle, rgba(14,165,233,0.1) 0%, transparent 70%)", filter: "blur(80px)" }} />
-      
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
-          {/* Left Panel: Typography & Details */}
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <FadeLine className="mb-6 flex items-center gap-4">
-              <Label text={current.isUpcoming ? "Upcoming Competition" : "Live Competition"} dark />
-              {current.category && (
-                <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500/50" />
-                  <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-blue-400">
-                    {current.category}
-                  </span>
-                </>
-              )}
-            </FadeLine>
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-500/20 rounded-full blur-[100px] mix-blend-screen pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[800px] h-[500px] bg-indigo-500/20 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
 
-            <SlideWords
-              text={current.title}
-              className="text-[clamp(2.5rem,5vw,4.5rem)] font-extrabold tracking-tighter text-white leading-[1.05] mb-6"
-            />
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10 text-center">
+        <FadeLine delay={0.1}>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-6">
+            <Sparkles className="w-4 h-4 text-blue-400" />
+            <span className="text-xs font-semibold tracking-widest uppercase text-slate-300">Global Competitions</span>
+          </div>
+        </FadeLine>
+        <FadeLine delay={0.2}>
+          <h1 className="text-[clamp(3rem,6vw,5.5rem)] font-extrabold tracking-tight leading-[1.05] mb-6">
+            Shape the Future of <br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+              Architecture
+            </span>
+          </h1>
+        </FadeLine>
+        <FadeLine delay={0.3}>
+          <p className="text-slate-400 text-lg md:text-xl font-light max-w-2xl mx-auto">
+            Join a global community of designers, architects, and visionaries. Push the boundaries of spatial design through our curated competitions.
+          </p>
+        </FadeLine>
+      </div>
+    </section>
+  );
+}
 
-            <FadeLine delay={0.15}>
-              <p className="text-slate-400 text-base md:text-lg leading-relaxed max-w-lg mb-10 font-light border-l border-white/10 pl-5">
-                {current.description}
-              </p>
-            </FadeLine>
+function StatusBadge({ status, color }) {
+  const styles = {
+    orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    slate: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    green: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  };
 
-            {/* Glassmorphic Date Tracker */}
-            <FadeLine delay={0.25}>
-              <div className="grid grid-cols-2 gap-4 mb-10">
-                {current.startDate !== "To be announced" ? (
-                  <>
-                    <div className="p-4 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
-                      <p className="text-[10px] font-bold tracking-widest uppercase text-blue-500 mb-1">Opens</p>
-                      <p className="text-white font-medium">{current.startDate}</p>
+  return (
+    <div className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-widest ${styles[color] || styles.blue}`}>
+      {status === "Jury Evaluation" && (
+        <span className="relative flex h-1.5 w-1.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-orange-500" />
+        </span>
+      )}
+      {status}
+    </div>
+  );
+}
+
+function FeaturedCompetitions() {
+  return (
+    <section className="relative py-20 bg-slate-900 border-b border-white/5">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+          {currentCompetitions.map((comp, idx) => (
+            <FadeLine key={idx} delay={0.1 + idx * 0.1}>
+              <Link href={comp.href} className="group block h-full">
+                <div className="relative h-full flex flex-col bg-slate-800/50 border border-white/10 rounded-[2rem] overflow-hidden hover:bg-slate-800 transition-colors duration-500">
+                  {/* Image Section */}
+                  <div className="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 p-8 flex items-center justify-center">
+                    {/* Background glow on hover */}
+                    <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/10 transition-colors duration-500" />
+                    
+                    <motion.div
+                      className="relative w-full h-full max-w-xs transition-transform duration-700 ease-out group-hover:scale-105 group-hover:rotate-1"
+                    >
+                      <Image
+                        src={comp.imageUrl}
+                        alt={comp.title}
+                        fill
+                        className="object-contain drop-shadow-2xl"
+                      />
+                    </motion.div>
+                    
+                    {/* Overlay Badges */}
+                    <div className="absolute top-6 left-6 flex items-center gap-3">
+                      <StatusBadge status={comp.status} color={comp.badgeColor} />
                     </div>
-                    <div className="p-4 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
-                      <p className="text-[10px] font-bold tracking-widest uppercase text-rose-500 mb-1">Deadline</p>
-                      <p className="text-white font-medium">{current.endDate}</p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="col-span-2 p-5 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-md">
-                    <p className="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-1">Status</p>
-                    <p className="text-white font-medium">Dates will be announced soon. Stay tuned!</p>
                   </div>
-                )}
-              </div>
-            </FadeLine>
 
-            <FadeLine delay={0.35}>
-              <Link
-                href={current.href}
-                className="group relative inline-flex items-center gap-3 bg-white text-slate-900 px-8 py-4 rounded-full font-semibold text-sm hover:scale-105 transition-all duration-500 shadow-[0_0_40px_rgba(255,255,255,0.15)] overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <span className="relative z-10 uppercase tracking-wider">{current.callToAction}</span>
-                <span className="relative z-10 flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-blue-600 transition-transform duration-500 group-hover:translate-x-1 group-hover:bg-blue-100">
-                  <svg className="w-3 h-3 left-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </span>
+                  {/* Content Section */}
+                  <div className="flex-1 p-8 md:p-10 flex flex-col relative">
+                    <div className="flex items-center gap-2 mb-4">
+                       <comp.icon className="w-5 h-5 text-blue-400" />
+                       <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                         {comp.category}
+                       </span>
+                    </div>
+                    
+                    <h3 className="text-3xl font-bold text-white mb-4 group-hover:text-blue-400 transition-colors duration-300">
+                      {comp.title}
+                    </h3>
+                    
+                    <p className="text-slate-400 text-sm leading-relaxed mb-8 flex-1">
+                      {comp.description}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/10">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
+                          {comp.keyDateLabel}
+                        </p>
+                        <p className="text-sm font-semibold text-white">
+                          {comp.keyDateValue}
+                        </p>
+                      </div>
+                      <div className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full transition-colors duration-300 group-hover:bg-blue-600">
+                        {comp.callToAction}
+                        <ArrowUpRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </Link>
             </FadeLine>
-          </div>
-
-          {/* Right Panel: Floating Presentation Graphic */}
-          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, rotateY: -10 }}
-              whileInView={{ opacity: 1, scale: 1, rotateY: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              style={{ perspective: "1000px" }}
-              className="relative w-full aspect-[4/3] md:aspect-[5/4] max-w-lg"
-            >
-              <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="w-full h-full relative z-10 rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-slate-900/50 backdrop-blur-xl">
-                 <Image
-                    src={current.imageUrl}
-                    alt={current.title}
-                    fill
-                    className="object-contain p-4 transition-transform duration-700 hover:scale-105 drop-shadow-2xl"
-                  />
-                 <div className="absolute inset-0 border border-white/20 rounded-[2rem] pointer-events-none mix-blend-overlay" />
-              </motion.div>
-              {/* Diffused shadow under graphic */}
-              <div className="absolute -bottom-10 left-10 right-10 h-20 bg-blue-500/20 blur-[60px] rounded-full pointer-events-none" />
-            </motion.div>
-          </div>
-
+          ))}
         </div>
       </div>
     </section>
@@ -217,37 +218,41 @@ function CurrentCompetitionHero({ current }) {
 
 function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompetitions }) {
   return (
-    <section className="relative py-24 md:py-32 bg-white overflow-hidden border-t" style={{ borderColor: 'rgba(2, 9, 26, 0.05)' }}>
+    <section className="relative py-24 md:py-32 bg-slate-50 overflow-hidden">
       {/* Light aesthetic glow */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(219,234,254,0.3) 0%, transparent 70%)" }} />
+      <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%)" }} />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
         
         {/* Editorial Heading */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-12 border-b border-slate-100">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-10 border-b border-slate-200">
           <div>
-            <FadeLine className="mb-4"><Label text="The Archives" /></FadeLine>
-            <SlideWords
-              text="Explore past design excellence."
-              className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-tight text-slate-900 leading-[1.15]"
-            />
+            <FadeLine className="mb-4">
+              <span className="text-[10px] font-bold tracking-[0.26em] uppercase text-blue-600">
+                The Archives
+              </span>
+            </FadeLine>
+            <h2 className="text-[clamp(2rem,4vw,3rem)] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+              Explore past design <br className="hidden md:block" /> excellence.
+            </h2>
           </div>
           
           {/* Refined Filter Bar */}
-          <FadeLine delay={0.2} className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end max-w-xl">
+          <FadeLine delay={0.2} className="flex flex-wrap gap-2 md:justify-end max-w-xl">
             {filters.map((filter) => {
               const isActive = activeFilter === filter;
               return (
                 <button
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
-                  className={`relative text-xs font-semibold tracking-wider uppercase transition-colors duration-300 py-1 ${isActive ? "text-blue-600" : "text-slate-400 hover:text-slate-800"}`}
+                  className={`relative px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
+                    isActive 
+                      ? "bg-slate-900 text-white shadow-lg" 
+                      : "bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200"
+                  }`}
                 >
                   {filter}
-                  {isActive && (
-                    <motion.div layoutId="activeFilterIndicator" className="absolute -bottom-1 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
-                  )}
                 </button>
               );
             })}
@@ -269,21 +274,21 @@ function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompe
               >
                 <Link
                   href={comp.href}
-                  className="block h-full bg-slate-50 border border-slate-100 rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:border-blue-100 hover:bg-white"
+                  className="block h-full bg-white border border-slate-200 rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] hover:-translate-y-1 hover:border-blue-200"
                 >
                   {/* Card Image */}
-                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-200">
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
                     <Image
                       src={comp.imageUrl}
                       alt={comp.title}
                       fill
-                      className="object-cover object-center transition-transform duration-1200 ease-out group-hover:scale-105"
+                      className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 z-10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
                   
                   {/* Card Body */}
-                  <div className="p-6 md:p-8 flex flex-col justify-between" style={{ minHeight: "180px" }}>
+                  <div className="p-8 flex flex-col justify-between" style={{ minHeight: "200px" }}>
                     <div>
                       <div className="flex items-center gap-2 mb-3">
                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -301,9 +306,7 @@ function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompe
                     
                     <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-slate-400 group-hover:text-blue-600 transition-colors uppercase tracking-widest">
                       Explore Project
-                      <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
-                      </svg>
+                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </div>
                   </div>
                 </Link>
@@ -324,7 +327,6 @@ function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompe
 
 export default function CompetitionsClient() {
   const [activeFilter, setActiveFilter] = useState("All Projects");
-  const current = currentCompetitions[0];
 
   const filteredCompetitions =
     activeFilter === "All Projects"
@@ -332,9 +334,10 @@ export default function CompetitionsClient() {
       : pastCompetitions.filter((c) => c.category === activeFilter);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600/20 selection:text-blue-900">
+    <div className="min-h-screen bg-slate-900 font-sans selection:bg-blue-500/30 selection:text-white">
       <main className="w-full">
-        <CurrentCompetitionHero current={current} />
+        <UnifiedHeader />
+        <FeaturedCompetitions />
         <ArchivesSection 
           filters={filters} 
           activeFilter={activeFilter} 

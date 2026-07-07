@@ -23,13 +23,26 @@ const CompetitionCTA = ({
     <div className="flex flex-col md:flex-row md:items-center mt-8 md:mt-6 gap-6 md:gap-0 min-h-[3.5rem]">
       <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
         {/* Dynamic CTA Button */}
-        <button
-          type="button"
-          onClick={onSubmit}
-          className="inline-flex items-center justify-center h-12 px-8 font-bold tracking-wide text-white bg-[#d97706] transition duration-200 shadow-lg rounded-full hover:bg-[#b45309] focus:outline-none hover:-translate-y-1 w-full sm:w-auto"
-        >
-          {isRegOpen ? "Register Now" : "Submit Your Entry"}
-        </button>
+        {isRegOpen ? (
+          <button
+            type="button"
+            onClick={onSubmit}
+            className="inline-flex items-center justify-center h-12 px-8 font-bold tracking-wide text-white bg-[#d97706] transition duration-200 shadow-lg rounded-full hover:bg-[#b45309] focus:outline-none hover:-translate-y-1 w-full sm:w-auto"
+          >
+            Register Now
+          </button>
+        ) : (
+          <div className="inline-flex flex-col">
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center h-12 px-8 font-bold tracking-wide text-white bg-gray-400 cursor-not-allowed shadow-lg rounded-full w-full sm:w-auto"
+            >
+              Jury Evaluation in Progress
+            </button>
+            <p className="text-xs text-[#d97706] font-semibold mt-2 text-center sm:text-left">Results will be announced on 16 August</p>
+          </div>
+        )}
         <div className="flex items-center gap-4">
           <button
             type="button"

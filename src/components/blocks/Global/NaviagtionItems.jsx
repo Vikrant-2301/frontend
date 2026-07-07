@@ -1,297 +1,456 @@
 "use client";
 
-import * as React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Sparkles } from "lucide-react";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Image as ImageIcon, Star, ExternalLink } from "lucide-react";
 
-// --- Data ---
-const pastCompetitions = [
+/* ─── Data ──────────────────────────────────────────────── */
+const liveCompetitions = [
   {
-    title: "Student Project Awards 2025",
-    href: "/competitions/student-project-awards-2025",
-  },
-  {
-    title: "The Social Hub: Reimagining Community Spaces",
-    href: "/competitions/socialhub",
-  },
-  {
-    title: "ARCHIVEDA: Design Beyond Books",
-    href: "/competitions/archiveda",
-  },
-  {
-    title: "ARCHITOPIA: Architect's Dream House",
-    href: "/competitions/architopia",
-  },
-];
-
-const featured = [
-  {
-    title: "Student Project Awards 2025",
-    href: "/featured/student-project-awards-2025",
-  },
-  {
-    title: "The Social Hub: Reimagining Community Spaces",
-    href: "/featured/socialhub",
-  },
-  {
-    title: "ARCHIVEDA: Design Beyond Books",
-    href: "/featured/archiveda",
-  },
-  {
-    title: "ARCHITOPIA: Architect's Dream House",
-    href: "/featured/architopia",
-  },
-];
-
-const more = [
-  { title: "Certificate", href: "/competitions/get-certificate" },
-  { title: "Gallery", href: "/gallery" },
-  { title: "Career", href: "/career" },
-  { title: "Jury Panel", href: "/jury-panel" },
-];
-
-// --- NavigationItems Component ---
-export function NavigationItems() {
-
-  // New Competition Item
-  const architopia2 = {
-    title: "ARCHITOPIA 2.0: Dream Dwelling",
+    id: "a2",
+    title: "ARCHITOPIA 2.0",
+    subtitle: "Dream Dwelling — Reimagining the modern home",
     href: "/competitions/architopia-2",
-    isLive: true,
-    date: "Closing: Aug 16, 2026",
-  };
+    date: "Results: Aug 16",
+    icon: Trophy,
+    status: "Jury Evaluation",
+  },
+  {
+    id: "sh2",
+    title: "THE SOCIAL HUB 2.0",
+    subtitle: "Community Spaces — Design for connection",
+    href: "/competitions/socialhub-2",
+    date: "Coming Soon",
+    icon: Users,
+    status: "Coming Soon",
+  },
+];
 
+const pastCompetitions = [
+  { title: "Student Project Awards 2025", href: "/competitions/student-project-awards-2025" },
+  { title: "The Social Hub 1.0", href: "/competitions/socialhub" },
+  { title: "ARCHIVEDA: Design Beyond Books", href: "/competitions/archiveda" },
+  { title: "ARCHITOPIA 1.0", href: "/competitions/architopia" },
+];
+
+const featuredItems = [
+  { title: "Student Project Awards 2025", sub: "Top student projects globally", href: "/featured/student-project-awards-2025", icon: Award },
+  { title: "The Social Hub", sub: "Community-centric architecture", href: "/featured/socialhub", icon: Users },
+  { title: "ARCHIVEDA", sub: "Library and learning spaces", href: "/featured/archiveda", icon: BookOpen },
+  { title: "ARCHITOPIA", sub: "Residential architecture", href: "/featured/architopia", icon: Trophy },
+];
+
+const moreItems = [
+  { title: "Certificate", sub: "Download your participation certificate", href: "/competitions/get-certificate", icon: Award },
+  { title: "Gallery", sub: "Project highlights and shortlisted works", href: "/gallery", icon: ImageIcon },
+  { title: "Career", sub: "Join the DiscoverArch team", href: "/career", icon: Briefcase },
+  { title: "Jury Panel", sub: "Apply to evaluate future competitions", href: "/jury-panel", icon: Star },
+];
+
+/* ─── Panel width configs ───────────────────────────────── */
+const PANEL_CONFIG = {
+  competition: { width: 700 },
+  featured:    { width: 600 },
+  more:        { width: 560 },
+};
+
+/* ─── Simple nav link ──────────────────────────────────── */
+function NavLink({ href, children, "data-tour-id": tourId }) {
   return (
-    <div className="relative">
-      <NavigationMenu>
-        <NavigationMenuList>
-          <NavigationMenuItem>
-            <Link href="/" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Home
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-          <NavigationMenuItem>
-            <Link href="/about" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                About
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-          <NavigationMenuItem data-tour-id="nav-blog">
-            <Link href="/blog" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Blog
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-          <NavigationMenuItem data-tour-id="nav-resources">
-            <Link href="/products" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Resources
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
+    <Link
+      href={href}
+      data-tour-id={tourId}
+      className="px-3.5 py-2 text-[14px] font-medium text-slate-700 rounded-lg hover:text-slate-900 hover:bg-slate-100/70 transition-all duration-200"
+    >
+      {children}
+    </Link>
+  );
+}
 
-          <NavigationMenuItem data-tour-id="nav-competitions">
-            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Competition</NavigationMenuTrigger>
-            <NavigationMenuContent className="-left-24 md:-left-48 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[450px] lg:w-[500px]">
-              <div className="grid gap-4 w-full">
-                <div>
-                  <ul className="space-y-2">
-                    {/* New Architopia 2.0 Item - MOVED TO TOP */}
-                    <ListItem
-                      key={architopia2.title}
-                      title={architopia2.title}
-                      href={architopia2.href}
-                      isLive={architopia2.isLive}
-                      date={architopia2.date}
-                    />
-                  </ul>
+/* ─── Dropdown trigger link ────────────────────────────── */
+function NavTrigger({ label, isActive, onEnter, onLeave, tourId }) {
+  return (
+    <button
+      data-tour-id={tourId}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      className={`group flex items-center gap-1 px-3.5 py-2 text-[14px] font-medium rounded-lg transition-all duration-200 select-none ${
+        isActive ? "text-slate-900 bg-slate-100/70" : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/70"
+      }`}
+    >
+      {label}
+      <ChevronDown
+        className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? "rotate-180 text-blue-600" : "text-slate-400"}`}
+      />
+    </button>
+  );
+}
+
+/* ─── Status badge ────────────────────────────────────────── */
+function StatusBadge({ status }) {
+  if (status === "Coming Soon") {
+    return (
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 flex-shrink-0">
+        Coming Soon
+      </span>
+    );
+  }
+  if (status === "Jury Evaluation") {
+    return (
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-orange-50 text-orange-600 border border-orange-100 flex-shrink-0">
+        <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-orange-500" />
+        </span>
+        Jury
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-red-50 text-red-600 border border-red-100 flex-shrink-0">
+      <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500" />
+      </span>
+      Live
+    </span>
+  );
+}
+
+/* ─── Mega Panel: Competition ──────────────────────────── */
+function CompetitionPanel() {
+  return (
+    <div className="p-6">
+      <div className="grid grid-cols-3 gap-6">
+        {/* Left — Active */}
+        <div className="col-span-2">
+          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
+            Active Now
+          </p>
+          <div className="grid grid-cols-2 gap-2.5 mb-5">
+            {liveCompetitions.map((comp) => (
+              <Link
+                key={comp.id}
+                href={comp.href}
+                className="group flex flex-col gap-3 p-4 rounded-xl border border-slate-100 bg-slate-50 hover:border-blue-200 hover:bg-blue-50/40 transition-all duration-200"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 group-hover:border-blue-200 group-hover:bg-blue-50 transition-colors duration-200">
+                    <comp.icon className="w-4 h-4 text-slate-500 group-hover:text-blue-600 transition-colors duration-200" />
+                  </div>
+                  <StatusBadge status={comp.status} />
                 </div>
-                <hr className="border-gray-200" />
                 <div>
-                  <ul className="space-y-2">
-                    {pastCompetitions.map((competition) => (
-                      <ListItem
-                        key={competition.title}
-                        title={competition.title}
-                        href={competition.href}
-                      />
-                    ))}
-                  </ul>
+                  <h4 className="text-[13px] font-bold text-slate-900 mb-0.5 group-hover:text-blue-700 transition-colors duration-200">
+                    {comp.title}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 leading-relaxed mb-1.5">{comp.subtitle}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    {comp.date}
+                  </p>
                 </div>
-              </div>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
+                <div className="flex items-center gap-1 text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 -mt-1 transition-all duration-200">
+                  View Competition
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" />
+                </div>
+              </Link>
+            ))}
+          </div>
 
-          <NavigationMenuItem data-tour-id="nav-featured">
-            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">Featured</NavigationMenuTrigger>
-            <NavigationMenuContent className="-left-16 md:-left-32 p-4 rounded-[26px] shadow-[0_24px_48px_rgba(0,0,0,0.08)] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] md:w-[400px] lg:w-[450px]">
-              <ul className="grid gap-3 w-full">
-                {featured.map((item) => (
-                  <ListItem
-                    key={item.title}
-                    title={item.title}
-                    href={item.href}
-                    isLive={item.isLive}
-                    isComingSoon={item.isComingSoon}
-                  />
-                ))}
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
+          <div className="h-px bg-slate-100 mb-4" />
 
-          <NavigationMenuItem data-tour-id="nav-tools">
-            <Link href="/tools" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Tools
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
+          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-2.5">
+            Past Editions
+          </p>
+          <div className="grid grid-cols-2 gap-0.5">
+            {pastCompetitions.map((comp) => (
+              <Link
+                key={comp.href}
+                href={comp.href}
+                className="group flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-50 transition-colors duration-200"
+              >
+                <div className="w-1 h-1 rounded-full bg-slate-300 flex-shrink-0 group-hover:bg-blue-500 transition-colors duration-200" />
+                <span className="text-[13px] text-slate-600 group-hover:text-slate-900 transition-colors duration-200">
+                  {comp.title}
+                </span>
+                <ArrowRight className="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100 ml-auto transition-all duration-200" />
+              </Link>
+            ))}
+          </div>
+        </div>
 
-          <NavigationMenuItem data-tour-id="nav-certificate">
-            <NavigationMenuTrigger className="bg-transparent hover:bg-transparent data-[state=open]:bg-transparent focus:bg-transparent text-[15px] tracking-tight">More</NavigationMenuTrigger>
-            <NavigationMenuContent className="-right-12 md:right-0 p-4 shadow-[0_24px_48px_rgba(0,0,0,0.08)] rounded-[26px] border border-white/60 bg-white/95 backdrop-blur-[40px] backdrop-saturate-[1.8] w-[350px] md:w-[400px] lg:w-[450px]">
-              <ul className="grid gap-3 w-full grid-cols-2">
-                <ListItem
-                  href="/competitions/get-certificate"
-                  title="Certificate"
-                >
-                  Download your certificate.
-                </ListItem>
-                <ListItem href="/gallery" title="Gallery">
-                  Project highlights and visuals.
-                </ListItem>
-                <ListItem href="/career" title="Career">
-                  Join our creative team.
-                </ListItem>
-                <ListItem href="/jury-panel" title="Jury Panel">
-                  Apply to be a juror.
-                </ListItem>
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem data-tour-id="nav-contact">
-            <Link href="/contact" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Contact
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
+        {/* Right — Context block */}
+        <div className="col-span-1 flex flex-col">
+          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
+            Why Compete?
+          </p>
+          <div className="flex-1 bg-slate-50 rounded-xl border border-slate-100 p-4">
+            <div className="space-y-3">
+              {[
+                { n: "500+", l: "Students participated" },
+                { n: "₹20,000", l: "Prize money this season" },
+                { n: "18+", l: "Global media partners" },
+              ].map((s) => (
+                <div key={s.n} className="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0">
+                  <span className="text-lg font-bold text-slate-900">{s.n}</span>
+                  <span className="text-[11px] text-slate-400 text-right max-w-[100px] leading-tight">{s.l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Link
+            href="/competitions"
+            className="group mt-4 flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:gap-2.5 transition-all duration-200"
+          >
+            View all competitions
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
 
-// --- ListItem Component (Updated with Voting badge) ---
-const ListItem = React.forwardRef(function ListItem(props, ref) {
-  const {
-    className,
-    title,
-    href,
-    isUpcoming,
-    isLiveSoon,
-    isLive,
-    isVotingSoon,
-    isComingSoon,
-    date, // Added Prop
-    children,
-    ...rest
-  } = props;
+/* ─── Mega Panel: Featured ─────────────────────────────── */
+const slideshowImages = [
+  "/assets/competitions/architopia/winner/W1.png",
+  "/assets/competitions/architopia/winner/W2.png",
+  "/assets/competitions/architopia/winner/W3.png",
+];
 
-  const getBadge = () => {
-    if (isLive) {
-      return (
-        <span className="ml-2 bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5 whitespace-nowrap shadow-sm">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
+function FeaturedSlideshow() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % slideshowImages.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="relative w-full h-full min-h-[200px] rounded-xl overflow-hidden bg-slate-900 group">
+      <AnimatePresence initial={false}>
+        <motion.img
+          key={index}
+          src={slideshowImages[index]}
+          alt="Featured Project"
+          className="absolute inset-0 w-full h-full object-cover"
+          initial={{ opacity: 0, scale: 1.05 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8 }}
+        />
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-90" />
+      <div className="absolute bottom-0 left-0 right-0 p-4">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Star className="w-3.5 h-3.5 text-blue-400" />
+          <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-blue-400">
+            Showcase
           </span>
-          Live
-        </span>
-      );
+        </div>
+        <p className="text-white/90 text-sm font-semibold leading-tight">
+          Architopia Winning Projects
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FeaturedPanel() {
+  return (
+    <div className="p-6">
+      <div className="grid grid-cols-[1.5fr_auto_1fr] gap-6 h-full">
+        {/* Left — Items */}
+        <div className="flex flex-col justify-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
+            Winning Projects
+          </p>
+          <div className="grid grid-cols-1 gap-1">
+            {featuredItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex items-center gap-3 px-3 py-3 rounded-xl border border-transparent hover:border-slate-100 hover:bg-slate-50 transition-all duration-200"
+              >
+                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-50 group-hover:border-blue-100 border border-slate-100 transition-all duration-200">
+                  <item.icon className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors duration-200" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-[13px] font-semibold text-slate-900 group-hover:text-blue-700 transition-colors duration-200 mb-0.5">
+                    {item.title}
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-tight">{item.sub}</p>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 flex-shrink-0 transition-all duration-200" />
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="flex justify-center py-2">
+          <div className="w-px bg-slate-100 self-stretch" />
+        </div>
+
+        {/* Right — Slideshow */}
+        <div className="flex flex-col">
+          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
+            Spotlight
+          </p>
+          <div className="flex-1">
+            <FeaturedSlideshow />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Mega Panel: More ─────────────────────────────────── */
+function MorePanel() {
+  return (
+    <div className="p-6">
+      <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-4">
+        More from DiscoverArch
+      </p>
+      <div className="grid grid-cols-2 gap-2.5">
+        {moreItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="group flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:border-blue-200 hover:bg-blue-50/40 transition-all duration-200"
+          >
+            <div className="w-9 h-9 rounded-xl bg-white border border-slate-100 flex items-center justify-center flex-shrink-0 group-hover:border-blue-100 group-hover:bg-blue-50 transition-all duration-200">
+              <item.icon className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors duration-200" />
+            </div>
+            <div>
+              <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5 group-hover:text-blue-700 transition-colors duration-200">
+                {item.title}
+              </h4>
+              <p className="text-[11px] text-slate-400 leading-tight">{item.sub}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Main export ──────────────────────────────────────── */
+export function NavigationItems({ scrolled = true }) {
+  const [openMenu, setOpenMenu] = useState(null);
+  const [panelOffset, setPanelOffset] = useState(0);
+  const leaveTimer = useRef(null);
+  const navRef = useRef(null);
+  const panelTop = scrolled ? 58 : 74;
+
+  const open = (id, e) => {
+    clearTimeout(leaveTimer.current);
+    setOpenMenu(id);
+
+    // Calculate centered position relative to the trigger button
+    if (e?.currentTarget && navRef.current) {
+      const triggerRect = e.currentTarget.getBoundingClientRect();
+      const panelWidth = PANEL_CONFIG[id]?.width ?? 560;
+      const windowWidth = window.innerWidth;
+
+      let left = triggerRect.left + triggerRect.width / 2 - panelWidth / 2;
+      // Clamp so it doesn't go off screen
+      const margin = 16;
+      left = Math.max(margin, Math.min(left, windowWidth - panelWidth - margin));
+      setPanelOffset(left);
     }
-    if (isVotingSoon) {
-      return (
-        <span className="ml-2 bg-amber-50 text-amber-600 border border-amber-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          Voting Ending Soon
-        </span>
-      );
-    }
-    if (isLiveSoon) {
-      return (
-        <span className="ml-2 bg-yellow-50 text-yellow-600 border border-yellow-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          Live Soon
-        </span>
-      );
-    }
-    if (isUpcoming) {
-      return (
-        <span className="ml-2 bg-blue-50 text-blue-600 border border-blue-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          Upcoming
-        </span>
-      );
-    }
-    if (isComingSoon) {
-      return (
-        <span className="ml-2 bg-slate-100 text-slate-600 border border-slate-200 shadow-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
-          Coming Soon
-        </span>
-      );
-    }
-    return null;
+  };
+
+  const close = () => {
+    leaveTimer.current = setTimeout(() => setOpenMenu(null), 120);
+  };
+
+  const stayOpen = () => clearTimeout(leaveTimer.current);
+
+  const closeNow = () => {
+    clearTimeout(leaveTimer.current);
+    setOpenMenu(null);
   };
 
   return (
-    <li>
-      <NavigationMenuLink asChild>
-        <Link
-          ref={ref}
-          href={href}
-          className={cn(
-            "group block select-none rounded-xl p-3.5 leading-tight no-underline outline-none transition-all duration-300 hover:bg-blue-50/50 hover:shadow-sm focus:bg-blue-50/50",
-            className,
+    <>
+      {/* Backdrop */}
+      <AnimatePresence>
+        {openMenu && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[38]"
+            onClick={closeNow}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="relative z-[39]" ref={navRef}>
+        {/* Nav bar */}
+        <nav className="flex items-center gap-0.5">
+          <NavLink href="/">Home</NavLink>
+          <NavLink href="/about">About</NavLink>
+          <NavLink href="/blog" data-tour-id="nav-blog">Blog</NavLink>
+          <NavLink href="/products" data-tour-id="nav-resources">Resources</NavLink>
+
+          <NavTrigger
+            label="Competition"
+            isActive={openMenu === "competition"}
+            onEnter={(e) => open("competition", e)}
+            onLeave={close}
+            tourId="nav-competitions"
+          />
+          <NavTrigger
+            label="Featured"
+            isActive={openMenu === "featured"}
+            onEnter={(e) => open("featured", e)}
+            onLeave={close}
+            tourId="nav-featured"
+          />
+          <NavLink href="/tools" data-tour-id="nav-tools">Tools</NavLink>
+          <NavTrigger
+            label="More"
+            isActive={openMenu === "more"}
+            onEnter={(e) => open("more", e)}
+            onLeave={close}
+            tourId="nav-certificate"
+          />
+          <NavLink href="/contact" data-tour-id="nav-contact">Contact</NavLink>
+        </nav>
+
+        {/* Floating dropdown panel */}
+        <AnimatePresence>
+          {openMenu && (
+            <motion.div
+              key={openMenu}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              style={{ position: "fixed", top: panelTop, left: 0, right: 0, zIndex: 39 }}
+              className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_40px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden"
+              onMouseEnter={stayOpen}
+              onMouseLeave={close}
+            >
+              {/* Top accent line */}
+              <div className="h-0.5 bg-gradient-to-r from-blue-500 via-blue-400 to-sky-400" />
+
+              {openMenu === "competition" && <CompetitionPanel />}
+              {openMenu === "featured"    && <FeaturedPanel />}
+              {openMenu === "more"        && <MorePanel />}
+            </motion.div>
           )}
-          {...rest}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-[14px] font-[600] leading-snug text-slate-900 group-hover:text-blue-900 transition-colors">
-                {title}
-              </div>
-              {children && (
-                <p className="text-[13px] text-slate-500 mt-1.5 font-light leading-relaxed group-hover:text-slate-700 transition-colors">
-                  {children}
-                </p>
-              )}
-            </div>
-            {getBadge()}
-          </div>
-          {/* Display Date if available */}
-          {date && (
-            <div className="mt-2 text-[10px] font-semibold text-slate-400 group-hover:text-blue-400/80 uppercase tracking-widest transition-colors">
-              {date}
-            </div>
-          )}
-        </Link>
-      </NavigationMenuLink>
-    </li>
+        </AnimatePresence>
+      </div>
+    </>
   );
-});
-ListItem.displayName = "ListItem";
+}
 
 export default NavigationItems;

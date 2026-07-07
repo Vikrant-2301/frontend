@@ -304,7 +304,7 @@ const Navbar = () => {
               </Link>
             </div>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
-              <NavigationItems />
+              <NavigationItems scrolled={scrolled} />
             </div>
           </div>
 
