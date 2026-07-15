@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -9,9 +9,13 @@ import {
 import { motion } from "framer-motion";
 import {
   X, ArrowUpRight, LayoutGrid, PenLine,
-  Heart, Globe, ShieldCheck, Users, Trophy, Star, Zap, CheckCircle2,
+  Globe, ShieldCheck, Zap, Users, Trophy, Star,
+  Mail, Award, Youtube,
 } from "lucide-react";
 import { fetchSystemSettings } from "@/hooks/api";
+
+const YOUTUBE_LIVE_URL = "https://youtube.com/live/H3sN6JUmGQo?feature=share";
+const YOUTUBE_VIDEO_ID = "H3sN6JUmGQo";
 
 const socials = [
   { href: "https://instagram.com/discoverarch", icon: <FaInstagram />, label: "Instagram" },
@@ -22,20 +26,14 @@ const socials = [
   { href: "https://www.threads.com/@discoverarch", icon: <FaHashtag />, label: "Threads" },
 ];
 
-const stagger = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
-};
-const row = {
+const slide = {
   hidden: { opacity: 0, y: 8 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } },
 };
-
-const mobileFeatures = [
-  { icon: <CheckCircle2 size={9} />, label: "Custom URL" },
-  { icon: <CheckCircle2 size={9} />, label: "Global Audience" },
-  { icon: <CheckCircle2 size={9} />, label: "No Paywalls" },
-];
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.055, delayChildren: 0.03 } },
+};
 
 export default function RegistrationPopup({ onClose }) {
   const [loading, setLoading] = useState(true);
@@ -59,15 +57,14 @@ export default function RegistrationPopup({ onClose }) {
 
   const handleClose = () => { document.body.style.overflow = "auto"; onClose(); };
 
-  const lv = {
-    hidden: { opacity: 0, scale: 0.96, y: 16 },
-    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
-    exit: { opacity: 0, scale: 0.97, transition: { duration: 0.16 } },
-  };
-  const pv = {
-    hidden: { y: "100%" },
-    visible: { y: 0, transition: { type: "spring", damping: 38, stiffness: 340 } },
-    exit: { y: "100%", transition: { duration: 0.16, ease: "easeIn" } },
+  const modalV = {
+    hidden: isLandscape ? { opacity: 0, scale: 0.96, y: 14 } : { y: "100%" },
+    visible: isLandscape
+      ? { opacity: 1, scale: 1, y: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }
+      : { y: 0, transition: { type: "spring", damping: 40, stiffness: 340 } },
+    exit: isLandscape
+      ? { opacity: 0, scale: 0.97, transition: { duration: 0.15 } }
+      : { y: "100%", transition: { duration: 0.15, ease: "easeIn" } },
   };
 
   return (
@@ -80,428 +77,288 @@ export default function RegistrationPopup({ onClose }) {
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         className="absolute inset-0"
-        style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
+        style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" }}
         onClick={handleClose}
       />
 
-      {/* Modal */}
+      {/* Sheet */}
       <motion.div
-        variants={isLandscape ? lv : pv}
+        variants={modalV}
         initial="hidden" animate="visible" exit="exit"
-        className="relative z-10 flex flex-col bg-white overflow-hidden"
+        className="relative z-10 bg-white flex flex-col"
         style={{
-          width: isLandscape ? "min(980px,97vw)" : "100%",
-          height: isLandscape ? "auto" : undefined,
-          maxHeight: isLandscape ? "97vh" : "97dvh",
-          borderRadius: isLandscape ? "20px" : "20px 20px 0 0",
+          width: isLandscape ? "min(820px,95vw)" : "100%",
+          maxHeight: isLandscape ? "92vh" : "95dvh",
+          borderRadius: isLandscape ? "16px" : "16px 16px 0 0",
           boxShadow: isLandscape
-            ? "0 0 0 1px rgba(0,0,0,0.07), 0 24px 80px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.08)"
-            : "0 -2px 0 rgba(0,0,0,0.05), 0 -12px 60px rgba(0,0,0,0.16)",
+            ? "0 0 0 1px rgba(0,0,0,0.06), 0 24px 80px rgba(0,0,0,0.22)"
+            : "0 -4px 40px rgba(0,0,0,0.16)",
+          overflow: "hidden",
         }}
       >
-        {/* Portrait handle */}
+        {/* Drag handle */}
         {!isLandscape && (
-          <div className="flex justify-center pt-2.5 pb-0.5 shrink-0">
-            <div className="w-9 h-[3px] rounded-full bg-slate-200" />
+          <div className="flex justify-center pt-2.5 shrink-0">
+            <div className="w-8 h-[3px] rounded-full bg-slate-200" />
           </div>
         )}
 
         {/* Close */}
         <button
           onClick={handleClose}
-          className="absolute top-3.5 right-3.5 z-50 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-150"
-          style={{ background: "rgba(0,0,0,0.07)", border: "1px solid rgba(0,0,0,0.08)" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.13)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "rgba(0,0,0,0.07)"; }}
+          className="absolute top-3 right-3 z-50 flex items-center justify-center w-7 h-7 rounded-full"
+          style={{ background: "rgba(0,0,0,0.06)", border: "1px solid rgba(0,0,0,0.07)" }}
+          onMouseEnter={e => { e.currentTarget.style.background = "rgba(0,0,0,0.12)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "rgba(0,0,0,0.06)"; }}
           aria-label="Close"
         >
           <X size={13} className="text-slate-500" />
         </button>
 
         {loading ? (
-          <div className="flex items-center justify-center py-16">
+          <div className="flex items-center justify-center py-14">
             <div className="w-5 h-5 rounded-full border-[1.5px] border-slate-200 border-t-slate-400 animate-spin" />
           </div>
         ) : (
           <motion.div
             variants={stagger} initial="hidden" animate="show"
-            className="flex-1 flex flex-col"
-            style={{ padding: isLandscape ? "20px 24px 18px" : "12px 14px 16px" }}
+            className="flex flex-col overflow-y-auto"
+            style={{ padding: isLandscape ? "18px 22px 18px" : "10px 14px 16px", gap: "10px" }}
           >
 
-            {/* TOP BAR */}
-            <motion.div variants={row} className="flex items-center justify-between mb-2.5">
-              <img src="/assets/ui/full_logo.png" alt="DiscoverArch" className="h-3.5 w-auto opacity-55" />
-              <div
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-full"
-                style={{ background: "#fffbeb", border: "1px solid #fcd34d" }}
-              >
-                <span className="w-[4px] h-[4px] rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-[8.5px] font-semibold text-amber-600 tracking-[0.07em]">Jury Reviewing</span>
+            {/* ── ROW 1: Logo + Status ── */}
+            <motion.div variants={slide} className="flex items-center justify-between">
+              <img src="/assets/ui/full_logo.png" alt="DiscoverArch" className="h-3.5 w-auto opacity-50" />
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ background: "#fef2f2", border: "1px solid #fca5a5" }}>
+                <span className="relative flex w-[5px] h-[5px]">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full w-[5px] h-[5px] bg-red-500" />
+                </span>
+                <span className="text-[8px] font-semibold text-red-600 tracking-[0.07em]">Jury Announced — Live</span>
               </div>
             </motion.div>
 
-            {/* COMPETITION HERO CARD */}
-            <motion.div variants={row} className="mb-2.5">
+            {/* ── ROW 2: Competition card (dark) with YouTube thumbnail side-by-side on landscape ── */}
+            <motion.div variants={slide}>
               <div
-                className="relative overflow-hidden rounded-xl"
-                style={{
-                  background: "linear-gradient(135deg,#06060f 0%,#0e1128 35%,#130d2e 65%,#0a0f1e 100%)",
-                  padding: isLandscape ? "18px 22px" : "12px 14px",
-                }}
+                className="relative overflow-hidden rounded-2xl"
+                style={{ background: "linear-gradient(135deg,#06060f 0%,#0e1128 40%,#130d2e 100%)" }}
               >
-                <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.05) 1px,transparent 1px)", backgroundSize: "16px 16px" }} />
-                <div className="absolute top-0 right-0 w-56 h-56 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle,rgba(99,102,241,0.25) 0%,transparent 60%)" }} />
-                <div className="absolute bottom-0 left-0 w-36 h-36 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle,rgba(139,92,246,0.16) 0%,transparent 70%)" }} />
+                {/* subtle grid texture */}
+                <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.04) 1px,transparent 1px)", backgroundSize: "20px 20px" }} />
+                <div className="absolute top-0 right-0 w-64 h-64 pointer-events-none" style={{ background: "radial-gradient(circle,rgba(99,102,241,0.2) 0%,transparent 65%)", transform: "translate(30%,-30%)" }} />
 
-                <div className="relative z-10">
-                  <p className="text-[7px] font-bold tracking-[0.28em] uppercase mb-1.5" style={{ color: "rgba(165,180,252,0.5)" }}>
-                    Dream Dwelling Competition
-                  </p>
-
-                  <div className={isLandscape ? "flex items-center justify-between gap-6" : ""}>
-                    <div className={isLandscape ? "flex-1" : ""}>
+                <div
+                  className={isLandscape ? "relative z-10 flex items-stretch" : "relative z-10 flex flex-col"}
+                >
+                  {/* Competition info */}
+                  <div className="flex-1 p-4 flex flex-col justify-between" style={{ minWidth: 0 }}>
+                    <div>
+                      <p className="text-[7px] font-bold tracking-[0.28em] uppercase mb-1" style={{ color: "rgba(165,180,252,0.4)" }}>
+                        Dream Dwelling Competition
+                      </p>
                       <h2
                         className="font-black tracking-tight leading-none mb-1.5"
                         style={{
-                          fontSize: isLandscape ? "38px" : "26px",
-                          background: "linear-gradient(140deg,#ffffff 0%,rgba(255,255,255,0.82) 55%,rgba(165,180,252,0.92) 100%)",
-                          WebkitBackgroundClip: "text",
-                          backgroundClip: "text",
-                          color: "transparent",
+                          fontSize: isLandscape ? "28px" : "22px",
+                          background: "linear-gradient(140deg,#fff 0%,rgba(255,255,255,0.78) 55%,rgba(165,180,252,0.9) 100%)",
+                          WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
                         }}
                       >
                         ARCHITOPIA 2.0
                       </h2>
-
-                      {!isLandscape && (
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-[9.5px] leading-[1.4]" style={{ color: "rgba(255,255,255,0.38)" }}>
-                            Jury reviewing · Results{" "}
-                            <span style={{ color: "rgba(165,180,252,0.85)", fontWeight: 600 }}>Aug 16, 2026</span>
-                          </p>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <Link href="/competitions/architopia-2" onClick={handleClose}
-                              className="flex items-center gap-0.5 text-[9.5px] font-semibold text-white/55 hover:text-white/90 transition-colors duration-150 group whitespace-nowrap">
-                              Details <ArrowUpRight size={8} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
-                            </Link>
-                            <span style={{ color: "rgba(255,255,255,0.18)" }}>·</span>
-                            <Link href="/competitions/get-certificate" onClick={handleClose}
-                              className="text-[9.5px] font-semibold hover:opacity-80 transition-opacity duration-150 whitespace-nowrap"
-                              style={{ color: "rgba(165,180,252,0.75)" }}>
-                              Certificate
-                            </Link>
-                          </div>
-                        </div>
-                      )}
-
-                      {isLandscape && (
-                        <p className="text-[11px] leading-[1.55]" style={{ color: "rgba(255,255,255,0.4)", maxWidth: "420px" }}>
-                          Registrations are closed. Our global jury is reviewing all submissions. Results on{" "}
-                          <span style={{ color: "rgba(165,180,252,0.9)", fontWeight: 600 }}>August 16, 2026</span>.
-                        </p>
-                      )}
+                      <p className="text-[9px] leading-relaxed" style={{ color: "rgba(255,255,255,0.38)" }}>
+                        Jury reviewing all submissions.{" "}
+                        <span style={{ color: "rgba(165,180,252,0.85)", fontWeight: 600 }}>Results Aug 16, 2026</span>
+                      </p>
                     </div>
-
-                    {isLandscape && (
-                      <div className="shrink-0 flex items-center gap-2">
-                        <Link href="/competitions/architopia-2" onClick={handleClose}
-                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold text-white transition-all duration-150 whitespace-nowrap"
-                          style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.13)" }}
-                          onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.16)"; }}
-                          onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}>
-                          View Details <ArrowUpRight size={10} />
-                        </Link>
-                        <Link href="/competitions/get-certificate" onClick={handleClose}
-                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 whitespace-nowrap"
-                          style={{ color: "rgba(165,180,252,0.85)", border: "1px solid rgba(165,180,252,0.22)" }}
-                          onMouseEnter={e => { e.currentTarget.style.background = "rgba(165,180,252,0.07)"; }}
-                          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                          Certificate
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* BELIEF STATEMENT */}
-            <motion.div variants={row} className="mb-2.5">
-              <div
-                className="relative overflow-hidden rounded-xl"
-                style={{
-                  background: "linear-gradient(135deg,#f5f3ff 0%,#ede9fe 50%,#faf5ff 100%)",
-                  border: "1.5px solid rgba(139,92,246,0.18)",
-                  padding: isLandscape ? "14px 18px" : "10px 12px",
-                }}
-              >
-                <div className="absolute top-0 right-0 w-36 h-36 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle,rgba(167,139,250,0.18) 0%,transparent 70%)", transform: "translate(30%,-30%)" }} />
-
-                <div className="relative z-10">
-                  {isLandscape ? (
-                    <div className="flex items-start gap-4">
-                      <div className="shrink-0 mb-2">
-                        <div
-                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full"
-                          style={{ background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)" }}
-                        >
-                          <Heart size={8} className="text-violet-500" />
-                          <span className="text-[7.5px] font-black tracking-[0.18em] uppercase text-violet-600">Our Belief</span>
-                        </div>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className="font-black leading-[1.18] mb-1.5"
-                          style={{
-                            fontSize: "17px",
-                            background: "linear-gradient(135deg,#4c1d95 0%,#6d28d9 50%,#7c3aed 100%)",
-                            WebkitBackgroundClip: "text",
-                            backgroundClip: "text",
-                            color: "transparent",
-                          }}
-                        >
-                          While other organizations profit from students, we exist to serve them.
-                        </p>
-                        <p className="text-[11px] leading-[1.6] text-slate-500 font-medium mb-2">
-                          Architecture education already demands so much — time, creativity, and resources. We believe your portfolio should never be limited by your budget. That&apos;s why portfolio builder on DiscoverArch is{" "}
-                          <strong className="text-violet-700 font-black">free, forever</strong>{" "}
-                          — no trials, no hidden fees, no expiry date.
-                        </p>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1">
-                          {[
-                            { icon: <CheckCircle2 size={11} />, label: "Custom portfolio URL" },
-                            { icon: <CheckCircle2 size={11} />, label: "Publish to global audience" },
-                            { icon: <CheckCircle2 size={11} />, label: "No paywalls. No subscriptions." },
-                          ].map((f, i) => (
-                            <div key={i} className="flex items-center gap-1.5">
-                              <span className="text-emerald-500 shrink-0">{f.icon}</span>
-                              <span className="text-[10px] text-slate-600 font-medium">{f.label}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <div
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full shrink-0"
-                          style={{ background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)" }}
-                        >
-                          <Heart size={7} className="text-violet-500" />
-                          <span className="text-[7px] font-black tracking-[0.15em] uppercase text-violet-600">Our Belief</span>
-                        </div>
-                      </div>
-                      <p
-                        className="font-black leading-[1.2] mb-2"
-                        style={{
-                          fontSize: "13px",
-                          background: "linear-gradient(135deg,#4c1d95 0%,#6d28d9 50%,#7c3aed 100%)",
-                          WebkitBackgroundClip: "text",
-                          backgroundClip: "text",
-                          color: "transparent",
-                        }}
+                    <div className="flex items-center gap-2 mt-3">
+                      <Link
+                        href="/competitions/architopia-2" onClick={handleClose}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9.5px] font-semibold text-white"
+                        style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.12)" }}
+                        onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.18)"; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}
                       >
-                        We exist to serve students, not profit from them.
-                      </p>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {mobileFeatures.map((f, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-1 px-2 py-0.5 rounded-full"
-                            style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.18)" }}
-                          >
-                            <span className="text-emerald-500 shrink-0">{f.icon}</span>
-                            <span className="text-[8.5px] text-slate-600 font-semibold">{f.label}</span>
-                          </div>
-                        ))}
-                        <span className="text-[8.5px] font-black text-violet-600 ml-0.5">Free forever ✦</span>
+                        View Details <ArrowUpRight size={8} />
+                      </Link>
+                      <Link
+                        href="/competitions/get-certificate" onClick={handleClose}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9.5px] font-semibold"
+                        style={{ color: "rgba(165,180,252,0.85)", border: "1px solid rgba(165,180,252,0.22)" }}
+                        onMouseEnter={e => { e.currentTarget.style.background = "rgba(165,180,252,0.07)"; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
+                      >
+                        Certificate
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* YouTube thumbnail — right on landscape, bottom on portrait */}
+                  <a
+                    href={YOUTUBE_LIVE_URL} target="_blank" rel="noopener noreferrer"
+                    className="relative block overflow-hidden group/yt flex-shrink-0"
+                    style={
+                      isLandscape
+                        ? { width: "240px", borderLeft: "1px solid rgba(255,255,255,0.06)" }
+                        : { borderTop: "1px solid rgba(255,255,255,0.06)" }
+                    }
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`}
+                      alt="Architopia 2.0 Jury Announcement"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover/yt:scale-105"
+                      style={{ aspectRatio: isLandscape ? "auto" : "16/9", display: "block", minHeight: isLandscape ? "100%" : undefined }}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.28)" }}>
+                      <div
+                        className="flex items-center justify-center rounded-full transition-transform duration-200 group-hover/yt:scale-110"
+                        style={{ width: "36px", height: "36px", background: "#dc2626", boxShadow: "0 4px 18px rgba(220,38,38,0.5)" }}
+                      >
+                        <Youtube size={15} className="text-white" />
                       </div>
                     </div>
-                  )}
+                    <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-full" style={{ background: "#dc2626" }}>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white animate-pulse" />
+                      <span className="text-[6.5px] font-bold text-white uppercase tracking-wider">Watch Live</span>
+                    </div>
+                  </a>
                 </div>
               </div>
             </motion.div>
 
-            {/* SECTION LABEL */}
-            <motion.div variants={row} className="flex items-center gap-3 mb-2">
-              <span className="text-[8px] font-bold tracking-[0.2em] uppercase text-slate-400">What&apos;s New</span>
-              <div className="flex-1 h-px bg-slate-100" />
-              <span
-                className="text-[7px] font-black tracking-[0.15em] uppercase px-2 py-0.5 rounded-full"
-                style={{ background: "#dbeafe", color: "#1d4ed8" }}
-              >
-                Just Launched
-              </span>
-            </motion.div>
-
-            {/* FEATURE CARDS */}
-            <motion.div
-              variants={row}
-              className={isLandscape ? "grid grid-cols-2 gap-2.5 mb-3" : "flex flex-col gap-1.5 mb-2.5"}
-            >
-              {/* Portfolio Builder */}
-              <Link
-                href="/auth/signup"
-                className="group flex items-center gap-2.5 rounded-xl border border-slate-100 cursor-pointer transition-all duration-200"
-                style={{
-                  background: "linear-gradient(135deg,#fafafe 0%,#f5f3ff 100%)",
-                  padding: isLandscape ? "12px" : "10px 12px",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = "#c7d2fe";
-                  e.currentTarget.style.background = "linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%)";
-                  e.currentTarget.style.boxShadow = "0 4px 16px rgba(99,102,241,0.1)";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = "#f1f5f9";
-                  e.currentTarget.style.background = "linear-gradient(135deg,#fafafe 0%,#f5f3ff 100%)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-              >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: "linear-gradient(135deg,#818cf8,#6366f1)", boxShadow: "0 3px 10px rgba(99,102,241,0.3)" }}
-                >
-                  <LayoutGrid size={14} className="text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-bold text-slate-800">Portfolio Builder</span>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-[6.5px] font-black tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-full" style={{ background: "#e0e7ff", color: "#4f46e5" }}>
-                        Free Forever
-                      </span>
-                      <ArrowUpRight size={10} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: "#4f46e5" }} />
-                    </div>
-                  </div>
-                  {isLandscape && (
-                    <>
-                      <p className="text-[10.5px] text-slate-400 leading-relaxed mb-1.5 mt-0.5">
-                        Showcase your work to studios, juries &amp; firms. Hosted, published, completely free for life.
-                      </p>
-                      <div className="flex items-center gap-3">
-                        {[[Globe, "Custom URL"], [ShieldCheck, "SSL Secure"], [Zap, "Instant"]].map(([Icon, label], i) => (
-                          <div key={i} className="flex items-center gap-1">
-                            <Icon size={8} style={{ color: "#818cf8" }} />
-                            <span className="text-[8.5px] text-slate-400 font-medium">{label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {!isLandscape && (
-                    <div className="flex items-center gap-2.5 mt-0.5">
-                      {[[Globe, "Custom URL"], [ShieldCheck, "SSL"], [Zap, "Instant"]].map(([Icon, label], i) => (
-                        <div key={i} className="flex items-center gap-1">
-                          <Icon size={7} style={{ color: "#818cf8" }} />
-                          <span className="text-[8px] text-slate-400 font-medium">{label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Link>
-
-              {/* Blog Publishing */}
-              <a
-                href="mailto:contact.discoverarch@gmail.com?subject=Blog%20Submission%20-%20DiscoverArch"
-                className="group flex items-center gap-2.5 rounded-xl border border-slate-100 transition-all duration-200"
-                style={{
-                  background: "linear-gradient(135deg,#f9fffe 0%,#f0fdf9 100%)",
-                  padding: isLandscape ? "12px" : "10px 12px",
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = "#a7f3d0";
-                  e.currentTarget.style.background = "linear-gradient(135deg,#f0fdf9 0%,#dcfce7 100%)";
-                  e.currentTarget.style.boxShadow = "0 4px 16px rgba(16,185,129,0.1)";
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = "#f1f5f9";
-                  e.currentTarget.style.background = "linear-gradient(135deg,#f9fffe 0%,#f0fdf9 100%)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-              >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: "linear-gradient(135deg,#34d399,#10b981)", boxShadow: "0 3px 10px rgba(16,185,129,0.28)" }}
-                >
-                  <PenLine size={14} className="text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-bold text-slate-800">Publish Your Writing</span>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-[6.5px] font-black tracking-[0.15em] uppercase px-1.5 py-0.5 rounded-full" style={{ background: "#d1fae5", color: "#059669" }}>
-                        Open
-                      </span>
-                      <ArrowUpRight size={10} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: "#10b981" }} />
-                    </div>
-                  </div>
-                  {isLandscape && (
-                    <>
-                      <p className="text-[10.5px] text-slate-400 leading-relaxed mb-1.5 mt-0.5">
-                        Submit articles, research &amp; insights. Reach 500K+ architecture students and professionals globally.
-                      </p>
-                      <div className="flex items-center gap-3">
-                        {[[Users, "500K+ Reach"], [Trophy, "Credited"], [Star, "Featured"]].map(([Icon, label], i) => (
-                          <div key={i} className="flex items-center gap-1">
-                            <Icon size={8} style={{ color: "#34d399" }} />
-                            <span className="text-[8.5px] text-slate-400 font-medium">{label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {!isLandscape && (
-                    <div className="flex items-center gap-2.5 mt-0.5">
-                      {[[Users, "500K+ Reach"], [Trophy, "Credited"], [Star, "Featured"]].map(([Icon, label], i) => (
-                        <div key={i} className="flex items-center gap-1">
-                          <Icon size={7} style={{ color: "#34d399" }} />
-                          <span className="text-[8px] text-slate-400 font-medium">{label}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </a>
-            </motion.div>
-
-            {/* FOOTER */}
-            <motion.div variants={row}>
+            {/* ── ROW 3: Two announcements side-by-side ── */}
+            <motion.div variants={slide} className="grid grid-cols-2 gap-2">
+              {/* Selected students */}
               <div
-                className="flex items-center justify-between gap-4 pt-2.5"
-                style={{ borderTop: "1px solid #f1f5f9" }}
+                className="flex items-start gap-2.5 rounded-xl p-3"
+                style={{ background: "linear-gradient(135deg,#f0fdf4,#dcfce7)", border: "1px solid rgba(34,197,94,0.2)" }}
               >
-                <div className="flex items-center gap-2">
-                  <div className="flex -space-x-1.5">
-                    {[1, 2, 3].map(i => (
-                      <div key={i} className="w-5 h-5 rounded-full overflow-hidden"
-                        style={{ border: "1.5px solid white", boxShadow: "0 0 0 1px rgba(0,0,0,0.05)" }}>
-                        <img src={"https://api.dicebear.com/7.x/avataaars/svg?seed=Arch" + i + "&backgroundColor=b6e3f4"} alt="" className="w-full h-full" />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[9px] font-medium text-slate-400">2,500+ architects</span>
-                  <div className="hidden sm:flex items-center gap-2">
-                    {socials.map(s => (
-                      <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-                        aria-label={s.label}
-                        className="text-[10px] text-slate-300 hover:text-slate-500 transition-colors duration-150">
-                        {s.icon}
-                      </a>
-                    ))}
-                  </div>
+                <div className="flex-shrink-0 flex items-center justify-center rounded-full mt-0.5" style={{ width: "22px", height: "22px", background: "#16a34a" }}>
+                  <Mail size={10} className="text-white" />
                 </div>
-                <button
-                  onClick={handleClose}
-                  className="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-all duration-150"
-                  style={{ border: "1px solid #e2e8f0" }}
-                >
-                  Dismiss
-                </button>
+                <div>
+                  <p className="font-bold text-green-800 text-[9.5px] leading-tight">Selected Students Notified</p>
+                  <p className="text-[8px] text-green-600 mt-0.5 leading-relaxed">
+                    Shortlisted participants have been mailed. Check inbox & spam.
+                  </p>
+                </div>
               </div>
+
+              {/* Certificates */}
+              <div
+                className="flex items-start gap-2.5 rounded-xl p-3"
+                style={{ background: "linear-gradient(135deg,#fffbeb,#fef3c7)", border: "1px solid rgba(245,158,11,0.25)" }}
+              >
+                <div className="flex-shrink-0 flex items-center justify-center rounded-full mt-0.5" style={{ width: "22px", height: "22px", background: "#d97706" }}>
+                  <Award size={10} className="text-white" />
+                </div>
+                <div>
+                  <p className="font-bold text-amber-800 text-[9.5px] leading-tight">Certificates — 16 Aug</p>
+                  <p className="text-[8px] text-amber-600 mt-0.5 leading-relaxed">
+                    Issued after result announcement on Aug 16, 2026.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* ── ROW 4: Features — clean rows, no heavy borders ── */}
+            <motion.div variants={slide}>
+              <p className="text-[7.5px] font-bold tracking-[0.18em] uppercase text-slate-300 mb-2">What&apos;s New on DiscoverArch</p>
+              <div className="flex flex-col" style={{ gap: "1px", background: "#f1f5f9", borderRadius: "12px", overflow: "hidden" }}>
+
+                {/* Portfolio Builder */}
+                <Link
+                  href="/auth/signup" onClick={handleClose}
+                  className="group flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors duration-150"
+                  style={{ padding: "11px 14px" }}
+                >
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#818cf8,#6366f1)", boxShadow: "0 2px 8px rgba(99,102,241,0.3)" }}>
+                    <LayoutGrid size={13} className="text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-slate-800">Portfolio Builder</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[7px] font-black tracking-wide uppercase px-1.5 py-0.5 rounded-full" style={{ background: "#e0e7ff", color: "#4338ca" }}>Free Forever</span>
+                        <ArrowUpRight size={9} style={{ color: "#6366f1" }} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 mt-0.5">
+                      {[[Globe, "Custom URL", "#818cf8"], [ShieldCheck, "SSL Secure", "#818cf8"], [Zap, "Instant", "#818cf8"]].map(([Icon, label, color], i) => (
+                        <div key={i} className="flex items-center gap-1">
+                          <Icon size={8} style={{ color }} />
+                          <span className="text-[7.5px] text-slate-400">{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Blog Publishing */}
+                <a
+                  href="mailto:contact.discoverarch@gmail.com?subject=Blog%20Submission%20-%20DiscoverArch"
+                  className="group flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors duration-150"
+                  style={{ padding: "11px 14px" }}
+                >
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#34d399,#10b981)", boxShadow: "0 2px 8px rgba(16,185,129,0.28)" }}>
+                    <PenLine size={13} className="text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-slate-800">Publish Your Writing</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[7px] font-black tracking-wide uppercase px-1.5 py-0.5 rounded-full" style={{ background: "#d1fae5", color: "#047857" }}>Open</span>
+                        <ArrowUpRight size={9} style={{ color: "#10b981" }} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 mt-0.5">
+                      {[[Users, "500K+ Reach", "#34d399"], [Trophy, "Credited", "#34d399"], [Star, "Featured", "#34d399"]].map(([Icon, label, color], i) => (
+                        <div key={i} className="flex items-center gap-1">
+                          <Icon size={8} style={{ color }} />
+                          <span className="text-[7.5px] text-slate-400">{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </a>
+
+              </div>
+            </motion.div>
+
+            {/* ── FOOTER ── */}
+            <motion.div
+              variants={slide}
+              className="flex items-center justify-between gap-3 pt-1"
+              style={{ borderTop: "1px solid #f1f5f9" }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex -space-x-1.5">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="w-5 h-5 rounded-full overflow-hidden" style={{ border: "1.5px solid white", boxShadow: "0 0 0 1px rgba(0,0,0,0.05)" }}>
+                      <img src={"https://api.dicebear.com/7.x/avataaars/svg?seed=Arch" + i + "&backgroundColor=b6e3f4"} alt="" className="w-full h-full" />
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[8.5px] font-medium text-slate-400">2,500+ architects</span>
+                <div className="hidden sm:flex items-center gap-2">
+                  {socials.map(s => (
+                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="text-[10px] text-slate-300 hover:text-slate-500 transition-colors"
+                    >
+                      {s.icon}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={handleClose}
+                className="flex-shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-50 transition-all"
+                style={{ border: "1px solid #e2e8f0" }}
+              >
+                Dismiss
+              </button>
             </motion.div>
 
           </motion.div>
