@@ -72,26 +72,46 @@ export async function GET(req) {
     const certificateId = searchParams.get("certificateId");
     const type = searchParams.get("type");
     const position = searchParams.get("position");
+    const event = searchParams.get("event") || "The Social Hub";
+    const svgTemplate = searchParams.get("svgTemplate");
 
     if (!name || !certificateId || !type) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Find competition name and issue date from certificateData
-    const { certificateData } = require("@/data/certificateData");
-    const participant = certificateData.find(p => p.certificateId === certificateId);
-    const competitionName = participant?.event || "The Social Hub";
-    const issueDate = participant?.event === "Student Project Award 2025" ? "April 10, 2026" : "August 25, 2025";
+    const competitionName = event;
+    const issueDate = competitionName === "Student Project Award 2025" ? "April 10, 2026" : "August 25, 2025";
 
     // --- Core Logic: Choose the correct SVG file ---
     const isAward = ["winner", "honorableMention", "top50"].includes(type);
-    const isSPA = competitionName === "Student Project Award 2025";
+    
+    // The user wants to map SVG in the public folder to be mapped with the competition.
+    let svgFileName = svgTemplate;
+    
+    // Fallback logic if no specific template is mapped for this certification
+    if (!svgFileName) {
+      try {
+        const backendBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+        const res = await fetch(`${backendBaseUrl}/competitions/all`);
+        if (res.ok) {
+          const comps = await res.json();
+          // Find competition by matching name or slug-like comparison
+          const comp = comps.find(c => c.name === competitionName || c.name.toLowerCase() === competitionName.toLowerCase());
+          if (comp) {
+            svgFileName = isAward ? comp.achievementTemplate : comp.participationTemplate;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch competition templates", err);
+      }
+    }
 
-    let svgFileName;
-    if (isSPA) {
-      svgFileName = isAward ? "spa-template.svg" : "spa-participation.svg";
-    } else {
-      svgFileName = isAward ? "certificate-template.svg" : "certificate-participation.svg";
+    if (!svgFileName) {
+      if (competitionName === "Student Project Award 2025") {
+        svgFileName = isAward ? "spa-template.svg" : "spa-participation.svg";
+      } else {
+        svgFileName = isAward ? "certificate-template.svg" : "certificate-participation.svg";
+      }
     }
 
     const svgPath = path.join(process.cwd(), "public", "certificates", svgFileName);

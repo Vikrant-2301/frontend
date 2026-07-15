@@ -125,8 +125,12 @@ export default function GetCertificateForm() {
              const userProceeds = window.confirm(`We found a certificate under the name: "${bestMatch.name}". The spelling or length differs slightly from what you entered. Do you want to view this certificate?`);
              if (!userProceeds) return;
           }
-          // Open the file URL in a new tab for download
-          window.open(fileUrl, '_blank');
+          // Open the file URL in a new tab for download, or redirect to dynamic page
+          if (fileUrl) {
+            window.open(fileUrl, '_blank');
+          } else {
+            window.open(`/competitions/get-certificate/${bestMatch.certificateSerialNumber}`, '_blank');
+          }
         }
       } else {
         // Certificate not found

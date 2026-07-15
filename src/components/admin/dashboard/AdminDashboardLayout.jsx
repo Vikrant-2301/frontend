@@ -14,6 +14,7 @@ import {
   deletePost,
   fetchCertifications,
   addCertification,
+  updateCertification,
   deleteCertification,
   fetchRegistrations,
   fetchUserByEmail,
@@ -243,9 +244,8 @@ const AdminContentArea = ({
         <CertificationsTable
           certificationsData={data.certifications}
           handleDeleteCertification={handlers.handleDeleteCertification}
-          handleOpenAddCertificationModal={
-            handlers.handleOpenAddCertificationModal
-          }
+          handleOpenAddCertificationModal={handlers.handleOpenAddCertificationModal}
+          handleOpenEditCertificationModal={handlers.handleOpenEditCertificationModal}
           loading={loading}
         />
       );
@@ -622,6 +622,7 @@ export default function AdminDashboardLayout() {
   const [selectedTeam, setSelectedTeam] = useState([]);
   const [isAddCourseModalOpen, setIsAddCourseModalOpen] = useState(false);
   const [isAddCertModalOpen, setIsAddCertModalOpen] = useState(false);
+  const [certForm, setCertForm] = useState({ mode: "add", data: null });
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [courseForm, setCourseForm] = useState({ mode: "add", data: null });
   const [isAddBlogModalOpen, setIsAddBlogModalOpen] = useState(false);
@@ -951,10 +952,14 @@ export default function AdminDashboardLayout() {
   // --- END NEW AUTHOR HANDLERS ---
 
   const handleCertSubmit = async (formData) => {
-    await toast.promise(addCertification(formData), {
-      loading: "Adding certificate...",
-      success: "Certificate added!",
-      error: "Failed to add certificate.",
+    const action = certForm.mode === "add"
+      ? addCertification(formData)
+      : updateCertification(certForm.data._id, formData);
+
+    await toast.promise(action, {
+      loading: certForm.mode === "add" ? "Adding certificate..." : "Updating certificate...",
+      success: certForm.mode === "add" ? "Certificate added!" : "Certificate updated!",
+      error: certForm.mode === "add" ? "Failed to add certificate." : "Failed to update certificate.",
     });
     setIsAddCertModalOpen(false);
     fetchData();
@@ -1015,7 +1020,14 @@ export default function AdminDashboardLayout() {
     handleRejectBlog,
     handleDeleteAuthor: createDeleteHandler(deleteAuthor, "author"),
     handleViewTeam,
-    handleOpenAddCertificationModal: () => setIsAddCertModalOpen(true),
+    handleOpenAddCertificationModal: () => {
+      setCertForm({ mode: "add", data: null });
+      setIsAddCertModalOpen(true);
+    },
+    handleOpenEditCertificationModal: (cert) => {
+      setCertForm({ mode: "edit", data: cert });
+      setIsAddCertModalOpen(true);
+    },
     handleOpenAddBlogModal: () => {
       setBlogForm({ mode: "add", data: null });
       setIsAddBlogModalOpen(true);
@@ -1161,6 +1173,8 @@ export default function AdminDashboardLayout() {
         isOpen={isAddCertModalOpen}
         onClose={() => setIsAddCertModalOpen(false)}
         onSubmit={handleCertSubmit}
+        initialData={certForm.data}
+        mode={certForm.mode}
       />
       <AddBlogModal
         isOpen={isAddBlogModalOpen}

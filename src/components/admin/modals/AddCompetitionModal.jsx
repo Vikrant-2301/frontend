@@ -37,6 +37,21 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     submissionLink: "", googleSheetLink: "", priceNational: 0, priceInternational: 0,
   });
   const [loading, setLoading] = useState(false);
+  const [templates, setTemplates] = useState([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setLoadingTemplates(true);
+      fetch("/api/admin/certificate-templates")
+        .then(res => res.json())
+        .then(data => {
+          if (data.templates) setTemplates(data.templates);
+        })
+        .catch(err => console.error("Failed to load templates:", err))
+        .finally(() => setLoadingTemplates(false));
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (mode === "edit" && initialData) {
@@ -49,9 +64,11 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         googleSheetLink: initialData.googleSheetLink || "",
         priceNational: initialData.priceNational || 0,
         priceInternational: initialData.priceInternational || 0,
+        participationTemplate: initialData.participationTemplate || "",
+        achievementTemplate: initialData.achievementTemplate || "",
       });
     } else {
-      setFormData({ name: "", description: "", startDate: "", endDate: "", submissionLink: "", googleSheetLink: "", priceNational: 0, priceInternational: 0 });
+      setFormData({ name: "", description: "", startDate: "", endDate: "", submissionLink: "", googleSheetLink: "", priceNational: 0, priceInternational: 0, participationTemplate: "", achievementTemplate: "" });
     }
   }, [initialData, mode, isOpen]);
 
@@ -193,6 +210,29 @@ function AddCompetitionModal({ isOpen, onClose, onSubmit, initialData, mode }) {
                     className={`${styledInput} pl-9`}
                   />
                 </div>
+              </Field>
+
+              <div className="h-px bg-gray-100" />
+              <SectionHeader icon={Trophy} label="Certificates (Dynamic)" color="bg-gradient-to-br from-purple-500 to-pink-600" />
+              
+              <Field label="Participation Certificate Template" hint="Select an SVG from public/certificates">
+                <select
+                  name="participationTemplate" value={formData.participationTemplate} onChange={handleChange}
+                  className={styledInput} disabled={loadingTemplates}
+                >
+                  <option value="">Default</option>
+                  {templates.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </Field>
+
+              <Field label="Achievement Certificate Template" hint="Used for winners, top 50, honorable mentions">
+                <select
+                  name="achievementTemplate" value={formData.achievementTemplate} onChange={handleChange}
+                  className={styledInput} disabled={loadingTemplates}
+                >
+                  <option value="">Default</option>
+                  {templates.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
               </Field>
             </div>
           </div>

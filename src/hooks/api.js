@@ -85,6 +85,9 @@ export const fetchCertifications = async () => (await api.get('/certifications/a
 export const addCertification = async (formData) => {
     return await api.post('/certifications/upload', formData);
 };
+export const updateCertification = async (id, formData) => {
+    return await api.put(`/certifications/update/${id}`, formData);
+};
 export const deleteCertification = async (id) => api.delete(`/certifications/delete/${id}`);
 
 // --- Blog Management (Admin) ---
@@ -160,3 +163,5 @@ export const updateSystemSettings = async (settings) => (await api.put('/setting
 // --- MONGODB REGISTRATIONS (NEW) ---
 export const fetchMyRegistrations = async (email) => (await axios.get(`/api/competitions/my-registrations?email=${email}`)).data;
 export const fetchAdminRegistrationsDB = async () => (await axios.get('/api/admin/registrations/database')).data;
+
+export default api;

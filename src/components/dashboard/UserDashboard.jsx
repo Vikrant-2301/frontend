@@ -17,11 +17,13 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { Award } from "lucide-react";
 
 // Components
 import MyCompetitionsCard from "./profile-widgets/MyCompetitionsCard";
 import CalendarCard from "./profile-widgets/CalendarCard";
 import NotificationsCard from "./profile-widgets/NotificationsCard";
+import MyCertificatesCard from "./profile-widgets/MyCertificatesCard";
 
 // API & Modals
 import {
@@ -96,6 +98,7 @@ const UserDashboard = () => {
   const [competitions, setCompetitions] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [userRegistration, setUserRegistration] = useState(null);
+  const [certificates, setCertificates] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
 
   useEffect(() => {
@@ -106,14 +109,16 @@ const UserDashboard = () => {
       }
 
       try {
-        const [fetchedUserData, dbNotifications, dbRegistrations] =
+        const [fetchedUserData, dbNotifications, dbRegistrations, dbCertificates] =
           await Promise.all([
             fetchUserByEmail(authUser.email),
             fetchUserNotificationsLocal(authUser.email).catch(() => []),
             fetchMyRegistrations(authUser.email).catch(() => []),
+            fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${authUser.email}`).then(res => res.json()).catch(() => []),
           ]);
 
         setUserData(fetchedUserData);
+        setCertificates(dbCertificates);
 
         const sortedNotifs = [...(dbNotifications || [])].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -383,6 +388,34 @@ const UserDashboard = () => {
                   competitions={competitions}
                   registrationsMap={userRegistration}
                 />
+              </div>
+            </div>
+            
+            {/* My Certificates */}
+            <div
+              data-tour-id="certificates-card"
+              className="bg-white rounded-2xl border border-gray-100 overflow-hidden h-full mt-6"
+              style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
+            >
+              <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#a78bfa] flex items-center justify-center">
+                    <Award className="w-4.5 h-4.5 text-white" size={18} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-base">My Certificates</h3>
+                    <p className="text-xs text-gray-400 font-medium">Your achievements & awards</p>
+                  </div>
+                </div>
+                <Link href="/competitions/get-certificate">
+                  <button className="flex items-center gap-1 text-xs text-purple-600 font-semibold hover:text-purple-700 transition-colors">
+                    Search <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </Link>
+              </div>
+
+              <div className="p-6">
+                <MyCertificatesCard certificates={certificates} />
               </div>
             </div>
           </FadeTile>

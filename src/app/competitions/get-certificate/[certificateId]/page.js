@@ -148,19 +148,42 @@ export default function CertificateDisplayPage() {
   const [copied, setCopied] = useState(false);
   const certificateRef = useRef(null);
 
-  const participant = certificateData.find((p) => p.certificateId === certificateId);
+  const [participant, setParticipant] = useState(null);
+
+  useEffect(() => {
+    const fetchParticipant = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/certificate/${certificateId}`);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          setParticipant(data[0]);
+        } else {
+          setParticipant(false);
+        }
+      } catch (err) {
+        console.error("Error fetching certificate:", err);
+        setParticipant(false);
+      }
+    };
+    fetchParticipant();
+  }, [certificateId]);
 
   useEffect(() => {
     if (participant) {
       const query = new URLSearchParams({
         name: participant.name,
-        certificateId: participant.certificateId,
+        certificateId: participant.certificateSerialNumber,
         type: participant.type,
+        event: participant.event || "The Social Hub",
       });
       if (participant.position) query.append("position", participant.position);
+      if (participant.svgTemplate) query.append("svgTemplate", participant.svgTemplate);
       setSvgUrl(`/api/generate-certificate?${query.toString()}`);
+      setLoading(false);
+    } else if (participant === false) {
+      // Meaning fetch finished but no participant found
+      setLoading(false);
     }
-    setLoading(false);
   }, [participant]);
 
   const getAwardText = () => {
