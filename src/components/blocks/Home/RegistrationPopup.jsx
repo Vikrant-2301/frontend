@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { fetchSystemSettings } from "@/hooks/api";
 
-const YOUTUBE_LIVE_URL = "https://youtube.com/live/H3sN6JUmGQo?feature=share";
-const YOUTUBE_VIDEO_ID = "H3sN6JUmGQo";
+const YOUTUBE_LIVE_URL = "https://www.youtube.com/live/wX-lTYJA9us?si=AyOOHyXOp9vB6FQI";
+const YOUTUBE_VIDEO_ID = "wX-lTYJA9us";
 
 const socials = [
   { href: "https://instagram.com/discoverarch", icon: <FaInstagram />, label: "Instagram" },
@@ -134,7 +134,7 @@ export default function RegistrationPopup({ onClose }) {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                   <span className="relative inline-flex rounded-full w-[5px] h-[5px] bg-red-500" />
                 </span>
-                <span className="text-[8px] font-semibold text-red-600 tracking-[0.07em]">Jury Announced — Live</span>
+                <span className="text-[8px] font-semibold text-red-600 tracking-[0.07em]">The Jury is Live</span>
               </div>
             </motion.div>
 
@@ -205,7 +205,7 @@ export default function RegistrationPopup({ onClose }) {
                     }
                   >
                     <img
-                      src={`https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`}
+                      src="/assets/ui/ARCHITOPIA 2.0.png"
                       alt="Architopia 2.0 Jury Announcement"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover/yt:scale-105"
                       style={{ aspectRatio: isLandscape ? "auto" : "16/9", display: "block", minHeight: isLandscape ? "100%" : undefined }}
