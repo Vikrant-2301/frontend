@@ -403,7 +403,7 @@ export default function MobileNav() {
                     className="bg-[#020817]/40 backdrop-blur-2xl border border-white/5 p-3 rounded-2xl flex items-center justify-between shadow-[0_8px_40px_rgba(0,0,0,0.5)]"
                   >
                     <Link
-                      href="/dashboard"
+                      href={user.role === "admin" ? "/admin/dashboard" : "/dashboard"}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-3"
                     >

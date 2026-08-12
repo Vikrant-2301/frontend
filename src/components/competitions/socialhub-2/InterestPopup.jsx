@@ -273,7 +273,7 @@ export default function InterestPopup({ isOpen, onClose }) {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <TrendingUp size={14} className="text-teal-500" />{" "}
-                        800+ Interested
+                        1,200+ Interested
                       </span>
                     </motion.div>
                   </>

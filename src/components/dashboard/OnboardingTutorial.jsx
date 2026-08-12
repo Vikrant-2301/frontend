@@ -54,7 +54,7 @@ export const TOUR_STEPS = [
     badgeColor: "#6366f1",
     title: "Welcome to DiscoverArch! 🎉",
     subtitle: "Your architecture platform is ready.",
-    body: "You've joined 2,500+ architects building portfolios, winning competitions, and publishing work — all free, forever. Let us give you a 90-second tour of everything you can do here.",
+    body: "You've joined 5,000+ architects & students building portfolios, winning competitions, and publishing work — all free, forever. Let us give you a 90-second tour of everything you can do here.",
     cta: "Start Tour",
   },
   {

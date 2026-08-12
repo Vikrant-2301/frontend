@@ -3,46 +3,39 @@
 import { useEffect, useState, useMemo } from "react";
 import ProductCard from "@/components/products/ProductCard";
 import ProductCardSkeleton from "@/components/products/ProductCardSkeleton";
-import {
-  Frown,
-  Search,
-  X,
-  SlidersHorizontal,
-  ChevronDown,
-  Filter,
-  LayoutGrid,
-} from "lucide-react";
+import { Frown, Search, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import SoftAurora from "@/components/SoftAurora";
 
-// --- 1. Grid Pattern Component (Matches About Page) ---
-const GridPattern = () => (
-  <svg
-    aria-hidden="true"
-    className="absolute inset-0 h-full w-full fill-white/5 stroke-white/5 [mask-image:radial-gradient(100%_100%_at_top_right,white,transparent)]"
-  >
-    <defs>
-      <pattern
-        id="resource-grid-pattern"
-        width="80"
-        height="80"
-        patternUnits="userSpaceOnUse"
-        x="100%"
-        y="-1"
-        patternTransform="translate(0 -1)"
-      >
-        <path d="M.5 80V.5H80" fill="none" />
-      </pattern>
-    </defs>
-    <rect
-      width="100%"
-      height="100%"
-      strokeWidth={0}
-      fill="url(#resource-grid-pattern)"
-    />
-  </svg>
-);
+// ─── Animation helpers (same as About / AI pages) ────────────────────────────
+function FadeLine({ children, delay = 0, className = "" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
-// --- 2. Custom Hooks ---
+function FadeInView({ children, delay = 0, className = "" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ─── Debounce hook ────────────────────────────────────────────────────────────
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {
@@ -52,164 +45,37 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
-// --- 3. Sub-Components ---
-
-const StyledSelect = ({
-  id,
-  label,
-  value,
-  onChange,
-  options,
-  defaultLabel,
-}) => (
-  <div className="space-y-2">
-    <label
-      htmlFor={id}
-      className="text-xs font-bold text-slate-500 uppercase tracking-wider"
-    >
-      {label}
-    </label>
-    <div className="relative group">
-      <select
-        id={id}
-        name={id}
-        value={value}
-        onChange={onChange}
-        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-all hover:border-blue-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 cursor-pointer"
-      >
-        <option value="all">{defaultLabel}</option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-blue-500 transition-colors" />
-    </div>
-  </div>
+// ─── Category Pill ────────────────────────────────────────────────────────────
+const CategoryPill = ({ label, active, onClick, count }) => (
+  <button
+    onClick={onClick}
+    className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap border ${
+      active
+        ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+        : "bg-slate-50 text-slate-600 border-slate-200 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-300"
+    }`}
+  >
+    {label}
+    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? "bg-white/20 text-white" : "bg-slate-200/70 text-slate-700"}`}>
+      {count}
+    </span>
+  </button>
 );
 
-const FilterSidebar = ({
-  isOpen,
-  onClose,
-  filters,
-  setFilters,
-  categories,
-  resultCount,
-}) => {
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
-
-  return (
-    <>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden"
-            onClick={onClose}
-          />
-        )}
-      </AnimatePresence>
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-auto lg:h-auto lg:w-72 lg:shadow-none lg:bg-transparent ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex flex-col h-full lg:h-auto bg-white lg:rounded-2xl lg:border lg:border-slate-200 lg:shadow-sm overflow-hidden">
-          {/* Mobile Header */}
-          <div className="flex items-center justify-between p-5 border-b border-slate-100 lg:hidden">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Filter className="w-5 h-5" /> Filters
-            </h3>
-            <button
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors"
-            >
-              <X size={20} />
-            </button>
-          </div>
-
-          {/* Desktop Header */}
-          <div className="hidden lg:flex items-center gap-2 px-6 pt-6 pb-4 border-b border-slate-50">
-            <SlidersHorizontal className="w-4 h-4 text-slate-400" />
-            <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wide">
-              Refine Results
-            </h3>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-6 space-y-8 lg:overflow-visible">
-            <StyledSelect
-              id="category"
-              label="Category"
-              value={filters.category}
-              onChange={handleFilterChange}
-              defaultLabel="All Categories"
-              options={categories.map((cat) => ({ value: cat, label: cat }))}
-            />
-
-            <StyledSelect
-              id="sortBy"
-              label="Sort Order"
-              value={filters.sortBy}
-              onChange={handleFilterChange}
-              defaultLabel="Recommended"
-              options={[
-                { value: "price-asc", label: "Price: Low to High" },
-                { value: "price-desc", label: "Price: High to Low" },
-                { value: "rating-desc", label: "Highest Rated" },
-              ]}
-            />
-
-            <div className="hidden lg:block pt-6 border-t border-slate-100">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Active Assets</span>
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded-md">
-                  {resultCount}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 border-t border-slate-100 lg:hidden">
-            <button
-              onClick={onClose}
-              className="w-full py-3 bg-slate-900 text-white font-bold rounded-xl"
-            >
-              View {resultCount} Results
-            </button>
-          </div>
-        </div>
-      </aside>
-    </>
-  );
-};
-
-// --- 4. Main Page Component ---
-
+// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filters, setFilters] = useState({
-    category: "all",
-    sortBy: "default",
-  });
-
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("default");
+  const debouncedSearch = useDebounce(searchTerm, 300);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 600));
+        await new Promise((resolve) => setTimeout(resolve, 500));
         const module = await import("@/components/products/ProductData");
         setProducts(module.products);
       } catch (err) {
@@ -221,210 +87,280 @@ export default function ProductsPage() {
     fetchProducts();
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    return products
-      .filter((p) => {
-        const categoryMatch =
-          filters.category === "all" || p.category === filters.category;
-        const searchMatch =
-          debouncedSearchTerm === "" ||
-          p.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
-        return categoryMatch && searchMatch;
-      })
-      .sort((a, b) => {
-        switch (filters.sortBy) {
-          case "price-asc":
-            return a.price - b.price;
-          case "price-desc":
-            return b.price - a.price;
-          case "rating-desc":
-            return b.rating - a.rating;
-          default:
-            return 0;
-        }
-      });
-  }, [products, filters, debouncedSearchTerm]);
-
   const uniqueCategories = useMemo(
     () => [...new Set(products.map((p) => p.category))],
     [products]
   );
 
-  const renderGridContent = () => {
-    if (loading) {
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <ProductCardSkeleton key={index} />
-          ))}
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="p-4 bg-red-50 rounded-full mb-4">
-            <Frown className="w-8 h-8 text-red-500" />
-          </div>
-          <h3 className="text-lg font-bold text-slate-900">
-            Something went wrong
-          </h3>
-          <p className="text-slate-500">{error}</p>
-        </div>
-      );
-    }
-
-    if (filteredProducts.length === 0) {
-      return (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center justify-center py-32 px-4 text-center bg-white rounded-3xl border border-dashed border-slate-200"
-        >
-          <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-6">
-            <Search className="w-8 h-8 text-slate-400" />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            No products found
-          </h2>
-          <p className="mt-2 text-slate-500 max-w-md">
-            We couldn't find any assets matching your current filters.
-          </p>
-          <button
-            onClick={() => {
-              setFilters({ category: "all", sortBy: "default" });
-              setSearchTerm("");
-            }}
-            className="mt-8 px-6 py-3 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-colors"
-          >
-            Clear All Filters
-          </button>
-        </motion.div>
-      );
-    }
-
-    return (
-      <motion.div
-        layout
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
-      >
-        <AnimatePresence mode="popLayout">
-          {filteredProducts.map((product) => (
-            <motion.div
-              key={product.id}
-              layout
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3 }}
-            >
-              <ProductCard product={product} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
-    );
-  };
+  const filteredProducts = useMemo(() => {
+    return products
+      .filter((p) => {
+        const categoryMatch = activeCategory === "all" || p.category === activeCategory;
+        const searchMatch =
+          debouncedSearch === "" ||
+          p.name.toLowerCase().includes(debouncedSearch.toLowerCase());
+        return categoryMatch && searchMatch;
+      })
+      .sort((a, b) => {
+        switch (sortBy) {
+          case "price-asc": return a.price - b.price;
+          case "price-desc": return b.price - a.price;
+          case "rating-desc": return (b.avgRating || 0) - (a.avgRating || 0);
+          default: return 0;
+        }
+      });
+  }, [products, activeCategory, debouncedSearch, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] font-sans">
-      {/* --- HERO SECTION (Compact & Professional) --- */}
-      <section className="relative bg-slate-900 pt-32 pb-20 overflow-hidden">
-        <GridPattern />
+    <div className="bg-white font-sans" style={{ fontFamily: "'Inter', sans-serif" }}>
 
-        {/* Fade Gradient at bottom of hero */}
-        <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-[#F8F9FC] to-transparent z-0"></div>
+      {/* ══ HERO — dark navy with SoftAurora (matches AI page) ════════════════ */}
+      <section className="relative overflow-hidden text-white" style={{ background: "#02091a" }}>
+        {/* Aurora */}
+        <div className="absolute inset-0 z-0 opacity-50">
+          <SoftAurora
+            color1="#1e3a8a"
+            color2="#020614"
+            speed={0.3}
+            brightness={1.1}
+            noiseAmplitude={0.8}
+            bandHeight={0.5}
+            bandSpread={1.2}
+            noiseFrequency={1.8}
+            enableMouseInteraction={false}
+          />
+        </div>
 
-        <div className="container relative mx-auto px-6 z-10 max-w-4xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 text-[10px] font-bold uppercase tracking-widest mb-6">
+        {/* Grid overlay */}
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.025]"
+          style={{
+            backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)",
+            backgroundSize: "72px 72px",
+          }}
+        />
+
+        {/* Top accent line */}
+        <div className="absolute top-0 left-0 right-0 h-px z-10"
+          style={{ background: "linear-gradient(90deg,transparent,rgba(29,78,216,0.6),transparent)" }}
+        />
+
+        {/* Bottom fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-20 z-10"
+          style={{ background: "linear-gradient(to bottom, transparent, #02091a)" }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 lg:px-24 pt-32 pb-20 md:pt-40 md:pb-24">
+          {/* Badge */}
+          <FadeLine className="mb-6">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[0.22em] uppercase border"
+              style={{ background: "rgba(29,78,216,0.12)", borderColor: "rgba(29,78,216,0.28)", color: "#93c5fd" }}>
               Premium Design Assets
             </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-6">
-              Resources Collection
-            </h1>
-            <p className="text-lg text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-              High-fidelity brushes, textures, and vector packs to supercharge
-              your workflow.
-            </p>
+          </FadeLine>
 
-            {/* Search Bar embedded in Hero */}
-            <div className="relative max-w-lg mx-auto">
-              <div className="relative flex items-center bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl shadow-2xl overflow-hidden p-1.5 transition-all focus-within:bg-white focus-within:border-white focus-within:ring-4 focus-within:ring-blue-500/20">
-                <div className="pl-3 text-slate-400">
-                  <Search className="w-5 h-5" />
-                </div>
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search assets..."
-                  className="w-full px-3 py-2.5 bg-transparent border-none outline-none text-white placeholder:text-slate-500 focus:text-slate-900"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors mr-1"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
+          {/* Headline */}
+          <FadeLine delay={0.08}>
+            <h1 className="text-[clamp(2.6rem,7vw,5.5rem)] font-bold tracking-tight text-white leading-[1.05] mb-5">
+              Resources
+              <br />
+              <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 300 }}>Collection</span>
+            </h1>
+          </FadeLine>
+
+          <FadeLine delay={0.18} className="max-w-xl mb-10">
+            <p className="text-slate-400 text-base md:text-lg leading-relaxed font-light">
+              High-fidelity brushes, textures, bylaws and vector packs to supercharge your architectural workflow.
+            </p>
+          </FadeLine>
+
+          {/* Search bar */}
+          <FadeLine delay={0.28} className="max-w-lg">
+            <div className="relative flex items-center border rounded-xl overflow-hidden transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                borderColor: "rgba(255,255,255,0.12)",
+              }}
+            >
+              <div className="pl-4 text-white/30 flex-shrink-0">
+                <Search className="w-5 h-5" />
               </div>
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search assets — brushes, textures, bylaws..."
+                className="flex-1 px-4 py-4 bg-transparent border-none outline-none text-white placeholder:text-white/25 text-sm"
+              />
+              {searchTerm && (
+                <button onClick={() => setSearchTerm("")}
+                  className="pr-4 text-white/30 hover:text-white/60 transition-colors flex-shrink-0">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          </motion.div>
+          </FadeLine>
         </div>
       </section>
 
-      {/* --- MAIN CONTENT --- */}
-      <main className="container mx-auto px-4 py-12 relative z-20">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* Sidebar */}
-          <FilterSidebar
-            isOpen={isFilterSidebarOpen}
-            onClose={() => setIsFilterSidebarOpen(false)}
-            filters={filters}
-            setFilters={setFilters}
-            categories={uniqueCategories}
-            resultCount={filteredProducts.length}
-          />
+      {/* ══ STATS BAR (same as AboutStats) ════════════════════════════════════ */}
+      <section className="relative py-8 overflow-hidden" style={{ background: "#02091a" }}>
+        <div className="absolute top-0 left-0 right-0 h-px"
+          style={{ background: "linear-gradient(90deg,transparent,rgba(29,78,216,0.4),transparent)" }} />
+        <div className="absolute bottom-0 left-0 right-0 h-px"
+          style={{ background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.04),transparent)" }} />
 
-          {/* Grid Area */}
-          <div className="flex-1 w-full">
-            {/* Mobile Trigger */}
-            <div className="lg:hidden mb-6">
-              <button
-                onClick={() => setIsFilterSidebarOpen(true)}
-                className="w-full flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-slate-900 font-semibold"
-              >
-                <span className="flex items-center gap-2">
-                  <SlidersHorizontal size={18} /> Filters
-                </span>
-                <span className="bg-slate-100 px-2 py-1 rounded-md text-xs text-slate-600">
-                  {filteredProducts.length}
-                </span>
-              </button>
-            </div>
-
-            {/* Desktop Grid Header */}
-            <div className="hidden lg:flex items-center justify-between mb-6 px-1">
-              <div className="flex items-center gap-2 text-slate-900 font-bold text-lg">
-                <LayoutGrid className="w-5 h-5 text-blue-600" />
-                All Resources
+        <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
+          <div className="grid grid-cols-2 md:grid-cols-4 rounded-xl overflow-hidden border"
+            style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
+            {[
+              { value: "42+", label: "Free Assets", sub: "Download instantly" },
+              { value: "200+", label: "Textures", sub: "Photoshop patterns" },
+              { value: "100+", label: "Brushes", sub: "Architectural detail" },
+              { value: "36+", label: "State Bylaws", sub: "Official regulations" },
+            ].map(({ value, label, sub }, i, arr) => (
+              <div key={label}
+                className="flex flex-col items-center text-center px-6 py-8"
+                style={i < arr.length - 1 ? { borderRight: "1px solid rgba(255,255,255,0.05)" } : {}}>
+                <div className="w-5 h-[2px] rounded-full mb-4"
+                  style={{ background: "linear-gradient(90deg,#1d4ed8,#3b82f6)" }} />
+                <div className="text-2xl md:text-3xl font-bold text-white tracking-tight">{value}</div>
+                <p className="mt-1 text-[10px] font-semibold text-white/50 tracking-widest uppercase">{label}</p>
+                <p className="mt-0.5 text-[9px] text-slate-700">{sub}</p>
               </div>
-              <div className="text-sm text-slate-500 font-medium">
-                Showing {filteredProducts.length} results
-              </div>
-            </div>
-
-            {renderGridContent()}
+            ))}
           </div>
         </div>
-      </main>
+      </section>
+
+      {/* ══ FILTER + GRID — white section ═════════════════════════════════════ */}
+      <section className="relative bg-white py-16 md:py-20">
+        {/* Soft blue tint */}
+        <div className="absolute top-0 right-0 w-[500px] h-[400px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(219,234,254,0.4) 0%, transparent 70%)" }} />
+
+        <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+
+          {/* Section header */}
+          <FadeInView className="mb-10 pb-10 border-b border-slate-100">
+            <div className="flex flex-col lg:flex-row lg:items-end gap-6 justify-between">
+              <div>
+                <span className="text-[10px] font-bold tracking-[0.26em] uppercase text-blue-700 mb-3 block">Browse Collection</span>
+                <h2 className="text-[clamp(1.6rem,3.5vw,2.5rem)] font-bold tracking-tight text-slate-900 leading-tight">
+                  All Resources
+                </h2>
+              </div>
+
+              {/* Sort */}
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <span className="text-xs text-slate-400 font-medium hidden sm:block">Sort by:</span>
+                <div className="relative">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-lg pl-4 pr-10 py-2.5 outline-none focus:border-blue-400 cursor-pointer"
+                  >
+                    <option value="default">Recommended</option>
+                    <option value="rating-desc">Top Rated</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+          </FadeInView>
+
+          {/* Filter pills row */}
+          <FadeInView delay={0.08} className="mb-8">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <CategoryPill
+                label="All"
+                active={activeCategory === "all"}
+                onClick={() => setActiveCategory("all")}
+                count={products.length}
+              />
+              {uniqueCategories.map((cat) => (
+                <CategoryPill
+                  key={cat}
+                  label={cat}
+                  active={activeCategory === cat}
+                  onClick={() => setActiveCategory(cat)}
+                  count={products.filter((p) => p.category === cat).length}
+                />
+              ))}
+              {(activeCategory !== "all" || searchTerm) && !loading && (
+                <button
+                  onClick={() => { setActiveCategory("all"); setSearchTerm(""); setSortBy("default"); }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-red-500 border border-red-200 hover:bg-red-50 transition-all"
+                >
+                  <X className="w-3 h-3" /> Clear filters
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-slate-400 mt-4 font-medium">
+              {loading ? "Loading..." : `Showing ${filteredProducts.length} result${filteredProducts.length !== 1 ? "s" : ""}`}
+            </p>
+          </FadeInView>
+
+          {/* Grid */}
+          {loading && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          )}
+
+          {error && (
+            <div className="flex flex-col items-center justify-center py-28 text-center">
+              <div className="w-16 h-16 rounded-full bg-red-50 border border-red-100 flex items-center justify-center mb-6">
+                <Frown className="w-7 h-7 text-red-400" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Something went wrong</h3>
+              <p className="text-slate-400">{error}</p>
+            </div>
+          )}
+
+          {!loading && !error && filteredProducts.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center justify-center py-28 text-center"
+            >
+              <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+                <Search className="w-7 h-7 text-slate-400" />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">No assets found</h2>
+              <p className="text-slate-400 mb-8">No results match your current filters.</p>
+              <button
+                onClick={() => { setActiveCategory("all"); setSearchTerm(""); setSortBy("default"); }}
+                className="px-6 py-3 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800 transition-colors text-sm"
+              >
+                Clear All Filters
+              </button>
+            </motion.div>
+          )}
+
+          {!loading && !error && filteredProducts.length > 0 && (
+            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <AnimatePresence mode="popLayout">
+                {filteredProducts.map((product, i) => (
+                  <motion.div
+                    key={product.id}
+                    layout
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.4, delay: i < 8 ? i * 0.04 : 0, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <ProductCard product={product} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

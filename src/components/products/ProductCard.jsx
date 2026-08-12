@@ -1,120 +1,145 @@
 "use client";
 
-import { ArrowRight, Star, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import { useCart } from "@/context/CartContext";
+import { ShoppingBag, Check } from "lucide-react";
 
-// A small, reusable component for rendering star ratings.
-const StarRating = ({ rating = 0, reviewCount }) => (
-  <div className="flex items-center gap-2">
-    <div className="flex items-center">
-      {[...Array(5)].map((_, i) => (
-        <Star
-          key={i}
-          className={`h-4 w-4 ${
-            i < Math.round(rating)
-              ? "text-yellow-400 fill-yellow-400"
-              : "text-gray-300"
-          }`}
-          aria-hidden="true"
-        />
-      ))}
-    </div>
-    {reviewCount && (
-      <span className="text-xs text-gray-500">({reviewCount} reviews)</span>
-    )}
+// ─── Star rendering ───────────────────────────────────────────────────────────
+const Stars = ({ rating = 0 }) => (
+  <div className="flex items-center gap-0.5">
+    {[...Array(5)].map((_, i) => {
+      const filled = i < Math.floor(rating);
+      const half = !filled && i < rating;
+      return (
+        <svg key={i} className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
+          <defs>
+            <linearGradient id={`star-grad-${i}-${Math.round(rating * 10)}`} x1="0" x2="1" y1="0" y2="0">
+              <stop offset={half ? "50%" : filled ? "100%" : "0%"} stopColor="#f59e0b" />
+              <stop offset={half ? "50%" : filled ? "100%" : "0%"} stopColor="#e2e8f0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M10 1.5l2.39 5.26 5.61.47-4.18 3.76 1.32 5.52L10 13.77l-5.14 2.74 1.32-5.52L2 7.23l5.61-.47z"
+            fill={filled ? "#f59e0b" : half ? `url(#star-grad-${i}-${Math.round(rating * 10)})` : "#e2e8f0"}
+          />
+        </svg>
+      );
+    })}
   </div>
 );
 
 const ProductCard = ({ product }) => {
-  // Set default values to prevent errors if product data is incomplete
+  const { addToCart, isInCart } = useCart();
+
   const {
     id = "default-id",
     images = [],
-    name = "Product Name Unavailable",
-    description = "No description available.",
+    name = "Product Name",
+    description = "",
     price = 0,
     isFree = false,
     label,
-    labelColor = "bg-blue-500",
+    labelColor,
     category = "Uncategorized",
     rating = 4.5,
-    reviewCount = 120,
+    reviewCount,
+    reviews = [],
+    avgRating,
   } = product;
 
-  // Truncate description for a consistent layout
-  const displayDescription =
-    description.length > 80 ? description.slice(0, 80) + "..." : description;
+  const displayRating = parseFloat(avgRating || rating || 0);
+  const displayReviewCount = reviewCount || reviews.length || 0;
+  const shortDesc = description.length > 70 ? description.slice(0, 70) + "…" : description;
+  const inCart = isInCart(id);
 
   return (
     <Link
       href={`/products/${id}`}
-      // The "group" class enables parent-hover effects on child elements
-      className="group flex h-full max-w-sm flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-lg"
-      aria-label={`View details for ${name}`}
+      className="group flex flex-col h-full bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-xl hover:shadow-blue-900/8 transition-all duration-300"
+      aria-label={`View ${name}`}
     >
-      {/* --- Image Section --- */}
-      <div className="relative overflow-hidden">
+      {/* ── Image ─────────────────────────────────────────────────────────── */}
+      <div className="relative overflow-hidden bg-slate-100 aspect-[4/3]">
         {images.length > 0 ? (
           <img
-            className="h-60 w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
             src={images[0]}
             alt={name}
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          // A cleaner fallback placeholder
-          <div className="flex h-60 w-full items-center justify-center bg-gray-100">
-            <ImageIcon className="h-16 w-16 text-gray-400" />
+          <div className="w-full h-full flex items-center justify-center">
+            <span className="text-slate-300 text-5xl font-light">✦</span>
           </div>
         )}
-        {label && (
-          <div
-            className={`absolute top-0 right-0 m-3 rounded-full px-3 py-1 text-xs font-semibold text-white ${labelColor}`}
-          >
-            {label}
-          </div>
-        )}
-      </div>
 
-      {/* --- Content Section --- */}
-      <div className="flex flex-grow flex-col p-5">
-        <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        {/* Category chip */}
+        <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white/90 backdrop-blur-sm rounded-md">
           {category}
         </span>
-        <h3 className="text-lg font-bold text-gray-800">{name}</h3>
 
-        {/* Added a star rating for social proof and authenticity */}
-        <div className="my-2">
-          <StarRating rating={rating} reviewCount={reviewCount} />
-        </div>
+        {/* Free badge */}
+        {isFree && (
+          <span className="absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-emerald-600 text-white rounded-md shadow-sm">
+            Free
+          </span>
+        )}
 
-        <p className="mt-2 flex-grow text-sm text-gray-600">
-          {displayDescription}
-        </p>
+        {/* Non-free label */}
+        {!isFree && label && (
+          <span className={`absolute top-3 right-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white rounded-md shadow-sm ${labelColor || "bg-blue-600"}`}>
+            {label}
+          </span>
+        )}
       </div>
 
-      {/* --- Footer & Action Section --- */}
-      <div className="mt-auto flex items-center justify-between border-t border-gray-200 p-5">
-        <div className="flex flex-col">
-          {isFree ? (
-            // A more robust way to handle the "FREE" layout
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-normal text-gray-500 line-through">
-                ₹{price.toFixed(2)}
-              </span>
-              <span className="text-xl font-bold text-green-600">FREE</span>
-            </div>
-          ) : (
-            <span className="text-xl font-bold text-gray-800">
-              ₹{price.toFixed(2)}
-            </span>
-          )}
+      {/* ── Content ───────────────────────────────────────────────────────── */}
+      <div className="flex flex-col flex-1 p-5">
+        <h3 className="text-sm font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-blue-700 transition-colors line-clamp-2">
+          {name}
+        </h3>
+
+        <p className="text-[12px] text-slate-400 leading-relaxed mb-3 line-clamp-2 flex-grow">
+          {shortDesc}
+        </p>
+
+        {/* Rating row */}
+        <div className="flex items-center gap-2 mb-4">
+          <Stars rating={displayRating} />
+          <span className="text-[11px] text-slate-500 font-medium">
+            {displayRating.toFixed(1)}
+            {displayReviewCount > 0 && (
+              <span className="text-slate-400"> ({displayReviewCount})</span>
+            )}
+          </span>
         </div>
 
-        {/* A subtle, clear call-to-action that enhances on hover */}
-        <div className="flex items-center gap-2 text-sm font-medium text-blue-600 transition-colors hover:text-blue-700">
-          View Details
-          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        {/* Price row with divider */}
+        <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            {isFree ? (
+              <>
+                <span className="text-slate-400 line-through text-xs">₹{price.toFixed(2)}</span>
+                <span className="text-emerald-600 font-bold text-base">FREE</span>
+              </>
+            ) : (
+              <span className="text-slate-900 font-bold text-base">₹{price.toFixed(2)}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => addToCart(product, e)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                inCart
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700"
+              }`}
+              title={inCart ? "In Cart" : "Add to Cart"}
+            >
+              {inCart ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <ShoppingBag className="w-3.5 h-3.5" />}
+              <span>{inCart ? "Added" : "Add"}</span>
+            </button>
+          </div>
         </div>
       </div>
     </Link>

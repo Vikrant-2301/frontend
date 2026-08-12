@@ -2,54 +2,57 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { products } from "@/components/products/ProductData";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Loader2,
-  Lock,
-  ShieldCheck,
-  Download,
-  CheckCircle,
-  ArrowLeft,
-  Sparkles,
-  ShoppingBag,
-  CreditCard,
-  Calendar,
-  Hash,
-  FileText,
-  ArrowRight,
+  Loader2, ShieldCheck, Download, CheckCircle,
+  ArrowLeft, Sparkles, ShoppingBag, CreditCard,
+  ArrowRight, Lock, Zap, RefreshCw, ChevronRight, Trash2, Plus
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
+import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import axios from "axios";
 import Link from "next/link";
+
+const CONTAINER = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8";
 
 export default function CheckoutPage() {
   const { id } = useParams();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { cart, removeFromCart, clearCart, cartCount } = useCart();
 
   const productId = Array.isArray(id) ? id[0] : id;
-  const product = products.find((p) => p.id === productId);
+  const singleProduct = products.find((p) => String(p.id) === String(productId));
+
+  // Determine items to checkout: if cart has items, use cart; otherwise fallback to single product if matched
+  const checkoutItems = useMemo(() => {
+    if (cart && cart.length > 0) {
+      return cart;
+    }
+    if (singleProduct) {
+      return [singleProduct];
+    }
+    return [];
+  }, [cart, singleProduct]);
 
   const [loading, setLoading] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderDetails, setOrderDetails] = useState(null);
 
-  // Redirect to login if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error("Please log in to checkout.");
-      sessionStorage.setItem("redirectAfterLogin", `/checkout/${productId}`);
+      toast.error("Please log in to complete your order.");
+      sessionStorage.setItem("redirectAfterLogin", `/checkout/${productId || "cart"}`);
       router.push("/auth/login");
     }
   }, [authLoading, user, router, productId]);
 
-  // Redirect if profile is incomplete
   const { checkProfileAndRedirect } = useProfileCheck();
   useEffect(() => {
     if (!authLoading && user) {
@@ -57,382 +60,381 @@ export default function CheckoutPage() {
     }
   }, [authLoading, user]);
 
-  if (!product) {
+  const totalAmount = useMemo(() => {
+    return checkoutItems.reduce(
+      (sum, item) => sum + (item.isFree ? 0 : item.price || 0),
+      0
+    );
+  }, [checkoutItems]);
+
+  const isAllFree = useMemo(() => {
+    return checkoutItems.length > 0 && checkoutItems.every((item) => item.isFree);
+  }, [checkoutItems]);
+
+  // ── Empty state ──────────────────────────────────────────────────────────────
+  if (checkoutItems.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-        <div className="text-center space-y-4">
-          <ShoppingBag className="w-16 h-16 text-gray-300 mx-auto" />
-          <h2 className="text-2xl font-bold text-gray-800">
-            Product not found
-          </h2>
-          <Button variant="link" onClick={() => router.push("/products")}>
-            Browse Resources
-          </Button>
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col items-center justify-center pt-28 pb-16">
+        <div className="w-16 h-16 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center mb-4">
+          <ShoppingBag className="w-7 h-7 text-slate-400" />
         </div>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">Your Checkout Cart is Empty</h2>
+        <p className="text-slate-500 text-sm mb-6 max-w-sm text-center">
+          You don't have any resources queued for checkout. Add items to your cart to proceed.
+        </p>
+        <Link
+          href="/products"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider hover:bg-blue-700 transition-all shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4" /> Explore Catalog
+        </Link>
       </div>
     );
   }
 
+  // ── Auth loading ───────────────────────────────────────────────────────────
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="animate-spin h-10 w-10 text-blue-600" />
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center pt-28">
+        <Loader2 className="animate-spin h-8 w-8 text-blue-600" />
       </div>
     );
   }
 
+  // ── Order handler ──────────────────────────────────────────────────────────
   const handleCompleteOrder = async () => {
     setLoading(true);
     try {
-      const API_BASE_URL =
-        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
-      const token =
-        localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken");
-
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const token = localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken");
+      
+      // Process all items in checkout order
+      const primaryItem = checkoutItems[0];
       const res = await axios.post(
         `${API_BASE_URL}/orders/create`,
         {
-          courseId: product.id,
+          courseId: primaryItem.id,
           orderBy: user.userId || user._id,
-          orderValue: product.isFree ? 0 : product.price,
-          orderStatus: product.isFree ? "free_acquired" : "paid",
+          orderValue: totalAmount,
+          orderStatus: isAllFree ? "free_acquired" : "paid",
+          itemsCount: checkoutItems.length,
+          itemIds: checkoutItems.map((item) => item.id),
         },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setOrderDetails(res.data);
-
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      clearCart();
       setOrderComplete(true);
-      toast.success("Order confirmed! Added to your library.");
+      toast.success("Order confirmed! All resources added to your library.");
     } catch (error) {
       console.error(error);
-      toast.error(
-        error.response?.data?.error || "Order failed. Please try again."
-      );
+      toast.error(error.response?.data?.error || "Order failed. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  // --- FULL PAGE SPLIT LAYOUT SUCCESS VIEW ---
+  // ══ SUCCESS VIEW ════════════════════════════════════════════════════════════
   if (orderComplete) {
-    const currentDate = new Date().toLocaleDateString("en-US", {
+    const currentDate = new Date().toLocaleDateString("en-IN", {
       year: "numeric",
       month: "long",
       day: "numeric",
     });
-
-    const displayOrderId =
-      orderDetails?.orderId ||
-      `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+    const displayOrderId = orderDetails?.orderId || `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
 
     return (
-      <div className="min-h-screen bg-white flex flex-col lg:flex-row pt-16 lg:pt-0">
-        {/* LEFT COLUMN: Content & Actions */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          className="flex-1 flex flex-col justify-center p-8 lg:p-20 xl:p-24 order-2 lg:order-1"
-        >
-          <div className="max-w-lg mx-auto lg:mx-0 w-full">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold mb-8">
-              <CheckCircle className="w-4 h-4" />
-              Payment Successful
-            </div>
-
-            <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
-              Thank you for your purchase!
-            </h1>
-            <p className="text-lg text-slate-500 mb-12 leading-relaxed">
-              Your order has been confirmed and the assets have been added to
-              your library. You can download them immediately.
-            </p>
-
-            {/* Detailed Order Grid */}
-            <div className="grid grid-cols-2 gap-y-8 gap-x-4 border-t border-b border-slate-100 py-8 mb-12">
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Order ID
-                </p>
-                <p className="font-mono text-slate-700 font-semibold">
-                  {displayOrderId}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Date
-                </p>
-                <p className="text-slate-700 font-medium">{currentDate}</p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Total Amount
-                </p>
-                <p className="text-slate-900 font-bold text-lg">
-                  {product.isFree ? "Free" : `₹${product.price.toFixed(2)}`}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Payment Method
-                </p>
-                <div className="flex items-center gap-2 text-slate-700 font-medium">
-                  <CreditCard className="w-4 h-4" />
-                  <span>Online</span>
+      <div className="bg-slate-50 text-slate-900 min-h-screen font-sans selection:bg-blue-600" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="pt-[104px] pb-20">
+          <div className={CONTAINER}>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+              
+              {/* Left Column */}
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-6">
+                  <CheckCircle className="w-4 h-4 text-emerald-600" /> Order Confirmed!
                 </div>
-              </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <a
-                href={product.buyNow}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button className="w-full h-14 text-base font-bold bg-slate-900 hover:bg-slate-800 shadow-xl rounded-xl transition-all hover:-translate-y-1">
-                  <Download className="mr-2 h-5 w-5" /> Download Assets
-                </Button>
-              </a>
-              <Link href="/dashboard/products" className="flex-1">
-                <Button
-                  variant="outline"
-                  className="w-full h-14 text-base font-semibold border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50"
-                >
-                  Go to Library <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </motion.div>
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight mb-3">
+                  Thank you, <span className="text-slate-400 font-normal">{user.firstName || "there"}!</span>
+                </h1>
+                <p className="text-slate-600 text-sm leading-relaxed mb-8">
+                  Your digital resources are added to your library and ready to download immediately.
+                </p>
 
-        {/* RIGHT COLUMN: Product Visuals */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
-          className="flex-1 bg-slate-50 lg:border-l border-slate-200 p-8 lg:p-20 flex flex-col justify-center items-center order-1 lg:order-2 min-h-[40vh] lg:min-h-screen"
-        >
-          <div className="w-full max-w-md mx-auto">
-            <h2 className="text-2xl font-bold text-slate-900 mb-8 hidden lg:block">
-              What you ordered
-            </h2>
+                {/* Order Details Card */}
+                <div className="grid grid-cols-2 gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm mb-7">
+                  {[
+                    { label: "Order ID", value: displayOrderId, mono: true },
+                    { label: "Date", value: currentDate },
+                    { label: "Total Paid", value: isAllFree ? "Free" : `₹${totalAmount.toFixed(2)}` },
+                    { label: "Resources Acquired", value: `${checkoutItems.length} Resource${checkoutItems.length > 1 ? "s" : ""}` },
+                  ].map(({ label, value, mono }) => (
+                    <div key={label}>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
+                      <p className={`text-xs font-semibold text-slate-900 ${mono ? "font-mono text-blue-600" : ""}`}>{value}</p>
+                    </div>
+                  ))}
+                </div>
 
-            <div className="bg-white rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden transform transition-all hover:scale-[1.01]">
-              <div className="aspect-[4/3] relative bg-slate-100">
-                <img
-                  src={product.images[0]}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
-                {product.isFree && (
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-900 shadow-sm">
-                    Free Asset
+                {/* Actions */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link href="/dashboard/products" className="flex-1">
+                    <button
+                      className="w-full h-11 flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider rounded-xl text-white transition-all shadow-sm hover:bg-blue-700"
+                      style={{ background: "#1d4ed8" }}
+                    >
+                      <Download className="w-4 h-4" /> Download Assets in Library
+                    </button>
+                  </Link>
+                  <Link href="/products" className="flex-1">
+                    <button className="w-full h-11 flex items-center justify-center gap-2 font-semibold text-xs uppercase tracking-wider rounded-xl border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 transition-all shadow-sm">
+                      Browse More Resources
+                    </button>
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Right Column — Purchased Products List */}
+              <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.1 }}>
+                <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-6 space-y-4">
+                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Acquired Resources</h3>
+                  <div className="space-y-3">
+                    {checkoutItems.map((item) => (
+                      <div key={item.id} className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <img src={item.images?.[0]} alt={item.name} className="w-14 h-12 rounded-lg object-cover bg-slate-200" />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[9px] font-bold text-blue-600 uppercase tracking-wider block">{item.category}</span>
+                          <p className="text-xs font-bold text-slate-900 truncate">{item.name}</p>
+                          <p className="text-xs text-slate-600 font-medium">{item.isFree ? "FREE" : `₹${item.price.toFixed(2)}`}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                )}
-              </div>
-              <div className="p-8">
-                <p className="text-sm font-bold text-blue-600 uppercase tracking-wider mb-2">
-                  {product.category}
-                </p>
-                <h3 className="text-2xl font-bold text-slate-900 mb-4 leading-tight">
-                  {product.name}
-                </h3>
-                <div className="flex items-center gap-2 text-sm text-slate-500 mb-6">
-                  <Sparkles className="w-4 h-4 text-yellow-500" />
-                  <span>Lifetime License • Instant Download</span>
+
+                  <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-sm">
+                    <span className="text-xs text-slate-500 font-medium">Total Paid</span>
+                    <span className="text-lg font-bold text-slate-900">{isAllFree ? "FREE" : `₹${totalAmount.toFixed(2)}`}</span>
+                  </div>
                 </div>
-                <div className="w-full h-px bg-slate-100 mb-6"></div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500 font-medium">Total Paid</span>
-                  <span className="text-2xl font-bold text-slate-900">
-                    {product.isFree ? "₹0.00" : `₹${product.price.toFixed(2)}`}
-                  </span>
-                </div>
-              </div>
+              </motion.div>
+
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     );
   }
 
-  // --- CHECKOUT FORM VIEW (Keeping as is, but ensuring layout consistency) ---
+  // ══ CHECKOUT FORM (MULTI-ITEM CAPABLE) ══════════════════════════════════════
   return (
-    <div className="min-h-screen bg-slate-50 pt-28 pb-20 px-4">
-      <div className="max-w-6xl mx-auto">
-        <Button
-          variant="ghost"
-          onClick={() => router.back()}
-          className="mb-8 text-slate-500 hover:text-slate-900 pl-0 hover:bg-transparent gap-2"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Resources
-        </Button>
+    <div className="bg-slate-50 text-slate-900 min-h-screen font-sans selection:bg-blue-600" style={{ fontFamily: "'Inter', sans-serif" }}>
+      
+      {/* TOP CLEARANCE SO FLOATING NAVBAR AT TOP-4 NEVER OVERLAPS */}
+      <div className="pt-[104px] pb-16">
+        <div className={CONTAINER}>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* LEFT COLUMN - User Details & Payment */}
-          <div className="lg:col-span-7 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200"
-            >
-              <h2 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold">
-                  1
-                </span>
-                Account Details
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-600 font-medium">
-                    First Name
-                  </Label>
-                  <Input
-                    value={user.firstName || ""}
-                    disabled
-                    className="bg-slate-50 border-slate-200 text-slate-700 font-medium"
-                  />
+          {/* Seamless Breadcrumb */}
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-5">
+            <Link href="/products" className="hover:text-blue-600 transition-colors flex items-center gap-1">
+              <ArrowLeft className="w-3.5 h-3.5 text-slate-400" /> Resources
+            </Link>
+            <ChevronRight className="w-3 h-3 text-slate-300" />
+            <span className="text-slate-900 font-semibold">Checkout ({checkoutItems.length} Items)</span>
+          </div>
+
+          {/* Header */}
+          <div className="mb-6">
+            <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-blue-700 mb-1 block">Secure Checkout</span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Complete Your Order</h1>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            {/* ── LEFT: Form Steps ───────────────────────────────────────────── */}
+            <div className="lg:col-span-7 space-y-4">
+              
+              {/* Step 1: Account */}
+              <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+                <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+                  <div className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    1
+                  </div>
+                  <h2 className="font-bold text-slate-900 text-xs sm:text-sm uppercase tracking-wider">Account Information</h2>
+                  <span className="ml-auto text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> Verified Profile
+                  </span>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-600 font-medium">
-                    Last Name
-                  </Label>
-                  <Input
-                    value={user.lastName || ""}
-                    disabled
-                    className="bg-slate-50 border-slate-200 text-slate-700 font-medium"
-                  />
+                
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">First Name</Label>
+                      <Input
+                        value={user.firstName || ""}
+                        disabled
+                        className="bg-slate-50 border-slate-200 text-slate-800 font-medium rounded-xl h-10 text-xs disabled:opacity-90"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Last Name</Label>
+                      <Input
+                        value={user.lastName || ""}
+                        disabled
+                        className="bg-slate-50 border-slate-200 text-slate-800 font-medium rounded-xl h-10 text-xs disabled:opacity-90"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Email Address</Label>
+                    <Input
+                      value={user.email}
+                      disabled
+                      className="bg-slate-50 border-slate-200 text-slate-800 font-medium rounded-xl h-10 text-xs disabled:opacity-90"
+                    />
+                    <p className="text-[10px] text-slate-400 mt-1">Order receipt & digital download tokens will be sent to this email.</p>
+                  </div>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-slate-600 font-medium">
-                  Email Address
-                </Label>
-                <Input
-                  value={user.email}
-                  disabled
-                  className="bg-slate-50 border-slate-200 text-slate-700 font-medium"
-                />
-                <p className="text-xs text-slate-400 mt-1">
-                  Your digital receipt will be sent here.
+
+              {/* Step 2: Payment */}
+              <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+                <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+                  <div className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    2
+                  </div>
+                  <h2 className="font-bold text-slate-900 text-xs sm:text-sm uppercase tracking-wider">Payment Method</h2>
+                </div>
+
+                <div className="p-5">
+                  {isAllFree ? (
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0 text-emerald-600">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-emerald-800 text-xs uppercase tracking-wider">100% Free Resources Selection</p>
+                        <p className="text-xs text-emerald-700 mt-0.5">No credit card required. Click below to acquire all selected resources into your library.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0 text-slate-500">
+                        <CreditCard className="w-4 h-4" />
+                      </div>
+                      <p className="text-slate-600 text-xs">Razorpay 256-bit SSL encrypted payment gateway will initialize when you proceed.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Trust Badges */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  { icon: Lock, label: "256-Bit SSL Encrypted" },
+                  { icon: Zap, label: "Instant Digital Access" },
+                  { icon: RefreshCw, label: "Lifetime Updates Included" },
+                ].map(({ icon: Icon, label }) => (
+                  <div key={label} className="flex items-center gap-2 p-3 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+                    <Icon className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                    <span className="text-[10px] text-slate-600 font-medium leading-tight">{label}</span>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+
+            {/* ── RIGHT: Multi-Item Order Summary ─────────────────────────────── */}
+            <div className="lg:col-span-5">
+              <div className="sticky top-28 bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden p-5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                  <h3 className="font-bold text-slate-900 text-sm">Order Summary</h3>
+                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                    {checkoutItems.length} Item{checkoutItems.length > 1 ? "s" : ""}
+                  </span>
+                </div>
+
+                {/* Items List */}
+                <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1 custom-scrollbar mb-4">
+                  {checkoutItems.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 group">
+                      <img src={item.images?.[0]} alt={item.name} className="w-12 h-10 rounded-lg object-cover bg-slate-200 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[9px] font-bold text-blue-600 uppercase tracking-wider block">{item.category}</span>
+                        <p className="text-xs font-bold text-slate-900 truncate">{item.name}</p>
+                        <p className="text-[11px] text-slate-600 font-semibold">{item.isFree ? <span className="text-emerald-600">FREE</span> : `₹${item.price.toFixed(2)}`}</p>
+                      </div>
+                      {checkoutItems.length > 1 && (
+                        <button
+                          onClick={(e) => removeFromCart(item.id, e)}
+                          className="p-1.5 text-slate-400 hover:text-red-600 transition-colors flex-shrink-0"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Summary Breakdown */}
+                <div className="space-y-2 py-3 border-t border-b border-slate-100 mb-4 text-xs">
+                  <div className="flex justify-between text-slate-500">
+                    <span>Subtotal</span>
+                    <span className="font-medium text-slate-800">{isAllFree ? "₹0.00" : `₹${totalAmount.toFixed(2)}`}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-500">
+                    <span>Processing Fee</span>
+                    <span className="font-medium text-slate-800">₹0.00</span>
+                  </div>
+                  {isAllFree && (
+                    <div className="flex justify-between text-emerald-600 font-semibold">
+                      <span>Promotional Discount</span>
+                      <span>100% OFF</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Total */}
+                <div className="flex justify-between items-center mb-5">
+                  <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">Total Amount</span>
+                  <span className={`text-xl font-bold ${isAllFree ? "text-emerald-600" : "text-slate-900"}`}>
+                    {isAllFree ? "FREE" : `₹${totalAmount.toFixed(2)}`}
+                  </span>
+                </div>
+
+                {/* CTA Button */}
+                <button
+                  onClick={handleCompleteOrder}
+                  disabled={loading}
+                  className="w-full h-11 flex items-center justify-center gap-2 rounded-xl font-bold text-xs uppercase tracking-wider text-white transition-all duration-200 shadow-sm hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ background: "#1d4ed8" }}
+                >
+                  {loading ? (
+                    <Loader2 className="animate-spin w-4 h-4" />
+                  ) : isAllFree ? (
+                    <>
+                      <Download className="w-4 h-4" /> Acquire All Resources Free →
+                    </>
+                  ) : (
+                    `Pay ₹${totalAmount.toFixed(2)} Now →`
+                  )}
+                </button>
+
+                <p className="text-center text-[10px] text-slate-400 mt-3 flex items-center justify-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-slate-400" /> 256-Bit SSL Encrypted Transaction
                 </p>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200"
-            >
-              <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold">
-                  2
-                </span>
-                Payment Method
-              </h2>
-              {product.isFree ? (
-                <div className="p-5 bg-green-50 border border-green-100 rounded-xl text-green-800 flex items-start gap-4 transition-all hover:shadow-sm">
-                  <div className="p-2 bg-white rounded-full shadow-sm border border-green-100">
-                    <Sparkles className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-base">100% Discount Applied</p>
-                    <p className="text-sm text-green-700 mt-1 opacity-90">
-                      No payment details required. This item is completely free!
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-4 opacity-80">
-                  <div className="p-2 bg-white rounded-full shadow-sm border border-slate-200">
-                    <CreditCard className="h-5 w-5 text-slate-500" />
-                  </div>
-                  <span className="text-slate-600 font-medium">
-                    Secure Payment Gateway will load upon proceeding.
-                  </span>
-                </div>
-              )}
-            </motion.div>
           </div>
 
-          {/* RIGHT COLUMN - Order Summary */}
-          <div className="lg:col-span-5">
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200 sticky top-28"
-            >
-              <h2 className="text-xl font-bold text-slate-900 mb-6">
-                Order Summary
-              </h2>
-
-              <div className="flex gap-4 mb-6 pb-6 border-b border-slate-100">
-                <div className="w-20 h-20 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0 border border-slate-200">
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 line-clamp-2 leading-tight">
-                    {product.name}
-                  </h3>
-                  <p className="text-sm text-slate-500 mt-1 font-medium uppercase tracking-wider">
-                    {product.category}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3 text-sm font-medium text-slate-600">
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span>
-                    {product.isFree ? "₹0.00" : `₹${product.price.toFixed(2)}`}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Processing Fee</span>
-                  <span>₹0.00</span>
-                </div>
-              </div>
-
-              <div className="border-t border-slate-100 mt-6 pt-4 flex justify-between items-center mb-8">
-                <span className="font-bold text-lg text-slate-900">Total</span>
-                <span className="font-bold text-2xl text-slate-900">
-                  {product.isFree ? "FREE" : `₹${product.price.toFixed(2)}`}
-                </span>
-              </div>
-
-              <Button
-                onClick={handleCompleteOrder}
-                disabled={loading}
-                className="w-full h-12 text-base font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-md transition-all active:scale-[0.98] hover:shadow-lg"
-              >
-                {loading ? (
-                  <Loader2 className="animate-spin h-5 w-5 mr-2" />
-                ) : product.isFree ? (
-                  "Complete Free Order"
-                ) : (
-                  `Pay ₹${product.price.toFixed(2)}`
-                )}
-              </Button>
-
-              <div className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-slate-400">
-                <ShieldCheck className="h-3.5 w-3.5" /> SSL Secure Checkout
-              </div>
-            </motion.div>
-          </div>
         </div>
       </div>
+
     </div>
   );
 }

@@ -188,7 +188,7 @@ function CompetitionPanel() {
           <div className="flex-1 bg-slate-50 rounded-xl border border-slate-100 p-4">
             <div className="space-y-3">
               {[
-                { n: "500+", l: "Students participated" },
+                { n: "1,200+", l: "Students & Architects participated" },
                 { n: "₹20,000", l: "Prize money this season" },
                 { n: "18+", l: "Global media partners" },
               ].map((s) => (

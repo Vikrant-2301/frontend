@@ -7,7 +7,7 @@ import { fetchSystemSettings } from "@/hooks/api";
 import { ArrowRight, Download, Sparkles, ArrowLeft } from "lucide-react";
 
 const stats = [
-  { value: "500+", label: "Participants" },
+  { value: "1,200+", label: "Participants" },
   { value: "₹20,000", label: "Prize Pool" },
   { value: "25+", label: "Countries" },
   { value: "18+", label: "Media Partners" },

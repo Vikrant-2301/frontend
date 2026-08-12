@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import Head from "next/head";
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 
 const PageOne = () => {
   const router = useRouter();
@@ -70,15 +71,23 @@ const PageOne = () => {
                 where people connect, learn, and share experiences, whether
                 through education, heritage, spirituality, or public engagement.
               </p>
-              <div className="flex items-center">
+              <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={handleWinners}
-                  // onClick={handleRegister}
-                  className="inline-flex items-center justify-center h-12 px-6 mr-6 font-semibold tracking-wide text-white bg-green-600 transition duration-200 shadow-md rounded-full hover:bg-green-500 focus:outline-none"
+                  className="inline-flex items-center justify-center h-12 px-6 font-semibold tracking-wide text-white bg-green-600 transition duration-200 shadow-md rounded-full hover:bg-green-500 focus:outline-none"
                 >
                   View Winners
                 </button>
+
+                {/* Published Book CTA */}
+                <Link
+                  href="/competitions/socialhub/book"
+                  className="inline-flex items-center gap-2 h-12 px-6 font-semibold tracking-wide text-amber-900 bg-amber-100 border border-amber-300 transition duration-200 shadow-md rounded-full hover:bg-amber-200 focus:outline-none"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Published Book
+                </Link>
 
                 {/* Updated PDF Download Button for Next.js */}
                 <button
