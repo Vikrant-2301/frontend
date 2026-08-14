@@ -138,7 +138,7 @@ export default function RegistrationPopup({ onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="relative z-10 w-full max-w-sm sm:max-w-md md:max-w-4xl bg-white rounded-3xl shadow-[0_25px_80px_rgba(2,9,26,0.45)] overflow-hidden flex flex-col md:flex-row my-auto border border-slate-200/90 ring-1 ring-slate-900/5 md:h-[480px]"
+            className="relative z-10 w-full max-w-sm sm:max-w-md md:max-w-4xl bg-white rounded-3xl shadow-[0_25px_80px_rgba(2,9,26,0.45)] overflow-y-auto md:overflow-hidden flex flex-col md:flex-row my-auto border border-slate-200/90 ring-1 ring-slate-900/5 max-h-[92vh] md:h-[480px]"
           >
             {/* Subtle tricolor stripe at very top */}
             <div style={{ position:"absolute", top:0, left:0, right:0, height:3, display:"flex", zIndex:10, overflow:"hidden" }}>
@@ -147,9 +147,9 @@ export default function RegistrationPopup({ onClose }) {
               <div style={{ flex:1, background:"#138808" }} />
             </div>
 
-            {/* â•â•â•â•â•â•â• LEFT COLUMN â•â•â•â•â•â•â• */}
+            {/* ── LEFT COLUMN ── */}
             <div
-              className="w-full md:w-[42%] text-white p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden flex-shrink-0"
+              className="w-full md:w-[42%] text-white p-4 sm:p-5 md:p-6 flex flex-col justify-between relative overflow-hidden flex-shrink-0"
               style={{
                 borderRight: "1px solid rgba(255,255,255,0.07)",
                 borderBottom: "1px solid rgba(255,255,255,0.07)",
@@ -187,7 +187,7 @@ export default function RegistrationPopup({ onClose }) {
               </div>
 
               {/* Hero copy */}
-              <div className="relative z-10 my-auto py-3 space-y-3">
+              <div className="relative z-10 my-auto py-2 space-y-2">
                 {/* Independence Day badge */}
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full" style={{ border:"1px solid rgba(255,153,51,0.35)", background:"rgba(255,153,51,0.08)" }}>
 
@@ -196,17 +196,17 @@ export default function RegistrationPopup({ onClose }) {
                   </span>
                 </div>
 
-                <h2 className="text-lg sm:text-xl font-bold tracking-tight leading-snug" style={{ color:"#ffffff" }}>
+                <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-tight leading-snug" style={{ color:"#ffffff" }}>
                   Showcase Your Vision.<br />
                   <span className="rp-tri-text">Elevate Your Architecture.</span>
                 </h2>
 
-                <p style={{ fontSize:"0.7rem", color:"rgba(255,255,255,0.5)", lineHeight:1.7, fontWeight:400 }}>
+                <p className="hidden sm:block" style={{ fontSize:"0.65rem", color:"rgba(255,255,255,0.5)", lineHeight:1.6, fontWeight:400 }}>
                   DiscoverArch empowers architects &amp; students worldwide – create portfolios, publish papers &amp; access 3D tools.
                 </p>
 
                 {/* Feature cards */}
-                <div className="pt-1 space-y-2">
+                <div className="pt-1 space-y-1.5">
                   {[
                     { href:"/auth/signup", Icon:LayoutGrid, label:"Portfolio Builder", sub:"Free Lifetime • Custom URL & SSL", badge:"Free", color:S.saffron, bg:"rgba(255,153,51,0.1)", border:"rgba(255,153,51,0.3)" },
                     { href:"mailto:contact.discoverarch@gmail.com?subject=Blog%20Submission", Icon:PenLine, label:"Publish Articles", sub:"Share Papers • Global Reach", badge:"500K", color:"#6EE7B7", bg:"rgba(19,136,8,0.1)", border:"rgba(19,136,8,0.35)" },
@@ -235,7 +235,7 @@ export default function RegistrationPopup({ onClose }) {
               </div>
 
               {/* Bottom Community & Social Pills */}
-              <div className="relative z-10 space-y-2 pt-2.5 border-t border-white/10">
+              <div className="relative z-10 space-y-2 pt-2 border-t border-white/10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="flex -space-x-1.5">
@@ -261,9 +261,8 @@ export default function RegistrationPopup({ onClose }) {
               </div>
             </div>
 
-            {/* â•â•â•â•â•â•â• RIGHT COLUMN â•â•â•â•â•â•â• */}
             {/* ── RIGHT COLUMN (EDITORIAL COMPETITION SHOWCASE) ── */}
-            <div className="w-full md:w-[58%] bg-white text-slate-900 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+            <div className="w-full md:w-[58%] bg-white text-slate-900 p-4 sm:p-5 md:p-6 flex flex-col justify-between relative overflow-hidden">
 
               {/* Subtle Aura Background Gradient */}
               <div
@@ -281,7 +280,7 @@ export default function RegistrationPopup({ onClose }) {
               </button>
 
               {/* Competition Header & Live Timer */}
-              <div className="space-y-3 pr-6 sm:pr-8">
+              <div className="space-y-2.5 pr-6 sm:pr-8">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[9.5px] font-bold uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
@@ -296,7 +295,7 @@ export default function RegistrationPopup({ onClose }) {
 
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
                       ARCHITOPIA 2.0
                     </h1>
                     {/* Countdown — days saffron, seconds green for subtle tricolor */}
@@ -315,12 +314,12 @@ export default function RegistrationPopup({ onClose }) {
                   </p>
                 </div>
 
-                <p className="text-[11.5px] text-slate-600 leading-relaxed font-normal">
-                  Thank you to all participating architects and students. Submissions are closed. Our global jury is currently evaluating the extraordinary entries received.
+                <p className="text-[10.5px] sm:text-[11.5px] text-slate-600 leading-snug font-normal">
+                  Thank you to all participating architects and students. Submissions are closed. Our global jury is evaluating the entries.
                 </p>
 
                 {/* 4 Clean Bento Feature Cards */}
-                <div className="grid grid-cols-2 gap-2.5 my-2">
+                <div className="grid grid-cols-2 gap-2 my-1">
                   <div className="group bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/80 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all duration-200">
                     <div className="w-7 h-7 rounded-xl bg-amber-100/80 border border-amber-200 text-amber-700 flex items-center justify-center flex-shrink-0">
                       <Trophy className="w-3.5 h-3.5" />

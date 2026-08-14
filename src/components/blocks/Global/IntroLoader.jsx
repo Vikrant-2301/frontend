@@ -125,8 +125,8 @@ export default function IntroLoader() {
       <style>{`
         @keyframes da-spin   { to { transform: rotate(360deg); } }
         @keyframes da-chakra-glow {
-          0%, 100% { filter: drop-shadow(0 0 12px rgba(6,3,141,0.7)) drop-shadow(0 0 30px rgba(6,3,141,0.35)); }
-          50%       { filter: drop-shadow(0 0 22px rgba(6,3,141,0.95)) drop-shadow(0 0 55px rgba(6,3,141,0.5)); }
+          0%, 100% { filter: drop-shadow(0 0 8px rgba(6,3,141,0.5)); }
+          50%       { filter: drop-shadow(0 0 16px rgba(6,3,141,0.8)); }
         }
         @keyframes da-shift {
           0%   { background-position: 200% center; }
@@ -210,17 +210,15 @@ export default function IntroLoader() {
             {/* ── Saffron beam top ── */}
             <div className="da-beam-saffron" style={{
               position: "absolute", top: 0, left: "50%",
-              width: 700, height: 260, pointerEvents: "none",
-              background: "radial-gradient(ellipse at top, rgba(255,153,51,0.18) 0%, transparent 65%)",
-              filter: "blur(32px)",
+              width: "100%", height: 200, pointerEvents: "none",
+              background: "radial-gradient(ellipse at top, rgba(255,153,51,0.15) 0%, transparent 70%)",
             }} />
 
             {/* ── Green beam bottom ── */}
             <div className="da-beam-green" style={{
               position: "absolute", bottom: 0, left: "50%",
-              width: 700, height: 260, pointerEvents: "none",
-              background: "radial-gradient(ellipse at bottom, rgba(19,136,8,0.18) 0%, transparent 65%)",
-              filter: "blur(32px)",
+              width: "100%", height: 200, pointerEvents: "none",
+              background: "radial-gradient(ellipse at bottom, rgba(19,136,8,0.15) 0%, transparent 70%)",
             }} />
 
             {/* ── Subtle grid texture ── */}
@@ -259,25 +257,7 @@ export default function IntroLoader() {
                     }}>
                       {WORDS[index].text}
                     </span>
-                    {WORDS[index].lang && (
-                      <motion.span
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1, duration: 0.22 }}
-                        style={{
-                          color: "rgba(255,255,255,0.28)",
-                          fontSize: "0.6rem",
-                          letterSpacing: "0.5em",
-                          textTransform: "uppercase",
-                          fontWeight: 500,
-                          borderTop: "1px solid rgba(255,255,255,0.1)",
-                          paddingTop: 8,
-                          paddingLeft: "0.5em",
-                        }}
-                      >
-                        {WORDS[index].lang}
-                      </motion.span>
-                    )}
+
                   </motion.div>
                 </AnimatePresence>
               </div>
