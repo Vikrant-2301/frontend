@@ -1,3 +1,5 @@
+"use client";
+
 import AboutSectionOne from "@/components/about/AboutSectionOne";
 import Banner from "@/components/blocks/Home/Banner";
 import Testimonials from "@/components/blocks/Home/testimonials";

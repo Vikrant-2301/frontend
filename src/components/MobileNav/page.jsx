@@ -21,6 +21,7 @@ import {
   Grid,
   Vote,
   Sparkles,
+  Radio,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,6 +60,7 @@ const featured = [
 ];
 
 const more = [
+  { title: "🎙️ Nostalgia Radio", href: "/nostalgic" },
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },
   { title: "Career", href: "/career" },

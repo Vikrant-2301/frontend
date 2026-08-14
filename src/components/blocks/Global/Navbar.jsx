@@ -191,6 +191,7 @@ function AIOrb() {
           src="/assets/ui/logo.png"
           alt="AI"
           className="orb-logo"
+          style={{ width: "14px", height: "14px", objectFit: "contain" }}
         />
 
         {/* The morphing orb ball */}
@@ -256,13 +257,13 @@ const PremiumTopStrip = ({ isVisible }) => {
   // );
 };
 
-const Navbar = () => {
+const Navbar = ({ isNostalgicPage = false }) => {
   const pathname = usePathname();
   // Check if we are on a dashboard route
   const isDashboard = pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin/dashboard");
   
   // If on dashboard, always treat as "scrolled" (fixed top, full width)
-  const [scrolled, setScrolled] = useState(isDashboard);
+  const [scrolled, setScrolled] = useState(isDashboard || isNostalgicPage);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const { user, logout } = useAuth();
   const { cart, cartCount } = useCart();
@@ -293,21 +294,33 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Scroll spacer only if NOT on dashboard (dashboard has its own padding) */}
-      {!isDashboard && scrolled && <div className="h-[40px]" />}
+      {/* Scroll spacer only if NOT on dashboard/nostalgic (they manage their own layout) */}
+      {!isDashboard && !isNostalgicPage && scrolled && <div className="h-[40px]" />}
       
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed z-50 flex w-full justify-between items-center px-4 md:px-6 transition-all duration-500 ease-in-out bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] ${
-            scrolled
-              ? `${!isDashboard ? "top-0 h-[64px]" : "top-0 left-0 right-0 h-[80px]"} rounded-none border-t-0 border-l-0 border-r-0`
-              : `${!isDashboard ? "top-4 w-[calc(100%-2rem)] md:w-[95%] h-[64px] rounded-lg" : "w-[calc(100%-2rem)] md:w-[95%] mt-4 h-[64px] rounded-lg"} mx-auto`
+          className={`fixed z-50 flex w-full justify-between items-center px-4 md:px-6 transition-all duration-700 ease-in-out ${
+            isNostalgicPage
+              ? "top-0 h-[64px] rounded-none border-l-0 border-r-0 border-t-0"
+              : `bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] ${
+                  scrolled
+                    ? `${!isDashboard ? "top-0 h-[64px]" : "top-0 left-0 right-0 h-[80px]"} rounded-none border-t-0 border-l-0 border-r-0`
+                    : `${!isDashboard ? "top-4 w-[calc(100%-2rem)] md:w-[95%] h-[64px] rounded-lg" : "w-[calc(100%-2rem)] md:w-[95%] mt-4 h-[64px] rounded-lg"} mx-auto`
+                }`
           }`}
+          style={isNostalgicPage ? {
+            background: "var(--radio-nav-bg, rgba(25,12,3,0.88))",
+            borderBottom: "1px solid var(--radio-nav-border, rgba(200,130,60,0.2))",
+            backdropFilter: "blur(40px) saturate(1.5)",
+            WebkitBackdropFilter: "blur(40px) saturate(1.5)",
+            boxShadow: "0 4px 30px rgba(0,0,0,0.5), 0 1px 0 var(--radio-nav-border, rgba(200,130,60,0.15))",
+            transition: "background 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease",
+          } : {}}
         >
           {/* Left Group */}
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <Link href="/" className="flex items-center" id="logo">
+              <Link href="/" className="flex items-center gap-1" id="logo">
                 <Image
                   src="/assets/ui/logo_gif.gif"
                   alt="logo"
@@ -317,11 +330,29 @@ const Navbar = () => {
                   priority
                   unoptimized
                 />
-                <p className="font-semibold text-gray-800 ">DiscoverArch</p>
+                <div className="flex flex-col leading-none">
+                  <p className={`font-semibold ${isNostalgicPage ? "text-white" : "text-gray-800"}`}>DiscoverArch</p>
+                  <span style={{
+                    fontSize: "0.59rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    background: "linear-gradient(90deg, #FF9933 0%, #FF9933 30%, #888 48%, #888 52%, #138808 70%, #138808 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    backgroundClip: "text",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "3px",
+                    marginTop: "1px",
+                  }}>
+                    Proudly Indian
+                  </span>
+                </div>
               </Link>
             </div>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
-              <NavigationItems scrolled={scrolled} />
+              <NavigationItems scrolled={scrolled} isNostalgicPage={isNostalgicPage} />
             </div>
           </div>
 
@@ -557,13 +588,27 @@ const Navbar = () => {
                   <Link href="/auth/login">
                     <Button
                       variant="ghost"
-                      className="rounded-full px-4 py-2 text-sm font-medium text-black hover:bg-gray-100 transition"
+                      className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                        isNostalgicPage
+                          ? "text-white/75 hover:bg-white/10 hover:text-white"
+                          : "text-black hover:bg-gray-100"
+                      }`}
                     >
                       Log In
                     </Button>
                   </Link>
                   <Link href="/auth/signup">
-                    <Button className="rounded-full bg-blue-950 px-4 py-2 text-sm font-medium text-white hover:bg-black transition">
+                    <Button
+                      className={`rounded-full px-4 py-2 text-sm font-medium text-white transition ${
+                        isNostalgicPage
+                          ? "hover:opacity-90"
+                          : "bg-blue-950 hover:bg-black"
+                      }`}
+                      style={isNostalgicPage ? {
+                        background: "var(--radio-nav-accent, #c27c3e)",
+                        boxShadow: "0 4px 16px var(--radio-nav-border, rgba(200,130,60,0.3))",
+                      } : {}}
+                    >
                       Sign Up
                     </Button>
                   </Link>
@@ -576,8 +621,8 @@ const Navbar = () => {
             </div>
         </div>
       </nav>
-      {/* Conditionally render the ribbon when scrolled AND NOT on dashboard */}
-      {!isDashboard && <PremiumTopStrip isVisible={scrolled} />}
+      {/* Conditionally render the ribbon when scrolled AND NOT on dashboard/nostalgic */}
+      {!isDashboard && !isNostalgicPage && <PremiumTopStrip isVisible={scrolled} />}
 
       {/* Cart Drawer Slide-Over */}
       <CartDrawer isOpen={isCartDrawerOpen} onClose={() => setIsCartDrawerOpen(false)} />

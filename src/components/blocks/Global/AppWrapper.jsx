@@ -26,15 +26,16 @@ export default function AppWrapper({ children }) {
   const isDashboardPage =
     pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
   const isPublicPortfolioPage = pathname.startsWith("/u/");
+  const isNostalgicPage = pathname && pathname.startsWith("/nostalgic");
 
   const showNavbar = !isAuthPage && !isPublicPortfolioPage;
-  const showFooterAndPopup = !isAuthPage && !isDashboardPage && !isPublicPortfolioPage;
+  const showFooterAndPopup = !isAuthPage && !isDashboardPage && !isPublicPortfolioPage && !isNostalgicPage;
 
   return (
     <>
       {showNavbar && (
         <div className="print:hidden">
-          <Navbar />
+          <Navbar isNostalgicPage={isNostalgicPage} />
         </div>
       )}
 

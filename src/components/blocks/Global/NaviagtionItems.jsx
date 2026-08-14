@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Image as ImageIcon, Star, ExternalLink } from "lucide-react";
+import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Image as ImageIcon, Star, ExternalLink, Radio } from "lucide-react";
 
 /* ─── Data ──────────────────────────────────────────────── */
 const liveCompetitions = [
@@ -42,6 +42,7 @@ const featuredItems = [
 ];
 
 const moreItems = [
+  { title: "Nostalgia Radio", sub: "Architecture × music — vintage radio experience", href: "/nostalgic", icon: Radio, highlight: true },
   { title: "Certificate", sub: "Download your participation certificate", href: "/competitions/get-certificate", icon: Award },
   { title: "Gallery", sub: "Project highlights and shortlisted works", href: "/gallery", icon: ImageIcon },
   { title: "Career", sub: "Join the DiscoverArch team", href: "/career", icon: Briefcase },
@@ -56,12 +57,15 @@ const PANEL_CONFIG = {
 };
 
 /* ─── Simple nav link ──────────────────────────────────── */
-function NavLink({ href, children, "data-tour-id": tourId }) {
+function NavLink({ href, children, "data-tour-id": tourId, isNostalgicPage }) {
+  const textCls = isNostalgicPage
+    ? "text-white/80 hover:text-white hover:bg-white/10"
+    : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/70";
   return (
     <Link
       href={href}
       data-tour-id={tourId}
-      className="px-3.5 py-2 text-[14px] font-medium text-slate-700 rounded-lg hover:text-slate-900 hover:bg-slate-100/70 transition-all duration-200"
+      className={`px-3.5 py-2 text-[14px] font-medium rounded-lg transition-all duration-200 ${textCls}`}
     >
       {children}
     </Link>
@@ -69,19 +73,20 @@ function NavLink({ href, children, "data-tour-id": tourId }) {
 }
 
 /* ─── Dropdown trigger link ────────────────────────────── */
-function NavTrigger({ label, isActive, onEnter, onLeave, tourId }) {
+function NavTrigger({ label, isActive, onEnter, onLeave, tourId, isNostalgicPage }) {
+  const baseCls = isNostalgicPage
+    ? isActive ? "text-white bg-white/10" : "text-white/80 hover:text-white hover:bg-white/10"
+    : isActive ? "text-slate-900 bg-slate-100/70" : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/70";
   return (
     <button
       data-tour-id={tourId}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className={`group flex items-center gap-1 px-3.5 py-2 text-[14px] font-medium rounded-lg transition-all duration-200 select-none ${
-        isActive ? "text-slate-900 bg-slate-100/70" : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/70"
-      }`}
+      className={`group flex items-center gap-1 px-3.5 py-2 text-[14px] font-medium rounded-lg transition-all duration-200 select-none ${baseCls}`}
     >
       {label}
       <ChevronDown
-        className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? "rotate-180 text-blue-600" : "text-slate-400"}`}
+        className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? "rotate-180 text-amber-400" : isNostalgicPage ? "text-white/40" : "text-slate-400"}`}
       />
     </button>
   );
@@ -321,14 +326,27 @@ function MorePanel() {
           <Link
             key={item.href}
             href={item.href}
-            className="group flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:border-blue-200 hover:bg-blue-50/40 transition-all duration-200"
+            className={`group flex items-center gap-3 p-3.5 rounded-xl border transition-all duration-200 ${
+              item.highlight
+                ? "border-amber-200/60 bg-gradient-to-br from-amber-50/80 to-orange-50/60 hover:border-amber-300 hover:from-amber-50 hover:to-orange-100/60"
+                : "border-slate-100 bg-slate-50/60 hover:border-blue-200 hover:bg-blue-50/40"
+            }`}
           >
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-100 flex items-center justify-center flex-shrink-0 group-hover:border-blue-100 group-hover:bg-blue-50 transition-all duration-200">
-              <item.icon className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors duration-200" />
+            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
+              item.highlight
+                ? "bg-amber-100 border-amber-200 group-hover:bg-amber-200 group-hover:border-amber-300"
+                : "bg-white border-slate-100 group-hover:border-blue-100 group-hover:bg-blue-50"
+            }`}>
+              <item.icon className={`w-4 h-4 transition-colors duration-200 ${
+                item.highlight ? "text-amber-600 group-hover:text-amber-700" : "text-slate-400 group-hover:text-blue-600"
+              }`} />
             </div>
             <div>
-              <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5 group-hover:text-blue-700 transition-colors duration-200">
+              <h4 className={`text-[13px] font-semibold mb-0.5 transition-colors duration-200 ${
+                item.highlight ? "text-amber-800 group-hover:text-amber-900" : "text-slate-900 group-hover:text-blue-700"
+              }`}>
                 {item.title}
+                {item.highlight && <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 rounded bg-amber-400/20 text-amber-700">New</span>}
               </h4>
               <p className="text-[11px] text-slate-400 leading-tight">{item.sub}</p>
             </div>
@@ -340,7 +358,7 @@ function MorePanel() {
 }
 
 /* ─── Main export ──────────────────────────────────────── */
-export function NavigationItems({ scrolled = true }) {
+export function NavigationItems({ scrolled = true, isNostalgicPage = false }) {
   const [openMenu, setOpenMenu] = useState(null);
   const [panelOffset, setPanelOffset] = useState(0);
   const leaveTimer = useRef(null);
@@ -395,10 +413,10 @@ export function NavigationItems({ scrolled = true }) {
       <div className="relative z-[39]" ref={navRef}>
         {/* Nav bar */}
         <nav className="flex items-center gap-0.5">
-          <NavLink href="/">Home</NavLink>
-          <NavLink href="/about">About</NavLink>
-          <NavLink href="/blog" data-tour-id="nav-blog">Blog</NavLink>
-          <NavLink href="/products" data-tour-id="nav-resources">Resources</NavLink>
+          <NavLink href="/" isNostalgicPage={isNostalgicPage}>Home</NavLink>
+          <NavLink href="/about" isNostalgicPage={isNostalgicPage}>About</NavLink>
+          <NavLink href="/blog" data-tour-id="nav-blog" isNostalgicPage={isNostalgicPage}>Blog</NavLink>
+          <NavLink href="/products" data-tour-id="nav-resources" isNostalgicPage={isNostalgicPage}>Resources</NavLink>
 
           <NavTrigger
             label="Competition"
@@ -406,6 +424,7 @@ export function NavigationItems({ scrolled = true }) {
             onEnter={(e) => open("competition", e)}
             onLeave={close}
             tourId="nav-competitions"
+            isNostalgicPage={isNostalgicPage}
           />
           <NavTrigger
             label="Featured"
@@ -413,16 +432,18 @@ export function NavigationItems({ scrolled = true }) {
             onEnter={(e) => open("featured", e)}
             onLeave={close}
             tourId="nav-featured"
+            isNostalgicPage={isNostalgicPage}
           />
-          <NavLink href="/tools" data-tour-id="nav-tools">Tools</NavLink>
+          <NavLink href="/tools" data-tour-id="nav-tools" isNostalgicPage={isNostalgicPage}>Tools</NavLink>
           <NavTrigger
             label="More"
             isActive={openMenu === "more"}
             onEnter={(e) => open("more", e)}
             onLeave={close}
             tourId="nav-certificate"
+            isNostalgicPage={isNostalgicPage}
           />
-          <NavLink href="/contact" data-tour-id="nav-contact">Contact</NavLink>
+          <NavLink href="/contact" data-tour-id="nav-contact" isNostalgicPage={isNostalgicPage}>Contact</NavLink>
         </nav>
 
         {/* Floating dropdown panel */}

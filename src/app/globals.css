@@ -759,3 +759,77 @@ html {
   0%, 100% { opacity: 0.4; transform: scale(1); }
   50%       { opacity: 1;   transform: scale(1.05); }
 }
+
+/* ── Nostalgia Music Section Styles ── */
+.hero-bg {
+  background-image: url('/scene-wide.png');
+}
+@media (orientation: portrait) {
+  .hero-bg {
+    background-image: url('/scene-tall.png');
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-blink {
+  animation: blink 1s step-start infinite;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl {
+  animation: vinyl-spin 8s linear infinite;
+}
+
+/* Glass Player styling utility */
+.glass-player {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.055) 100%);
+  backdrop-filter: blur(40px) saturate(1.7);
+  -webkit-backdrop-filter: blur(40px) saturate(1.7);
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ── Nostalgic Radio – Extra Animations ── */
+@keyframes fog-drift {
+  0%   { transform: translateX(-15%) scaleY(1); opacity: 0.3; }
+  50%  { transform: translateX(8%)  scaleY(1.1); opacity: 0.5; }
+  100% { transform: translateX(-15%) scaleY(1); opacity: 0.3; }
+}
+
+@keyframes marquee-ticker {
+  0%   { transform: translateX(0%); }
+  30%  { transform: translateX(0%); }
+  70%  { transform: translateX(-60%); }
+  100% { transform: translateX(-60%); }
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1s step-start infinite;
+}
+
