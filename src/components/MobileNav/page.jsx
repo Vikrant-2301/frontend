@@ -29,43 +29,108 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // --- Navigation Data ---
+const liveCompetitions = [
+  {
+    title: "THE SOCIAL HUB 2.0",
+    subtitle: "Community Spaces — Design for Connection",
+    href: "/competitions/socialhub-2",
+    isComingSoon: true,
+    date: "Coming Soon",
+  },
+];
+
 const pastCompetitions = [
+  {
+    title: "ARCHITOPIA 2.0",
+    subtitle: "Dream Dwelling (Winners Announced)",
+    href: "/competitions/architopia-2",
+    date: "Concluded",
+  },
   {
     title: "Student Project Awards 2025",
     subtitle: "Public Choice Awards",
     href: "/competitions/student-project-awards-2025",
+    date: "Concluded",
   },
   {
-    title: "The Social Hub",
+    title: "The Social Hub 1.0",
     subtitle: "Reimagining Community Spaces",
     href: "/competitions/socialhub",
+    date: "Concluded",
   },
   {
     title: "ARCHIVEDA",
     subtitle: "Design Beyond Books",
     href: "/competitions/archiveda",
+    date: "Concluded",
   },
   {
-    title: "ARCHITOPIA",
+    title: "ARCHITOPIA 1.0",
     subtitle: "Architect's Dream House",
     href: "/competitions/architopia",
+    date: "Concluded",
   },
 ];
 
 const featured = [
-  { title: "Student Project Awards 2025", href: "/featured/student-project-awards-2025" },
-  { title: "The Social Hub", href: "/featured/socialhub" },
-  { title: "ARCHIVEDA", href: "/featured/archiveda" },
-  { title: "ARCHITOPIA", href: "/featured/architopia" },
+  {
+    title: "ARCHITOPIA 2.0",
+    subtitle: "Dream Dwelling Winners",
+    href: "/featured/architopia-2",
+  },
+  {
+    title: "Student Project Awards 2025",
+    subtitle: "Top Student Projects Globally",
+    href: "/featured/student-project-awards-2025",
+  },
+  {
+    title: "The Social Hub",
+    subtitle: "Community-Centric Architecture",
+    href: "/featured/socialhub",
+  },
+  {
+    title: "ARCHIVEDA",
+    subtitle: "Library and Learning Spaces",
+    href: "/featured/archiveda",
+  },
+  {
+    title: "ARCHITOPIA",
+    subtitle: "Residential Architecture",
+    href: "/featured/architopia",
+  },
 ];
 
 const more = [
-  { title: "🖼️ Wallpapers", href: "/wallpapers" },
-  { title: "🎙️ Nostalgia Radio", href: "/nostalgic" },
-  { title: "Certificate", href: "/competitions/get-certificate" },
-  { title: "Gallery", href: "/gallery" },
-  { title: "Career", href: "/career" },
-  { title: "Jury Panel", href: "/jury-panel" },
+  {
+    title: "🖼️ Wallpapers",
+    subtitle: "Curated 4K & Mobile Wallpapers",
+    href: "/wallpapers",
+  },
+  {
+    title: "🎙️ Nostalgia Radio",
+    subtitle: "Architecture × Music Experience",
+    href: "/nostalgic",
+  },
+  {
+    title: "Certificate",
+    subtitle: "Download Participation Certificate",
+    href: "/competitions/get-certificate",
+  },
+  {
+    title: "Gallery",
+    subtitle: "Project Highlights & Shortlisted Works",
+    href: "/gallery",
+  },
+  {
+    title: "Career",
+    subtitle: "Join the DiscoverArch Team",
+    href: "/career",
+  },
+  {
+    title: "Jury Panel",
+    subtitle: "Apply to Evaluate Competitions",
+    href: "/jury-panel",
+  },
 ];
 
 // --- Animation Variants ---
@@ -117,8 +182,6 @@ export default function MobileNav() {
   const [expanded, setExpanded] = useState(null);
   const [mounted, setMounted] = useState(false);
 
-  // Voting statuses successfully cleared
-
   const navItems = [
     { title: "Home", href: "/", icon: Home },
     { title: "About", href: "/about", icon: Info },
@@ -129,20 +192,7 @@ export default function MobileNav() {
       icon: Trophy,
       tourId: "nav-competitions",
       children: [
-        {
-          title: "ARCHITOPIA 2.0",
-          subtitle: "Dream Dwelling",
-          href: "/competitions/architopia-2",
-          isJury: true,
-          date: "Results: Aug 16",
-        },
-        {
-          title: "THE SOCIAL HUB 2.0",
-          subtitle: "Reimagining Community Spaces",
-          href: "/competitions/socialhub-2",
-          isComingSoon: true,
-          date: "Coming Soon",
-        },
+        ...liveCompetitions,
         ...pastCompetitions,
       ],
     },

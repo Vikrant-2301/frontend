@@ -2,30 +2,41 @@
 import axios from 'axios';
 
 const isDevelopment = process.env.NODE_ENV === 'development';
-const API_BASE_URL = isDevelopment
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (isDevelopment
     ? 'http://localhost:8000/api/v1'
-    : 'https://backend-09d7.onrender.com/api/v1';
+    : 'https://backend-09d7.onrender.com/api/v1');
 
 const getAuthHeaders = () => {
-    let token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken') || localStorage.getItem('token') || sessionStorage.getItem('token');
+  if (typeof window === 'undefined') return {};
+  try {
+    let token =
+      localStorage.getItem('jwtToken') ||
+      sessionStorage.getItem('jwtToken') ||
+      localStorage.getItem('token') ||
+      sessionStorage.getItem('token');
 
     // Validate token is not "undefined" or "null" string
     if (token && (token === 'undefined' || token === 'null')) {
-        localStorage.removeItem('jwtToken');
-        sessionStorage.removeItem('jwtToken');
-        token = null;
+      localStorage.removeItem('jwtToken');
+      sessionStorage.removeItem('jwtToken');
+      token = null;
     }
 
     return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch (e) {
+    return {};
+  }
 };
 
 const api = axios.create({
-    baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL,
 });
 
 api.interceptors.request.use(config => {
-    config.headers = { ...config.headers, ...getAuthHeaders() };
-    return config;
+  config.headers = { ...config.headers, ...getAuthHeaders() };
+  return config;
 });
 
 export const fetchSheetRegistrations = async () => {
@@ -160,8 +171,40 @@ export const fetchVotingStats = async () => (await api.get('/voting/admin/stats'
 export const fetchSystemSettings = async () => (await api.get('/settings')).data;
 export const updateSystemSettings = async (settings) => (await api.put('/settings', settings)).data;
 
+// --- WALLPAPERS SYSTEM ---
+export const fetchWallpapers = async (params = {}) => {
+  const query = new URLSearchParams();
+  if (params.page) query.append('page', params.page);
+  if (params.limit) query.append('limit', params.limit);
+  if (params.category) query.append('category', params.category);
+  if (params.aspectRatio) query.append('aspectRatio', params.aspectRatio);
+  if (params.search) query.append('search', params.search);
+  if (params.sort) query.append('sort', params.sort);
+  if (params.featured) query.append('featured', params.featured);
+
+  const queryString = query.toString() ? `?${query.toString()}` : '';
+  return (await api.get(`/wallpapers${queryString}`)).data;
+};
+
+export const fetchWallpaperById = async (id) => (await api.get(`/wallpapers/detail/${id}`)).data;
+export const downloadWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/download`)).data;
+export const toggleLikeWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/like`)).data;
+
+// Admin Wallpaper Management
+export const fetchWallpaperStats = async () => (await api.get('/wallpapers/admin/stats')).data;
+export const createWallpaperApi = async (formData) => {
+  return (await api.post('/wallpapers', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })).data;
+};
+export const updateWallpaperApi = async (id, data) => (await api.put(`/wallpapers/${id}`, data)).data;
+export const deleteWallpaperApi = async (id) => (await api.delete(`/wallpapers/${id}`)).data;
+
 // --- MONGODB REGISTRATIONS (NEW) ---
 export const fetchMyRegistrations = async (email) => (await axios.get(`/api/competitions/my-registrations?email=${email}`)).data;
 export const fetchAdminRegistrationsDB = async () => (await axios.get('/api/admin/registrations/database')).data;
 
 export default api;
+
