@@ -21,7 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { downloadWallpaperApi, toggleLikeWallpaperApi } from "@/hooks/api";
+import { downloadWallpaperApi, downloadWallpaperFileApi, toggleLikeWallpaperApi } from "@/hooks/api";
 import { toast } from "sonner";
 import AuthPromptModal from "./AuthPromptModal";
 
@@ -85,26 +85,18 @@ export default function WallpaperPreviewModal({
 
     setIsDownloading(true);
     try {
-      const res = await downloadWallpaperApi(wallpaper._id);
+      toast.loading("Preparing high-res download...", { id: "download-toast" });
+      const ext = wallpaper.mimeType === "image/png" ? "png" : wallpaper.mimeType === "image/webp" ? "webp" : "jpg";
+      const downloadName = `${(wallpaper.title || "wallpaper").toLowerCase().replace(/\s+/g, "-")}-${(wallpaper.aspectRatio || "16-9").replace(":", "x")}.${ext}`;
+
+      // Update real download counter
       setDownloadsCount((prev) => prev + 1);
       if (onWallpaperUpdated) {
         onWallpaperUpdated(wallpaper._id, { downloads: (wallpaper.downloads || 0) + 1 });
       }
 
-      // Fetch the image as blob to force instant file download on user's device
-      toast.loading("Preparing high-res download...", { id: "download-toast" });
-      const imageResponse = await fetch(wallpaper.imageUrl);
-      const blob = await imageResponse.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      const downloadName = res.fileName || `${wallpaper.title.toLowerCase().replace(/\s+/g, "-")}-wallpaper.jpg`;
-      link.download = downloadName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
+      // Stream file directly via authenticated backend proxy
+      await downloadWallpaperFileApi(wallpaper._id, downloadName);
 
       toast.success("Wallpaper downloaded successfully!", { id: "download-toast" });
     } catch (error) {

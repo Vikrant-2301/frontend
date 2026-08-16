@@ -190,6 +190,23 @@ export const fetchWallpaperById = async (id) => (await api.get(`/wallpapers/deta
 export const downloadWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/download`)).data;
 export const toggleLikeWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/like`)).data;
 
+export const downloadWallpaperFileApi = async (id, fileName) => {
+  const token = typeof window !== 'undefined' ? (localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken') || localStorage.getItem('token') || sessionStorage.getItem('token')) : '';
+  const response = await api.get(`/wallpapers/${id}/download-file`, {
+    responseType: 'blob',
+    params: token ? { token } : {},
+  });
+  const blob = new Blob([response.data], { type: response.headers['content-type'] || 'image/jpeg' });
+  const blobUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = fileName || `discoverarch-wallpaper.jpg`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(blobUrl);
+};
+
 // Admin Wallpaper Management
 export const fetchWallpaperStats = async () => (await api.get('/wallpapers/admin/stats')).data;
 export const createWallpaperApi = async (formData) => {

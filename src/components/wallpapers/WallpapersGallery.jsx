@@ -18,7 +18,12 @@ import {
   Share2,
   Lock,
 } from "lucide-react";
-import { fetchWallpapers, downloadWallpaperApi, toggleLikeWallpaperApi } from "@/hooks/api";
+import {
+  fetchWallpapers,
+  downloadWallpaperApi,
+  downloadWallpaperFileApi,
+  toggleLikeWallpaperApi,
+} from "@/hooks/api";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import WallpaperPreviewModal from "./WallpaperPreviewModal";
@@ -117,30 +122,21 @@ export default function WallpapersGallery() {
 
     try {
       toast.loading(`Preparing download for "${item.title}"...`, { id: `download-${item._id}` });
-      const res = await downloadWallpaperApi(item._id);
+      const ext = item.mimeType === "image/png" ? "png" : item.mimeType === "image/webp" ? "webp" : "jpg";
+      const fileName = `${item.title.toLowerCase().replace(/\s+/g, "-")}-${item.aspectRatio.replace(":", "x")}.${ext}`;
 
       // Update real download count in local state
       setWallpapers((prev) =>
         prev.map((w) => (w._id === item._id ? { ...w, downloads: (w.downloads || 0) + 1 } : w))
       );
 
-      // Fetch the actual image blob directly from Cloudflare R2
-      const imageResponse = await fetch(item.imageUrl);
-      const blob = await imageResponse.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = res.fileName || `${item.title.toLowerCase().replace(/\s+/g, "-")}-${item.aspectRatio.replace(":", "x")}.jpg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
+      // Download directly via authenticated backend stream
+      await downloadWallpaperFileApi(item._id, fileName);
 
       toast.success("Wallpaper downloaded!", { id: `download-${item._id}` });
     } catch (error) {
       console.error("Quick download error:", error);
-      toast.error(error.response?.data?.error || "Download failed. Please try opening preview.", {
+      toast.error(error.response?.data?.error || "Download failed. Please try again.", {
         id: `download-${item._id}`,
       });
     }
