@@ -49,9 +49,9 @@ export default function AboutStats() {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-20 relative z-10">
         <div
-          className="grid grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border"
+          className="grid grid-cols-2 lg:grid-cols-4 rounded-2xl overflow-hidden border"
           style={{
             borderColor: "rgba(255,255,255,0.06)",
             background: "rgba(255,255,255,0.02)",
@@ -68,7 +68,7 @@ export default function AboutStats() {
                 delay: i * 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group relative flex flex-col items-center text-center px-6 py-10 md:py-14 hover:bg-white/[0.025] transition-colors duration-500"
+              className="group relative flex flex-col items-center text-center px-4 sm:px-6 py-8 sm:py-10 md:py-14 hover:bg-white/[0.025] transition-colors duration-500"
               style={
                 i < stats.length - 1
                   ? { borderRight: "1px solid rgba(255,255,255,0.05)" }
@@ -77,12 +77,12 @@ export default function AboutStats() {
             >
               {/* Accent top line */}
               <div
-                className="w-5 h-[2px] rounded-full mb-7 group-hover:w-10 transition-all duration-500"
+                className="w-5 h-[2px] rounded-full mb-5 sm:mb-7 group-hover:w-10 transition-all duration-500"
                 style={{
                   background: "linear-gradient(90deg, #1d4ed8, #3b82f6)",
                 }}
               />
-              <div className="text-4xl md:text-5xl font-bold text-white tracking-tight leading-none tabular-nums">
+              <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-none tabular-nums">
                 <CountUp
                   end={end}
                   duration={2}
@@ -92,10 +92,10 @@ export default function AboutStats() {
                 />
                 <span style={{ color: "#3b82f6" }}>{suffix}</span>
               </div>
-              <p className="mt-3 text-xs font-semibold text-white/65 tracking-wide uppercase">
+              <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs font-semibold text-white/65 tracking-wide uppercase">
                 {label}
               </p>
-              <p className="mt-1 text-[10px] text-slate-700 tracking-wide">
+              <p className="mt-1 text-[9px] sm:text-[10px] text-slate-700 tracking-wide">
                 {sub}
               </p>
             </motion.div>

@@ -60,6 +60,7 @@ const featured = [
 ];
 
 const more = [
+  { title: "🖼️ Wallpapers", href: "/wallpapers" },
   { title: "🎙️ Nostalgia Radio", href: "/nostalgic" },
   { title: "Certificate", href: "/competitions/get-certificate" },
   { title: "Gallery", href: "/gallery" },

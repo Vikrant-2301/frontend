@@ -8,15 +8,6 @@ import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Ima
 /* ─── Data ──────────────────────────────────────────────── */
 const liveCompetitions = [
   {
-    id: "a2",
-    title: "ARCHITOPIA 2.0",
-    subtitle: "Dream Dwelling — Reimagining the modern home",
-    href: "/competitions/architopia-2",
-    date: "Results: Aug 16",
-    icon: Trophy,
-    status: "Jury Evaluation",
-  },
-  {
     id: "sh2",
     title: "THE SOCIAL HUB 2.0",
     subtitle: "Community Spaces — Design for connection",
@@ -28,6 +19,7 @@ const liveCompetitions = [
 ];
 
 const pastCompetitions = [
+  { title: "ARCHITOPIA 2.0", href: "/competitions/architopia-2" },
   { title: "Student Project Awards 2025", href: "/competitions/student-project-awards-2025" },
   { title: "The Social Hub 1.0", href: "/competitions/socialhub" },
   { title: "ARCHIVEDA: Design Beyond Books", href: "/competitions/archiveda" },
@@ -35,6 +27,7 @@ const pastCompetitions = [
 ];
 
 const featuredItems = [
+  { title: "ARCHITOPIA 2.0", sub: "Dream Dwelling winners", href: "/featured/architopia-2", icon: Trophy },
   { title: "Student Project Awards 2025", sub: "Top student projects globally", href: "/featured/student-project-awards-2025", icon: Award },
   { title: "The Social Hub", sub: "Community-centric architecture", href: "/featured/socialhub", icon: Users },
   { title: "ARCHIVEDA", sub: "Library and learning spaces", href: "/featured/archiveda", icon: BookOpen },
@@ -42,7 +35,8 @@ const featuredItems = [
 ];
 
 const moreItems = [
-  { title: "Nostalgia Radio", sub: "Architecture × music — vintage radio experience", href: "/nostalgic", icon: Radio, highlight: true },
+  { title: "Wallpapers", sub: "Curated 4K & mobile architectural wallpapers", href: "/wallpapers", icon: ImageIcon, highlight: true },
+  { title: "Nostalgia Radio", sub: "Architecture × music — vintage radio experience", href: "/nostalgic", icon: Radio },
   { title: "Certificate", sub: "Download your participation certificate", href: "/competitions/get-certificate", icon: Award },
   { title: "Gallery", sub: "Project highlights and shortlisted works", href: "/gallery", icon: ImageIcon },
   { title: "Career", sub: "Join the DiscoverArch team", href: "/career", icon: Briefcase },

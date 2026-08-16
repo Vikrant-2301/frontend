@@ -1,6 +1,6 @@
 const AuthLayout = ({ children }) => {
   return (
-    <div className="h-full flex items-center justify-center">{children}</div>
+    <div className="min-h-screen w-full bg-[#02091a]">{children}</div>
   );
 };
 

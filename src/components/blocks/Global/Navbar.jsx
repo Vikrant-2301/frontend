@@ -299,13 +299,21 @@ const Navbar = ({ isNostalgicPage = false }) => {
       
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed z-50 flex w-full justify-between items-center px-4 md:px-6 transition-all duration-700 ease-in-out ${
+          className={`fixed z-50 flex w-full justify-between items-center transition-all duration-700 ease-in-out ${
             isNostalgicPage
-              ? "top-0 h-[64px] rounded-none border-l-0 border-r-0 border-t-0"
-              : `bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.06)] ${
+              ? "top-0 h-[64px] rounded-none border-l-0 border-r-0 border-t-0 px-4 md:px-6"
+              : `bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 ${
                   scrolled
-                    ? `${!isDashboard ? "top-0 h-[64px]" : "top-0 left-0 right-0 h-[80px]"} rounded-none border-t-0 border-l-0 border-r-0`
-                    : `${!isDashboard ? "top-4 w-[calc(100%-2rem)] md:w-[95%] h-[64px] rounded-lg" : "w-[calc(100%-2rem)] md:w-[95%] mt-4 h-[64px] rounded-lg"} mx-auto`
+                    ? `${
+                        !isDashboard
+                          ? "top-0 h-[64px]"
+                          : "top-0 left-0 right-0 h-[80px]"
+                      } rounded-none border-t-0 border-l-0 border-r-0 shadow-[0_4px_24px_rgba(0,0,0,0.07)] px-4 md:px-6`
+                    : `${
+                        !isDashboard
+                          ? "top-3 md:top-4 w-[calc(100%-1.5rem)] md:w-[95%] h-[56px] md:h-[64px] rounded-xl md:rounded-lg"
+                          : "w-[calc(100%-1.5rem)] md:w-[95%] mt-3 md:mt-4 h-[56px] md:h-[64px] rounded-xl md:rounded-lg"
+                      } mx-auto shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-3 md:px-6`
                 }`
           }`}
           style={isNostalgicPage ? {
@@ -324,9 +332,9 @@ const Navbar = ({ isNostalgicPage = false }) => {
                 <Image
                   src="/assets/ui/logo_gif.gif"
                   alt="logo"
-                  className="p-1.5"
-                  width={50}
-                  height={50}
+                  className="p-1 md:p-1.5"
+                  width={46}
+                  height={46}
                   priority
                   unoptimized
                 />
@@ -357,7 +365,7 @@ const Navbar = ({ isNostalgicPage = false }) => {
           </div>
 
           {/* Right Group */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             {/* AI Orb — always visible */}
             <AIOrb />
 

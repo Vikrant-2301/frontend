@@ -13,35 +13,14 @@ import {
 } from "lucide-react";
 import { fetchSystemSettings } from "@/hooks/api";
 
-/* â”€â”€ Inline styles (no Tailwind conflicts) â”€â”€ */
+/* ── Inline styles (no Tailwind conflicts) ── */
 const S = {
-  saffron: "#FF9933",
+  primary: "#3b82f6",
+  secondary: "#8b5cf6",
   white:   "#ffffff",
-  green:   "#138808",
-  navy:    "#06038D",
   dark:    "#070b14",
   dark2:   "#0d1220",
 };
-
-/* â”€â”€ Mini Ashoka Chakra â”€â”€ */
-function MiniChakra({ size = 18 }) {
-  const cx = size / 2, cy = size / 2;
-  const or = size * 0.44, ir = size * 0.14, hr = size * 0.05;
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flexShrink: 0 }}>
-      <circle cx={cx} cy={cy} r={or} fill="none" stroke={S.navy} strokeWidth={size * 0.07} />
-      <circle cx={cx} cy={cy} r={ir} fill="none" stroke={S.navy} strokeWidth={size * 0.05} />
-      <circle cx={cx} cy={cy} r={hr} fill={S.navy} />
-      {Array.from({ length: 24 }).map((_, i) => {
-        const a = (i * 15) * (Math.PI / 180);
-        return <line key={i}
-          x1={cx + ir * Math.cos(a)} y1={cy + ir * Math.sin(a)}
-          x2={cx + or * Math.cos(a)} y2={cy + or * Math.sin(a)}
-          stroke={S.navy} strokeWidth={size * 0.04} strokeLinecap="round" />;
-      })}
-    </svg>
-  );
-}
 
 const socials = [
   { href: "https://instagram.com/discoverarch", icon: <FaInstagram />, label: "Instagram" },
@@ -55,6 +34,34 @@ const socials = [
 export default function RegistrationPopup({ onClose }) {
   const [loading, setLoading] = useState(true);
   const [timeLeft, setTimeLeft] = useState({ days: 9, hours: 14, minutes: 22, seconds: 45 });
+  const [email, setEmail] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleNotify = async (e) => {
+    e.preventDefault();
+    if (!email) return;
+    setSubscribing(true);
+    setMessage("");
+
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, token: "dummy", source: "Social Hub 2.0 Interest" }),
+      });
+      if (res.ok) {
+        setMessage("Subscribed successfully!");
+        setEmail("");
+      } else {
+        setMessage("Subscription failed.");
+      }
+    } catch (error) {
+      setMessage("Something went wrong.");
+    } finally {
+      setSubscribing(false);
+    }
+  };
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -98,19 +105,17 @@ export default function RegistrationPopup({ onClose }) {
   return (
     <>
       <style>{`
-        @keyframes rp-chakra-spin { to { transform: rotate(360deg); } }
-        .rp-chakra-spin { animation: rp-chakra-spin 6s linear infinite; }
-        @keyframes rp-tri-shimmer {
+        @keyframes rp-shimmer {
           0%   { background-position: 200% center; }
           100% { background-position: -200% center; }
         }
-        .rp-tri-text {
-          background: linear-gradient(90deg, #FF9933 0%, #FF9933 25%, #ffffff 45%, #ffffff 55%, #138808 75%, #138808 100%);
+        .rp-gradient-text {
+          background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #3b82f6 100%);
           background-size: 200% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
-          animation: rp-tri-shimmer 2.5s linear infinite;
+          animation: rp-shimmer 2.5s linear infinite;
         }
         .rp-card-hover {
           transition: border-color 0.2s, background 0.2s, transform 0.15s;
@@ -140,11 +145,9 @@ export default function RegistrationPopup({ onClose }) {
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             className="relative z-10 w-full max-w-sm sm:max-w-md md:max-w-4xl bg-white rounded-3xl shadow-[0_25px_80px_rgba(2,9,26,0.45)] overflow-y-auto md:overflow-hidden flex flex-col md:flex-row my-auto border border-slate-200/90 ring-1 ring-slate-900/5 max-h-[92vh] md:h-[480px]"
           >
-            {/* Subtle tricolor stripe at very top */}
+            {/* Subtle top stripe */}
             <div style={{ position:"absolute", top:0, left:0, right:0, height:3, display:"flex", zIndex:10, overflow:"hidden" }}>
-              <div style={{ flex:1, background:"#FF9933" }} />
-              <div style={{ flex:1, background:"#ffffff" }} />
-              <div style={{ flex:1, background:"#138808" }} />
+              <div style={{ flex:1, background: "linear-gradient(90deg, #3b82f6, #8b5cf6)" }} />
             </div>
 
             {/* ── LEFT COLUMN ── */}
@@ -156,10 +159,10 @@ export default function RegistrationPopup({ onClose }) {
                 background: S.dark,
               }}
             >
-              {/* Saffron ambient top */}
-              <div className="absolute -top-20 -left-20 pointer-events-none" style={{ width:280, height:280, background:"radial-gradient(circle, rgba(255,153,51,0.14) 0%, transparent 70%)", filter:"blur(30px)" }} />
-              {/* Green ambient bottom */}
-              <div className="absolute -bottom-20 -right-20 pointer-events-none" style={{ width:280, height:280, background:"radial-gradient(circle, rgba(19,136,8,0.14) 0%, transparent 70%)", filter:"blur(30px)" }} />
+              {/* Ambient top */}
+              <div className="absolute -top-20 -left-20 pointer-events-none" style={{ width:280, height:280, background:"radial-gradient(circle, rgba(59,130,246,0.14) 0%, transparent 70%)", filter:"blur(30px)" }} />
+              {/* Ambient bottom */}
+              <div className="absolute -bottom-20 -right-20 pointer-events-none" style={{ width:280, height:280, background:"radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%)", filter:"blur(30px)" }} />
 
               {/* Subtle grid */}
               <div className="absolute inset-0 pointer-events-none" style={{
@@ -188,17 +191,16 @@ export default function RegistrationPopup({ onClose }) {
 
               {/* Hero copy */}
               <div className="relative z-10 my-auto py-2 space-y-2">
-                {/* Independence Day badge */}
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full" style={{ border:"1px solid rgba(255,153,51,0.35)", background:"rgba(255,153,51,0.08)" }}>
-
-                  <span style={{ color: S.saffron, fontSize:"0.6rem", letterSpacing:"0.3em", textTransform:"uppercase", fontWeight:600 }}>
-                    Happy Independence Day
+                {/* Badge */}
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full" style={{ border:"1px solid rgba(59,130,246,0.35)", background:"rgba(59,130,246,0.08)" }}>
+                  <span style={{ color: S.primary, fontSize:"0.6rem", letterSpacing:"0.3em", textTransform:"uppercase", fontWeight:600 }}>
+                    Welcome to DiscoverArch
                   </span>
                 </div>
 
                 <h2 className="text-base sm:text-lg md:text-xl font-bold tracking-tight leading-snug" style={{ color:"#ffffff" }}>
                   Showcase Your Vision.<br />
-                  <span className="rp-tri-text">Elevate Your Architecture.</span>
+                  <span className="rp-gradient-text">Elevate Your Architecture.</span>
                 </h2>
 
                 <p className="hidden sm:block" style={{ fontSize:"0.65rem", color:"rgba(255,255,255,0.5)", lineHeight:1.6, fontWeight:400 }}>
@@ -208,8 +210,8 @@ export default function RegistrationPopup({ onClose }) {
                 {/* Feature cards */}
                 <div className="pt-1 space-y-1.5">
                   {[
-                    { href:"/auth/signup", Icon:LayoutGrid, label:"Portfolio Builder", sub:"Free Lifetime • Custom URL & SSL", badge:"Free", color:S.saffron, bg:"rgba(255,153,51,0.1)", border:"rgba(255,153,51,0.3)" },
-                    { href:"mailto:contact.discoverarch@gmail.com?subject=Blog%20Submission", Icon:PenLine, label:"Publish Articles", sub:"Share Papers • Global Reach", badge:"500K", color:"#6EE7B7", bg:"rgba(19,136,8,0.1)", border:"rgba(19,136,8,0.35)" },
+                    { href:"/auth/signup", Icon:LayoutGrid, label:"Portfolio Builder", sub:"Free Lifetime • Custom URL & SSL", badge:"Free", color:S.primary, bg:"rgba(59,130,246,0.1)", border:"rgba(59,130,246,0.3)" },
+                    { href:"mailto:contact.discoverarch@gmail.com?subject=Blog%20Submission", Icon:PenLine, label:"Publish Articles", sub:"Share Papers • Global Reach", badge:"500K", color:"#6EE7B7", bg:"rgba(16,185,129,0.1)", border:"rgba(16,185,129,0.35)" },
                     { href:"/competitions", Icon:Sparkles, label:"3D & Design Tools", sub:"Architectural Suite & Resources", badge:"Pro", color:"#C4B5FD", bg:"rgba(139,92,246,0.1)", border:"rgba(139,92,246,0.3)" },
                   ].map(({ href, Icon, label, sub, badge, color, bg, border }) => (
                     <Link key={label} href={href} onClick={label === "Portfolio Builder" ? handleClose : undefined}
@@ -282,119 +284,70 @@ export default function RegistrationPopup({ onClose }) {
               {/* Competition Header & Live Timer */}
               <div className="space-y-2.5 pr-6 sm:pr-8">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[9.5px] font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-                    Submissions Closed
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-[9.5px] font-bold uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                    Upcoming Competition
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">•</span>
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600">
-                    <Clock className="w-3 h-3 text-blue-600" />
-                    <span>Results In</span>
-                  </div>
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
-                      ARCHITOPIA 2.0
-                    </h1>
-                    {/* Countdown — days saffron, seconds green for subtle tricolor */}
-                    <div className="flex items-center gap-1 bg-slate-900 text-white px-3 py-1 rounded-xl font-mono text-[11px] font-bold shadow-xs">
-                      <span style={{ color:"#FF9933" }}>{String(timeLeft.days).padStart(2,"0")}d</span>
-                      <span className="opacity-40">:</span>
-                      <span>{String(timeLeft.hours).padStart(2,"0")}h</span>
-                      <span className="opacity-40">:</span>
-                      <span>{String(timeLeft.minutes).padStart(2,"0")}m</span>
-                      <span className="opacity-40">:</span>
-                      <span style={{ color:"#138808" }}>{String(timeLeft.seconds).padStart(2,"0")}s</span>
-                    </div>
-                  </div>
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 leading-none mb-2">
+                    THE SOCIAL HUB 2.0
+                  </h1>
                   <p className="text-[10.5px] font-bold tracking-[0.2em] text-blue-600 uppercase mt-1">
-                    Dream Dwelling Competition
+                    Reimagining Community Spaces
                   </p>
                 </div>
 
                 <p className="text-[10.5px] sm:text-[11.5px] text-slate-600 leading-snug font-normal">
-                  Thank you to all participating architects and students. Submissions are closed. Our global jury is evaluating the entries.
+                  Reimagine inclusive community spaces that foster interaction, cultural exchange, and growth. Design socio-cultural environments for the future.
                 </p>
 
-                {/* 4 Clean Bento Feature Cards */}
-                <div className="grid grid-cols-2 gap-2 my-1">
-                  <div className="group bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/80 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all duration-200">
-                    <div className="w-7 h-7 rounded-xl bg-amber-100/80 border border-amber-200 text-amber-700 flex items-center justify-center flex-shrink-0">
-                      <Trophy className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 truncate">₹20,000 Prize</h4>
-                      <p className="text-[9.5px] text-slate-500 truncate font-medium">For absolute winners</p>
-                    </div>
-                  </div>
-
-                  <div className="group bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/80 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all duration-200">
-                    <div className="w-7 h-7 rounded-xl bg-blue-100/80 border border-blue-200 text-blue-700 flex items-center justify-center flex-shrink-0">
-                      <Briefcase className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 truncate">Top Internships</h4>
-                      <p className="text-[9.5px] text-slate-500 truncate font-medium">Mentorship &amp; careers</p>
-                    </div>
-                  </div>
-
-                  <div className="group bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/80 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all duration-200">
-                    <div className="w-7 h-7 rounded-xl bg-emerald-100/80 border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                      <Award className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 truncate">Certificates</h4>
-                      <p className="text-[9.5px] text-slate-500 truncate font-medium">To all participants</p>
-                    </div>
-                  </div>
-
-                  <div className="group bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200/80 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all duration-200">
-                    <div className="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 text-purple-700 flex items-center justify-center flex-shrink-0">
-                      <Users className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-bold text-slate-900 truncate">Global Jury</h4>
-                      <p className="text-[9.5px] text-slate-500 truncate font-medium">Elite architects</p>
-                    </div>
-                  </div>
+                {/* Show Interest Form */}
+                <div className="my-4">
+                  <form onSubmit={handleNotify} className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-400 transition-all">
+                    <input 
+                      type="email" 
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter email to get notified" 
+                      className="bg-transparent border-none outline-none text-xs px-3 py-2 w-full text-slate-700 placeholder:text-slate-400"
+                      required
+                      disabled={subscribing}
+                    />
+                    <button type="submit" disabled={subscribing} className="bg-slate-900 hover:bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide px-4 py-2 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50">
+                      {subscribing ? "Wait..." : "Notify Me"}
+                    </button>
+                  </form>
+                  {message && <p className="text-xs mt-2 text-slate-600 font-medium">{message}</p>}
                 </div>
               </div>
 
               {/* Key Timeline Info Bar */}
-              <div className="flex flex-row items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2.5">
+              <div className="flex flex-row items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2.5 mt-auto">
                 <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5" style={{ color:"#FF9933" }} />
-                  <span>Results Date: <strong className="text-slate-900 font-bold">August 16, 2026</strong></span>
+                  <Calendar className="w-3.5 h-3.5" style={{ color:"#3b82f6" }} />
+                  <span>Launch Date: <strong className="text-slate-900 font-bold">To be announced</strong></span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-emerald-600" />
+                  <Users className="w-3.5 h-3.5 text-blue-600" />
                   <span className="flex items-center gap-1">
-                    Jury: <strong className="text-emerald-700 font-bold">In Review</strong>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <strong className="text-blue-700 font-bold">Join Waitlist</strong>
                   </span>
                 </div>
               </div>
 
               {/* CTAs */}
-              <div className="flex items-center gap-2.5 pt-2">
-                <Link href="/competitions/architopia-2" onClick={handleClose}
+              <div className="flex items-center gap-2.5 pt-4">
+                <Link href="/competitions/socialhub-2" onClick={handleClose}
                   className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all"
                   style={{
-                    background: `linear-gradient(90deg, ${S.saffron} 0%, #ffb74d 40%, ${S.green} 100%)`,
+                    background: `linear-gradient(90deg, ${S.primary} 0%, #60a5fa 40%, ${S.secondary} 100%)`,
                     color: "#ffffff",
-                    boxShadow: "0 4px 20px rgba(255,153,51,0.3)",
+                    boxShadow: "0 4px 20px rgba(59,130,246,0.3)",
                   }}>
                   <span>View Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/competitions/get-certificate"
-                  onClick={handleClose}
-                  className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-all text-center"
-                >
-                  Certificate
                 </Link>
               </div>
             </div>

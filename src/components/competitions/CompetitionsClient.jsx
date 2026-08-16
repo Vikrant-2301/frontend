@@ -24,19 +24,6 @@ function FadeLine({ children, delay = 0, className = "" }) {
 /* ─── Data Configuration ─── */
 const currentCompetitions = [
   {
-    title: "ARCHITOPIA 2.0",
-    href: "/competitions/architopia-2",
-    status: "Jury Evaluation",
-    badgeColor: "orange",
-    category: "Residential",
-    description: "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
-    imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
-    keyDateLabel: "Results Announcement",
-    keyDateValue: "16 Aug 2026",
-    callToAction: "View Status",
-    icon: Trophy,
-  },
-  {
     title: "THE SOCIAL HUB 2.0",
     href: "/competitions/socialhub-2",
     status: "Coming Soon",
@@ -52,6 +39,13 @@ const currentCompetitions = [
 ];
 
 const pastCompetitions = [
+  {
+    title: "ARCHITOPIA 2.0",
+    href: "/competitions/architopia-2",
+    imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
+    category: "Residential",
+    description: "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
+  },
   {
     title: "Student Project Awards",
     href: "/competitions/student-project-awards-2025",

@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { useAuth } from "@/hooks/useAuth";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
 import Link from "next/link";
 import {
   Loader2,
@@ -16,10 +14,18 @@ import {
   LogIn,
   KeyRound,
   ArrowRight,
+  ArrowLeft,
   Mail,
+  Lock,
+  User,
   Eye,
   EyeOff,
-  AlertTriangle,
+  Sparkles,
+  CheckCircle2,
+  Globe,
+  Award,
+  BookOpen,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -29,142 +35,321 @@ import {
   DialogTitle,
   DialogFooter,
 } from "../ui/dialog";
-import { Label } from "../ui/label";
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin } from "@react-oauth/google";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
 
-// --- Animation Variants ---
-const formVariants = {
-  hidden: { opacity: 0, x: 20, filter: "blur(5px)" },
+/* ─── Animation helpers ─────────────────────────────────────────── */
+const fadeVariants = {
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
-    x: 0,
-    filter: "blur(0px)",
-    transition: {
-      type: "spring",
-      stiffness: 300,
-      damping: 30,
-      staggerChildren: 0.05,
-    },
+    y: 0,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
   },
   exit: {
     opacity: 0,
-    x: -20,
-    filter: "blur(5px)",
-    transition: { duration: 0.15 },
+    y: -8,
+    transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0 },
+const leftGraphicVariants = {
+  hidden: { opacity: 0, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.98,
+    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
-// --- Left Side Graphic Component ---
-const AuthGraphic = ({ isRegisteringState, step }) => {
-  const content = {
-    login: {
-      icon: <LogIn className="w-8 h-8 text-indigo-400" />,
-      title: "Welcome Back",
-      desc: "Access your dashboard to manage competitions and view submissions.",
-    },
-    signup: {
-      icon: <UserPlus className="w-8 h-8 text-emerald-400" />,
-      title: "Shape the future of architecture",
-      desc: "Join thousands of visionary students and young architects pushing the boundaries of design.",
-    },
-    otp: {
-      icon: <ShieldCheck className="w-8 h-8 text-amber-400" />,
-      title: "Secure Access",
-      desc: "We take security seriously. Please verify your identity.",
-    },
-  };
-
-  let current = content.login;
-  if (isRegisteringState) {
-    if (step === 1) current = content.signup;
-    if (step === 2) current = content.otp;
-  }
-
+/* ─── Left Side Graphic Showcase ────────────────────────────────── */
+function LeftShowcase({ isRegisteringState, step }) {
   return (
-    <div className="relative hidden md:flex flex-col justify-between w-5/12 lg:w-[45%] bg-slate-950 p-10 xl:p-14 text-white overflow-hidden h-screen shrink-0">
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full blur-[100px] opacity-40 animate-pulse mix-blend-screen" />
+    <div
+      className="relative hidden lg:flex flex-col justify-between w-full lg:w-[48%] xl:w-[45%] text-white p-8 xl:p-12 overflow-hidden shrink-0 border-r border-white/[0.06]"
+      style={{ background: "#02091a" }}
+    >
+      {/* Grid Pattern overlay matching DiscoverArch theme */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.035]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
+        }}
+      />
 
-      <div className="relative z-10 flex flex-col justify-between h-full">
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="w-48 mb-8">
-          <Link href="/">
-            <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="w-full h-auto brightness-0 invert hover:opacity-80 transition-opacity cursor-pointer" />
-          </Link>
-        </motion.div>
+      {/* Atmospheric ambient blue radial glows */}
+      <div
+        className="absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(29,78,216,0.22) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%)",
+        }}
+      />
 
+      {/* Top accent line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{
+          background: "linear-gradient(90deg, transparent, rgba(29,78,216,0.6), transparent)",
+        }}
+      />
+
+      {/* Top Brand Header */}
+      <div className="relative z-10">
+        <Link href="/" className="inline-flex flex-col gap-1 group">
+          <img
+            src="/assets/ui/full_logo.png"
+            alt="DiscoverArch Logo"
+            className="h-8 xl:h-9 w-auto brightness-0 invert opacity-95 group-hover:opacity-100 transition-opacity"
+          />
+        </Link>
+
+        <div className="mt-4 flex items-center gap-2">
+          <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+          <span className="text-[10px] font-bold tracking-[0.24em] uppercase text-blue-400">
+            Global Architecture Ecosystem
+          </span>
+        </div>
+      </div>
+
+      {/* Center Dynamic Showcase */}
+      <div className="relative z-10 my-auto py-6">
         <AnimatePresence mode="wait">
-          <motion.div
-            key={current.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-            className="flex-1 flex flex-col justify-center relative"
-          >
-            <div className="mb-6 inline-flex p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm shadow-xl w-fit">
-              {current.icon}
-            </div>
-            <h2 className="text-4xl xl:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-100 to-indigo-400 leading-[1.1] mb-4">
-              {current.title}
-            </h2>
-            <p className="text-lg text-slate-400 leading-relaxed font-medium max-w-sm">
-              {current.desc}
-            </p>
+          {!isRegisteringState && step === 0 && (
+            <motion.div
+              key="left-login"
+              variants={leftGraphicVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="space-y-6"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase border mb-4"
+                  style={{
+                    background: "rgba(29,78,216,0.12)",
+                    borderColor: "rgba(29,78,216,0.28)",
+                    color: "#93c5fd",
+                  }}>
+                  <LogIn className="w-3 h-3" /> Member Access
+                </span>
+                <h2 className="text-3xl xl:text-4xl font-bold tracking-tight text-white leading-[1.18]">
+                  The platform where architecture&apos;s next generation thrives.
+                </h2>
+                <p className="mt-3 text-sm text-slate-400 leading-relaxed font-light">
+                  Access your active competition entries, jury feedback, global portfolio, and studio community.
+                </p>
+              </div>
 
-            {isRegisteringState && step === 1 && (
-                <div className="pt-6 flex items-center gap-4">
-                  <div className="flex -space-x-3">
-                    {['1','2','3','4'].map((i) => (
-                      <div key={i} className="w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 overflow-hidden shadow-lg">
-                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i}Arch&backgroundColor=b6e3f4,c0aede,d1d4f9`} alt="User" className="w-full h-full object-cover" />
-                      </div>
-                    ))}
-                    <div className="w-10 h-10 rounded-full border-2 border-slate-900 bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shadow-lg">
-                      +2k
+              {/* Bento Stats preview */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div
+                  className="p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm"
+                >
+                  <p className="text-lg font-bold text-white tracking-tight">5,000+</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Students & Architects</p>
+                </div>
+                <div
+                  className="p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm"
+                >
+                  <p className="text-lg font-bold text-white tracking-tight">25+ Countries</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">250+ Partner Universities</p>
+                </div>
+                <div
+                  className="p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm"
+                >
+                  <p className="text-lg font-bold text-blue-400 tracking-tight">100% Free</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Lifetime Portfolios</p>
+                </div>
+                <div
+                  className="p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm"
+                >
+                  <p className="text-lg font-bold text-white tracking-tight">18+ Partners</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Global Media Network</p>
+                </div>
+              </div>
+
+              {/* Manifesto quote card */}
+              <div
+                className="p-4 rounded-xl border border-white/[0.08] relative overflow-hidden"
+                style={{ background: "rgba(255,255,255,0.025)" }}
+              >
+                <div className="text-2xl font-serif text-blue-400 opacity-30 leading-none mb-1.5 select-none">&ldquo;</div>
+                <p className="text-xs text-slate-300 italic leading-relaxed font-light">
+                  Your portfolio speaks louder than your postcode. Great design has no zip code.
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="w-3 h-px bg-blue-500" />
+                  <span className="text-[9px] font-bold tracking-[0.2em] uppercase text-blue-400">DiscoverArch Philosophy</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {isRegisteringState && step === 1 && (
+            <motion.div
+              key="left-signup"
+              variants={leftGraphicVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="space-y-6"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase border mb-4"
+                  style={{
+                    background: "rgba(29,78,216,0.12)",
+                    borderColor: "rgba(29,78,216,0.28)",
+                    color: "#93c5fd",
+                  }}>
+                  <Sparkles className="w-3 h-3" /> Open Membership
+                </span>
+                <h2 className="text-3xl xl:text-4xl font-bold tracking-tight text-white leading-[1.18]">
+                  Shape the future of spatial thinking.
+                </h2>
+                <p className="mt-3 text-sm text-slate-400 leading-relaxed font-light">
+                  Join a thriving global network of designers, participate in prestigious competitions, and showcase your work.
+                </p>
+              </div>
+
+              {/* Value pillars */}
+              <div className="space-y-2.5">
+                {[
+                  {
+                    icon: <Award className="w-4 h-4 text-blue-400 shrink-0" />,
+                    title: "Open International Competitions",
+                    desc: "Compete in landmark briefs judged by world-class juries.",
+                  },
+                  {
+                    icon: <Globe className="w-4 h-4 text-blue-400 shrink-0" />,
+                    title: "100% Free Lifetime Portfolio",
+                    desc: "No paywalls or trials. Publish your architectural work permanently.",
+                  },
+                  {
+                    icon: <Layers className="w-4 h-4 text-blue-400 shrink-0" />,
+                    title: "Studio Culture & Peer Network",
+                    desc: "Collaborate, receive peer critiques, and discover opportunities.",
+                  },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl border border-white/[0.06] bg-white/[0.02] flex items-start gap-3"
+                  >
+                    <div className="p-1.5 rounded-lg bg-blue-900/30 border border-blue-500/20">
+                      {item.icon}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-200">{item.title}</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed font-light">{item.desc}</p>
                     </div>
                   </div>
-                  <span className="text-sm text-indigo-300 font-medium">Already registered</span>
-                </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+                ))}
+              </div>
 
-        <div className="relative z-10 mt-auto pt-8">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md w-fit">
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-widest">System Operational</span>
-          </div>
+              {/* Member count strip */}
+              <div className="flex items-center gap-3 pt-2">
+                <div className="flex -space-x-2 overflow-hidden">
+                  {["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa"].map((color, i) => (
+                    <div
+                      key={i}
+                      className="inline-block h-7 w-7 rounded-full ring-2 ring-[#02091a] flex items-center justify-center text-[10px] font-bold text-white"
+                      style={{ backgroundColor: color }}
+                    >
+                      {String.fromCharCode(65 + i)}
+                    </div>
+                  ))}
+                </div>
+                <div className="text-[12px] text-slate-300 font-medium">
+                  <span className="text-white font-bold">5,000+</span> architects registered globally
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div
+              key="left-otp"
+              variants={leftGraphicVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="space-y-6"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase border mb-4"
+                  style={{
+                    background: "rgba(16,185,129,0.12)",
+                    borderColor: "rgba(16,185,129,0.28)",
+                    color: "#6ee7b7",
+                  }}>
+                  <ShieldCheck className="w-3 h-3" /> Security Verification
+                </span>
+                <h2 className="text-3xl xl:text-4xl font-bold tracking-tight text-white leading-[1.18]">
+                  Protecting your intellectual property.
+                </h2>
+                <p className="mt-3 text-sm text-slate-400 leading-relaxed font-light">
+                  We use secure email verification to protect your competition submissions, portfolio assets, and account data.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl border border-white/[0.08] bg-white/[0.02] space-y-3">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4" /> Two-Factor Email Confirmation
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  A 6-digit verification code has been dispatched to your email address. It remains valid for 15 minutes.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Bottom Trust Status */}
+      <div className="relative z-10 pt-4 border-t border-white/[0.06] flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span className="text-[10px] font-bold text-slate-400 tracking-[0.16em] uppercase">
+            DiscoverArch Network Active
+          </span>
         </div>
+        <span className="text-[10px] text-slate-500 tracking-wide font-mono">
+          256-bit Encrypted
+        </span>
       </div>
     </div>
   );
-};
+}
 
-
+/* ─── Main Auth Component ───────────────────────────────────────── */
 export default function AuthForm({ isRegistering }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, forgotPassword, googleLogin } = useAuth();
 
-  // Instant state transition
   const [isRegisteringState, setIsRegisteringState] = useState(isRegistering);
   const [step, setStep] = useState(isRegistering ? 1 : 0);
 
   const handleSwitchMode = (toRegister) => {
     setIsRegisteringState(toRegister);
     setStep(toRegister ? 1 : 0);
-    window.history.pushState(null, '', toRegister ? '/auth/signup' : '/auth/login');
+    window.history.pushState(null, "", toRegister ? "/auth/signup" : "/auth/login");
   };
 
   useEffect(() => {
@@ -173,17 +358,21 @@ export default function AuthForm({ isRegistering }) {
   }, [isRegistering]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-        const urlParams = new URLSearchParams(window.location.search);
-        const errorParam = urlParams.get("error");
-        if (errorParam) {
-            let userMessage = decodeURIComponent(errorParam).replace(/\+/g, ' '); 
-            if (errorParam === 'AutodeskLoginFailed') userMessage = "Autodesk login failed or was cancelled.";
-            if (errorParam === 'MissingAuthCode') userMessage = "Authentication code missing from Autodesk.";
-            
-            toast.error(userMessage, { duration: 6000 });
-            router.replace(isRegisteringState ? "/auth/signup" : "/auth/login", { scroll: false });
-        }
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const errorParam = urlParams.get("error");
+      if (errorParam) {
+        let userMessage = decodeURIComponent(errorParam).replace(/\+/g, " ");
+        if (errorParam === "AutodeskLoginFailed")
+          userMessage = "Autodesk login failed or was cancelled.";
+        if (errorParam === "MissingAuthCode")
+          userMessage = "Authentication code missing from Autodesk.";
+
+        toast.error(userMessage, { duration: 6000 });
+        router.replace(isRegisteringState ? "/auth/signup" : "/auth/login", {
+          scroll: false,
+        });
+      }
     }
   }, [router, isRegisteringState]);
 
@@ -194,17 +383,17 @@ export default function AuthForm({ isRegistering }) {
     }
   }, [searchParams]);
 
-  // State
+  // Form State
   const [form, setForm] = useState({
     fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
     otp: "",
-    rememberMe: false,
+    rememberMe: true,
   });
 
-  // Visibility Toggles
+  // Password Visibility
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -264,12 +453,12 @@ export default function AuthForm({ isRegistering }) {
           email: form.email,
           password: form.password,
         },
-        { timeout: 15000 },
+        { timeout: 15000 }
       );
-      toast.success("OTP sent to your email!");
+      toast.success("Verification code sent to your email!");
       setStep(2);
     } catch (err) {
-      toast.error(err.response?.data?.error || "Failed to send OTP.");
+      toast.error(err.response?.data?.error || "Failed to send verification code.");
     } finally {
       setLoading(false);
     }
@@ -284,9 +473,7 @@ export default function AuthForm({ isRegistering }) {
     try {
       await login(form.email, form.password, form.rememberMe);
     } catch (err) {
-      toast.error(
-        err.message || "Login failed. Please check your credentials.",
-      );
+      toast.error(err.message || "Login failed. Please check your credentials.");
     } finally {
       setLoading(false);
     }
@@ -342,109 +529,215 @@ export default function AuthForm({ isRegistering }) {
     }
   };
 
-  // --- Render Forms ---
-  const renderForm = () => {
-    const title =
-      step === 2
-        ? "Verify Email"
-        : isRegisteringState
-          ? "Create Account"
-          : "Welcome Back";
-    const subtitle =
-      step === 2
-        ? `We sent a code to ${form.email}`
-        : isRegisteringState
-          ? "Enter your details to get started."
-          : "Please enter your details to sign in.";
+  return (
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#02091a] selection:bg-blue-600 selection:text-white">
+      {/* Left Showcase (Dark Theme, Architectural) */}
+      <LeftShowcase isRegisteringState={isRegisteringState} step={step} />
 
-    return (
-      <motion.div
-        className="w-full max-w-sm mx-auto"
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-      >
-        <motion.div
-          variants={itemVariants}
-          className="text-center md:text-left mb-5"
-        >
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            {title}
-          </h1>
-          <p className="text-slate-500 mt-1.5 text-[13px] font-medium">{subtitle}</p>
-        </motion.div>
+      {/* Right Form Container (Crisp, High-End Architectural Canvas) */}
+      <div className="flex-1 min-h-screen flex flex-col justify-between bg-white relative overflow-y-auto">
+        {/* Subtle Ambient Radial Lighting */}
+        <div
+          className="absolute top-0 right-0 w-[450px] h-[450px] rounded-full pointer-events-none"
+          style={{
+            background: "radial-gradient(circle, rgba(219,234,254,0.4) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-0 left-0 w-[350px] h-[350px] rounded-full pointer-events-none"
+          style={{
+            background: "radial-gradient(circle, rgba(241,245,249,0.8) 0%, transparent 70%)",
+          }}
+        />
 
-        {/* Compact Error Message Banner */}
-        {!isRegisteringState && step === 0 && (
-          <motion.div variants={itemVariants} className="mb-4 overflow-hidden rounded-lg bg-rose-50/80 border border-rose-100 shadow-[0_2px_10px_-3px_rgba(225,29,72,0.1)] relative group">
-             <div className="absolute top-0 right-0 w-16 h-16 bg-rose-200/30 rounded-full blur-xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:bg-rose-300/40 transition-all duration-500" />
-             <div className="py-2.5 px-3.5 flex items-center gap-2.5 relative z-10">
-                <div className="shrink-0 w-7 h-7 rounded-full bg-white flex items-center justify-center text-rose-500 shadow-sm border border-rose-100">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-bold text-slate-900 truncate">Facing login errors?</p>
-                </div>
-                <button 
-                  type="button" 
-                  onClick={() => handleSwitchMode(true)}
-                  className="shrink-0 text-[12px] font-black text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1 shadow-sm"
-                >
-                  Sign Up <ArrowRight className="w-3 h-3" />
-                </button>
-             </div>
-          </motion.div>
-        )}
-
-        {step === 2 ? (
-          <motion.form
-            key="otp-form"
-            variants={formVariants}
-            onSubmit={handleOtpSubmit}
-            className="space-y-4"
-          >
-            <motion.div variants={itemVariants} className="space-y-1.5">
-              <Label className="text-[12px] font-bold text-slate-700 uppercase tracking-wider" htmlFor="otp">
-                Verification Code
-              </Label>
-              <Input
-                id="otp"
-                name="otp"
-                value={form.otp}
-                onChange={handleChange}
-                required
-                placeholder="123456"
-                className="h-11 border-slate-200 focus:border-indigo-500 text-lg tracking-widest text-center md:text-left bg-slate-50 focus:bg-white"
+        {/* Top Bar Navigation */}
+        <header className="relative z-20 flex items-center justify-between px-6 sm:px-10 lg:px-12 pt-6 pb-4">
+          <div className="lg:hidden flex items-center gap-2">
+            <Link href="/" className="inline-block">
+              <img
+                src="/assets/ui/full_logo.png"
+                alt="DiscoverArch Logo"
+                className="h-7 w-auto"
               />
-            </motion.div>
-            <motion.div variants={itemVariants} className="pt-2">
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xl hover:scale-[1.01] transition-all"
-              >
-                {loading ? (
-                  <Loader2 className="animate-spin w-5 h-5" />
-                ) : (
-                  "Verify & Create"
-                )}
-              </Button>
-            </motion.div>
-          </motion.form>
-        ) : (
-          <motion.form
-            key={isRegisteringState ? "register-form" : "login-form"}
-            variants={formVariants}
-            onSubmit={isRegisteringState ? handleSignupSubmit : handleLoginSubmit}
-            className="space-y-3.5"
+            </Link>
+          </div>
+
+          <div className="hidden lg:block">
+            {/* Desktop breadcrumb tag */}
+            <span className="text-[10px] font-bold tracking-[0.22em] uppercase text-slate-400">
+              DiscoverArch Portal
+            </span>
+          </div>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100/80 hover:bg-slate-200/80 border border-slate-200/60 transition-all"
+            title="Return to homepage"
           >
-            <motion.div variants={itemVariants} className="w-full flex flex-col items-center justify-center gap-2 mb-1">
-                  <div className="flex justify-center w-full [&>div]:w-full relative z-10">
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to site</span>
+          </Link>
+        </header>
+
+        {/* Form Main Body */}
+        <main className="relative z-10 flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-6 max-w-md w-full mx-auto">
+          {/* Segmented Control Pill (Toggle between Sign In and Create Account) */}
+          {step !== 2 && (
+            <div className="mb-6 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 flex items-center relative">
+              <button
+                type="button"
+                onClick={() => handleSwitchMode(false)}
+                className={`relative flex-1 py-2 text-xs font-bold rounded-lg transition-all z-10 text-center ${
+                  !isRegisteringState
+                    ? "text-slate-900"
+                    : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                {!isRegisteringState && (
+                  <motion.div
+                    layoutId="activeAuthTab"
+                    className="absolute inset-0 bg-white rounded-lg shadow-sm border border-slate-200/60"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                  />
+                )}
+                <span className="relative z-10">Sign In</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSwitchMode(true)}
+                className={`relative flex-1 py-2 text-xs font-bold rounded-lg transition-all z-10 text-center ${
+                  isRegisteringState
+                    ? "text-slate-900"
+                    : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                {isRegisteringState && (
+                  <motion.div
+                    layoutId="activeAuthTab"
+                    className="absolute inset-0 bg-white rounded-lg shadow-sm border border-slate-200/60"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                  />
+                )}
+                <span className="relative z-10">Create Account</span>
+              </button>
+            </div>
+          )}
+
+          {/* Form Header */}
+          <div className="mb-6">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[10px] font-bold tracking-[0.24em] uppercase text-blue-600">
+                {step === 2
+                  ? "CONFIRMATION"
+                  : isRegisteringState
+                  ? "GET STARTED"
+                  : "MEMBER ACCESS"}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              {step === 2
+                ? "Verify Email"
+                : isRegisteringState
+                ? "Join DiscoverArch"
+                : "Welcome Back"}
+            </h1>
+
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal leading-relaxed">
+              {step === 2
+                ? `Enter the 6-digit code sent to ${form.email}`
+                : isRegisteringState
+                ? "Create your profile to participate in global competitions."
+                : "Sign in to access your dashboard, entries, and portfolio."}
+            </p>
+          </div>
+
+          {/* AnimatePresence for smooth form transitions */}
+          <AnimatePresence mode="wait">
+            {step === 2 ? (
+              /* OTP Form */
+              <motion.form
+                key="otp-step"
+                variants={fadeVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onSubmit={handleOtpSubmit}
+                className="space-y-4"
+              >
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="otp"
+                    className="text-[10px] font-bold text-slate-700 uppercase tracking-wider"
+                  >
+                    6-Digit Verification Code
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="otp"
+                      name="otp"
+                      type="text"
+                      maxLength={6}
+                      value={form.otp}
+                      onChange={handleChange}
+                      required
+                      autoFocus
+                      placeholder="••••••"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 font-mono text-center text-xl tracking-[0.4em] placeholder:tracking-normal placeholder:text-slate-300 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <Loader2 className="animate-spin w-4 h-4" />
+                    ) : (
+                      <>
+                        Verify & Complete Account <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="text-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="text-xs text-slate-500 hover:text-slate-800 font-medium transition-colors"
+                  >
+                    ← Edit email address
+                  </button>
+                </div>
+              </motion.form>
+            ) : (
+              /* Sign In / Sign Up Form */
+              <motion.form
+                key={isRegisteringState ? "signup-step" : "login-step"}
+                variants={fadeVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onSubmit={isRegisteringState ? handleSignupSubmit : handleLoginSubmit}
+                className="space-y-4"
+              >
+                {/* Google Sign In Option */}
+                <div className="w-full">
+                  <div className="w-full flex justify-center [&>div]:w-full">
                     <GoogleLogin
                       onSuccess={async (credentialResponse) => {
-                          try { await googleLogin(credentialResponse.credential); } catch (err) {}
+                        try {
+                          await googleLogin(credentialResponse.credential);
+                        } catch (err) {}
                       }}
-                      onError={() => toast.error("Google Sign-In failed or was cancelled.")}
+                      onError={() =>
+                        toast.error("Google Sign-In failed or was cancelled.")
+                      }
                       text={isRegisteringState ? "signup_with" : "signin_with"}
                       theme="filled_black"
                       shape="rectangular"
@@ -452,127 +745,106 @@ export default function AuthForm({ isRegistering }) {
                       width="100%"
                     />
                   </div>
-                
-                <div className="relative w-full mt-3 mb-1">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200/70"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-3 bg-white text-slate-400 font-bold tracking-widest text-[10px] uppercase">Or continue with email</span>
+
+                  <div className="relative w-full my-4">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-slate-200/80" />
+                    </div>
+                    <div className="relative flex justify-center text-xs">
+                      <span className="px-3 bg-white text-slate-400 font-bold tracking-widest text-[9px] uppercase">
+                        Or continue with email
+                      </span>
+                    </div>
                   </div>
                 </div>
-            </motion.div>
 
-            {isRegisteringState && (
-              <motion.div variants={itemVariants} className="space-y-1">
-                <Label
-                  className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest"
-                  htmlFor="fullName"
-                >
-                  Full Name
-                </Label>
-                <Input
-                  id="fullName"
-                  name="fullName"
-                  value={form.fullName}
-                  onChange={handleChange}
-                  required
-                  placeholder="e.g. Jane Doe"
-                  className="h-10 text-[13px] bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
-                />
-              </motion.div>
-            )}
-
-            <motion.div variants={itemVariants} className="space-y-1">
-              <Label
-                className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest"
-                htmlFor="email"
-              >
-                Email Address
-              </Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                required
-                placeholder="you@example.com"
-                className="h-10 text-[13px] bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
-              />
-            </motion.div>
-
-            <motion.div variants={itemVariants} className={isRegisteringState ? "grid grid-cols-2 gap-3" : "space-y-1"}>
-              <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <Label
-                      className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest whitespace-nowrap"
-                      htmlFor="password"
+                {/* Full Name field (Signup only) */}
+                {isRegisteringState && (
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="fullName"
+                      className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block"
                     >
-                      Password
-                    </Label>
-                    {!isRegisteringState && (
-                      <button
-                        type="button"
-                        onClick={() => setForgotPasswordOpen(true)}
-                        className="text-[10px] font-extrabold text-indigo-600 hover:text-indigo-500 hover:underline tracking-wide"
-                      >
-                        Forgot?
-                      </button>
-                    )}
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="fullName"
+                        name="fullName"
+                        type="text"
+                        value={form.fullName}
+                        onChange={handleChange}
+                        required
+                        placeholder="e.g. Maya Lin"
+                        className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-sm placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
+                )}
+
+                {/* Email field */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="email"
+                    className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block"
+                  >
+                    Email Address
+                  </label>
                   <div className="relative">
-                    <Input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={form.password}
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={form.email}
                       onChange={handleChange}
                       required
-                      placeholder="••••••••"
-                      className="h-10 text-[13px] bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all pr-8"
+                      placeholder="name@university.edu"
+                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-sm placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 transition-colors"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
                   </div>
-              </div>
-              
-              {isRegisteringState && (
+                </div>
+
+                {/* Password field(s) */}
+                <div className={isRegisteringState ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "space-y-1"}>
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between h-[15px]">
-                        <Label
-                          className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest whitespace-nowrap"
-                          htmlFor="confirmPassword"
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="password"
+                        className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block"
+                      >
+                        Password
+                      </label>
+                      {!isRegisteringState && (
+                        <button
+                          type="button"
+                          onClick={() => setForgotPasswordOpen(true)}
+                          className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors"
                         >
-                          Confirm
-                        </Label>
+                          Forgot?
+                        </button>
+                      )}
                     </div>
                     <div className="relative">
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
-                        value={form.confirmPassword}
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        value={form.password}
                         onChange={handleChange}
                         required
                         placeholder="••••••••"
-                        className="h-10 text-[13px] bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all pr-8"
+                        className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-sm placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
                       />
                       <button
                         type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 transition-colors"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
-                        {showConfirmPassword ? (
+                        {showPassword ? (
                           <EyeOff className="w-4 h-4" />
                         ) : (
                           <Eye className="w-4 h-4" />
@@ -580,171 +852,201 @@ export default function AuthForm({ isRegistering }) {
                       </button>
                     </div>
                   </div>
-              )}
-            </motion.div>
 
-            {!isRegisteringState && (
-              <motion.div
-                variants={itemVariants}
-                className="flex items-center gap-2 pt-1"
-              >
-                <div className="flex items-center">
-                  <input
-                    id="rememberMe"
-                    name="rememberMe"
-                    type="checkbox"
-                    checked={form.rememberMe}
-                    onChange={handleChange}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-1 cursor-pointer"
-                  />
-                  <Label
-                    htmlFor="rememberMe"
-                    className="ml-2 text-[12px] font-bold text-slate-600 cursor-pointer select-none"
-                  >
-                    Remember me
-                  </Label>
+                  {isRegisteringState && (
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="confirmPassword"
+                        className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block"
+                      >
+                        Confirm Password
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type={showConfirmPassword ? "text" : "password"}
+                          value={form.confirmPassword}
+                          onChange={handleChange}
+                          required
+                          placeholder="••••••••"
+                          className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-sm placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                          }
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+                          aria-label={
+                            showConfirmPassword
+                              ? "Hide confirm password"
+                              : "Show confirm password"
+                          }
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </motion.div>
-            )}
 
-            <motion.div variants={itemVariants} className="pt-2">
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 text-[13px] font-bold bg-slate-900 hover:bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 active:translate-y-0 duration-300"
-              >
-                {loading ? (
-                  <Loader2 className="animate-spin w-4 h-4" />
-                ) : isRegisteringState ? (
-                  <span className="flex items-center gap-2">
-                    Create Account <ArrowRight className="w-4 h-4" />
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2">
-                    Sign In <LogIn className="w-4 h-4" />
-                  </span>
+                {/* Remember Me checkbox (Login only) */}
+                {!isRegisteringState && (
+                  <div className="flex items-center justify-between pt-1">
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        name="rememberMe"
+                        checked={form.rememberMe}
+                        onChange={handleChange}
+                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                      <span className="text-xs text-slate-600 font-medium">
+                        Remember this device
+                      </span>
+                    </label>
+                  </div>
                 )}
-              </Button>
-            </motion.div>
 
-            <motion.div
-              variants={itemVariants}
-              className="text-[12px] text-center text-slate-500 font-semibold pt-1"
-            >
-              {isRegisteringState ? (
-                <>
-                  Already have an account?{" "}
+                {/* Submit button */}
+                <div className="pt-2">
                   <button
-                    type="button"
-                    onClick={() => handleSwitchMode(false)}
-                    className="text-indigo-600 hover:text-indigo-800 hover:underline font-black transition-colors"
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed group"
                   >
-                    Log in
+                    {loading ? (
+                      <Loader2 className="animate-spin w-4 h-4" />
+                    ) : isRegisteringState ? (
+                      <>
+                        <span>Create DiscoverArch Account</span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign In</span>
+                        <LogIn className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                      </>
+                    )}
                   </button>
-                </>
-              ) : (
-                <>
-                  New to DiscoverArch?{" "}
-                  <button
-                    type="button"
-                    onClick={() => handleSwitchMode(true)}
-                    className="text-indigo-600 hover:text-indigo-800 hover:underline font-black transition-colors"
-                  >
-                    Create an account
-                  </button>
-                </>
-              )}
-            </motion.div>
-          </motion.form>
-        )}
-      </motion.div>
-    );
-  };
+                </div>
 
-  return (
-    <>
-      <div className="h-screen w-full flex flex-col md:flex-row bg-slate-50 overflow-hidden">
-        <AuthGraphic isRegisteringState={isRegisteringState} step={step} />
+                {/* Switch helper footnote */}
+                <div className="text-center pt-2">
+                  <p className="text-xs text-slate-500 font-medium">
+                    {isRegisteringState ? (
+                      <>
+                        Already have an account?{" "}
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchMode(false)}
+                          className="font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                        >
+                          Sign In
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        New to DiscoverArch?{" "}
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchMode(true)}
+                          className="font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                        >
+                          Create an account
+                        </button>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </main>
 
-        <div className="flex-1 w-full p-6 sm:p-8 lg:p-10 flex flex-col justify-center relative bg-white shadow-[-20px_0_40px_-10px_rgba(0,0,0,0.05)] z-10 h-screen overflow-hidden">
-          {/* Subtle Right Side Background Enhancements */}
-          <div className="absolute top-0 right-0 w-[40vw] h-[40vh] bg-indigo-50/50 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[30vw] h-[30vh] bg-emerald-50/50 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
-
-          <button
-            onClick={() => router.push('/')}
-            className="absolute top-5 right-5 z-20 p-2.5 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-all hover:rotate-90 shadow-sm border border-slate-100/60 backdrop-blur-md"
-            aria-label="Back to Home"
-          >
-            <X className="w-4 h-4" />
-          </button>
-
-          <div className="w-full max-w-sm mx-auto relative z-10 flex flex-col justify-center h-full">
-             <div className="md:hidden mb-6 flex items-center justify-between border-b border-slate-100/50 pb-4 shrink-0">
-                <Link href="/">
-                  <img src="/assets/ui/full_logo.png" alt="DiscoverArch Logo" className="h-6 w-auto" />
-                </Link>
-             </div>
-             
-             <div className="w-full shrink-0">
-               <AnimatePresence mode="wait">{renderForm()}</AnimatePresence>
-             </div>
+        {/* Footer Legal & Copyright */}
+        <footer className="relative z-10 px-6 sm:px-10 lg:px-12 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400 font-medium">
+          <div>
+            © {new Date().getFullYear()} DiscoverArch. All rights reserved.
           </div>
-        </div>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-slate-600 transition-colors">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="hover:text-slate-600 transition-colors">
+              Terms of Service
+            </Link>
+          </div>
+        </footer>
       </div>
 
+      {/* Forgot Password Dialog */}
       <Dialog open={forgotPasswordOpen} onOpenChange={setForgotPasswordOpen}>
-        <DialogContent className="sm:max-w-[400px] p-6 rounded-3xl gap-0 border-white/20 bg-white/95 backdrop-blur-xl shadow-2xl">
-          <DialogHeader className="mb-4">
-            <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center mb-4 border border-indigo-100/50 shadow-inner">
-              <KeyRound className="w-5 h-5 text-indigo-600" />
+        <DialogContent className="sm:max-w-[420px] p-6 rounded-2xl border-slate-200 bg-white shadow-2xl">
+          <DialogHeader className="mb-4 text-left">
+            <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-3 border border-blue-100">
+              <KeyRound className="w-5 h-5" />
             </div>
-            <DialogTitle className="text-xl font-extrabold text-slate-900">
+            <DialogTitle className="text-lg font-bold text-slate-900">
               Reset Password
             </DialogTitle>
-            <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed font-medium">
-              Enter the email associated with your account and we'll send you a
-              link to reset your password.
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              Enter your registered email address and we&apos;ll send you instructions to reset your password.
             </p>
           </DialogHeader>
 
-          <div className="py-2 space-y-4">
-            <div className="space-y-1.5">
-              <Label
+          <div className="space-y-3 py-1">
+            <div className="space-y-1">
+              <label
                 htmlFor="reset-email"
-                className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest"
+                className="text-[10px] font-bold text-slate-700 uppercase tracking-wider block"
               >
                 Email Address
-              </Label>
+              </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
                   id="reset-email"
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="pl-9 h-11 border-slate-200 focus:border-indigo-500 bg-slate-50 focus:bg-white transition-all text-[13px]"
+                  placeholder="name@university.edu"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-sm placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <DialogFooter className="mt-6">
-            <Button
+          <DialogFooter className="mt-5 sm:justify-between flex flex-col-reverse sm:flex-row gap-2">
+            <button
+              type="button"
+              onClick={() => setForgotPasswordOpen(false)}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
               onClick={handlePasswordReset}
               disabled={resetLoading}
-              className="w-full h-11 bg-slate-900 hover:bg-indigo-600 text-white font-bold transition-colors shadow-lg shadow-slate-900/10 hover:shadow-indigo-600/20"
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-70"
             >
               {resetLoading ? (
-                <Loader2 className="animate-spin w-4 h-4 mr-2" />
+                <Loader2 className="animate-spin w-4 h-4" />
               ) : (
                 "Send Reset Link"
               )}
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

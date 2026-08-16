@@ -74,6 +74,7 @@ import { SampleCharts } from "../charts/SampleCharts";
 import ContactsTable from "../tables/ContactsTable";
 import NewsletterTable from "../tables/NewsletterTable";
 import NotificationsTable from "../tables/NotificationsTable";
+import WallpapersTable from "../tables/WallpapersTable";
 import AddNotificationModal from "../modals/AddNotificationModal";
 import AdminVotingPage from "@/app/admin/dashboard/voting/page";
 import GlobalSettingsCard from "@/components/dashboard/GlobalSettingsCard";
@@ -106,6 +107,7 @@ import {
   BarChart3,
   Globe,
   Trophy,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -286,6 +288,8 @@ const AdminContentArea = ({
       );
     case "voting":
       return <AdminVotingPage />;
+    case "wallpapers":
+      return <WallpapersTable />;
 
     // ... existing cases ...
     case "settings":
@@ -443,6 +447,12 @@ const AdminHomeDashboard = ({ stats, loading, role, data, handlers, onNavigate }
                 label="Voting Panel"
                 color="bg-purple-50 text-purple-700 border-purple-100 hover:border-purple-300"
                 onClick={() => onNavigate("voting")}
+              />
+              <QuickActionBtn
+                icon={ImageIcon}
+                label="Wallpapers Vault"
+                color="bg-cyan-50 text-cyan-700 border-cyan-100 hover:border-cyan-300"
+                onClick={() => onNavigate("wallpapers")}
               />
             </div>
           </div>

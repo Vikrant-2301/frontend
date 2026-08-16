@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 
-/* ========= Fragment shader (fixed: init z/d/f; safe divides) ========= */
+/* ========= Fragment shader (refined: ultra-sleek architectural blueprint) ========= */
 const SHADER_SRC = `#version 300 es
 precision highp float;
 
@@ -13,22 +13,21 @@ uniform float iTime;
 uniform int   iFrame;
 uniform vec4  iMouse;
 
+const float GRID_SCALE   = 24.0; 
+const float MAJOR_STEP   = 6.0; 
+const float THIN_WIDTH   = 0.004; 
+const float MAJOR_WIDTH  = 0.008; 
+const float SCROLL_SPEED = 0.008;  
 
-const float GRID_SCALE   = 18.0; 
-const float MAJOR_STEP   = 4.0; 
-const float THIN_WIDTH   = 0.010; 
-const float MAJOR_WIDTH  = 0.018; 
-const float SCROLL_SPEED = 0.02;  
+const float VIGNETTE_AMT = 0.45;  
+const float MESH_AMT     = 0.70;  
+const float NOISE_AMT    = 0.015; 
+const float DITHER_DARK  = 0.006; 
+const float DITHER_LIGHT = 0.002;
 
-const float VIGNETTE_AMT = 0.28;  
-const float MESH_AMT     = 0.85;  
-const float NOISE_AMT    = 0.030; 
-const float DITHER_DARK  = 0.010; 
-const float DITHER_LIGHT = 0.004;
-
-const float ASCII_AMT    = 0.23;  
-const float ASCII_SCALE  = 26.0;  
-const float ASCII_EVERY  = 2.0;  
+const float ASCII_AMT    = 0.08;  
+const float ASCII_SCALE  = 32.0;  
+const float ASCII_EVERY  = 3.0;  
 
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 
@@ -61,13 +60,13 @@ float majorGridAA(vec2 uv, float scale, float stepN, float width){
   return gridLineAA(uv, sMajor, width);
 }
 
-// mesh-gradient: 4 тёмно-синие/глубокие точки
+// mesh-gradient: deep architectural navy and graphite palette
 vec3 meshGradient(vec2 uv){
   vec2 p0=vec2(-0.70,-0.45), p1=vec2(0.75,-0.35), p2=vec2(-0.65,0.65), p3=vec2(0.80,0.55);
-  vec3 c0=vec3(0.05,0.10,0.26);  // deep navy
-  vec3 c1=vec3(0.08,0.16,0.36);  // royal navy
-  vec3 c2=vec3(0.03,0.09,0.22);  // abyss
-  vec3 c3=vec3(0.10,0.20,0.40);  // cobalt
+  vec3 c0=vec3(0.02,0.05,0.14);  // deep sapphire navy
+  vec3 c1=vec3(0.04,0.08,0.20);  // royal blueprint
+  vec3 c2=vec3(0.01,0.03,0.09);  // void black
+  vec3 c3=vec3(0.03,0.07,0.18);  // cobalt mist
   float e=2.0;
   float w0=pow(1.0/(0.2+distance(uv,p0)),e);
   float w1=pow(1.0/(0.2+distance(uv,p1)),e);
@@ -76,7 +75,6 @@ vec3 meshGradient(vec2 uv){
   float ws=w0+w1+w2+w3;
   return (c0*w0+c1*w1+c2*w2+c3*w3)/ws;
 }
-
 
 float sdLineX(vec2 p, float w){ return 1.0 - smoothstep(w, w+fwidth(p.y), abs(p.y)); }
 float sdLineY(vec2 p, float w){ return 1.0 - smoothstep(w, w+fwidth(p.x), abs(p.x)); }
@@ -109,29 +107,28 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float t = iTime;
   vec2 uv = (fragCoord - 0.5*R) / max(R.y, 1.0);
 
-  vec3 baseDeep = vec3(0.03,0.06,0.12);
-  vec3 baseTint = vec3(0.05,0.09,0.18);
+  vec3 baseDeep = vec3(0.015,0.03,0.07);
+  vec3 baseTint = vec3(0.025,0.05,0.11);
   float vgrad   = smoothstep(-0.92, 0.55, -uv.y);
   vec3  bg      = mix(baseDeep, baseTint, vgrad);
   bg            = mix(bg, meshGradient(uv), MESH_AMT);
   float rad     = length(uv);
-  float vig     = pow(1.0 - VIGNETTE_AMT * rad, 1.0);   
+  float vig     = pow(1.0 - VIGNETTE_AMT * rad, 1.3);   
   bg           *= clamp(vig, 0.0, 1.0);
 
-
-  vec2 scrollDir = normalize(vec2(1.0, -0.55));
+  vec2 scrollDir = normalize(vec2(1.0, -0.45));
   vec2 uvAnim    = uv + SCROLL_SPEED * t * scrollDir;
 
   float thin  = gridLineAA (uvAnim, GRID_SCALE, THIN_WIDTH);
   float major = majorGridAA(uvAnim, GRID_SCALE, MAJOR_STEP, MAJOR_WIDTH);
 
-  vec3 lineThin  = vec3(0.58,0.66,0.95);
-  vec3 lineMajor = vec3(0.78,0.84,1.00);
+  vec3 lineThin  = vec3(0.35,0.50,0.85);
+  vec3 lineMajor = vec3(0.55,0.70,1.00);
 
+  // Subtle architectural grid opacity
   vec3 col = bg
-           + lineThin  * thin  * 0.25
-           + lineMajor * major * 0.52;
-
+           + lineThin  * thin  * 0.12
+           + lineMajor * major * 0.24;
 
   vec2 uMajor = uvAnim * (GRID_SCALE / MAJOR_STEP);
   vec2 idx    = floor(uMajor + 0.5);  
@@ -140,29 +137,25 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   float asciiLineSel = max(selX, selY);
 
   if (ASCII_AMT > 0.001) {
-  
     vec2 aUV   = uv * ASCII_SCALE;
     vec2 cellF = fract(aUV) - 0.5;
     float lvl  = clamp(dot(col, vec3(0.2126,0.7152,0.0722)), 0.0, 1.0);
     float glyph = asciiGlyph(cellF, lvl);
 
-   
     float nearMajor = major;                   
     float asciiMask = asciiLineSel * nearMajor;
-    vec3 asciiColor = mix(vec3(0.50,0.70,1.0), meshGradient(uv), 0.25);
+    vec3 asciiColor = mix(vec3(0.30,0.55,0.90), meshGradient(uv), 0.25);
 
-    col = mix(col, col + asciiColor * glyph * 0.30, ASCII_AMT * asciiMask);
+    col = mix(col, col + asciiColor * glyph * 0.15, ASCII_AMT * asciiMask);
   }
 
-
-  float n = vnoise(fragCoord*0.6 + vec2(t*12.0, -t*9.0));
+  float n = vnoise(fragCoord*0.6 + vec2(t*8.0, -t*6.0));
   col += (n - 0.5) * NOISE_AMT;
 
   // ---- ordered dither (Bayer 4×4) ----
   float luma = dot(col, vec3(0.2126,0.7152,0.0722));
   float dAmt = mix(DITHER_DARK, DITHER_LIGHT, luma);
   col += (bayer4(fragCoord) - 0.5) * dAmt;
-
 
   col = tanh(col);
   fragColor = vec4(col, 1.0);

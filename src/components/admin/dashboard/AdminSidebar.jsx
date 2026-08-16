@@ -6,7 +6,7 @@ import {
   Award, BadgeCheck, User, Shield, Newspaper, PenTool,
   MessageSquare, Mail, Megaphone, Trophy,
   Sparkles, PanelLeftClose, PanelLeftOpen,
-  ChevronRight,
+  ChevronRight, Image as ImageIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +25,7 @@ const adminNavItems = [
   { title: "Voting",        view: "voting",        icon: Trophy,          group: "main" },
   { title: "Competitions",  view: "competitions",  icon: Award,           group: "content" },
   { title: "Registrations", view: "registrations", icon: BadgeCheck,      group: "content" },
+  { title: "Wallpapers",    view: "wallpapers",    icon: ImageIcon,       group: "content" },
   { title: "Blog",          view: "blog",          icon: Newspaper,       group: "content" },
   { title: "Authors",       view: "authors",       icon: PenTool,         group: "content" },
   { title: "Messages",      view: "contacts",      icon: MessageSquare,   group: "comms" },
@@ -35,11 +36,12 @@ const adminNavItems = [
 ];
 
 const memberNavItems = [
-  { title: "Overview",  view: "home",     icon: LayoutDashboard, group: "main" },
-  { title: "Blog",      view: "blog",     icon: Newspaper,       group: "content" },
-  { title: "Authors",   view: "authors",  icon: PenTool,         group: "content" },
-  { title: "My Profile",view: "profile",  icon: User,            group: "account" },
-  { title: "Security",  view: "settings", icon: Shield,          group: "account" },
+  { title: "Overview",   view: "home",       icon: LayoutDashboard, group: "main" },
+  { title: "Wallpapers", view: "wallpapers", icon: ImageIcon,       group: "content" },
+  { title: "Blog",       view: "blog",       icon: Newspaper,       group: "content" },
+  { title: "Authors",    view: "authors",    icon: PenTool,         group: "content" },
+  { title: "My Profile", view: "profile",    icon: User,            group: "account" },
+  { title: "Security",   view: "settings",   icon: Shield,          group: "account" },
 ];
 
 const groupLabels = {
