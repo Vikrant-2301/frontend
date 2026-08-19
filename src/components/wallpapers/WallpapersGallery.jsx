@@ -123,22 +123,33 @@ export default function WallpapersGallery() {
     try {
       toast.loading(`Preparing download for "${item.title}"...`, { id: `download-${item._id}` });
       const ext = item.mimeType === "image/png" ? "png" : item.mimeType === "image/webp" ? "webp" : "jpg";
-      const fileName = `${item.title.toLowerCase().replace(/\s+/g, "-")}-${item.aspectRatio.replace(":", "x")}.${ext}`;
+      const cleanTitle = (item.title || "wallpaper")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "wallpaper";
+      const cleanRatio = (item.aspectRatio || "16-9").replace(":", "x");
+      const fileName = `${cleanTitle}-${cleanRatio}.${ext}`;
 
       // Update real download count in local state
       setWallpapers((prev) =>
         prev.map((w) => (w._id === item._id ? { ...w, downloads: (w.downloads || 0) + 1 } : w))
       );
 
-      // Download directly via authenticated backend stream
-      await downloadWallpaperFileApi(item._id, fileName);
+      // Download directly with multi-tier streaming and direct CDN fallbacks
+      await downloadWallpaperFileApi(item._id, fileName, item.imageUrl);
 
       toast.success("Wallpaper downloaded!", { id: `download-${item._id}` });
     } catch (error) {
       console.error("Quick download error:", error);
-      toast.error(error.response?.data?.error || "Download failed. Please try again.", {
+      const errorMsg = error?.message || error?.response?.data?.error || "Download failed. Please try again.";
+      toast.error(errorMsg, {
         id: `download-${item._id}`,
       });
+
+      if (errorMsg.toLowerCase().includes("logged in")) {
+        setAuthModalTitle(item.title);
+        setShowAuthModal(true);
+      }
     }
   };
 

@@ -87,7 +87,12 @@ export default function WallpaperPreviewModal({
     try {
       toast.loading("Preparing high-res download...", { id: "download-toast" });
       const ext = wallpaper.mimeType === "image/png" ? "png" : wallpaper.mimeType === "image/webp" ? "webp" : "jpg";
-      const downloadName = `${(wallpaper.title || "wallpaper").toLowerCase().replace(/\s+/g, "-")}-${(wallpaper.aspectRatio || "16-9").replace(":", "x")}.${ext}`;
+      const cleanTitle = (wallpaper.title || "wallpaper")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "wallpaper";
+      const cleanRatio = (wallpaper.aspectRatio || "16-9").replace(":", "x");
+      const downloadName = `${cleanTitle}-${cleanRatio}.${ext}`;
 
       // Update real download counter
       setDownloadsCount((prev) => prev + 1);
@@ -95,15 +100,20 @@ export default function WallpaperPreviewModal({
         onWallpaperUpdated(wallpaper._id, { downloads: (wallpaper.downloads || 0) + 1 });
       }
 
-      // Stream file directly via authenticated backend proxy
-      await downloadWallpaperFileApi(wallpaper._id, downloadName);
+      // Download file with multi-tier streaming and direct CDN fallbacks
+      await downloadWallpaperFileApi(wallpaper._id, downloadName, wallpaper.imageUrl);
 
       toast.success("Wallpaper downloaded successfully!", { id: "download-toast" });
     } catch (error) {
       console.error("Download error:", error);
-      toast.error(error.response?.data?.error || "Failed to download wallpaper. Please try again.", {
+      const errorMsg = error?.message || error?.response?.data?.error || "Failed to download wallpaper. Please try again.";
+      toast.error(errorMsg, {
         id: "download-toast",
       });
+
+      if (errorMsg.toLowerCase().includes("logged in")) {
+        setShowAuthModal(true);
+      }
     } finally {
       setIsDownloading(false);
     }

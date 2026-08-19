@@ -190,21 +190,159 @@ export const fetchWallpaperById = async (id) => (await api.get(`/wallpapers/deta
 export const downloadWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/download`)).data;
 export const toggleLikeWallpaperApi = async (id) => (await api.post(`/wallpapers/${id}/like`)).data;
 
-export const downloadWallpaperFileApi = async (id, fileName) => {
-  const token = typeof window !== 'undefined' ? (localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken') || localStorage.getItem('token') || sessionStorage.getItem('token')) : '';
-  const response = await api.get(`/wallpapers/${id}/download-file`, {
-    responseType: 'blob',
-    params: token ? { token } : {},
-  });
-  const blob = new Blob([response.data], { type: response.headers['content-type'] || 'image/jpeg' });
-  const blobUrl = window.URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = blobUrl;
-  link.download = fileName || `discoverarch-wallpaper.jpg`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.URL.revokeObjectURL(blobUrl);
+export const downloadWallpaperFileApi = async (id, fileName, directImageUrl = null) => {
+  const triggerBrowserDownload = (url, name) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name || 'discoverarch-wallpaper.jpg';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (document.body.contains(link)) {
+        document.body.removeChild(link);
+      }
+    }, 400);
+  };
+
+  const downloadFromDirectUrl = async (imgUrl, name) => {
+    if (!imgUrl) return false;
+
+    // Attempt 1: Fetch as blob (preserves accurate filename and no navigation)
+    try {
+      const response = await fetch(imgUrl, { mode: 'cors' });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob && blob.size > 0) {
+          const blobUrl = window.URL.createObjectURL(blob);
+          triggerBrowserDownload(blobUrl, name);
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 20000);
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Direct blob fetch failed, trying offscreen canvas fallback:', e);
+    }
+
+    // Attempt 2: Offscreen Canvas conversion for images with CORS headers
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = imgUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.98));
+      if (blob) {
+        const blobUrl = window.URL.createObjectURL(blob);
+        triggerBrowserDownload(blobUrl, name);
+        setTimeout(() => window.URL.revokeObjectURL(blobUrl), 20000);
+        return true;
+      }
+    } catch (e) {
+      console.warn('Canvas conversion failed, falling back to direct anchor:', e);
+    }
+
+    // Attempt 3: Direct browser download anchor
+    triggerBrowserDownload(imgUrl, name);
+    return true;
+  };
+
+  // Step 1: Increment download count in DB (non-blocking)
+  if (id) {
+    downloadWallpaperApi(id).catch((err) => {
+      console.warn('Download tracking non-blocking notice:', err);
+    });
+  }
+
+  // Step 2: Try high-speed stream from backend proxy
+  const token =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('jwtToken') ||
+        sessionStorage.getItem('jwtToken') ||
+        localStorage.getItem('token') ||
+        sessionStorage.getItem('token')
+      : '';
+
+  let streamSuccess = false;
+
+  try {
+    const response = await api.get(`/wallpapers/${id}/download-file`, {
+      responseType: 'blob',
+      params: token ? { token } : {},
+      timeout: 15000,
+    });
+
+    if (response.data && response.data.size > 0 && !response.data.type?.includes('application/json')) {
+      const blob = new Blob([response.data], {
+        type: response.headers['content-type'] || 'image/jpeg',
+      });
+      const blobUrl = window.URL.createObjectURL(blob);
+      triggerBrowserDownload(blobUrl, fileName);
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 20000);
+      streamSuccess = true;
+      return true;
+    } else if (response.data && response.data.type?.includes('application/json')) {
+      // Backend returned JSON error packaged in blob
+      const text = await response.data.text();
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed?.error) {
+          throw new Error(parsed.error);
+        }
+      } catch (e) {
+        if (e.message && !e.message.includes('JSON')) throw e;
+      }
+    }
+  } catch (streamError) {
+    console.warn('Backend stream proxy unavailable, triggering client fallback...', streamError);
+
+    // If server specifically returned 401 unauthorized, parse and throw
+    if (streamError.response?.status === 401) {
+      let message = 'You must be logged in to download wallpapers.';
+      if (streamError.response?.data instanceof Blob) {
+        try {
+          const text = await streamError.response.data.text();
+          const json = JSON.parse(text);
+          if (json.error) message = json.error;
+        } catch (e) {}
+      }
+      throw new Error(message);
+    }
+  }
+
+  // Step 3: Fallback to directImageUrl if stream proxy failed
+  if (!streamSuccess) {
+    if (directImageUrl) {
+      await downloadFromDirectUrl(directImageUrl, fileName);
+      return true;
+    }
+
+    // Attempt to look up imageUrl from wallpaper detail endpoint
+    if (id) {
+      try {
+        const detail = await fetchWallpaperById(id);
+        const fallbackUrl = detail?.wallpaper?.imageUrl || detail?.imageUrl;
+        if (fallbackUrl) {
+          await downloadFromDirectUrl(fallbackUrl, fileName);
+          return true;
+        }
+      } catch (e) {
+        console.warn('Could not fetch wallpaper details for fallback:', e);
+      }
+    }
+
+    throw new Error('Failed to download wallpaper. Please try again.');
+  }
+
+  return true;
 };
 
 // Admin Wallpaper Management
