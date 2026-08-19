@@ -13,18 +13,18 @@ import {
   Sparkles,
   Layers,
   HardDrive,
-  Calendar,
-  Eye,
   Check,
   Loader2,
-  ExternalLink,
   ShieldCheck,
+  LayoutTemplate,
+  Copy,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { downloadWallpaperApi, downloadWallpaperFileApi, toggleLikeWallpaperApi } from "@/hooks/api";
+import { downloadWallpaperFileApi, toggleLikeWallpaperApi } from "@/hooks/api";
 import { toast } from "sonner";
 import AuthPromptModal from "./AuthPromptModal";
 
+/* ─── Helpers ─────────────────────────────────────────────── */
 const formatBytes = (bytes, decimals = 1) => {
   if (!bytes || bytes === 0) return "Original 4K";
   const k = 1024;
@@ -34,6 +34,30 @@ const formatBytes = (bytes, decimals = 1) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
 };
 
+const formatAspectLabel = (ar) => {
+  if (ar === "9:16") return "Portrait";
+  if (ar === "21:9") return "Ultrawide";
+  if (ar === "16:9") return "Widescreen";
+  return ar || "Standard";
+};
+
+/* ─── Spec Tile ───────────────────────────────────────────── */
+function SpecTile({ icon: Icon, iconColor, label, value }) {
+  return (
+    <div
+      className="p-3.5 rounded-xl border flex flex-col gap-1.5"
+      style={{ background: "rgba(255,255,255,0.025)", borderColor: "rgba(255,255,255,0.07)" }}
+    >
+      <div className="flex items-center gap-2">
+        <Icon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: iconColor }} />
+        <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-600">{label}</span>
+      </div>
+      <p className="text-sm font-bold text-white leading-snug">{value}</p>
+    </div>
+  );
+}
+
+/* ─── Main Component ──────────────────────────────────────── */
 export default function WallpaperPreviewModal({
   wallpaper,
   isOpen,
@@ -41,7 +65,7 @@ export default function WallpaperPreviewModal({
   onWallpaperUpdated,
 }) {
   const { user } = useAuth();
-  const [deviceMode, setDeviceMode] = useState("raw"); // 'desktop' | 'mobile' | 'raw'
+  const [deviceMode, setDeviceMode] = useState("desktop");
   const [isDownloading, setIsDownloading] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [liked, setLiked] = useState(false);
@@ -56,393 +80,353 @@ export default function WallpaperPreviewModal({
       setDownloadsCount(wallpaper.downloads || 0);
       if (user && wallpaper.likedBy) {
         const userId = (user.id || user._id)?.toString();
-        setLiked(wallpaper.likedBy.some((id) => {
-          const rawId = (id?._id || id)?.toString();
-          return rawId === userId;
-        }));
+        setLiked(
+          wallpaper.likedBy.some((id) => {
+            const rawId = (id?._id || id)?.toString();
+            return rawId === userId;
+          })
+        );
       } else {
         setLiked(false);
       }
 
-      // Smart default mockup according to aspect ratio
-      if (wallpaper.aspectRatio === "9:16") {
-        setDeviceMode("mobile");
-      } else if (wallpaper.aspectRatio === "16:9" || wallpaper.aspectRatio === "21:9") {
-        setDeviceMode("desktop");
-      } else {
-        setDeviceMode("raw");
-      }
+      if (wallpaper.aspectRatio === "9:16") setDeviceMode("mobile");
+      else if (wallpaper.aspectRatio === "16:9" || wallpaper.aspectRatio === "21:9") setDeviceMode("desktop");
+      else setDeviceMode("raw");
     }
   }, [wallpaper, user]);
 
+  /* Close on Escape */
+  useEffect(() => {
+    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    if (isOpen) document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !wallpaper) return null;
 
+  /* ── Download ── */
   const handleDownload = async () => {
-    if (!user) {
-      setShowAuthModal(true);
-      return;
-    }
-
+    if (!user) { setShowAuthModal(true); return; }
     setIsDownloading(true);
     try {
-      toast.loading("Preparing high-res download...", { id: "download-toast" });
+      toast.loading("Preparing high-res download...", { id: "dl-modal" });
       const ext = wallpaper.mimeType === "image/png" ? "png" : wallpaper.mimeType === "image/webp" ? "webp" : "jpg";
-      const cleanTitle = (wallpaper.title || "wallpaper")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "wallpaper";
+      const cleanTitle =
+        (wallpaper.title || "wallpaper").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "wallpaper";
       const cleanRatio = (wallpaper.aspectRatio || "16-9").replace(":", "x");
       const downloadName = `${cleanTitle}-${cleanRatio}.${ext}`;
 
-      // Update real download counter
-      setDownloadsCount((prev) => prev + 1);
-      if (onWallpaperUpdated) {
+      setDownloadsCount((p) => p + 1);
+      if (onWallpaperUpdated)
         onWallpaperUpdated(wallpaper._id, { downloads: (wallpaper.downloads || 0) + 1 });
-      }
 
-      // Download file with multi-tier streaming and direct CDN fallbacks
       await downloadWallpaperFileApi(wallpaper._id, downloadName, wallpaper.imageUrl);
-
-      toast.success("Wallpaper downloaded successfully!", { id: "download-toast" });
+      toast.success("Wallpaper downloaded successfully!", { id: "dl-modal" });
     } catch (error) {
-      console.error("Download error:", error);
-      const errorMsg = error?.message || error?.response?.data?.error || "Failed to download wallpaper. Please try again.";
-      toast.error(errorMsg, {
-        id: "download-toast",
-      });
-
-      if (errorMsg.toLowerCase().includes("logged in")) {
-        setShowAuthModal(true);
-      }
+      const msg = error?.message || "Failed to download wallpaper. Please try again.";
+      toast.error(msg, { id: "dl-modal" });
+      if (msg.toLowerCase().includes("logged in")) setShowAuthModal(true);
     } finally {
       setIsDownloading(false);
     }
   };
 
+  /* ── Like ── */
   const handleLike = async () => {
-    if (!user) {
-      setShowAuthModal(true);
-      return;
-    }
-
+    if (!user) { setShowAuthModal(true); return; }
     setIsLiking(true);
     try {
       const res = await toggleLikeWallpaperApi(wallpaper._id);
       setLiked(res.liked);
       setLikesCount(res.likes);
-      if (onWallpaperUpdated) {
-        onWallpaperUpdated(wallpaper._id, { likes: res.likes });
-      }
-    } catch (error) {
-      console.error("Like error:", error);
+      if (onWallpaperUpdated) onWallpaperUpdated(wallpaper._id, { likes: res.likes });
+    } catch {
       toast.error("Could not update like status.");
     } finally {
       setIsLiking(false);
     }
   };
 
+  /* ── Share ── */
   const handleShare = () => {
     if (typeof window !== "undefined") {
-      const shareUrl = `${window.location.origin}/wallpapers?id=${wallpaper._id}`;
-      navigator.clipboard.writeText(shareUrl);
+      const url = `${window.location.origin}/wallpapers?id=${wallpaper._id}`;
+      navigator.clipboard.writeText(url);
       setCopied(true);
       toast.success("Link copied to clipboard!");
       setTimeout(() => setCopied(false), 2500);
     }
   };
 
+  const DEVICE_TABS = [
+    { key: "raw", label: "Raw View", icon: Maximize2 },
+    { key: "desktop", label: "Desktop", icon: Monitor },
+    { key: "mobile", label: "Mobile", icon: Smartphone },
+  ];
+
   return (
     <>
       <AnimatePresence>
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/90 backdrop-blur-xl"
+            className="absolute inset-0"
+            style={{ background: "rgba(2,9,26,0.92)", backdropFilter: "blur(16px)" }}
           />
 
-          {/* Modal Container */}
+          {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.96, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", duration: 0.5, bounce: 0.1 }}
-            className="relative w-full max-w-6xl max-h-[92vh] bg-[#0c0d14] border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row z-10 my-auto"
+            exit={{ opacity: 0, scale: 0.96, y: 24 }}
+            transition={{ type: "spring", duration: 0.5, bounce: 0.08 }}
+            className="relative w-full max-w-6xl max-h-[92vh] flex flex-col lg:flex-row rounded-2xl overflow-hidden border z-10 shadow-2xl"
+            style={{ background: "#0b0d1a", borderColor: "rgba(255,255,255,0.09)" }}
           >
-            {/* Close Button */}
+            {/* Top edge accent */}
+            <div className="absolute top-0 left-0 right-0 h-px"
+              style={{ background: "linear-gradient(90deg, transparent, rgba(29,78,216,0.5), transparent)" }} />
+
+            {/* ─ Close ─ */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white/80 hover:text-white border border-white/10 backdrop-blur-md transition-all duration-200"
-              aria-label="Close modal"
+              aria-label="Close"
+              className="absolute top-4 right-4 z-30 p-2 rounded-xl transition-all"
+              style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#94a3b8" }}
             >
-              <X className="w-5 h-5" />
+              <X className="w-4.5 h-4.5" />
             </button>
 
-            {/* Left/Top: Interactive Stage & Device Mockup */}
-            <div className="relative flex-1 bg-gradient-to-b from-[#10121d] to-[#0a0b10] flex flex-col items-center justify-center p-4 sm:p-8 min-h-[380px] lg:min-h-[600px] border-b lg:border-b-0 lg:border-r border-white/10 overflow-hidden select-none">
-              {/* Background ambient lighting */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
+            {/* ═══════════════════════════════════════════════════
+                LEFT — Device Mockup Preview Stage
+            ═══════════════════════════════════════════════════ */}
+            <div
+              className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] lg:min-h-[600px] border-b lg:border-b-0 lg:border-r overflow-hidden"
+              style={{ background: "linear-gradient(160deg, #0e1120 0%, #07080f 100%)", borderColor: "rgba(255,255,255,0.07)" }}
+            >
+              {/* Ambient glow */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] rounded-full pointer-events-none opacity-20"
+                style={{ background: "radial-gradient(circle, rgba(29,78,216,0.5) 0%, transparent 70%)" }} />
 
-              {/* Device Mockup Mode Switcher */}
-              <div className="absolute top-4 left-4 z-20 flex items-center gap-1 bg-black/50 border border-white/10 p-1 rounded-xl backdrop-blur-md">
-                <button
-                  onClick={() => setDeviceMode("raw")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    deviceMode === "raw"
-                      ? "bg-white/15 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white hover:bg-white/5"
-                  }`}
-                  title="Raw Preview"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Raw View</span>
-                </button>
-                <button
-                  onClick={() => setDeviceMode("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    deviceMode === "desktop"
-                      ? "bg-white/15 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white hover:bg-white/5"
-                  }`}
-                  title="MacBook Desktop Mockup"
-                >
-                  <Monitor className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Desktop</span>
-                </button>
-                <button
-                  onClick={() => setDeviceMode("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    deviceMode === "mobile"
-                      ? "bg-white/15 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white hover:bg-white/5"
-                  }`}
-                  title="iPhone Mobile Mockup"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Mobile</span>
-                </button>
+              {/* Device mode tabs */}
+              <div
+                className="absolute top-4 left-4 z-20 flex items-center gap-1 p-1 rounded-xl"
+                style={{ background: "rgba(0,0,0,0.5)", border: "1px solid rgba(255,255,255,0.09)", backdropFilter: "blur(12px)" }}
+              >
+                {DEVICE_TABS.map(({ key, label, icon: Icon }) => (
+                  <button
+                    key={key}
+                    onClick={() => setDeviceMode(key)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      deviceMode === key ? "text-white" : "text-slate-500 hover:text-slate-300"
+                    }`}
+                    style={deviceMode === key ? { background: "rgba(255,255,255,0.12)" } : {}}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                ))}
               </div>
 
-              {/* STAGE DISPLAY */}
-              <div className="w-full h-full flex items-center justify-center pt-8 sm:pt-0">
-                {deviceMode === "raw" && (
-                  <motion.div
-                    key="raw"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="relative max-h-[70vh] max-w-full flex items-center justify-center rounded-2xl overflow-hidden shadow-2xl border border-white/10 group"
-                  >
-                    <img
-                      src={wallpaper.imageUrl}
-                      alt={wallpaper.title}
-                      className="max-h-[68vh] max-w-full w-auto object-contain rounded-xl"
-                    />
-                    <div className="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[11px] font-mono text-white/80 border border-white/10">
-                      {wallpaper.resolution || "Ultra HD"}
-                    </div>
-                  </motion.div>
-                )}
-
-                {deviceMode === "desktop" && (
-                  <motion.div
-                    key="desktop"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="w-full max-w-[540px] flex flex-col items-center shadow-2xl"
-                  >
-                    {/* MacBook Display Lid */}
-                    <div className="w-full bg-[#1b1e28] rounded-t-2xl p-2.5 pb-2 border-t border-x border-slate-700/60 shadow-2xl">
-                      {/* Top Bezel Camera */}
-                      <div className="flex items-center justify-center mb-1">
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-900 border border-slate-700" />
-                      </div>
-                      {/* Screen */}
-                      <div className="relative aspect-[16/10] bg-black rounded-lg overflow-hidden border border-slate-800">
-                        <img
-                          src={wallpaper.imageUrl}
-                          alt={wallpaper.title}
-                          className="w-full h-full object-cover"
-                        />
-                        {/* Simulated macOS Menu Bar */}
-                        <div className="absolute top-0 left-0 right-0 h-4 bg-black/40 backdrop-blur-sm flex items-center justify-between px-3 text-[8px] text-white/70 font-sans">
-                          <div className="flex items-center gap-2">
-                            <span></span>
-                            <span className="font-semibold">Finder</span>
-                            <span>File</span>
-                            <span>Edit</span>
-                            <span>View</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span>100%</span>
-                            <span>Mon 9:41 AM</span>
-                          </div>
-                        </div>
-                        {/* Simulated macOS Dock */}
-                        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 h-6 px-3 bg-white/20 backdrop-blur-md border border-white/30 rounded-xl flex items-center gap-1.5 shadow-lg">
-                          <div className="w-3.5 h-3.5 rounded-md bg-blue-500" />
-                          <div className="w-3.5 h-3.5 rounded-md bg-red-500" />
-                          <div className="w-3.5 h-3.5 rounded-md bg-emerald-500" />
-                          <div className="w-3.5 h-3.5 rounded-md bg-amber-500" />
-                          <div className="w-3.5 h-3.5 rounded-md bg-purple-500" />
-                        </div>
-                      </div>
-                    </div>
-                    {/* MacBook Base */}
-                    <div className="w-[108%] h-3.5 bg-[#2a2d3b] rounded-b-xl border-t border-slate-600 flex justify-center shadow-2xl">
-                      <div className="w-16 h-1 bg-[#1a1c25] rounded-b-md" />
-                    </div>
-                  </motion.div>
-                )}
-
-                {deviceMode === "mobile" && (
-                  <motion.div
-                    key="mobile"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="relative w-64 aspect-[9/19.5] bg-black rounded-[42px] p-2.5 border-[4px] border-[#2d3142] shadow-2xl overflow-hidden"
-                  >
-                    {/* iPhone Screen Content */}
-                    <div className="relative w-full h-full rounded-[34px] overflow-hidden">
+              {/* Stage */}
+              <div className="w-full h-full flex items-center justify-center p-6 sm:p-10 pt-14 sm:pt-14">
+                <AnimatePresence mode="wait">
+                  {deviceMode === "raw" && (
+                    <motion.div
+                      key="raw"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.25 }}
+                      className="relative max-h-[65vh] max-w-full flex items-center justify-center rounded-xl overflow-hidden border shadow-2xl"
+                      style={{ borderColor: "rgba(255,255,255,0.1)" }}
+                    >
                       <img
                         src={wallpaper.imageUrl}
                         alt={wallpaper.title}
-                        className="w-full h-full object-cover"
+                        className="max-h-[63vh] max-w-full w-auto object-contain rounded-lg"
                       />
-                      {/* Dynamic Island */}
-                      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-full flex items-center justify-between px-2">
-                        <div className="w-2.5 h-2.5 rounded-full bg-slate-900" />
-                        <div className="w-2 h-2 rounded-full bg-blue-900/40" />
+                      <div
+                        className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md text-[10px] font-mono"
+                        style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(8px)", color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.1)" }}
+                      >
+                        {wallpaper.resolution || "Ultra HD"}
                       </div>
-                      {/* Lock Screen Clock simulation */}
-                      <div className="absolute top-12 left-0 right-0 text-center text-white select-none">
-                        <p className="text-[10px] uppercase font-medium tracking-wider text-white/80">
-                          Monday, June 16
-                        </p>
-                        <h4 className="text-4xl font-extralight tracking-tight text-white drop-shadow-md">
-                          09:41
-                        </h4>
+                    </motion.div>
+                  )}
+
+                  {deviceMode === "desktop" && (
+                    <motion.div
+                      key="desktop"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.25 }}
+                      className="w-full max-w-[520px] flex flex-col items-center drop-shadow-2xl"
+                    >
+                      {/* MacBook lid */}
+                      <div className="w-full rounded-t-2xl p-2.5 pb-2 border-t border-x"
+                        style={{ background: "#1a1d2e", borderColor: "#2d304a" }}>
+                        <div className="flex justify-center mb-1.5">
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: "#0f1018", border: "1px solid #2d304a" }} />
+                        </div>
+                        {/* Screen */}
+                        <div className="relative aspect-[16/10] bg-black rounded-lg overflow-hidden border border-slate-800">
+                          <img src={wallpaper.imageUrl} alt={wallpaper.title} className="w-full h-full object-cover" />
+                          {/* Menu bar */}
+                          <div className="absolute top-0 left-0 right-0 h-4 flex items-center justify-between px-3 text-[7px]"
+                            style={{ background: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)", color: "rgba(255,255,255,0.65)" }}>
+                            <div className="flex items-center gap-2 font-medium">
+                              <span></span>
+                              <span>Finder</span><span>File</span><span>Edit</span><span>View</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span>Mon 9:41 AM</span>
+                            </div>
+                          </div>
+                          {/* Dock */}
+                          <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 h-6 px-2.5 flex items-center gap-1.5 rounded-xl border"
+                            style={{ background: "rgba(255,255,255,0.18)", backdropFilter: "blur(12px)", borderColor: "rgba(255,255,255,0.3)", boxShadow: "0 4px 20px rgba(0,0,0,0.5)" }}>
+                            {["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#a855f7"].map((c, i) => (
+                              <div key={i} className="w-3.5 h-3.5 rounded-[4px]" style={{ background: c }} />
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                      {/* Home Indicator bar */}
-                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 bg-white/60 rounded-full" />
-                    </div>
-                  </motion.div>
-                )}
+                      {/* MacBook base */}
+                      <div className="w-[108%] h-3.5 rounded-b-xl flex justify-center border-t"
+                        style={{ background: "#252838", borderColor: "#3d4060" }}>
+                        <div className="w-16 h-1 rounded-b-md" style={{ background: "#16192a" }} />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {deviceMode === "mobile" && (
+                    <motion.div
+                      key="mobile"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.25 }}
+                      className="relative w-56 aspect-[9/19.5] rounded-[44px] p-2.5 shadow-2xl overflow-hidden"
+                      style={{ background: "#000", border: "4px solid #1e2236" }}
+                    >
+                      <div className="relative w-full h-full rounded-[36px] overflow-hidden">
+                        <img src={wallpaper.imageUrl} alt={wallpaper.title} className="w-full h-full object-cover" />
+                        {/* Dynamic Island */}
+                        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 bg-black rounded-full" />
+                        {/* Lock screen overlay */}
+                        <div className="absolute top-10 left-0 right-0 text-center select-none pointer-events-none">
+                          <p className="text-[9px] uppercase font-semibold tracking-widest text-white/75 mb-0.5">Monday, June 16</p>
+                          <h4 className="text-4xl font-thin tracking-tight text-white drop-shadow-lg">09:41</h4>
+                        </div>
+                        {/* Home indicator */}
+                        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-24 h-[3px] rounded-full" style={{ background: "rgba(255,255,255,0.55)" }} />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
-            {/* Right/Bottom: Information & Action Details Panel */}
-            <div className="w-full lg:w-[420px] p-6 sm:p-8 flex flex-col justify-between overflow-y-auto bg-[#0c0d14]">
-              <div>
-                {/* Category & Badge */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-wider">
+            {/* ═══════════════════════════════════════════════════
+                RIGHT — Info & Actions Panel
+            ═══════════════════════════════════════════════════ */}
+            <div className="w-full lg:w-[400px] flex flex-col overflow-y-auto" style={{ background: "#0b0d1a" }}>
+              <div className="flex-1 p-6 sm:p-7 space-y-5">
+
+                {/* Badges + Like/Share row */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] border"
+                      style={{ background: "rgba(29,78,216,0.1)", borderColor: "rgba(29,78,216,0.25)", color: "#60a5fa" }}
+                    >
                       {wallpaper.category || "Architecture"}
                     </span>
                     {wallpaper.featured && (
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                        <Sparkles className="w-3 h-3" />
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border"
+                        style={{ background: "rgba(245,158,11,0.1)", borderColor: "rgba(245,158,11,0.25)", color: "#fcd34d" }}
+                      >
+                        <Sparkles className="w-2.5 h-2.5" />
                         Curated Pick
                       </span>
                     )}
                   </div>
 
-                  {/* Share & Like icons */}
                   <div className="flex items-center gap-1">
                     <button
                       onClick={handleLike}
                       disabled={isLiking}
-                      className={`p-2 rounded-xl transition-all ${
-                        liked
-                          ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                          : "bg-white/5 hover:bg-white/10 text-white/60 hover:text-white"
-                      }`}
+                      className="p-2 rounded-xl transition-all"
+                      style={liked
+                        ? { background: "rgba(244,63,94,0.15)", border: "1px solid rgba(244,63,94,0.3)", color: "#fb7185" }
+                        : { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#64748b" }
+                      }
                       title={liked ? "Unlike" : "Like"}
                     >
                       <Heart className={`w-4 h-4 ${liked ? "fill-rose-400" : ""}`} />
                     </button>
                     <button
                       onClick={handleShare}
-                      className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-all"
-                      title="Share wallpaper link"
+                      className="p-2 rounded-xl transition-all"
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#64748b" }}
+                      title="Copy link"
                     >
-                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
 
                 {/* Title & Author */}
-                <h2 className="text-2xl font-bold text-white tracking-tight leading-snug mb-1">
-                  {wallpaper.title}
-                </h2>
-                <p className="text-xs text-slate-400 mb-4">
-                  Curated by <span className="text-slate-200 font-medium">{wallpaper.authorName || "DiscoverArch Studio"}</span>
-                </p>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
+                    {wallpaper.title}
+                  </h2>
+                  <p className="text-xs mt-1.5" style={{ color: "#475569" }}>
+                    Curated by{" "}
+                    <span style={{ color: "#94a3b8", fontWeight: 500 }}>
+                      {wallpaper.authorName || "DiscoverArch Studio"}
+                    </span>
+                  </p>
+                </div>
 
                 {/* Description */}
                 {wallpaper.description && (
-                  <p className="text-xs text-slate-300 leading-relaxed mb-6 bg-white/[0.02] p-3.5 rounded-xl border border-white/[0.05]">
+                  <p
+                    className="text-xs leading-relaxed rounded-xl p-3.5 border"
+                    style={{ color: "#94a3b8", background: "rgba(255,255,255,0.02)", borderColor: "rgba(255,255,255,0.06)" }}
+                  >
                     {wallpaper.description}
                   </p>
                 )}
 
-                {/* Specifications Grid */}
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-3">
-                    <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                      <Monitor className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Resolution</span>
-                    </div>
-                    <p className="text-sm font-semibold text-white truncate">
-                      {wallpaper.resolution || "3840 x 2160 (4K)"}
-                    </p>
-                  </div>
-
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-3">
-                    <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                      <Layers className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Aspect Ratio</span>
-                    </div>
-                    <p className="text-sm font-semibold text-white">
-                      {wallpaper.aspectRatio || "16:9"} ({wallpaper.aspectRatio === "9:16" ? "Mobile" : "Widescreen"})
-                    </p>
-                  </div>
-
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-3">
-                    <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                      <HardDrive className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>File Size</span>
-                    </div>
-                    <p className="text-sm font-semibold text-white">
-                      {formatBytes(wallpaper.fileSize)}
-                    </p>
-                  </div>
-
-                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-3">
-                    <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                      <Download className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Downloads</span>
-                    </div>
-                    <p className="text-sm font-semibold text-white">
-                      {downloadsCount.toLocaleString()}
-                    </p>
-                  </div>
+                {/* Spec grid */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <SpecTile icon={Monitor} iconColor="#60a5fa" label="Resolution" value={wallpaper.resolution || "3840 × 2160"} />
+                  <SpecTile icon={LayoutTemplate} iconColor="#a78bfa" label="Aspect Ratio" value={`${wallpaper.aspectRatio || "16:9"} (${formatAspectLabel(wallpaper.aspectRatio)})`} />
+                  <SpecTile icon={HardDrive} iconColor="#34d399" label="File Size" value={formatBytes(wallpaper.fileSize)} />
+                  <SpecTile icon={Download} iconColor="#fbbf24" label="Downloads" value={downloadsCount.toLocaleString()} />
                 </div>
 
                 {/* Tags */}
-                {wallpaper.tags && wallpaper.tags.length > 0 && (
-                  <div className="mb-6">
-                    <div className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">
-                      Tags & Styles
-                    </div>
+                {wallpaper.tags?.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-bold tracking-[0.18em] uppercase mb-2.5" style={{ color: "#334155" }}>
+                      Tags &amp; Styles
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       {wallpaper.tags.map((tag, idx) => (
                         <span
                           key={idx}
-                          className="px-2.5 py-1 rounded-lg text-xs bg-white/5 text-slate-300 border border-white/5"
+                          className="px-2.5 py-1 rounded-lg text-xs border"
+                          style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.07)", color: "#64748b" }}
                         >
                           #{tag}
                         </span>
@@ -452,17 +436,18 @@ export default function WallpaperPreviewModal({
                 )}
               </div>
 
-              {/* Bottom Action Footer */}
-              <div className="space-y-3 pt-4 border-t border-white/10">
+              {/* ─ Download Footer ─ */}
+              <div className="p-6 sm:p-7 pt-4 border-t" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
                 <button
                   onClick={handleDownload}
                   disabled={isDownloading}
-                  className="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-xl shadow-blue-500/25 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl font-semibold text-sm text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-xl"
+                  style={{ background: "linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%)", boxShadow: "0 8px 32px rgba(29,78,216,0.3)" }}
                 >
                   {isDownloading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Generating High-Res File...</span>
+                      <span>Preparing Download...</span>
                     </>
                   ) : (
                     <>
@@ -472,9 +457,9 @@ export default function WallpaperPreviewModal({
                   )}
                 </button>
 
-                <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Free personal license • Clean without watermark</span>
+                <div className="flex items-center justify-center gap-2 mt-3 text-[11px]" style={{ color: "#334155" }}>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Free personal license &bull; Clean without watermark</span>
                 </div>
               </div>
             </div>
@@ -482,11 +467,10 @@ export default function WallpaperPreviewModal({
         </div>
       </AnimatePresence>
 
-      {/* Auth Gating Modal if non-logged in user tries to download */}
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        wallpaperTitle={wallpaper.title}
+        wallpaperTitle={wallpaper?.title}
       />
     </>
   );
