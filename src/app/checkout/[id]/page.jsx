@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import axios from "axios";
@@ -45,6 +44,7 @@ export default function CheckoutPage() {
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderDetails, setOrderDetails] = useState(null);
 
+  // Redirect if not logged in
   useEffect(() => {
     if (!authLoading && !user) {
       toast.error("Please log in to complete your order.");
@@ -52,13 +52,6 @@ export default function CheckoutPage() {
       router.push("/auth/login");
     }
   }, [authLoading, user, router, productId]);
-
-  const { checkProfileAndRedirect } = useProfileCheck();
-  useEffect(() => {
-    if (!authLoading && user) {
-      checkProfileAndRedirect("proceed to checkout");
-    }
-  }, [authLoading, user]);
 
   const totalAmount = useMemo(() => {
     return checkoutItems.reduce(
