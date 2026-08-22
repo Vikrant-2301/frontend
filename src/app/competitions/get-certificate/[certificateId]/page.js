@@ -14,6 +14,8 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
+import { toast } from "sonner";
+
 /* ── 3D Tilt Wrapper ── */
 function TiltWrapper({ children }) {
   const x = useMotionValue(0);
@@ -104,14 +106,14 @@ function DetailRow({ icon, label, value }) {
 }
 
 /* ── ACTION BUTTON ── */
-function ActionBtn({ label, icon, onClick, variant }) {
-  const base = "group flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-lg text-[13px] font-bold transition-all duration-300 active:scale-[0.98]";
+function ActionBtn({ label, icon, onClick, variant, disabled = false }) {
+  const base = "group flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-lg text-[13px] font-bold transition-all duration-300 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none";
   const styles = {
     solid: "bg-slate-900 text-white hover:bg-black shadow-sm",
     outline: "border border-slate-200 text-slate-600 bg-white hover:border-slate-300 hover:bg-slate-50",
   };
   return (
-    <button onClick={onClick} className={`${base} ${styles[variant]}`}>
+    <button onClick={onClick} disabled={disabled} className={`${base} ${styles[variant]}`}>
       <span className="text-base">{icon}</span>
       {label}
     </button>
@@ -145,6 +147,7 @@ export default function CertificateDisplayPage() {
   const { certificateId } = params;
   const [svgUrl, setSvgUrl] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const certificateRef = useRef(null);
 
@@ -225,46 +228,129 @@ export default function CertificateDisplayPage() {
     return "August 25, 2025";
   };
 
-  const formatCertificateId = (id) => id ? id.replace("DAA", "DA/A/") : "";
+  const getSerial = () => {
+    if (!participant) return certificateId || "";
+    return participant.certificateSerialNumber || participant.certificateId || certificateId || "";
+  };
+
+  const formatCertificateId = (id) => {
+    if (!id) return "";
+    return id.startsWith("DA/A/") ? id : id.replace("DAA", "DA/A/");
+  };
 
   const handleDownloadPDF = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    const toastId = toast.loading("Generating your certificate PDF...", { id: "cert-download" });
+
     try {
-      const response = await fetch(svgUrl);
-      const svgText = await response.text();
+      let imgData = null;
 
-      const img = new Image();
-      const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(svgBlob);
+      try {
+        const response = await fetch(svgUrl);
+        if (!response.ok) throw new Error("Failed to fetch certificate SVG");
+        const svgText = await response.text();
 
-      img.onload = () => {
+        // Parse SVG dimensions if available
+        let width = 1123;
+        let height = 794;
+        try {
+          const parser = new DOMParser();
+          const svgDoc = parser.parseFromString(svgText, "image/svg+xml");
+          const svgEl = svgDoc.documentElement;
+          const parsedW = parseFloat(svgEl.getAttribute("width"));
+          const parsedH = parseFloat(svgEl.getAttribute("height"));
+          if (parsedW && parsedH) {
+            width = parsedW;
+            height = parsedH;
+          } else {
+            const viewBox = svgEl.getAttribute("viewBox");
+            if (viewBox) {
+              const vb = viewBox.trim().split(/[\s,]+/).map(Number);
+              if (vb.length === 4 && vb[2] && vb[3]) {
+                width = vb[2];
+                height = vb[3];
+              }
+            }
+          }
+        } catch (_) {}
+
+        const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+
+        await new Promise((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = (err) => reject(err);
+          img.src = blobUrl;
+        });
+
+        if ("decode" in img) {
+          try {
+            await img.decode();
+          } catch (_) {}
+        }
+
+        const scale = 2.5;
+        const renderW = Math.round((img.naturalWidth || img.width || width) * scale);
+        const renderH = Math.round((img.naturalHeight || img.height || height) * scale);
+
         const canvas = document.createElement("canvas");
+        canvas.width = renderW;
+        canvas.height = renderH;
+
         const ctx = canvas.getContext("2d");
-
-        // Use high resolution for the PDF
-        const scale = 3;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-
-        ctx.fillStyle = "white";
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const imgData = canvas.toDataURL("image/jpeg", 1.0);
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [canvas.width, canvas.height]
-        });
+        URL.revokeObjectURL(blobUrl);
+        imgData = canvas.toDataURL("image/png", 1.0);
+      } catch (svgErr) {
+        console.warn("SVG to Canvas failed, using DOM fallback:", svgErr);
+        if (certificateRef.current) {
+          const domCanvas = await html2canvas(certificateRef.current, {
+            scale: 2.5,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+          });
+          imgData = domCanvas.toDataURL("image/png", 1.0);
+        } else {
+          throw svgErr;
+        }
+      }
 
-        const certId = participant.certificateSerialNumber || participant.certificateId;
-        pdf.save(`Certificate-${certId}.pdf`);
+      if (!imgData) {
+        throw new Error("Could not produce certificate image data.");
+      }
 
-        URL.revokeObjectURL(url);
-      };
+      // Generate standard A4 Landscape PDF
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
 
-      img.src = url;
+      const pdfWidth = pdf.internal.pageSize.getWidth(); // 297 mm
+      const pdfHeight = pdf.internal.pageSize.getHeight(); // 210 mm
+
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight, undefined, "FAST");
+
+      const certId = participant?.certificateSerialNumber || participant?.certificateId || "Certificate";
+      pdf.save(`Certificate-${certId}.pdf`);
+
+      toast.success("Certificate downloaded successfully!", { id: toastId });
     } catch (error) {
       console.error("Download failed:", error);
+      toast.error("Failed to download certificate PDF. Please try again.", { id: toastId });
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -353,7 +439,7 @@ export default function CertificateDisplayPage() {
             >
               <TiltWrapper>
                 <div className="relative group">
-                  <div id="certificate-preview" className="relative rounded-xl overflow-hidden bg-white shadow-xl border border-slate-100 p-1 md:p-2">
+                  <div id="certificate-preview" ref={certificateRef} className="relative rounded-xl overflow-hidden bg-white shadow-xl border border-slate-100 p-1 md:p-2">
                     <img
                       src={svgUrl}
                       alt={`Certificate for ${participant.name}`}
@@ -376,7 +462,7 @@ export default function CertificateDisplayPage() {
                   </div>
                   <div>
                     <p className="text-[11px] font-bold text-slate-500 font-mono">
-                      ID: {formatCertificateId(participant.certificateId)}
+                      Certificate No.: {formatCertificateId(getSerial())}
                     </p>
                   </div>
                 </div>
@@ -404,7 +490,7 @@ export default function CertificateDisplayPage() {
                   <DetailRow icon={<FiUser className="w-3.5 h-3.5" />} label="Recipient" value={participant.name} />
                   <DetailRow icon={<Trophy className="w-3.5 h-3.5" />} label="Status" value={getAwardText()} />
                   <DetailRow icon={<FiBookOpen className="w-3.5 h-3.5" />} label="Program" value={getCompetitionName()} />
-                  <DetailRow icon={<FiHash className="w-3.5 h-3.5" />} label="Certificate ID" value={formatCertificateId(participant.certificateId)} />
+                  <DetailRow icon={<FiHash className="w-3.5 h-3.5" />} label="Certificate No." value={formatCertificateId(getSerial())} />
                   <DetailRow icon={<FiCalendar className="w-3.5 h-3.5" />} label="Issued On" value={getIssueDate()} />
                 </div>
               </div>
@@ -412,7 +498,13 @@ export default function CertificateDisplayPage() {
               {/* Action Hub */}
               <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
                 <div className="grid gap-2">
-                  <ActionBtn label="Download PDF" icon={<Download className="w-4 h-4" />} onClick={handleDownloadPDF} variant="solid" />
+                  <ActionBtn
+                    label={downloading ? "Generating PDF..." : "Download PDF"}
+                    icon={downloading ? <Loader2 className="w-4 h-4 animate-spin text-blue-400" /> : <Download className="w-4 h-4" />}
+                    onClick={handleDownloadPDF}
+                    disabled={downloading}
+                    variant="solid"
+                  />
                   <div className="grid grid-cols-2 gap-2">
                     <ActionBtn label="Share" icon={<Share2 className="w-4 h-4" />} onClick={handleShare} variant="outline" />
                     <ActionBtn label="Copy Link" icon={<Copy className="w-4 h-4" />} onClick={handleCopyLink} variant="outline" />
@@ -433,7 +525,7 @@ export default function CertificateDisplayPage() {
               <div>
                 <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Verification Policy</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  This certificate is a unique digital record issued by DiscoverArch. The authenticity of this document can be verified by scanning the embedded QR code or by visiting the official verification portal with the unique Certificate ID.
+                  This certificate is a unique digital record issued by DiscoverArch. The authenticity of this document can be verified by scanning the embedded QR code or by visiting the official verification portal with the unique Certificate No.
                 </p>
               </div>
               <div>
@@ -445,7 +537,7 @@ export default function CertificateDisplayPage() {
               <div>
                 <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Support & Inquiry</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  For any discrepancies regarding the information presented in this record, please contact the DiscoverArch administration at contact.discoverarch@gmail.com with your Certificate ID as reference.
+                  For any discrepancies regarding the information presented in this record, please contact the DiscoverArch administration at contact.discoverarch@gmail.com with your Certificate No. as reference.
                 </p>
               </div>
             </div>

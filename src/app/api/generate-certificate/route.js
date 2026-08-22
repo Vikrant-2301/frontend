@@ -16,8 +16,8 @@ const getCertificateText = (type, position, competitionName = "The Social Hub") 
   if (isSPA) displayCompetitionName = "The Student Project Awards 2025";
   if (isArchitopia2) displayCompetitionName = "Architopia 2.0";
 
-  // For SPA and Architopia 2, we don't add "design competition 2025" at the end
-  const suffix = (isSPA || isArchitopia2) ? "." : ` design competition ${year}.`;
+  // Suffix: SPA ends with ".", Architopia 2.0 gets " design competition 2026.", etc.
+  const suffix = isSPA ? "." : ` design competition ${year}.`;
 
   switch (type) {
     case 'winner':
