@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { FiShare2 } from 'react-icons/fi'; // For the share icon
+import { certificateData as staticCerts } from '@/data/certificateData';
 
 export default function GetCertificateForm() {
   const [formData, setFormData] = useState({
@@ -50,10 +51,29 @@ export default function GetCertificateForm() {
     }
 
     const { email, name } = formData;
+    const trimmedEmail = email.toLowerCase().trim();
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${email}`);
-      const certificateData = await response.json();
+      let certificateData = [];
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${email}`);
+        if (response.ok) {
+          const resJson = await response.json();
+          if (Array.isArray(resJson)) certificateData = resJson;
+        }
+      } catch (backendErr) {
+        console.warn("Backend API unavailable, using local certificate dataset:", backendErr);
+      }
+
+      if (certificateData.length === 0) {
+        const localMatches = staticCerts.filter(c => c.email && c.email.toLowerCase().trim() === trimmedEmail);
+        if (localMatches.length > 0) {
+          certificateData = localMatches.map(c => ({
+            ...c,
+            certificateSerialNumber: c.certificateId || c.certificateSerialNumber
+          }));
+        }
+      }
 
       if (Array.isArray(certificateData) && certificateData.length > 0) {
         // Helper to calculate Levenshtein distance for fuzzy matching

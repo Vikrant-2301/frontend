@@ -15,10 +15,14 @@ export default function AppWrapper({ children }) {
   const { user } = useAuth();
 
   useEffect(() => {
-    const popupShown = sessionStorage.getItem("winnersPopup_v1");
-    if (!popupShown) {
-      setShowPopup(true);
-      sessionStorage.setItem("winnersPopup_v1", "true");
+    try {
+      const popupShown = sessionStorage.getItem("architopia2_cert_popup_v1");
+      if (!popupShown) {
+        setShowPopup(true);
+        sessionStorage.setItem("architopia2_cert_popup_v1", "true");
+      }
+    } catch (e) {
+      console.warn("Session storage error:", e);
     }
   }, []);
 

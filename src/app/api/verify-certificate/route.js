@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { certificateData } from "@/data/certificateData";
 
+export const dynamic = 'force-dynamic';
+
 // Levenshtein distance function to calculate string similarity
 const levenshtein = (a, b) => {
   if (a.length === 0) return b.length;
@@ -34,6 +36,9 @@ const levenshtein = (a, b) => {
   return matrix[a.length][b.length];
 };
 
+const normalizeTeamId = (str) => (str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalizeText = (str) => (str || "").toLowerCase().replace(/\s+/g, " ").trim();
+
 export async function POST(req) {
   try {
     const { name, email, teamId } = await req.json();
@@ -46,68 +51,130 @@ export async function POST(req) {
     }
 
     const trimmedEmail = email.toLowerCase().trim();
-    const trimmedTeamId = teamId.toLowerCase().trim();
+    const rawTeamId = teamId.trim();
+    const normTeamId = normalizeTeamId(rawTeamId);
+    const normEnteredName = normalizeText(name);
 
-    // Verify using only email and team ID
-    let participant = certificateData.find(
-      (p) =>
-        p.email.toLowerCase() === trimmedEmail &&
-        p.teamId.toLowerCase() === trimmedTeamId
-    );
+    // 1. Try querying backend API / database first
+    let dbCertificates = [];
+    try {
+      const backendBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const response = await fetch(`${backendBaseUrl}/certifications/email/${encodeURIComponent(trimmedEmail)}`, {
+        cache: 'no-store'
+      });
+      if (response.ok) {
+        const json = await response.json();
+        if (Array.isArray(json)) {
+          dbCertificates = json;
+        }
+      }
+    } catch (err) {
+      console.warn("Backend verification fetch error:", err);
+    }
 
-    if (participant) {
+    // 2. Check DB records
+    if (dbCertificates.length > 0) {
+      // Find matching certificate by teamId or name
+      let dbMatch = dbCertificates.find(c => {
+        const cTeam = normalizeTeamId(c.teamId);
+        return cTeam && (cTeam === normTeamId || normTeamId.includes(cTeam) || cTeam.includes(normTeamId));
+      });
+
+      if (!dbMatch && dbCertificates.length === 1) {
+        // Only one certificate for this email
+        dbMatch = dbCertificates[0];
+      }
+
+      if (!dbMatch) {
+        // Match by name
+        dbMatch = dbCertificates.find(c => {
+          const cName = normalizeText(c.name);
+          return cName === normEnteredName || cName.includes(normEnteredName) || normEnteredName.includes(cName);
+        });
+      }
+
+      if (dbMatch) {
+        return NextResponse.json(
+          {
+            success: true,
+            certificateId: dbMatch.certificateSerialNumber,
+            type: dbMatch.type,
+          },
+          { status: 200 }
+        );
+      }
+    }
+
+    // 3. Check static certificateData
+    let staticMatch = certificateData.find((p) => {
+      const pEmail = (p.email || "").toLowerCase().trim();
+      const pTeam = normalizeTeamId(p.teamId);
+      return pEmail === trimmedEmail && (pTeam === normTeamId || normTeamId.includes(pTeam) || pTeam.includes(normTeamId));
+    });
+
+    if (!staticMatch) {
+      // Try matching by email and name
+      staticMatch = certificateData.find((p) => {
+        const pEmail = (p.email || "").toLowerCase().trim();
+        const pName = normalizeText(p.name);
+        return pEmail === trimmedEmail && (pName === normEnteredName || pName.includes(normEnteredName) || normEnteredName.includes(pName));
+      });
+    }
+
+    if (staticMatch) {
       return NextResponse.json(
         {
           success: true,
-          certificateId: participant.certificateId,
-          type: participant.type,
+          certificateId: staticMatch.certificateId || staticMatch.certificateSerialNumber,
+          type: staticMatch.type,
         },
         { status: 200 }
       );
     }
 
-    // Provide specific feedback for typos in email or team ID
+    // 4. Check for close typos in email
     let bestMatch = null;
     let minDistance = Infinity;
     let errorField = "";
 
-    for (const p of certificateData) {
-      const pEmail = p.email.toLowerCase();
-      const pTeamId = p.teamId.toLowerCase();
+    const combinedList = [...dbCertificates, ...certificateData];
+
+    for (const p of combinedList) {
+      const pEmail = (p.email || "").toLowerCase().trim();
+      const pTeam = normalizeTeamId(p.teamId);
 
       const emailDistance = levenshtein(trimmedEmail, pEmail);
-      const teamIdDistance = levenshtein(trimmedTeamId, pTeamId);
+      const teamIdDistance = levenshtein(normTeamId, pTeam);
       const totalDistance = emailDistance + teamIdDistance;
 
       if (totalDistance < minDistance) {
         minDistance = totalDistance;
         bestMatch = p;
-        if (emailDistance > 0 && emailDistance < 3) {
-            errorField = "email address";
-        } else if (teamIdDistance > 0 && teamIdDistance < 3) {
-            errorField = "Team ID";
+        if (emailDistance > 0 && emailDistance <= 3) {
+          errorField = "email address";
+        } else if (teamIdDistance > 0 && teamIdDistance <= 3) {
+          errorField = "Team ID";
         }
       }
     }
-    
-    if (minDistance < 3 && errorField) {
-        return NextResponse.json(
-            {
-                success: false,
-                error: `It seems there is a small typo in your ${errorField}. Please check and try again.`,
-            },
-            { status: 404 }
-        );
+
+    if (minDistance <= 3 && errorField) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `It seems there is a small typo in your ${errorField}. Please check and try again.`,
+        },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json(
-        {
-            success: false,
-            error: "No matching record found. Please check your details and try again.",
-        },
-        { status: 404 }
+      {
+        success: false,
+        error: "No matching record found. Please check your details and try again.",
+      },
+      { status: 404 }
     );
-
   } catch (error) {
     console.error("Verification API Error:", error);
     return NextResponse.json(

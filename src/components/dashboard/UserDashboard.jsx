@@ -109,16 +109,23 @@ const UserDashboard = () => {
       }
 
       try {
-        const [fetchedUserData, dbNotifications, dbRegistrations, dbCertificates] =
+        const [fetchedUserData, dbNotifications, dbRegistrations, certsResponse] =
           await Promise.all([
             fetchUserByEmail(authUser.email),
             fetchUserNotificationsLocal(authUser.email).catch(() => []),
             fetchMyRegistrations(authUser.email).catch(() => []),
-            fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/certifications/email/${authUser.email}`).then(res => res.json()).catch(() => []),
+            fetch(`/api/user-certificates?email=${encodeURIComponent(authUser.email)}`)
+              .then(res => res.json())
+              .catch(() => ({ certificates: [] })),
           ]);
 
         setUserData(fetchedUserData);
-        setCertificates(dbCertificates);
+        const userCerts = Array.isArray(certsResponse?.certificates)
+          ? certsResponse.certificates
+          : Array.isArray(certsResponse)
+          ? certsResponse
+          : [];
+        setCertificates(userCerts);
 
         const sortedNotifs = [...(dbNotifications || [])].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)

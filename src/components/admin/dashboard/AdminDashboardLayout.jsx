@@ -245,6 +245,7 @@ const AdminContentArea = ({
       return (
         <CertificationsTable
           certificationsData={data.certifications}
+          fetchCertifications={fetchData}
           handleDeleteCertification={handlers.handleDeleteCertification}
           handleOpenAddCertificationModal={handlers.handleOpenAddCertificationModal}
           handleOpenEditCertificationModal={handlers.handleOpenEditCertificationModal}

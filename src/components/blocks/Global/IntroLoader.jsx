@@ -62,20 +62,33 @@ export default function IntroLoader() {
   const [phase,   setPhase]   = useState("words");
   const timerRef = useRef(null);
 
+  const cleanupIntroState = () => {
+    try {
+      document.documentElement.classList.remove("da-intro-active");
+      document.body.style.overflow = "";
+    } catch (e) {}
+  };
+
   useEffect(() => {
-    const played = sessionStorage.getItem("introPlayed_v6");
-    if (!played) {
-      sessionStorage.setItem("introPlayed_v6", "true");
-      setVisible(true);
-      document.body.style.overflow = "hidden";
+    try {
+      const played = sessionStorage.getItem("introPlayed_v7");
+      if (!played) {
+        sessionStorage.setItem("introPlayed_v7", "true");
+        setVisible(true);
+        document.body.style.overflow = "hidden";
+      } else {
+        cleanupIntroState();
+      }
+    } catch (e) {
+      cleanupIntroState();
     }
-    return () => { document.body.style.overflow = ""; };
+    return () => cleanupIntroState();
   }, []);
 
   useEffect(() => {
     if (!visible || phase !== "words") return;
     const isLast = index === WORDS.length - 1;
-    const delay = isLast ? 750 : index === 0 ? 650 : 320;
+    const delay = isLast ? 600 : index === 0 ? 500 : 260;
     timerRef.current = setTimeout(() => {
       isLast ? setPhase("finale") : setIndex(i => i + 1);
     }, delay);
@@ -86,12 +99,17 @@ export default function IntroLoader() {
     if (phase !== "finale") return;
     timerRef.current = setTimeout(() => {
       setPhase("exit");
-      document.body.style.overflow = "";
-    }, 2800);
+      cleanupIntroState();
+    }, 2000);
     return () => clearTimeout(timerRef.current);
   }, [phase]);
 
-  const onExitComplete = () => { if (phase === "exit") setVisible(false); };
+  const onExitComplete = () => {
+    if (phase === "exit") {
+      cleanupIntroState();
+      setVisible(false);
+    }
+  };
 
   if (!visible) return null;
 

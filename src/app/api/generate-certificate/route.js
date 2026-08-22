@@ -8,13 +8,16 @@ export const dynamic = 'force-dynamic';
 // Helper function for the main descriptive text
 const getCertificateText = (type, position, competitionName = "The Social Hub") => {
   const isSPA = competitionName === "Student Project Award 2025";
-  const year = "2025";
+  const isArchitopia2 = competitionName === "Architopia 2.0" || competitionName === "ARCHITOPIA 2.0" || competitionName === "Architopia 2" || competitionName === "ARCHITOPIA 2";
+  const year = isArchitopia2 ? "2026" : "2025";
 
-  // Use user's preferred name for display for SPA
-  const displayCompetitionName = isSPA ? "The Student Project Awards 2025" : competitionName;
+  // Use preferred display name
+  let displayCompetitionName = competitionName;
+  if (isSPA) displayCompetitionName = "The Student Project Awards 2025";
+  if (isArchitopia2) displayCompetitionName = "Architopia 2.0";
 
-  // For SPA, we don't add "design competition 2025" at the end as requested
-  const suffix = isSPA ? "." : ` design competition ${year}.`;
+  // For SPA and Architopia 2, we don't add "design competition 2025" at the end
+  const suffix = (isSPA || isArchitopia2) ? "." : ` design competition ${year}.`;
 
   switch (type) {
     case 'winner':
@@ -80,7 +83,13 @@ export async function GET(req) {
     }
 
     const competitionName = event;
-    const issueDate = competitionName === "Student Project Award 2025" ? "April 10, 2026" : "August 25, 2025";
+    const isArchitopia2 = competitionName === "Architopia 2.0" || competitionName === "ARCHITOPIA 2.0" || competitionName === "Architopia 2" || competitionName === "ARCHITOPIA 2";
+    let issueDate = "August 25, 2025";
+    if (competitionName === "Student Project Award 2025") {
+      issueDate = "April 10, 2026";
+    } else if (isArchitopia2) {
+      issueDate = "August 16, 2026";
+    }
 
     // --- Core Logic: Choose the correct SVG file ---
     const isAward = ["winner", "honorableMention", "top50"].includes(type);
@@ -107,7 +116,9 @@ export async function GET(req) {
     }
 
     if (!svgFileName) {
-      if (competitionName === "Student Project Award 2025") {
+      if (isArchitopia2) {
+        svgFileName = isAward ? "architopia2-achievement.svg" : "architopia2-participation.svg";
+      } else if (competitionName === "Student Project Award 2025") {
         svgFileName = isAward ? "spa-template.svg" : "spa-participation.svg";
       } else {
         svgFileName = isAward ? "certificate-template.svg" : "certificate-participation.svg";

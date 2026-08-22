@@ -22,9 +22,16 @@ const competitions = [
   {
     id: "student-project-awards-2025",
     name: "Student Project Awards 2025",
-    sub: "Certificates are now live and available",
+    sub: "Certificates are live and available",
     status: "available",
     year: "2025",
+  },
+  {
+    id: "architopia-2",
+    name: "Architopia 2.0",
+    sub: "Certificates are live and available",
+    status: "available",
+    year: "2026",
   },
 ];
 
@@ -188,7 +195,7 @@ export default function GetCertificatePage() {
               </p>
             </FadeLine>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
             {competitions.map((comp, i) => (
               <motion.div
                 key={comp.id}

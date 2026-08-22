@@ -157,11 +157,22 @@ export default function CertificateDisplayPage() {
         const data = await res.json();
         if (data && data.length > 0) {
           setParticipant(data[0]);
-        } else {
-          setParticipant(false);
+          return;
         }
       } catch (err) {
-        console.error("Error fetching certificate:", err);
+        console.warn("Backend fetch failed, falling back to local certificateData:", err);
+      }
+
+      // Fallback to static certificateData
+      const local = certificateData.find(
+        (c) => c.certificateId === certificateId || c.certificateSerialNumber === certificateId
+      );
+      if (local) {
+        setParticipant({
+          ...local,
+          certificateSerialNumber: local.certificateId || local.certificateSerialNumber,
+        });
+      } else {
         setParticipant(false);
       }
     };
@@ -170,9 +181,10 @@ export default function CertificateDisplayPage() {
 
   useEffect(() => {
     if (participant) {
+      const serialNum = participant.certificateSerialNumber || participant.certificateId;
       const query = new URLSearchParams({
         name: participant.name,
-        certificateId: participant.certificateSerialNumber,
+        certificateId: serialNum,
         type: participant.type,
         event: participant.event || "The Social Hub",
       });
@@ -204,6 +216,12 @@ export default function CertificateDisplayPage() {
   const getIssueDate = () => {
     if (!participant) return "August 25, 2025";
     if (participant.event === "Student Project Award 2025") return "April 10, 2026";
+    if (
+      participant.event === "Architopia 2.0" ||
+      participant.event === "ARCHITOPIA 2.0" ||
+      participant.event === "Architopia 2" ||
+      participant.event === "ARCHITOPIA 2"
+    ) return "August 16, 2026";
     return "August 25, 2025";
   };
 
@@ -238,8 +256,8 @@ export default function CertificateDisplayPage() {
           format: [canvas.width, canvas.height]
         });
 
-        pdf.addImage(imgData, "JPEG", 0, 0, canvas.width, canvas.height);
-        pdf.save(`Certificate-${participant.certificateId}.pdf`);
+        const certId = participant.certificateSerialNumber || participant.certificateId;
+        pdf.save(`Certificate-${certId}.pdf`);
 
         URL.revokeObjectURL(url);
       };

@@ -37,6 +37,19 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (!sessionStorage.getItem("introPlayed_v7")) {
+                  document.documentElement.classList.add("da-intro-active");
+                }
+              } catch(e) {}
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${inter.className} custom-scrollbar overflow-x-hidden scroll-smooth`}
       >
