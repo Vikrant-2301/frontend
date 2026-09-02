@@ -186,8 +186,39 @@ const baseProducts = [
   // },
 ];
 
+const states = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+  "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+  "Uttar Pradesh", "Uttarakhand", "West Bengal",
+  "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+];
+
+const bylawsProducts = states.map(state => ({
+    id: `building-bylaws-${state.toLowerCase().replace(/\s+/g, '-')}`,
+    name: `Building Bylaws of ${state}`,
+    category: "Bylaws",
+    images: ["https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=2112&auto=format&fit=crop"],
+    price: 0,
+    description: `Access and download the building bylaws for ${state} for free. Stay updated with the latest regulations for architectural and construction projects in ${state}.`,
+    buyNow: "/assets/pdfs/dummy-bylaws.pdf",
+    isFree: true,
+    productType: 'digital',
+    status: 'available',
+    features: [
+      `Official Building Bylaws for ${state}`,
+      "Free to download",
+      "PDF format",
+    ],
+}));
+
+const allProducts = [...baseProducts, ...bylawsProducts];
+
 // ... (export logic remains the same)
-export const products = baseProducts.map(product => {
+export const products = allProducts.map(product => {
     const allReviews = generateReviews(25);
     const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
     const avgRating = (totalRating / allReviews.length).toFixed(1);

@@ -12,9 +12,9 @@ const liveCompetitions = [
     title: "THE SOCIAL HUB 2.0",
     subtitle: "Community Spaces — Design for connection",
     href: "/competitions/socialhub-2",
-    date: "Coming Soon",
+    date: "Live Now",
     icon: Users,
-    status: "Coming Soon",
+    status: "Live",
   },
 ];
 
