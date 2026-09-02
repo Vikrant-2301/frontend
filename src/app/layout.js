@@ -69,7 +69,7 @@ export default function RootLayout({ children }) {
         </GoogleOAuthProvider>
 
         {/* Global Floating Widgets */}
-        <WhatsAppButton />
+        {/* <WhatsAppButton /> */}
 
         <Analytics />
         <SpeedInsights />
