@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 const liveCompetitions = [
   {
     title: "THE SOCIAL HUB 2.0",
-    subtitle: "Community Spaces — Design for Connection",
+    subtitle: "From museums to memorials, craft a place that unites & inspires",
     href: "/competitions/socialhub-2",
     isLive: true,
     date: "Live Now",

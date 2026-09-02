@@ -5,16 +5,18 @@ import { motion } from "framer-motion";
 import { Leaf } from "lucide-react";
 
 const pillars = [
-  { num: "01", title: "Passive Solar & Climate", body: "Orientation, courtyard micro-climates, thermal mass, and deep overhangs to eliminate mechanical dependency." },
-  { num: "02", title: "Low-Embodied Carbon", body: "Regional stone, rammed earth, bamboo, and recycled brick — materials that carry the memory of place." },
-  { num: "03", title: "Rainwater Stewardship", body: "Permeable landscapes, bioswales, and rainwater harvesting as architectural gestures, not afterthoughts." },
-  { num: "04", title: "Natural Ventilation", body: "Stack-effect atria, cross-ventilated corridors, and wind-catchers drawn from vernacular typologies." },
+  { num: "01", title: "Low Carbon Footprint", body: "Prioritize designs that minimize energy consumption, utilize renewable resources, and employ sustainable construction techniques to achieve a negligible carbon footprint." },
+  { num: "02", title: "Sustainability & Resilience", body: "Integrate eco-friendly materials, energy-efficient systems, and climate-responsive strategies like rainwater harvesting, passive cooling, and renewable energy." },
+  { num: "03", title: "Community-Centric Approach", body: "Design spaces that encourage interaction, collaboration, and cultural exchange, fostering a strong sense of belonging and community ownership." },
+  { num: "04", title: "Adaptability & Flexibility", body: "Create versatile, resilient spaces that evolve with changing civic needs, incorporating modular and scalable elements for future growth." },
+  { num: "05", title: "Innovation & Technology", body: "Explore forward-thinking solutions such as smart building technologies, interactive spatial installations, and climate-adaptive facades." },
+  { num: "06", title: "Material Selection", body: "Champion locally sourced, recyclable, and low-maintenance materials that reduce waste and lifecycle energy use during construction and operation." },
 ];
 
 export default function IGBCBanner() {
   return (
     <section
-      id="igbc"
+      id="sustainability"
       className="relative bg-[#061a12] text-white overflow-hidden"
     >
       {/* Very subtle vertical lines */}
@@ -34,11 +36,16 @@ export default function IGBCBanner() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex items-center gap-3 mb-16 pb-6 border-b border-white/10"
+          className="flex items-center justify-between flex-wrap gap-4 mb-16 pb-6 border-b border-white/10"
         >
-          <Leaf className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-400/80">
-            IGBC Green Building Council — Collaboration Framework
+          <div className="flex items-center gap-3">
+            <Leaf className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-400/80">
+              Sustainable Design &amp; Chapter Framework
+            </span>
+          </div>
+          <span className="text-[11px] font-mono text-stone-400 uppercase tracking-widest">
+            Kapurthala-Hoshiarpur &amp; Chandigarh Chapters
           </span>
         </motion.div>
 
@@ -52,8 +59,8 @@ export default function IGBCBanner() {
             className="lg:col-span-7"
           >
             <h2 className="text-[clamp(2rem,4.5vw,4.5rem)] font-black leading-[1.05] tracking-[-0.035em] text-white">
-              Green Architecture{" "}
-              <span className="text-emerald-400">is not a feature.</span>
+              Sustainable Design{" "}
+              <span className="text-emerald-400">is not an afterthought.</span>
               <br />
               It is the foundation.
             </h2>
@@ -66,16 +73,14 @@ export default function IGBCBanner() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="lg:col-span-5 flex flex-col justify-end"
           >
-            <p className="text-stone-400 text-sm sm:text-base leading-relaxed font-light">
-              The Social Hub 2.0 is co-developed with the{" "}
-              <span className="text-white font-medium">Indian Green Building Council (IGBC)</span> — India's
-              foremost rating authority for sustainable built environments. Every design
-              must demonstrate a credible commitment to these four pillars.
+            <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-light mb-4">
+              All participants will also receive exclusive access to an interactive{" "}
+              <span className="text-white font-medium">Live Sustainable Design Webinar</span> led by renowned industry experts, delving into environmentally responsible architecture, innovative materials, and cutting-edge green building strategies.
             </p>
           </motion.div>
         </div>
 
-        {/* Four pillars — horizontal table rows, not cards */}
+        {/* 6 Considerations — horizontal table rows */}
         <div className="divide-y divide-white/10 border-t border-white/10">
           {pillars.map((p, i) => (
             <motion.div
@@ -83,8 +88,8 @@ export default function IGBCBanner() {
               initial={{ opacity: 0, x: -16 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.08 }}
-              className="group grid grid-cols-12 gap-6 py-7 sm:py-8 hover:bg-white/[0.02] transition-colors cursor-default"
+              transition={{ duration: 0.6, delay: i * 0.06 }}
+              className="group grid grid-cols-12 gap-6 py-6 sm:py-7 hover:bg-white/[0.02] transition-colors cursor-default"
             >
               <div className="col-span-2 sm:col-span-1">
                 <span className="text-[11px] font-mono text-emerald-500/60 tracking-widest">{p.num}</span>

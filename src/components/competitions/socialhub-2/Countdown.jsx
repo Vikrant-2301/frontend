@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 const TARGET_EVENTS = [
-  { label: "Submission Deadline", date: new Date("2025-06-25T23:59:59+05:30"), cta: "Submit Now" },
-  { label: "Late Registration",   date: new Date("2025-06-15T23:59:59+05:30"), cta: "Register Now" },
-  { label: "Standard Reg. Closes",date: new Date("2025-06-01T23:59:59+05:30"), cta: "Register Now" },
-  { label: "Early Bird Deadline", date: new Date("2025-04-15T23:59:59+05:30"), cta: "Register Early" },
+  { label: "Submission Deadline",   date: new Date("2026-11-07T23:59:59+05:30"), cta: "Submit Now" },
+  { label: "Late Registration",     date: new Date("2026-11-05T23:59:59+05:30"), cta: "Register Late" },
+  { label: "Standard Reg. Closes",  date: new Date("2026-10-30T23:59:59+05:30"), cta: "Register Now" },
+  { label: "Early Bird Deadline",   date: new Date("2026-09-25T23:59:59+05:30"), cta: "Register Early" },
 ];
 
 function getNextEvent() {

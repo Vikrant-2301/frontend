@@ -4,15 +4,15 @@ import React, { useRef, useEffect } from "react";
 
 const items = [
   "₹20,000 Total Prize Pool",
-  "IGBC Green Building Collaboration",
-  "1,200+ Season 1.0 Participants",
-  "25+ Countries Represented",
-  "Open to All B.Arch Students",
-  "Blind Jury Evaluation",
-  "2 × A1 Sheet Submission",
-  "International Press Coverage",
-  "Verified Digital Certificates",
-  "Season II — 2025",
+  "6 Renowned Global Jury Members",
+  "Exclusive Live Sustainable Design Webinar",
+  "Kapurthala-Hoshiarpur & Chandigarh Chapter Support",
+  "Open to UG & PG Students Worldwide",
+  "1 to 4 Members + Optional Faculty Mentor",
+  "2 × A1 Sheet Submission · Max 50MB",
+  "10 Honourable Mentions & Top 50 Shortlist",
+  "Verified Digital Participation Certificates",
+  "Season 2.0 — Reimagining Community Spaces",
 ];
 
 // Duplicate for seamless loop

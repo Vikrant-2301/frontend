@@ -7,28 +7,28 @@ import { ArrowRight } from "lucide-react";
 const steps = [
   {
     num: "01",
-    title: "Register & Get Your UID",
-    body: "Fill out the registration form. Within 24 hours receive your anonymous Unique Team ID (e.g. SH2-XXXX) via email. No geographic or institutional restrictions.",
+    title: "Register & Get Unique ID (UID)",
+    body: "Register as an individual or team of up to 4 members (with an optional faculty mentor). Your Unique Identification Code is displayed immediately on-screen and emailed with your confirmation.",
   },
   {
     num: "02",
-    title: "Download Brief & Choose Site",
-    body: "Download the full design brief. Select any site globally — urban, rural, coastal, or historical — that offers meaningful social and ecological relevance.",
+    title: "Select Site & Uncover Its Narrative",
+    body: "Choose a site possessing rich heritage, historical significance, cultural identity, or a compelling story. Research its history, traditions, and community relevance to anchor your design concept.",
   },
   {
     num: "03",
-    title: "Design with Green Principles",
-    body: "Synthesize your concept into plans, sections, and vivid renders. Demonstrate passive design strategies, vernacular material choices, and spatial coherence.",
+    title: "Design with Sustainability & Storytelling",
+    body: "Craft your architectural proposal—from museums to community hubs—integrating low-carbon strategies, eco-friendly materials, passive cooling, universal accessibility, and storytelling.",
   },
   {
     num: "04",
-    title: "Compile 2 × A1 Sheets",
-    body: "Lay out your work across two A1 sheets. Mark your UID top-right. Keep all sheets strictly anonymous — no names, logos, or institution identifiers.",
+    title: "Compose Maximum 2 × A1 Sheets",
+    body: "Compile your site plan, narrative diagrams, plans, sections, elevations, detail drawings, and 3D renders into max 2 A1 PDF sheets (under 50MB). Place your UID in the top-right corner anonymously.",
   },
   {
     num: "05",
-    title: "Submit & Await the Jury",
-    body: "Upload via your participant dashboard before 11:59 PM IST on the final date. Our distinguished jury reviews all entries against a transparent 6-factor matrix.",
+    title: "Submit & Present to Distinguished Jury",
+    body: "Upload your submission via the DiscoverArch portal before Nov 07, 2026. Shortlisted participants will present a detailed design walkthrough to the international jury.",
   },
 ];
 

@@ -29,11 +29,11 @@ const currentCompetitions = [
     status: "Live Now",
     badgeColor: "green",
     category: "Community",
-    description: "Reimagine inclusive community spaces that foster interaction, cultural exchange, and growth. Design socio-cultural environments for the future.",
+    description: "From museums to memorials, craft a place that unites and inspires! Select a site rich in heritage, history, or storytelling, and design resilient socio-cultural gathering spaces.",
     imageUrl: "/assets/ui/socialhub.png",
     keyDateLabel: "Registration",
     keyDateValue: "Open Now",
-    callToAction: "Explore Brief",
+    callToAction: "Explore Brief & Register",
     icon: Users,
   },
 ];

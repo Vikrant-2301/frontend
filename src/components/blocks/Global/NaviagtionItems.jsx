@@ -10,7 +10,7 @@ const liveCompetitions = [
   {
     id: "sh2",
     title: "THE SOCIAL HUB 2.0",
-    subtitle: "Community Spaces — Design for connection",
+    subtitle: "From museums to memorials, craft a place that unites & inspires",
     href: "/competitions/socialhub-2",
     date: "Live Now",
     icon: Users,

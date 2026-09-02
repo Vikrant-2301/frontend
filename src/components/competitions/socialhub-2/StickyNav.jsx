@@ -5,16 +5,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, ArrowUpRight } from "lucide-react";
 
 const navItems = [
-  { id: "hero",    label: "Overview" },
-  { id: "igbc",    label: "IGBC" },
-  { id: "timeline",label: "Timeline" },
-  { id: "prizes",  label: "Prizes" },
-  { id: "brief",   label: "Brief" },
-  { id: "process", label: "Process" },
-  { id: "jury",    label: "Jury" },
-  { id: "rules",   label: "Rules" },
-  { id: "winners", label: "Winners" },
-  { id: "faq",     label: "FAQ" },
+  { id: "hero",          label: "Overview" },
+  { id: "sustainability",label: "Sustainability" },
+  { id: "timeline",      label: "Timeline" },
+  { id: "prizes",        label: "Prizes" },
+  { id: "brief",         label: "Brief" },
+  { id: "process",       label: "Process" },
+  { id: "jury",          label: "Jury" },
+  { id: "rules",         label: "Rules" },
+  { id: "winners",       label: "Winners" },
+  { id: "faq",           label: "FAQ" },
 ];
 
 export default function StickyNav({ isRegOpen }) {
@@ -47,8 +47,8 @@ export default function StickyNav({ isRegOpen }) {
 
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = "/assets/competitions/socialhub/Brief.pdf";
-    a.download = "Brief-social-hub-2.pdf";
+    a.href = "/Social Hub 2.0 Draft brief.pdf";
+    a.download = "The_Social_Hub_2.0_Brief.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

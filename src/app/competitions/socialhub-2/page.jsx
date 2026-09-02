@@ -18,16 +18,16 @@ import FAQ from "@/components/competitions/socialhub-2/Faq";
 import StickyNav from "@/components/competitions/socialhub-2/StickyNav";
 
 export const metadata = {
-  title: "The Social Hub 2.0: Sustainable Community Spaces | Architecture Competition",
+  title: "The Social Hub 2.0: Reimagining Community Spaces | Architecture Competition",
   description:
-    "Join The Social Hub 2.0, an international architecture competition in collaboration with IGBC green building principles to design inclusive, sustainable community spaces.",
+    "Join The Social Hub 2.0 international architecture competition. From museums to memorials, craft a place that unites and inspires with sustainable design and compelling storytelling.",
   alternates: {
     canonical: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/socialhub-2`,
   },
   openGraph: {
     title: "The Social Hub 2.0 | DiscoverArch",
     description:
-      "Join The Social Hub 2.0 architecture competition. Design green community spaces and win cash prizes.",
+      "Join The Social Hub 2.0 architecture competition. Reimagining community spaces, craft meaningful socio-cultural hubs and win prizes worth ₹20,000 INR.",
     url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/competitions/socialhub-2`,
     type: "website",
     images: [
@@ -51,9 +51,9 @@ export default function SocialHub2Page() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Event",
-            name: "The Social Hub 2.0",
-            startDate: "2025-03-11T00:00:00Z",
-            endDate: "2025-07-30T23:59:59Z",
+            name: "The Social Hub 2.0: Reimagining Community Spaces",
+            startDate: "2026-09-04T00:00:00Z",
+            endDate: "2026-11-07T23:59:59Z",
             eventStatus: "https://schema.org/EventScheduled",
             eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
             location: {
@@ -63,7 +63,7 @@ export default function SocialHub2Page() {
             image: [
               `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org"}/assets/ui/socialhub.png`,
             ],
-            description: "Join The Social Hub 2.0, a premier architecture competition for community spaces.",
+            description: "Join The Social Hub 2.0, an international architecture competition to design socio-cultural community spaces rooted in heritage and sustainability.",
             organizer: {
               "@type": "Organization",
               name: "DiscoverArch",

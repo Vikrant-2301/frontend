@@ -4,9 +4,9 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const prizes = [
-  { rank: "01", label: "First Prize", amount: "₹10,000", perks: "Gold Trophy · Press Feature · IGBC Spotlight · E-Book Spread" },
-  { rank: "02", label: "Second Prize", amount: "₹6,000",  perks: "Silver Certificate · Portfolio Feature · Media Release" },
-  { rank: "03", label: "Third Prize", amount: "₹4,000",  perks: "Bronze Certificate · Publication Archive · Community Feature" },
+  { rank: "01", label: "First Prize", amount: "₹10,000", perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Global Press Release · Webinar Access" },
+  { rank: "02", label: "Second Prize", amount: "₹6,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Website Exhibition · Webinar Access" },
+  { rank: "03", label: "Third Prize", amount: "₹4,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Digital Archive · Webinar Access" },
 ];
 
 const PageTwo = () => {
@@ -24,8 +24,8 @@ const PageTwo = () => {
           <h2 className="text-[clamp(2rem,5vw,4rem)] font-black tracking-[-0.04em] text-white leading-none">
             Prizes &amp; Recognition
           </h2>
-          <p className="text-stone-500 text-sm max-w-xs leading-relaxed font-light">
-            ₹20,000 total prize pool. Cash transferred directly. Certificates verified.
+          <p className="text-stone-400 text-sm max-w-xs leading-relaxed font-light">
+            ₹20,000 total prize pool. Verified certificates of appreciation and global platform showcase.
           </p>
         </motion.div>
 
@@ -54,28 +54,29 @@ const PageTwo = () => {
                 </span>
               </div>
               <div className="col-span-12 sm:col-span-5 pl-0 sm:pl-4">
-                <p className="text-xs sm:text-sm text-stone-500 font-light leading-relaxed">{p.perks}</p>
+                <p className="text-xs sm:text-sm text-stone-400 font-light leading-relaxed">{p.perks}</p>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Additional recognition — three columns, no cards */}
+        {/* Additional recognition — four columns */}
         <div className="border-t border-white/10 pt-14">
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-600 mb-10"
+            className="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 mb-10"
           >
-            Further Recognition
+            Further Recognition &amp; Opportunities
           </motion.p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 sm:gap-8 lg:gap-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
             {[
-              { num: "10", label: "Honorable Mentions", desc: "Certificate of Excellence & full-page e-book feature published globally." },
-              { num: "50", label: "Shortlisted Entries", desc: "Official Certificate of Appreciation, permanently archived in the DiscoverArch library." },
-              { num: "All", label: "Verified Participation", desc: "Every eligible submitting team receives a cryptographic participation certificate." },
+              { num: "10", label: "Honourable Mentions", desc: "Appreciation certificates and official publication on the DiscoverArch website." },
+              { num: "50", label: "Top 50 Shortlisted", desc: "Shortlisted entries recognized in the official DiscoverArch project archive." },
+              { num: "All", label: "Participation Certificates", desc: "All participants receive an official Certificate of Appreciation acknowledging their submission." },
+              { num: "Mentor", label: "Faculty Mentor Spotlight", desc: "Winning and Honorable Mention faculty mentors get featured across DiscoverArch social media & publications." },
             ].map((r, i) => (
               <motion.div
                 key={r.num}
@@ -84,11 +85,11 @@ const PageTwo = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: i * 0.1 }}
               >
-                <div className="text-[clamp(2.5rem,5vw,5rem)] font-black text-white/10 leading-none tracking-tight mb-3">
+                <div className="text-[clamp(2rem,4vw,3.5rem)] font-black text-emerald-400/30 leading-none tracking-tight mb-3 font-mono">
                   {r.num}
                 </div>
-                <div className="text-sm font-semibold text-stone-300 mb-2">{r.label}</div>
-                <p className="text-xs text-stone-600 leading-relaxed font-light">{r.desc}</p>
+                <div className="text-sm font-semibold text-stone-200 mb-2">{r.label}</div>
+                <p className="text-xs text-stone-400 leading-relaxed font-light">{r.desc}</p>
               </motion.div>
             ))}
           </div>

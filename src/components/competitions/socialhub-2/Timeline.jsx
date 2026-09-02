@@ -4,12 +4,12 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const events = [
-  { phase: "01", date: "Mar 11, 2025", title: "Competition Launches", note: "Brief & registration open globally" },
-  { phase: "02", date: "Apr 15, 2025", title: "Early Bird Closes", note: "Discounted tier ends at 11:59 PM IST" },
-  { phase: "03", date: "Jun 1, 2025",  title: "Standard Reg. Closes", note: "Tier 2 pricing window ends" },
-  { phase: "04", date: "Jun 15, 2025", title: "Late Reg. Closes", note: "Absolute final registration cutoff" },
-  { phase: "05", date: "Jun 25, 2025", title: "Submission Deadline", note: "2 × A1 PDF via participant portal" },
-  { phase: "06", date: "Jul 30, 2025", title: "Winners Announced", note: "Global jury reveal & publication" },
+  { phase: "01", date: "Sep 04, 2026", title: "Competition Starts", note: "Brief released & registrations open globally" },
+  { phase: "02", date: "Sep 25, 2026", title: "Early Bird Ends", note: "Discounted registration tier closes at 11:59 PM IST" },
+  { phase: "03", date: "Oct 30, 2026", title: "Standard Reg. Ends", note: "Regular registration window concludes" },
+  { phase: "04", date: "Nov 05, 2026", title: "Late Reg. Ends", note: "Final registration cutoff at 11:59 PM IST" },
+  { phase: "05", date: "Nov 07, 2026", title: "Submission Deadline", note: "2 × A1 PDF uploaded via participant portal" },
+  { phase: "06", date: "Jan 31, 2027", title: "Winner Announcement", note: "Global jury results reveal & digital publication" },
 ];
 
 function getStatus(dateStr) {

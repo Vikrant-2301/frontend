@@ -27,8 +27,8 @@ const PageOne = () => {
   const handleCTA = () => router.push(isRegOpen ? "/register" : "/featured/socialhub");
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = "/assets/competitions/socialhub/Brief.pdf";
-    a.download = "Brief-social-hub-2.pdf";
+    a.href = "/Social Hub 2.0 Draft brief.pdf";
+    a.download = "The_Social_Hub_2.0_Brief.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -67,10 +67,10 @@ const PageOne = () => {
           <div className="flex items-center gap-6 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-stone-500">
             <span>Architecture Competition</span>
             <span className="hidden sm:block w-10 h-px bg-stone-400" />
-            <span className="hidden sm:block">Season II</span>
+            <span className="hidden sm:block">Reimagining Community Spaces</span>
           </div>
-          <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-stone-500">
-            DiscoverArch × IGBC
+          <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-stone-500">
+            Kapurthala-Hoshiarpur &amp; Chandigarh Chapter
           </div>
         </motion.div>
 
@@ -103,12 +103,15 @@ const PageOne = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="lg:col-span-5"
+              className="lg:col-span-6"
             >
-              <p className="text-base sm:text-lg text-stone-600 leading-[1.65] font-light max-w-lg">
-                Design inclusive community spaces rooted in{" "}
-                <span className="text-slate-900 font-medium">IGBC green building principles</span>{" "}
-                — climate responsiveness, local material culture, and social equity.
+              <p className="text-xs font-mono uppercase tracking-[0.22em] text-emerald-800 font-semibold mb-2.5">
+                From museums to memorials, craft a place that unites and inspires!
+              </p>
+              <p className="text-base sm:text-lg text-stone-600 leading-[1.65] font-light max-w-xl">
+                Design transformative socio-cultural spaces rooted in{" "}
+                <span className="text-slate-900 font-medium">heritage, community memory, and sustainable architecture</span>{" "}
+                — creating an active dialogue between the past, present, and future.
               </p>
             </motion.div>
 
@@ -116,14 +119,14 @@ const PageOne = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.55 }}
-              className="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8"
+              className="lg:col-span-6 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-8"
             >
               {/* Stats row — inline, no cards */}
-              <div className="flex gap-8 sm:gap-12">
+              <div className="flex gap-8 sm:gap-10">
                 {[
                   { val: "₹20K", label: "Prize Pool" },
-                  { val: "1,200+", label: "Participants" },
-                  { val: "25+", label: "Countries" },
+                  { val: "1–4", label: "Team Size" },
+                  { val: "6", label: "Global Jury" },
                 ].map((s) => (
                   <div key={s.val}>
                     <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none">
@@ -140,9 +143,9 @@ const PageOne = () => {
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleCTA}
-                  className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300"
+                  className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300 shadow-sm"
                 >
-                  <span>{isRegOpen ? "Register Now" : "View Winners"}</span>
+                  <span>{isRegOpen ? "Register Now" : "Register Now"}</span>
                   <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </button>
                 <button
@@ -166,15 +169,15 @@ const PageOne = () => {
         className="border-t border-stone-300/70"
       >
         <div className="max-w-[1400px] mx-auto px-6 sm:px-10 md:px-16 lg:px-24 py-4 flex flex-wrap items-center gap-x-10 gap-y-2 text-[11px] font-mono uppercase tracking-[0.18em] text-stone-400">
-          <span>Open to All B.Arch Students</span>
+          <span>Open to All UG &amp; PG Students</span>
           <span className="hidden sm:block w-1 h-1 rounded-full bg-stone-400" />
-          <span>Max 4 Per Team</span>
+          <span>1 to 4 Per Team + Optional Faculty Mentor</span>
           <span className="hidden sm:block w-1 h-1 rounded-full bg-stone-400" />
-          <span>2 × A1 Sheets · PDF</span>
+          <span>2 × A1 Sheets · PDF (Max 50MB)</span>
           <span className="hidden sm:block w-1 h-1 rounded-full bg-stone-400" />
-          <span>IGBC Green Building Collaboration</span>
+          <span>Exclusive Live Webinar Included</span>
           <span className="hidden lg:block w-1 h-1 rounded-full bg-stone-400" />
-          <span className="hidden lg:block text-[#064e3b]">Season II · 2025</span>
+          <span className="hidden lg:block text-[#064e3b]">Season 2.0 · 2026</span>
         </div>
       </motion.div>
     </section>

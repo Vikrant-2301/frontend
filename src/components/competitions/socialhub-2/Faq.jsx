@@ -5,14 +5,42 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 
 const faqData = [
-  { q: "Who is eligible to participate?", a: "Open to all undergraduate architecture (B.Arch) and urban planning students worldwide, from any year of study. Individual entries and teams of up to 4 members are both welcome." },
-  { q: "Can team members be from different universities or countries?", a: "Yes. Cross-institutional and international collaborations are fully permitted. Your team can span different colleges, cities, or countries." },
-  { q: "When will my team receive its Unique ID (UID)?", a: "Your anonymous UID (e.g. SH2-XXXX) is emailed to your registered representative within 24 hours of payment confirmation." },
-  { q: "What are the submission file requirements?", a: "Maximum 2 A1 sheets, submitted as PDF (combined or separate files). Total file size must not exceed 50 MB. Sheets must be strictly anonymous — only your UID in the top-right corner." },
-  { q: "Which building typologies are permitted?", a: "Community centers, public libraries, cultural hubs, memorials, spiritual pavilions, civic forums, or multi-purpose plazas. Full freedom to choose any real or theoretical site context globally." },
-  { q: "Can we change team members after registration?", a: "Yes, member details can be updated as long as the total count does not exceed 4. Email contact.discoverarch@gmail.com with your UID before the final registration deadline." },
-  { q: "Does every participant get a certificate?", a: "Yes. Every eligible team that submits their completed project before the deadline receives an official, verifiable digital Certificate of Participation." },
-  { q: "How does the IGBC collaboration affect the judging?", a: "IGBC Green Building & Sustainability carries a 20% weight in the judging matrix. Designs must demonstrate passive climate strategies, low-embodied carbon material choices, and ecological responsibility." },
+  {
+    q: "Who can participate in the competition?",
+    a: "All students from undergraduate to post-graduate candidates currently enrolled in architecture, urban planning, landscape design, or related programs worldwide.",
+  },
+  {
+    q: "How will a team get its Unique Identification Code (UID)?",
+    a: "The Unique Identification Code will be displayed on-screen immediately after registration and will also be sent to your registered email address along with the confirmation mail. If you are unable to find the mail, please check your spam folder.",
+  },
+  {
+    q: "In a team, can students be from different schools or universities?",
+    a: "Yes, you can form a team with students from different schools, universities, cities, and countries worldwide.",
+  },
+  {
+    q: "Can I change team members after I register?",
+    a: "Teams are welcome to add or update members as long as their total members do not exceed 4. To do this, please send your request to contact.discoverarch@gmail.com with the details of the new team member and your team unique code.",
+  },
+  {
+    q: "What should be the submission format and file size?",
+    a: "Submissions must be a maximum of 2 A1-size sheets in PDF format. The total file size should not exceed 50MB. Only your Unique Identification Number should appear in the top-right corner.",
+  },
+  {
+    q: "Where can I submit my project for the competition?",
+    a: "After logging in to your dashboard on the DiscoverArch website, you will find the submission portal where you can upload your completed project files before Nov 07, 2026 (11:59 PM IST).",
+  },
+  {
+    q: "What types of community buildings can I design for the competition?",
+    a: "You can design any community-focused socio-cultural building—such as cultural centres, libraries, museums, memorials, convention halls, spiritual hubs, interpretation centres, or public plazas—any space that fosters social interaction, memory, and engagement.",
+  },
+  {
+    q: "How can I confirm that my project is eligible for the competition?",
+    a: "If your design focuses on community interaction, cultural engagement, narrative/heritage integration, or public use, it is eligible. If you're unsure, reach out to us at contact.discoverarch@gmail.com or on our socials for confirmation.",
+  },
+  {
+    q: "Can we include a Faculty Mentor with our team?",
+    a: "Yes, while registering you can include an optional Faculty Mentor. If your project wins or receives an Honorable Mention, the Faculty Mentor will also be featured across all DiscoverArch social media platforms and publications. (The Faculty Mentor is not counted as one of the 4 student members).",
+  },
 ];
 
 const FAQ = () => {

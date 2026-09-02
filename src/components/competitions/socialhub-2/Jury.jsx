@@ -9,25 +9,52 @@ import "swiper/css";
 
 const juryData = [
   {
-    name: "Ar. Utsav Kamboj",
-    image: "/assets/competitions/jury/UTSAV.jpg",
-    firm: "Archea & Upscale Architects",
-    role: "Principal Jury · Founder",
-    quote: "Architecture is the silent conversation between physical structure and human emotion.",
+    name: "Ar. Sabeena Khanna",
+    role: "Founding Principal",
+    firm: "Studio KIA",
+    location: "India",
+    image: "/assets/competitions/jury/jury_1.svg",
+    quote: "Architecture should narrate the essence of its place while shaping transformative human connections.",
   },
   {
-    name: "Ar. Ruchipurna Jena",
-    image: "/assets/competitions/jury/RUCHIPURNA.jpg",
-    firm: "Prakriti Architects",
+    name: "Ar. Palav Dhananjay Desai",
+    role: "Assistant Professor",
+    firm: "S.V.I.T. , Vasad",
+    location: "India",
+    image: "/assets/competitions/jury/jury_2.svg",
+    quote: "A community space comes alive when it seamlessly bridges generational heritage with modern functionality.",
+  },
+  {
+    name: "Dr. Silvia Covarino",
+    role: "Associate Professor",
+    firm: "German University Cairo",
+    location: "Egypt",
+    image: "/assets/competitions/jury/jury_3.svg",
+    quote: "Sustainable socio-cultural interventions create lasting urban resilience and social cohesion.",
+  },
+  {
+    name: "Dr. José Manuel Pinto De Carvalho",
+    role: "Professor and Researcher",
+    firm: "MIA / ISMAT",
+    location: "Portugal",
+    image: "/assets/competitions/jury/jury_4.svg",
+    quote: "Storytelling through spatial planning and materiality breathes new life into historic contexts.",
+  },
+  {
+    name: "Shreya Srivastava",
     role: "Principal Architect",
-    quote: "True community architecture thrives when it breathes with the surrounding natural ecosystem.",
+    firm: "studio shunya",
+    location: "India",
+    image: "/assets/competitions/jury/jury_1.svg",
+    quote: "Designing for communities demands sensitivity to local materials, ecology, and shared memory.",
   },
   {
-    name: "Ar. Jeet Kumar Gupta",
-    image: "/assets/competitions/jury/Jeet Kumar.jpg",
-    firm: "Former Chief Town Planner, Punjab",
-    role: "Director · Urban Planner",
-    quote: "Public spaces are the living rooms of a city — they shape civic pride and collective memory.",
+    name: "Dr. Minakshi Jain",
+    role: "Landscape Architect & Academician",
+    firm: "NIT Hamirpur",
+    location: "India",
+    image: "/assets/competitions/jury/jury_2.svg",
+    quote: "The dialogue between landscape, memory, and built form creates spaces that truly inspire.",
   },
 ];
 
@@ -36,24 +63,31 @@ const JuryMember = ({ member, index }) => (
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
-    transition={{ duration: 0.6, delay: index * 0.12 }}
-    className="flex flex-col"
+    transition={{ duration: 0.6, delay: (index % 3) * 0.1 }}
+    className="flex flex-col h-full bg-[#edeae1]/60 border border-stone-300/80 p-6 rounded-2xl hover:border-emerald-800/40 transition-all duration-300 group"
   >
-    {/* Photo — full bleed, portrait aspect */}
-    <div className="relative w-full aspect-[3/4] overflow-hidden bg-stone-200 mb-5">
-      <Image
-        src={member.image}
-        alt={member.name}
-        fill
-        className="object-cover object-top grayscale hover:grayscale-0 transition-all duration-700"
-      />
+    {/* Identity Top Bar */}
+    <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="w-12 h-12 rounded-xl bg-[#064e3b] text-emerald-100 flex items-center justify-center font-mono font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+        {member.name.split(" ").filter(w => !w.startsWith("Dr.") && !w.startsWith("Ar.")).map(n => n[0]).slice(0, 2).join("")}
+      </div>
+      <span className="text-[10px] font-mono text-stone-500 uppercase tracking-widest bg-stone-200/80 px-2.5 py-1 rounded-full">
+        {member.location}
+      </span>
     </div>
 
-    {/* Identity */}
-    <div className="border-t border-stone-300/70 pt-4">
-      <h3 className="text-base font-bold text-slate-900 mb-0.5">{member.name}</h3>
-      <p className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-3">{member.role}</p>
-      <p className="text-xs text-stone-500 font-light italic leading-relaxed">"{member.quote}"</p>
+    {/* Identity Info */}
+    <div className="flex-1 flex flex-col justify-between">
+      <div>
+        <h3 className="text-lg font-bold text-slate-900 leading-snug mb-1 group-hover:text-[#064e3b] transition-colors">
+          {member.name}
+        </h3>
+        <p className="text-xs font-semibold text-emerald-900/90 mb-0.5">{member.role}</p>
+        <p className="text-xs font-mono text-stone-500 uppercase tracking-wider mb-4">{member.firm}</p>
+      </div>
+      <p className="text-xs text-stone-600 font-light italic leading-relaxed pt-3 border-t border-stone-300/60">
+        &ldquo;{member.quote}&rdquo;
+      </p>
     </div>
   </motion.div>
 );
@@ -70,33 +104,40 @@ export const Jury = () => {
           viewport={{ once: true }}
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-stone-300/70 mb-14"
         >
-          <h2 className="text-[clamp(2rem,5vw,4rem)] font-black tracking-[-0.04em] text-slate-900 leading-none">
-            Jury Panel
-          </h2>
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-800 font-semibold mb-2 block">
+              International Panel
+            </span>
+            <h2 className="text-[clamp(2rem,5vw,4rem)] font-black tracking-[-0.04em] text-slate-900 leading-none">
+              Jury Panel
+            </h2>
+          </div>
           <p className="text-stone-500 text-sm max-w-xs leading-relaxed font-light">
-            Acclaimed architects, educators, and sustainability experts. Blind evaluation of all entries.
+            Distinguished architects, academicians, and researchers evaluating all entries with rigorous blind review.
           </p>
         </motion.div>
 
-        {/* Desktop grid */}
-        <div className="hidden lg:grid grid-cols-3 gap-10">
+        {/* Desktop grid (6 members) */}
+        <div className="hidden lg:grid grid-cols-3 gap-8">
           {juryData.map((m, i) => (
             <JuryMember key={i} member={m} index={i} />
           ))}
         </div>
 
-        {/* Mobile swiper */}
+        {/* Mobile / Tablet Swiper */}
         <div className="lg:hidden">
           <Swiper
             spaceBetween={20}
             slidesPerView={1.1}
-            centeredSlides
+            breakpoints={{
+              640: { slidesPerView: 2 },
+            }}
             loop
             autoplay={{ delay: 4500, disableOnInteraction: false }}
             modules={[Autoplay]}
           >
             {juryData.map((m, i) => (
-              <SwiperSlide key={i}>
+              <SwiperSlide key={i} className="h-auto">
                 <JuryMember member={m} index={0} />
               </SwiperSlide>
             ))}
