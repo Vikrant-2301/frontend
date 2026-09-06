@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { fetchAllCompetitions } from "@/hooks/api";
+import RegistrationCountdown, { getCompetitionStartTime } from "./RegistrationCountdown";
 
 // --- Utilities ---
 
@@ -1161,6 +1162,7 @@ export default function RegistrationForm() {
     });
     const [errors, setErrors] = useState({});
     const [competitions, setCompetitions] = useState([]);
+    const [forceUnlocked, setForceUnlocked] = useState(false);
 
     // Coupon state
     const [couponCode, setCouponCode] = useState("");
@@ -1220,6 +1222,18 @@ export default function RegistrationForm() {
         run();
         return () => { active = false; };
     }, [searchParams]);
+
+    const selectedComp = useMemo(() => {
+        return competitions.find(c => c._id === formData.competitionId) || (competitions.length > 0 ? competitions[0] : null);
+    }, [competitions, formData.competitionId]);
+
+    const isRegistrationOpen = useMemo(() => {
+        if (forceUnlocked) return true;
+        if (!selectedComp) return true;
+        const startTime = getCompetitionStartTime(selectedComp);
+        if (!startTime) return true;
+        return Date.now() >= startTime.getTime();
+    }, [selectedComp, forceUnlocked]);
 
     const nextStep = () => { 
         window.scrollTo({ top: 0, behavior: 'smooth' }); 
@@ -1414,6 +1428,10 @@ export default function RegistrationForm() {
     };
 
     const handleNext = () => { 
+        if (!isRegistrationOpen) {
+            toast.error("Registration has not opened yet. Please wait for the countdown.");
+            return;
+        }
         if (validateStep()) {
             nextStep();
         } else {
@@ -1506,6 +1524,11 @@ export default function RegistrationForm() {
                 script.onerror = () => resolve(false);
                 document.body.appendChild(script);
             });
+
+        if (!isRegistrationOpen) {
+            toast.error("Registration has not officially started yet.");
+            return;
+        }
 
         setLoading('creating_order');
         const ok = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
@@ -1662,7 +1685,7 @@ export default function RegistrationForm() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 md:pt-32 pb-16 md:pb-24 relative z-10">
 
                 {/* Mobile Stepper (Visible on screens < lg) */}
-                <MobileStepProgress currentStep={currentStep} />
+                {isRegistrationOpen && <MobileStepProgress currentStep={currentStep} />}
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-start">
                     
@@ -1678,10 +1701,12 @@ export default function RegistrationForm() {
                                     Register
                                 </h2>
                                 <p className="text-sm text-neutral-500 mt-1 mb-8 leading-relaxed">
-                                    Secure your official competition pass in 3 simple steps.
+                                    {isRegistrationOpen 
+                                        ? "Secure your official competition pass in 3 simple steps." 
+                                        : "Registrations will open in 3 simple steps once the countdown concludes."}
                                 </p>
                                 
-                                <VerticalStepper currentStep={currentStep} />
+                                <VerticalStepper currentStep={isRegistrationOpen ? currentStep : 0} />
                             </div>
 
                             {/* Trust Badge Card */}
@@ -1701,83 +1726,94 @@ export default function RegistrationForm() {
                         </div>
                     </aside>
 
-                    {/* Right Column: Dynamic Form Steps */}
+                    {/* Right Column: Dynamic Form Steps OR Registration Countdown */}
                     <main className="lg:col-span-8 xl:col-span-9 bg-transparent">
-                        <div className="min-h-[460px]">
-                            {currentStep === 1 && (
-                                <Step1_Mode 
-                                    formData={formData} 
-                                    competitions={competitions} 
-                                    onSelectCompetition={onSelectCompetition} 
-                                    handleRegistrationTypeChange={handleRegistrationTypeChange} 
-                                    handleTeamSizeChange={handleTeamSizeChange} 
-                                />
-                            )}
-                            {currentStep === 2 && (
-                                <Step2_Details 
-                                    formData={formData} 
-                                    onUpdateIndividual={onUpdateIndividual} 
-                                    onUpdateTeam={onUpdateTeam} 
-                                    handleInputChange={handleInputChange} 
-                                    handleBlur={handleBlur} 
-                                    errors={errors} 
-                                    handleMentorChange={handleMentorChange} 
-                                    toggleHasMentor={toggleHasMentor} 
-                                />
-                            )}
-                            {currentStep === 3 && (
-                                <Step3_Payment 
-                                    basePrice={computeBasePrice()} 
-                                    formData={formData} 
-                                    couponCode={couponCode} 
-                                    setCouponCode={setCouponCode} 
-                                    handleApplyCoupon={handleApplyCoupon} 
-                                    couponMessage={couponMessage} 
-                                    discountInfo={discountInfo} 
-                                    calculateTotal={calculateTotal} 
-                                    makePayment={makePayment} 
-                                    loading={loading} 
-                                    orderCurrency={orderCurrency} 
-                                />
-                            )}
-                        </div>
+                        {!isRegistrationOpen ? (
+                            <RegistrationCountdown 
+                                competition={selectedComp}
+                                competitions={competitions}
+                                onSelectCompetition={onSelectCompetition}
+                                onTimeUp={() => setForceUnlocked(true)}
+                            />
+                        ) : (
+                            <>
+                                <div className="min-h-[460px]">
+                                    {currentStep === 1 && (
+                                        <Step1_Mode 
+                                            formData={formData} 
+                                            competitions={competitions} 
+                                            onSelectCompetition={onSelectCompetition} 
+                                            handleRegistrationTypeChange={handleRegistrationTypeChange} 
+                                            handleTeamSizeChange={handleTeamSizeChange} 
+                                        />
+                                    )}
+                                    {currentStep === 2 && (
+                                        <Step2_Details 
+                                            formData={formData} 
+                                            onUpdateIndividual={onUpdateIndividual} 
+                                            onUpdateTeam={onUpdateTeam} 
+                                            handleInputChange={handleInputChange} 
+                                            handleBlur={handleBlur} 
+                                            errors={errors} 
+                                            handleMentorChange={handleMentorChange} 
+                                            toggleHasMentor={toggleHasMentor} 
+                                        />
+                                    )}
+                                    {currentStep === 3 && (
+                                        <Step3_Payment 
+                                            basePrice={computeBasePrice()} 
+                                            formData={formData} 
+                                            couponCode={couponCode} 
+                                            setCouponCode={setCouponCode} 
+                                            handleApplyCoupon={handleApplyCoupon} 
+                                            couponMessage={couponMessage} 
+                                            discountInfo={discountInfo} 
+                                            calculateTotal={calculateTotal} 
+                                            makePayment={makePayment} 
+                                            loading={loading} 
+                                            orderCurrency={orderCurrency} 
+                                        />
+                                    )}
+                                </div>
 
-                        {/* Navigation Buttons */}
-                        <div className="mt-8 sm:mt-12 pt-6 border-t border-neutral-200/80 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 sm:gap-4">
-                            {currentStep > 1 ? (
-                                <button 
-                                    type="button"
-                                    onClick={prevStep} 
-                                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 font-bold text-sm transition-all shadow-2xs hover:shadow-xs"
-                                >
-                                    <ArrowLeft className="w-4 h-4" /> Previous Step
-                                </button>
-                            ) : (
-                                <div className="hidden sm:block" />
-                            )}
+                                {/* Navigation Buttons */}
+                                <div className="mt-8 sm:mt-12 pt-6 border-t border-neutral-200/80 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                                    {currentStep > 1 ? (
+                                        <button 
+                                            type="button"
+                                            onClick={prevStep} 
+                                            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 font-bold text-sm transition-all shadow-2xs hover:shadow-xs"
+                                        >
+                                            <ArrowLeft className="w-4 h-4" /> Previous Step
+                                        </button>
+                                    ) : (
+                                        <div className="hidden sm:block" />
+                                    )}
 
-                            {currentStep < 3 ? (
-                                <Button 
-                                    type="button"
-                                    onClick={handleNext} 
-                                    className="w-full sm:w-auto rounded-xl px-8 py-3.5 h-auto text-sm font-bold bg-neutral-900 hover:bg-black text-white shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-                                >
-                                    <span>Continue to {currentStep === 1 ? "Details" : "Payment"}</span>
-                                    <ArrowRight className="w-4 h-4" />
-                                </Button>
-                            ) : (
-                                <Button 
-                                    type="button"
-                                    onClick={makePayment} 
-                                    disabled={loading !== null} 
-                                    className="w-full sm:w-auto rounded-xl px-8 py-3.5 h-auto text-sm font-bold bg-neutral-900 hover:bg-black text-white shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                                >
-                                    <Lock className="w-4 h-4 text-emerald-400" />
-                                    <span>Complete Payment ({orderCurrency === 'USD' ? '$' : '₹'}{calculateTotal()})</span>
-                                    <ArrowRight className="w-4 h-4 ml-1" />
-                                </Button>
-                            )}
-                        </div>
+                                    {currentStep < 3 ? (
+                                        <Button 
+                                            type="button"
+                                            onClick={handleNext} 
+                                            className="w-full sm:w-auto rounded-xl px-8 py-3.5 h-auto text-sm font-bold bg-neutral-900 hover:bg-black text-white shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                                        >
+                                            <span>Continue to {currentStep === 1 ? "Details" : "Payment"}</span>
+                                            <ArrowRight className="w-4 h-4" />
+                                        </Button>
+                                    ) : (
+                                        <Button 
+                                            type="button"
+                                            onClick={makePayment} 
+                                            disabled={loading !== null} 
+                                            className="w-full sm:w-auto rounded-xl px-8 py-3.5 h-auto text-sm font-bold bg-neutral-900 hover:bg-black text-white shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        >
+                                            <Lock className="w-4 h-4 text-emerald-400" />
+                                            <span>Complete Payment ({orderCurrency === 'USD' ? '$' : '₹'}{calculateTotal()})</span>
+                                            <ArrowRight className="w-4 h-4 ml-1" />
+                                        </Button>
+                                    )}
+                                </div>
+                            </>
+                        )}
                     </main>
 
                 </div>
