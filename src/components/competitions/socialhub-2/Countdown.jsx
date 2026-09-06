@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-const COMPETITION_START = new Date("2026-09-07T00:00:00+05:30");
+const COMPETITION_START = new Date("2026-09-07T14:00:00+05:30");
 const SUBMISSION_DEADLINE = new Date("2026-11-12T23:59:59+05:30");
 const WINNER_ANNOUNCEMENT = new Date("2027-01-31T23:59:59+05:30");
 
@@ -16,7 +16,7 @@ function getActiveStage() {
       subLabel: "Until Competition Starts",
       date: COMPETITION_START,
       cta: "Register Now",
-      note: "Competition officially launches on September 7, 2026. Brief released & registrations open.",
+      note: "Competition officially launches on September 7, 2026 at 2:00 PM IST. Brief released & registrations open.",
     };
   }
   if (now < SUBMISSION_DEADLINE.getTime()) {
@@ -39,7 +39,7 @@ function getActiveStage() {
 
 function Digit({ value, label }) {
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center min-w-0">
       {/* Flip-style number block */}
       <div className="relative overflow-hidden">
         <motion.div
@@ -47,12 +47,12 @@ function Digit({ value, label }) {
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="text-[clamp(3.5rem,10vw,8rem)] font-black leading-none tracking-[-0.05em] text-white tabular-nums"
+          className="text-[clamp(2.1rem,8.5vw,7.5rem)] font-black leading-none tracking-[-0.04em] text-white tabular-nums"
         >
           {String(value).padStart(2, "0")}
         </motion.div>
       </div>
-      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-stone-500 mt-2">
+      <span className="text-[9px] sm:text-[11px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.25em] text-stone-500 mt-1.5 sm:mt-2 text-center">
         {label}
       </span>
     </div>
@@ -106,20 +106,20 @@ export default function CountdownTimer() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 sm:px-10 md:px-16 lg:px-24 py-20 sm:py-28">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-10 md:px-16 lg:px-24 py-14 sm:py-28">
 
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="flex items-center gap-3 mb-14 pb-6 border-b border-white/10"
+          className="flex items-center gap-2 sm:gap-3 mb-8 sm:mb-14 pb-4 sm:pb-6 border-b border-white/10"
         >
-          <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.25em] text-emerald-400/70">
+          <span className="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-emerald-400/70">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Live Countdown
           </span>
-          <span className="text-[11px] font-mono text-stone-500 tracking-widest">
+          <span className="text-[10px] sm:text-[11px] font-mono text-stone-500 tracking-wider sm:tracking-widest">
             — {stage.label}
           </span>
         </motion.div>
@@ -131,23 +131,23 @@ export default function CountdownTimer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="flex items-start justify-center gap-6 sm:gap-10 lg:gap-16 mb-14"
+            className="flex items-start justify-center gap-1.5 xs:gap-3 sm:gap-8 md:gap-12 lg:gap-16 mb-10 sm:mb-14 w-full max-w-full"
           >
             <Digit value={timeLeft.d} label="Days" />
 
-            <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
+            <div className="text-xl xs:text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-700 leading-none pt-1 sm:pt-2 select-none">
               :
             </div>
 
             <Digit value={timeLeft.h} label="Hours" />
 
-            <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
+            <div className="text-xl xs:text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-700 leading-none pt-1 sm:pt-2 select-none">
               :
             </div>
 
             <Digit value={timeLeft.m} label="Minutes" />
 
-            <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
+            <div className="text-xl xs:text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-stone-700 leading-none pt-1 sm:pt-2 select-none">
               :
             </div>
 

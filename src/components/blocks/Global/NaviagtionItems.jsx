@@ -14,6 +14,7 @@ const liveCompetitions = [
     href: "/competitions/socialhub-2",
     date: "Live Now",
     icon: Users,
+    logo: "/assets/competitions/socialhub-2/socialhub2_logo.png",
     status: "Live",
   },
 ];
@@ -132,16 +133,20 @@ function CompetitionPanel() {
               <Link
                 key={comp.id}
                 href={comp.href}
-                className="group flex flex-col gap-3 p-4 rounded-xl border border-slate-100 bg-slate-50 hover:border-blue-200 hover:bg-blue-50/40 transition-all duration-200"
+                className="group flex flex-col gap-3 p-4 rounded-xl border border-slate-100 bg-slate-50 hover:border-emerald-200 hover:bg-emerald-50/40 transition-all duration-200"
               >
                 <div className="flex items-start justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 group-hover:border-blue-200 group-hover:bg-blue-50 transition-colors duration-200">
-                    <comp.icon className="w-4 h-4 text-slate-500 group-hover:text-blue-600 transition-colors duration-200" />
+                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 group-hover:border-emerald-200 transition-colors duration-200 p-1">
+                    {comp.logo ? (
+                      <img src={comp.logo} alt={comp.title} className="w-full h-full object-contain" />
+                    ) : (
+                      <comp.icon className="w-4 h-4 text-slate-500 group-hover:text-emerald-600 transition-colors duration-200" />
+                    )}
                   </div>
                   <StatusBadge status={comp.status} />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-bold text-slate-900 mb-0.5 group-hover:text-blue-700 transition-colors duration-200">
+                  <h4 className="text-[13px] font-bold text-slate-900 mb-0.5 group-hover:text-emerald-700 transition-colors duration-200">
                     {comp.title}
                   </h4>
                   <p className="text-[11px] text-slate-500 leading-relaxed mb-1.5">{comp.subtitle}</p>
@@ -149,7 +154,7 @@ function CompetitionPanel() {
                     {comp.date}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 -mt-1 transition-all duration-200">
+                <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 -mt-1 transition-all duration-200">
                   View Competition
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" />
                 </div>

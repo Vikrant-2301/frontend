@@ -30,7 +30,7 @@ const currentCompetitions = [
     badgeColor: "green",
     category: "Community",
     description: "From museums to memorials, craft a place that unites and inspires! Select a site rich in heritage, history, or storytelling, and design resilient socio-cultural gathering spaces.",
-    imageUrl: "/assets/ui/socialhub.png",
+    imageUrl: "/assets/competitions/socialhub-2/social hub2 poster.png",
     keyDateLabel: "Registration",
     keyDateValue: "Open Now",
     callToAction: "Explore Brief & Register",

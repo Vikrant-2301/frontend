@@ -13,48 +13,42 @@ const juryData = [
     role: "Founding Principal",
     firm: "Studio KIA",
     location: "India",
-    image: "/assets/competitions/jury/jury_1.svg",
-    quote: "Architecture should narrate the essence of its place while shaping transformative human connections.",
-  },
-  {
-    name: "Ar. Palav Dhananjay Desai",
-    role: "Assistant Professor",
-    firm: "S.V.I.T. , Vasad",
-    location: "India",
-    image: "/assets/competitions/jury/jury_2.svg",
-    quote: "A community space comes alive when it seamlessly bridges generational heritage with modern functionality.",
+    image: "/assets/competitions/socialhub-2/jury/jury_1.svg",
   },
   {
     name: "Dr. Silvia Covarino",
     role: "Associate Professor",
     firm: "German University Cairo",
     location: "Egypt",
-    image: "/assets/competitions/jury/jury_3.svg",
-    quote: "Sustainable socio-cultural interventions create lasting urban resilience and social cohesion.",
-  },
-  {
-    name: "Dr. José Manuel Pinto De Carvalho",
-    role: "Professor and Researcher",
-    firm: "MIA / ISMAT",
-    location: "Portugal",
-    image: "/assets/competitions/jury/jury_4.svg",
-    quote: "Storytelling through spatial planning and materiality breathes new life into historic contexts.",
+    image: "/assets/competitions/socialhub-2/jury/jury_2.svg",
   },
   {
     name: "Shreya Srivastava",
     role: "Principal Architect",
     firm: "studio shunya",
     location: "India",
-    image: "/assets/competitions/jury/jury_1.svg",
-    quote: "Designing for communities demands sensitivity to local materials, ecology, and shared memory.",
+    image: "/assets/competitions/socialhub-2/jury/jury_3.svg",
+  },
+  {
+    name: "Dr. José Manuel Pinto De Carvalho",
+    role: "Professor and Researcher",
+    firm: "MIA / ISMAT, Portugal",
+    location: "Portugal",
+    image: "/assets/competitions/socialhub-2/jury/jury_4.svg",
   },
   {
     name: "Dr. Minakshi Jain",
     role: "Landscape Architect & Academician",
     firm: "NIT Hamirpur",
     location: "India",
-    image: "/assets/competitions/jury/jury_2.svg",
-    quote: "The dialogue between landscape, memory, and built form creates spaces that truly inspire.",
+    image: "/assets/competitions/socialhub-2/jury/jury_5.svg",
+  },
+  {
+    name: "Ar. Palav Dhananjay Desai",
+    role: "Assistant Professor",
+    firm: "S.V.I.T. , Vasad",
+    location: "India",
+    image: "/assets/competitions/socialhub-2/jury/jury_6.svg",
   },
 ];
 
@@ -77,17 +71,14 @@ const JuryMember = ({ member, index }) => (
     </div>
 
     {/* Identity Info */}
-    <div className="flex-1 flex flex-col justify-between">
+    <div className="flex-1 flex flex-col">
       <div>
         <h3 className="text-lg font-bold text-slate-900 leading-snug mb-1 group-hover:text-[#064e3b] transition-colors">
           {member.name}
         </h3>
         <p className="text-xs font-semibold text-emerald-900/90 mb-0.5">{member.role}</p>
-        <p className="text-xs font-mono text-stone-500 uppercase tracking-wider mb-4">{member.firm}</p>
+        <p className="text-xs font-mono text-stone-500 uppercase tracking-wider">{member.firm}</p>
       </div>
-      <p className="text-xs text-stone-600 font-light italic leading-relaxed pt-3 border-t border-stone-300/60">
-        &ldquo;{member.quote}&rdquo;
-      </p>
     </div>
   </motion.div>
 );

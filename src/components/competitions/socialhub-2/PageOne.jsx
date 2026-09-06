@@ -64,7 +64,14 @@ const PageOne = () => {
           transition={{ duration: 0.7, delay: 0.1 }}
           className="flex items-center justify-between pt-10 sm:pt-14 pb-8 border-b border-stone-300/70"
         >
-          <div className="flex items-center gap-6 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-stone-500">
+          <div className="flex items-center gap-4">
+            <img
+              src="/assets/competitions/socialhub-2/socialhub2_logo.png"
+              alt="The Social Hub 2.0"
+              style={{ height: "44px", width: "auto", objectFit: "contain" }}
+            />
+          </div>
+          <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-stone-500">
             <span>Architecture Competition</span>
             <span className="hidden sm:block w-10 h-px bg-stone-400" />
             <span className="hidden sm:block">Reimagining Community Spaces</span>
