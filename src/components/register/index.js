@@ -653,9 +653,9 @@ const ParticipantForm = memo(({ participant, index, onUpdate, onBlur, errors, is
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label onClick={(e) => e.preventDefault()} className="text-xs uppercase font-bold text-neutral-500 tracking-wider flex items-center gap-1.5 cursor-default">
+                    <span className="text-xs uppercase font-bold text-neutral-500 tracking-wider flex items-center gap-1.5 select-none pointer-events-none">
                         <GraduationCap className="w-3.5 h-3.5 text-neutral-400" /> Degree / Course
-                    </Label>
+                    </span>
                     <Select value={participant.course} onValueChange={(value) => handleChange({ target: { name: 'course', value } })}>
                         <SelectTrigger className={`bg-white border-neutral-200/90 h-11 rounded-xl text-sm font-medium shadow-2xs ${
                             getError('course') ? 'border-red-400' : 'focus:ring-2 focus:ring-neutral-900'
@@ -672,9 +672,9 @@ const ParticipantForm = memo(({ participant, index, onUpdate, onBlur, errors, is
                 </div>
 
                 <div className="space-y-1.5">
-                    <Label onClick={(e) => e.preventDefault()} className="text-xs uppercase font-bold text-neutral-500 tracking-wider flex items-center gap-1.5 cursor-default">
+                    <span className="text-xs uppercase font-bold text-neutral-500 tracking-wider flex items-center gap-1.5 select-none pointer-events-none">
                         Academic Year
-                    </Label>
+                    </span>
                     <Select value={participant.academicYear} onValueChange={(value) => handleChange({ target: { name: 'academicYear', value } })}>
                         <SelectTrigger className={`bg-white border-neutral-200/90 h-11 rounded-xl text-sm font-medium shadow-2xs ${
                             getError('academicYear') ? 'border-red-400' : 'focus:ring-2 focus:ring-neutral-900'
