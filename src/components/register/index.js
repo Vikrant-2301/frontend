@@ -198,12 +198,16 @@ const Step1_Mode = memo(({ formData, competitions, onSelectCompetition, handleRe
                 <Label className="font-semibold text-gray-700">Select Competition</Label>
                 <Select value={formData.competitionId} onValueChange={onSelectCompetition}>
                     <SelectTrigger className="w-full h-12 bg-white border-gray-200">
-                        <SelectValue placeholder="Select a competition" />
+                        <SelectValue placeholder={competitions.length > 0 ? "Select a competition" : "No active competitions"} />
                     </SelectTrigger>
                     <SelectContent>
-                        {competitions.map((c) => (
-                            <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
-                        ))}
+                        {competitions.length > 0 ? (
+                            competitions.map((c) => (
+                                <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
+                            ))
+                        ) : (
+                            <div className="p-3 text-center text-sm text-gray-500">No active competitions available</div>
+                        )}
                     </SelectContent>
                 </Select>
             </div>
@@ -674,15 +678,28 @@ export default function RegistrationForm() {
 
     useEffect(() => {
         let active = true;
+        const isCompetitionEnded = (comp) => {
+            if (!comp) return false;
+            if (comp.status?.toLowerCase() === "ended") return true;
+            if (!comp.endDate) return false;
+            const end = new Date(comp.endDate);
+            if (isNaN(end.getTime())) return false;
+            if (typeof comp.endDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(comp.endDate.trim())) {
+                end.setHours(23, 59, 59, 999);
+            }
+            return end.getTime() < Date.now();
+        };
+
         const run = async () => {
             try {
                 const data = await fetchAllCompetitions();
                 const comps = Array.isArray(data) ? data : [];
+                const activeComps = comps.filter(c => !isCompetitionEnded(c));
                 if (active) {
-                    setCompetitions(comps);
+                    setCompetitions(activeComps);
                     const compParam = searchParams?.get("competition") || searchParams?.get("competitionId");
                     if (compParam) {
-                        const target = comps.find(c => 
+                        const target = activeComps.find(c => 
                             c._id === compParam || 
                             c.slug === compParam || 
                             c.name?.toLowerCase() === compParam.toLowerCase() ||
