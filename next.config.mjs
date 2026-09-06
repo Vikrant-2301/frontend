@@ -26,6 +26,25 @@ const nextConfig = {
     ],
   },
   transpilePackages: ['gsap'],
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'beta.discoverarch.org',
+          },
+        ],
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

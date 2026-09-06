@@ -1,8 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import RegistrationForm from "@/components/register";
 
 export default function RegisterPage() {
-  return <RegistrationForm />;
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading registration...</div>}>
+      <RegistrationForm />
+    </Suspense>
+  );
 }
+

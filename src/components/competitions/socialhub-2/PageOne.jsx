@@ -4,14 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { fetchSystemSettings } from "@/hooks/api";
-import { ArrowRight, Download, Sparkles, ArrowLeft } from "lucide-react";
-
-const stats = [
-  { value: "1,200+", label: "Participants" },
-  { value: "₹20,000", label: "Prize Pool" },
-  { value: "25+", label: "Countries" },
-  { value: "18+", label: "Media Partners" },
-];
+import { ArrowUpRight, Download } from "lucide-react";
 
 const PageOne = () => {
   const router = useRouter();
@@ -22,7 +15,8 @@ const PageOne = () => {
     target: sectionRef,
     offset: ["start start", "end start"],
   });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
+  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const subtitleY = useTransform(scrollYProgress, [0, 1], ["0%", "10%"]);
 
   useEffect(() => {
     fetchSystemSettings()
@@ -30,11 +24,11 @@ const PageOne = () => {
       .catch(() => {});
   }, []);
 
-  const handleCTA = () => router.push(isRegOpen ? "/register" : "/featured/socialhub");
+  const handleCTA = () => router.push("/register?competition=socialhub-2");
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = "/assets/competitions/socialhub/Brief.pdf";
-    a.download = "Brief-social-hub-2.pdf";
+    a.href = "/assets/competitions/socialhub-2/the%20social%20hub%20brief%202.0.pdf";
+    a.download = "the social hub brief 2.0.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -43,141 +37,148 @@ const PageOne = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative bg-white overflow-hidden"
-      style={{ minHeight: "100svh", display: "flex", flexDirection: "column" }}
+      id="hero"
+      className="relative min-h-[100svh] flex flex-col bg-[#f5f3ee] text-slate-900 overflow-hidden"
+      style={{ paddingTop: "var(--navbar-height, 80px)" }}
     >
-      {/* ── Very subtle blue gradient top-right ── */}
+      {/* Subtle grain texture overlay */}
       <div
-        className="absolute top-0 right-0 w-[55vw] h-[70vh] pointer-events-none"
+        className="absolute inset-0 pointer-events-none opacity-[0.025]"
         style={{
-          background:
-            "radial-gradient(ellipse at 90% 0%, rgba(219,234,254,0.65) 0%, transparent 65%)",
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+          backgroundRepeat: "repeat",
+          backgroundSize: "128px",
         }}
       />
 
-      {/* ── Main layout ── */}
-      <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-5 sm:px-8 md:px-12 lg:px-24">
+      {/* Thin horizontal rule at very top below nav */}
+      <div className="w-full h-px bg-stone-300/60" />
 
-        {/* ── Top label bar ── */}
+      {/* Main hero body */}
+      <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full px-6 sm:px-10 md:px-16 lg:px-24">
+
+        {/* Eyebrow line */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="flex items-center gap-3 pt-10 md:pt-16 mb-10 md:mb-12"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="flex items-center justify-between pt-10 sm:pt-14 pb-8 border-b border-stone-300/70"
         >
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-slate-400">
-            Architecture Competition
-          </span>
-          <div className="h-px flex-1 bg-slate-100" />
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-blue-600">
-            Season 2.0
-          </span>
+          <div className="flex items-center gap-4">
+            <img
+              src="/assets/competitions/socialhub-2/socialhub2_logo.png"
+              alt="The Social Hub 2.0"
+              style={{ height: "44px", width: "auto", objectFit: "contain" }}
+            />
+          </div>
+          <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-stone-500">
+            <span>Architecture Competition</span>
+            <span className="hidden sm:block w-10 h-px bg-stone-400" />
+            <span className="hidden sm:block">Reimagining Community Spaces</span>
+          </div>
         </motion.div>
 
-        {/* ── Two-column content ── */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
-
-          {/* Left — Editorial Text */}
-          <div className="flex flex-col order-2 lg:order-1">
-
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              className="font-bold tracking-tight text-slate-900 leading-[1.02] mb-6"
-              style={{ fontSize: "clamp(3rem, 6.5vw, 5.5rem)" }}
-            >
-              The Social
-              <br />
-              <span
-                className="relative"
-                style={{
-                  background: "linear-gradient(135deg, #1d4ed8, #3b82f6)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
+        {/* Main hero grid: Left Content, Right Image */}
+        <div className="flex-1 flex flex-col justify-center py-10 sm:py-14 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            
+            {/* Left Column: Title + Subtext + Stats + CTA */}
+            <motion.div style={{ y: titleY }} className="lg:col-span-7 flex flex-col">
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="text-[clamp(3rem,8vw,7.5rem)] font-black leading-[0.93] tracking-[-0.04em] text-slate-900"
               >
-                Hub 2.0
-              </span>
-            </motion.h1>
+                The Social<br />
+                <span
+                  style={{ WebkitTextStroke: "2px #064e3b", color: "transparent" }}
+                  className="font-black"
+                >
+                  Hub
+                </span>{" "}
+                <span className="text-[#064e3b]">2.0</span>
+              </motion.h1>
 
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="origin-left h-px w-14 bg-slate-200 mb-6"
-            />
-
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="text-slate-600 text-base md:text-lg leading-relaxed max-w-sm mb-2"
-            >
-              Design inclusive, dynamic community spaces that foster
-              interaction, cultural exchange, and growth.
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
-              className="text-slate-400 text-sm leading-relaxed max-w-sm mb-10"
-            >
-              Reimagine spaces where people connect, learn, and share — through
-              education, heritage, spirituality, or public engagement.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.56, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-wrap gap-3"
-            >
-              <button
-                onClick={handleCTA}
-                className="group inline-flex items-center gap-2.5 h-12 px-7 text-sm font-semibold text-white rounded-xl bg-slate-900 hover:bg-blue-700 transition-all duration-300 shadow-sm hover:shadow-[0_6px_24px_rgba(37,99,235,0.3)] hover:-translate-y-0.5"
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="mt-6 sm:mt-8 max-w-xl"
               >
-                {isRegOpen ? "Register Now" : "View Winners"}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-              </button>
-              <button
-                onClick={handleDownload}
-                className="group inline-flex items-center gap-2.5 h-12 px-7 text-sm font-semibold text-slate-700 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-all duration-300 hover:-translate-y-0.5"
+                <p className="text-xs font-mono uppercase tracking-[0.22em] text-emerald-800 font-semibold mb-2.5">
+                  From museums to memorials, craft a place that unites and inspires!
+                </p>
+                <p className="text-base sm:text-lg text-stone-600 leading-[1.65] font-light">
+                  Design transformative socio-cultural spaces rooted in{" "}
+                  <span className="text-slate-900 font-medium">heritage, community memory, and sustainable architecture</span>{" "}
+                  — creating an active dialogue between the past, present, and future.
+                </p>
+              </motion.div>
+
+              {/* Stats & Actions */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.55 }}
+                className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-8 pt-6 border-t border-stone-300/60"
               >
-                <Download className="w-4 h-4 text-slate-400" />
-                Download Brief
-              </button>
+                {/* Stats row */}
+                <div className="flex gap-6 sm:gap-8">
+                  {[
+                    { val: "₹20K", label: "Prize Pool" },
+                    { val: "1–4", label: "Team Size" },
+                    { val: "6", label: "Global Jury" },
+                  ].map((s) => (
+                    <div key={s.val}>
+                      <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none">
+                        {s.val}
+                      </div>
+                      <div className="text-[11px] sm:text-xs font-mono uppercase tracking-widest text-stone-500 mt-1.5">
+                        {s.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* CTA buttons */}
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handleCTA}
+                    className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300 shadow-sm cursor-pointer"
+                  >
+                    <span>Register Now</span>
+                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </button>
+                  <button
+                    onClick={handleDownload}
+                    className="group inline-flex items-center gap-2 px-5 py-3.5 border border-stone-400 text-stone-700 text-sm font-semibold rounded-full hover:border-slate-700 hover:text-slate-900 transition-all duration-300 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Brief PDF</span>
+                  </button>
+                </div>
+              </motion.div>
             </motion.div>
+
+            {/* Right Column: socialhub2.png visual */}
+            <motion.div
+              style={{ y: subtitleY }}
+              initial={{ opacity: 0, scale: 0.96, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 flex items-center justify-center lg:justify-end"
+            >
+              <div className="relative w-full max-w-[420px] sm:max-w-[480px] lg:max-w-[520px] aspect-[4/5] sm:aspect-square flex items-center justify-center">
+                <img
+                  src="/assets/competitions/socialhub-2/socialhub2.png"
+                  alt="The Social Hub 2.0 Architectural Concept"
+                  className="w-full h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-transform duration-500"
+                />
+              </div>
+            </motion.div>
+
           </div>
-
-          {/* Right — Visual */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            className="relative order-1 lg:order-2 flex justify-center items-center"
-          >
-            {/* Background shape */}
-            <div
-              className="absolute inset-0 rounded-3xl pointer-events-none"
-              style={{
-                background: "radial-gradient(ellipse at 60% 40%, rgba(219,234,254,0.6) 0%, transparent 70%)",
-              }}
-            />
-
-            {/* Image wrapper */}
-            <div className="relative w-full max-w-[480px]">
-              <motion.img
-                style={{ y: imgY }}
-                src="/assets/competitions/socialhub/1.svg"
-                alt="Social Hub 2.0"
-                className="w-full object-contain"
-                style={{ maxHeight: "min(48vh, 420px)" }}
-              />
-            </div>
-          </motion.div>
         </div>
       </div>
     </section>

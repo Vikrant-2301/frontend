@@ -166,11 +166,11 @@ export async function POST(req) {
                                     <a href="https://www.discoverarch.org/dashboard" class="btn">Go to Dashboard</a>
 
                                     <p style="margin-top: 20px; font-size: 13px; color: #6b7280; text-align: center;">
-                                        <a href="https://www.discoverarch.org/assets/competitions/architopia2/Brief.pdf" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Download Brief</a> 
+                                        <a href="https://www.discoverarch.org/assets/competitions/socialhub-2/the%20social%20hub%20brief%202.0.pdf" style="color: #059669; text-decoration: none; font-weight: 500;">Download Brief</a> 
                                         &nbsp;&nbsp;|&nbsp;&nbsp; 
-                                        <a href="https://whatsapp.com/channel/0029VaJw3riHLHQTa0e0tl1Q" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Join WhatsApp Channel</a> 
+                                        <a href="https://whatsapp.com/channel/0029VaJw3riHLHQTa0e0tl1Q" style="color: #059669; text-decoration: none; font-weight: 500;">Join WhatsApp Channel</a> 
                                         &nbsp;&nbsp;|&nbsp;&nbsp; 
-                                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfg-fYqFP0mb23_944LdoeYwa4VswSLfkk7f7D5n-RSLAQlkw/viewform?usp=header" style="color: #4f46e5; text-decoration: none; font-weight: 500;">Submit Entry</a>
+                                        <a href="https://www.discoverarch.org/dashboard" style="color: #059669; text-decoration: none; font-weight: 500;">Submit Entry</a>
                                     </p>
                                 </div>
                             </div>

@@ -54,6 +54,11 @@ export default function UnifiedDashboard() {
         _id: "architopia-2",
         name: "ARCHITOPIA 2.0",
         submissionLink: "https://docs.google.com/forms/d/e/1FAIpQLSfg-fYqFP0mb23_944LdoeYwa4VswSLfkk7f7D5n-RSLAQlkw/viewform?usp=header"
+      },
+      {
+        _id: "socialhub-2",
+        name: "Social Hub 2.0",
+        submissionLink: "https://forms.gle/HU6abofnGRpLmepC9"
       }
   ];
 
@@ -63,19 +68,21 @@ export default function UnifiedDashboard() {
 
     try {
       // Fetch all necessary data in parallel
-      const [userProfile, allCompetitions, sheetRegistrations, notifications] =
+      const [userProfile, allCompetitions, userNotifications, sheetRegistrations] =
         await Promise.all([
-          fetchUserByEmail(user.email),
-          fetchAllCompetitions(),
-          fetchSheetRegistrations(),
-          fetchUserNotifications(),
+          fetchUserByEmail(user.email).catch(() => null),
+          fetchAllCompetitions().catch(() => []),
+          fetchUserNotifications(user.email).catch(() => []),
+          fetchSheetRegistrations().catch(() => []),
         ]);
 
-      let registeredCompetitions = [];
+      // Filter sheet registrations for current user
       const userSheetRegistrations = sheetRegistrations.filter(
-        (reg) =>
-          reg.Email && reg.Email.toLowerCase().trim() === user.email.toLowerCase().trim()
+        (reg) => reg.Email && reg.Email.toLowerCase() === user.email.toLowerCase()
       );
+
+      // Construct registered competitions list
+      const registeredCompetitions = [];
 
       if (userSheetRegistrations.length > 0) {
         userSheetRegistrations.forEach((reg) => {
@@ -83,6 +90,8 @@ export default function UnifiedDashboard() {
            let targetName = "Student Project Awards 2025";
            if (compNameStr.includes('architopia')) {
                targetName = "ARCHITOPIA 2.0";
+           } else if (compNameStr.includes('social hub') || compNameStr.includes('socialhub')) {
+               targetName = "Social Hub 2.0";
            }
            
            const matchedDbComp = allCompetitions.find(comp => comp.name.toLowerCase() === targetName.toLowerCase());

@@ -1,225 +1,100 @@
 "use client";
+
 import React from "react";
 import { motion } from "framer-motion";
-import { Trophy, Award, Medal, BookOpen, ClipboardList, BadgeCheck } from "lucide-react";
 
-function FadeLine({ children, delay = 0, className = "" }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function SlideWords({ text, className }) {
-  return (
-    <motion.h2
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
-      variants={{
-        visible: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } },
-      }}
-    >
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden mr-[0.22em] last:mr-0">
-          <motion.span
-            className="inline-block"
-            variants={{
-              hidden: { y: "110%", opacity: 0 },
-              visible: {
-                y: 0,
-                opacity: 1,
-                transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
-              },
-            }}
-          >
-            {w}
-          </motion.span>
-        </span>
-      ))}
-    </motion.h2>
-  );
-}
-
-const cashPrizes = [
-  {
-    rank: "1st",
-    title: "First Prize",
-    prize: "₹10,000",
-    icon: Trophy,
-    medal: "Gold",
-    bg: "bg-amber-50",
-    border: "border-amber-100",
-    iconColor: "text-amber-600",
-    iconBg: "bg-amber-100",
-    rankColor: "text-amber-500",
-  },
-  {
-    rank: "2nd",
-    title: "Second Prize",
-    prize: "₹6,000",
-    icon: Award,
-    medal: "Silver",
-    bg: "bg-slate-50",
-    border: "border-slate-100",
-    iconColor: "text-slate-500",
-    iconBg: "bg-slate-100",
-    rankColor: "text-slate-400",
-  },
-  {
-    rank: "3rd",
-    title: "Third Prize",
-    prize: "₹4,000",
-    icon: Medal,
-    medal: "Bronze",
-    bg: "bg-orange-50",
-    border: "border-orange-100",
-    iconColor: "text-orange-600",
-    iconBg: "bg-orange-100",
-    rankColor: "text-orange-500",
-  },
-];
-
-const extras = [
-  {
-    icon: BookOpen,
-    title: "10 Honorable Mentions",
-    description:
-      "Appreciation certificates plus work published on DiscoverArch and featured in a curated digital collection.",
-  },
-  {
-    icon: ClipboardList,
-    title: "Top 50 Shortlisted",
-    description:
-      "Certificate of Appreciation acknowledging outstanding achievement, shared globally across our architecture community.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Participation Certificates",
-    description:
-      "Every participant who submits a project receives a verified digital participation certificate.",
-  },
+const prizes = [
+  { rank: "01", label: "First Prize", amount: "₹10,000", perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Global Press Release" },
+  { rank: "02", label: "Second Prize", amount: "₹6,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Website Exhibition" },
+  { rank: "03", label: "Third Prize", amount: "₹4,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Digital Archive" },
 ];
 
 const PageTwo = () => {
   return (
-    <section className="relative py-20 md:py-28 bg-white overflow-hidden">
-      {/* Top border */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-slate-100" />
+    <section id="prizes" className="relative bg-[#061a12] text-white overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 md:px-16 lg:px-24 py-20 sm:py-28">
 
-      {/* Soft blue tint */}
-      <div
-        className="absolute top-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(219,234,254,0.4) 0%, transparent 70%)",
-        }}
-      />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
         {/* Header */}
-        <FadeLine className="mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-[0.26em] uppercase text-blue-700">
-              Rewards
-            </span>
-          </div>
-        </FadeLine>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-white/10 mb-0"
+        >
+          <h2 className="text-[clamp(2rem,5vw,4rem)] font-black tracking-[-0.04em] text-white leading-none">
+            Prizes &amp; Recognition
+          </h2>
+          <p className="text-stone-400 text-sm max-w-xs leading-relaxed font-light">
+            ₹20,000 total prize pool. Verified certificates of appreciation and global platform showcase.
+          </p>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-end pb-12 border-b border-slate-100 mb-12">
-          <SlideWords
-            text="Prizes & Recognitions"
-            className="text-[clamp(1.75rem,3.8vw,3rem)] font-bold tracking-tight text-slate-900 leading-[1.15]"
-          />
-          <FadeLine delay={0.15} className="text-slate-500 text-sm md:text-base leading-relaxed">
-            Total prizes worth{" "}
-            <span className="font-semibold text-slate-800">₹20,000</span> plus
-            global recognition across the architecture community. Every
-            participant who submits receives a certificate.
-          </FadeLine>
-        </div>
-
-        {/* Prize Cards — bento grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
-          {cashPrizes.map((prize, i) => (
+        {/* Prize rows — editorial table style */}
+        <div className="divide-y divide-white/10 mb-20">
+          {prizes.map((p, i) => (
             <motion.div
-              key={prize.rank}
-              initial={{ opacity: 0, y: 20 }}
+              key={p.rank}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: i * 0.1 }}
-              whileHover={{ y: -4, transition: { duration: 0.25 } }}
-              className={`group relative rounded-2xl border ${prize.border} ${prize.bg} p-7 text-center overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.07)]`}
+              className="group grid grid-cols-12 gap-6 py-8 sm:py-10 items-center hover:bg-white/[0.02] transition-colors"
             >
-              {/* Subtle rank watermark */}
-              <div
-                className={`absolute -top-2 -right-2 text-[80px] font-black leading-none select-none pointer-events-none opacity-[0.06] ${prize.rankColor}`}
-              >
-                {i + 1}
+              <div className="col-span-1">
+                <span className="text-[11px] font-mono text-stone-600 tracking-widest">{p.rank}</span>
               </div>
-
-              <div
-                className={`w-14 h-14 rounded-2xl ${prize.iconBg} mx-auto mb-5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-              >
-                <prize.icon className={`w-7 h-7 ${prize.iconColor}`} />
+              <div className="col-span-5 sm:col-span-3">
+                <h3 className="text-sm sm:text-base font-semibold text-stone-300 group-hover:text-white transition-colors">
+                  {p.label}
+                </h3>
               </div>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400 mb-1">
-                {prize.medal}
-              </p>
-              <p className="text-xs font-semibold text-slate-500 mb-3">{prize.title}</p>
-              <p className="text-3xl font-bold text-slate-900 tracking-tight">
-                {prize.prize}
-              </p>
-              <div className="mt-4 w-8 h-px bg-slate-200 mx-auto" />
-              <p className="mt-3 text-[10px] text-slate-400 uppercase tracking-[0.18em]">
-                Cash Prize
-              </p>
+              <div className="col-span-6 sm:col-span-3 text-right sm:text-left">
+                <span className="text-[clamp(1.75rem,4vw,3.5rem)] font-black text-white tracking-tight leading-none">
+                  {p.amount}
+                </span>
+              </div>
+              <div className="col-span-12 sm:col-span-5 pl-0 sm:pl-4">
+                <p className="text-xs sm:text-sm text-stone-400 font-light leading-relaxed">{p.perks}</p>
+              </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Divider label */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="flex-1 h-px bg-slate-100" />
-          <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-slate-400">
-            Additional Recognitions
-          </span>
-          <div className="flex-1 h-px bg-slate-100" />
+        {/* Additional recognition — four columns */}
+        <div className="border-t border-white/10 pt-14">
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-400 mb-10"
+          >
+            Further Recognition &amp; Opportunities
+          </motion.p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+            {[
+              { num: "10", label: "Honourable Mentions", desc: "Appreciation certificates and official publication on the DiscoverArch website." },
+              { num: "50", label: "Top 50 Shortlisted", desc: "Shortlisted entries recognized in the official DiscoverArch project archive." },
+              { num: "All", label: "Participation Certificates", desc: "All participants receive an official Certificate of Appreciation acknowledging their submission." },
+              { num: "Mentor", label: "Faculty Mentor Spotlight", desc: "Winning and Honorable Mention faculty mentors get featured across DiscoverArch social media & publications." },
+            ].map((r, i) => (
+              <motion.div
+                key={r.num}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: i * 0.1 }}
+              >
+                <div className="text-[clamp(2rem,4vw,3.5rem)] font-black text-emerald-400/30 leading-none tracking-tight mb-3 font-mono">
+                  {r.num}
+                </div>
+                <div className="text-sm font-semibold text-stone-200 mb-2">{r.label}</div>
+                <p className="text-xs text-stone-400 leading-relaxed font-light">{r.desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
 
-        {/* Extra recognitions — inline list style */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {extras.map((item, i) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="group flex gap-4 p-5 rounded-xl border border-slate-100 bg-slate-50 hover:border-blue-100 hover:bg-blue-50/30 transition-all duration-300"
-            >
-              <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center flex-shrink-0 group-hover:border-blue-100 group-hover:bg-blue-50 transition-colors duration-300">
-                <item.icon className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors duration-300" />
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-slate-800 mb-1">
-                  {item.title}
-                </h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
       </div>
     </section>
   );
