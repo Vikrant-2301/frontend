@@ -3,7 +3,7 @@
 import React, { useState, useCallback, memo, useEffect, useMemo } from "react";
 import { FaUsers, FaUser, FaCheck, FaShieldAlt, FaTicketAlt, FaArrowRight, FaArrowLeft, FaPaypal, FaCreditCard } from "react-icons/fa";
 import { HiOutlineBuildingLibrary } from "react-icons/hi2";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -650,6 +650,7 @@ Step3_Payment.displayName = "Step3_Payment";
 
 export default function RegistrationForm() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [currentStep, setCurrentStep] = useState(1);
     const [loading, setLoading] = useState(null);
     const [formData, setFormData] = useState({
@@ -676,14 +677,34 @@ export default function RegistrationForm() {
         const run = async () => {
             try {
                 const data = await fetchAllCompetitions();
-                if (active) setCompetitions(Array.isArray(data) ? data : []);
+                const comps = Array.isArray(data) ? data : [];
+                if (active) {
+                    setCompetitions(comps);
+                    const compParam = searchParams?.get("competition") || searchParams?.get("competitionId");
+                    if (compParam) {
+                        const target = comps.find(c => 
+                            c._id === compParam || 
+                            c.slug === compParam || 
+                            c.name?.toLowerCase() === compParam.toLowerCase() ||
+                            (compParam.toLowerCase().includes("social") && c.name?.toLowerCase().includes("social")) ||
+                            (compParam.toLowerCase().includes("architopia") && c.name?.toLowerCase().includes("architopia"))
+                        );
+                        if (target) {
+                            setFormData(prev => ({
+                                ...prev,
+                                competitionId: target._id,
+                                competitionName: target.name
+                            }));
+                        }
+                    }
+                }
             } catch {
                 if (active) setCompetitions([]);
             }
         };
         run();
         return () => { active = false; };
-    }, []);
+    }, [searchParams]);
 
     const nextStep = () => { window.scrollTo(0, 0); setCurrentStep(prev => Math.min(prev + 1, 3)); }
     const prevStep = () => { window.scrollTo(0, 0); setCurrentStep(prev => Math.max(prev - 1, 1)); }

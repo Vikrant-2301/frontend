@@ -41,12 +41,9 @@ export default function IGBCBanner() {
           <div className="flex items-center gap-3">
             <Leaf className="w-4 h-4 text-emerald-400" />
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-400/80">
-              Sustainable Design &amp; Chapter Framework
+              Sustainable Design &amp; Architecture Framework
             </span>
           </div>
-          <span className="text-[11px] font-mono text-stone-400 uppercase tracking-widest">
-            Kapurthala-Hoshiarpur &amp; Chandigarh Chapters
-          </span>
         </motion.div>
 
         {/* Statement text */}

@@ -11,8 +11,8 @@ const resources = [
     title: "Official Competition Brief",
     desc: "Complete design brief with typologies, site narrative framework, judging criteria, and submission format.",
     action: "Download",
-    href: "/Social Hub 2.0 Draft brief.pdf",
-    download: "The_Social_Hub_2.0_Brief.pdf",
+    href: "/assets/competitions/socialhub-2/the%20social%20hub%20brief%202.0.pdf",
+    download: "the social hub brief 2.0.pdf",
     isDownload: true,
   },
   {

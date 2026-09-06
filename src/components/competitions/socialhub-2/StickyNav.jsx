@@ -47,8 +47,8 @@ export default function StickyNav({ isRegOpen }) {
 
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = "/Social Hub 2.0 Draft brief.pdf";
-    a.download = "The_Social_Hub_2.0_Brief.pdf";
+    a.href = "/assets/competitions/socialhub-2/the%20social%20hub%20brief%202.0.pdf";
+    a.download = "the social hub brief 2.0.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -64,42 +64,47 @@ export default function StickyNav({ isRegOpen }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-0 inset-x-0 z-40 hidden lg:flex items-center justify-between gap-6 px-10 py-3 bg-[#f5f3ee]/95 backdrop-blur-md border-b border-stone-300/80"
+            className="fixed top-0 inset-x-0 z-40 hidden lg:flex items-center justify-center px-8 py-2.5 bg-[#f5f3ee]/95 backdrop-blur-md border-b border-stone-300/80"
             style={{ marginTop: "var(--navbar-height, 60px)" }}
           >
-            {/* Section links */}
-            <div className="flex items-center gap-1">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollTo(item.id)}
-                  className={`px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-colors rounded ${
-                    activeSection === item.id
-                      ? "text-[#064e3b] bg-emerald-50 font-bold"
-                      : "text-stone-400 hover:text-stone-700"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <div className="max-w-[1400px] w-full flex items-center justify-between">
+              {/* Left spacer for optical center balance */}
+              <div className="w-[180px] hidden xl:block flex-shrink-0" />
 
-            {/* Actions */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <button
-                onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-stone-500 hover:text-[#064e3b] transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Brief
-              </button>
-              <a
-                href={isRegOpen ? "/register" : "/featured/socialhub"}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064e3b] text-white text-[11px] font-mono uppercase tracking-wider rounded-full hover:bg-[#043d2e] transition-colors"
-              >
-                {isRegOpen ? "Register" : "Winners"}
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
+              {/* Center aligned section links */}
+              <div className="flex-1 flex items-center justify-center gap-1">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => scrollTo(item.id)}
+                    className={`px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-colors rounded ${
+                      activeSection === item.id
+                        ? "text-[#064e3b] bg-emerald-50 font-bold"
+                        : "text-stone-400 hover:text-stone-700"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Actions on right */}
+              <div className="flex items-center justify-end gap-3 flex-shrink-0 w-[180px]">
+                <button
+                  onClick={handleDownload}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-stone-500 hover:text-[#064e3b] transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Brief
+                </button>
+                <a
+                  href="/register?competition=socialhub-2"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064e3b] text-white text-[11px] font-mono uppercase tracking-wider rounded-full hover:bg-[#043d2e] transition-colors"
+                >
+                  Register
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+              </div>
             </div>
           </motion.nav>
         )}
@@ -110,17 +115,17 @@ export default function StickyNav({ isRegOpen }) {
         <div className="flex items-center gap-2 p-2 bg-[#061a12]/95 backdrop-blur-md rounded-2xl border border-white/10 shadow-2xl">
           <button
             onClick={handleDownload}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-mono uppercase tracking-wider text-stone-400 hover:text-white transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-mono uppercase tracking-wider text-stone-400 hover:text-white transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Brief
           </button>
           <div className="w-px h-5 bg-white/10" />
           <a
-            href={isRegOpen ? "/register" : "/featured/socialhub"}
+            href="/register?competition=socialhub-2"
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-[#064e3b] text-white text-xs font-mono uppercase tracking-wider rounded-xl transition-colors"
           >
-            {isRegOpen ? "Register" : "Winners"}
+            Register
             <ArrowUpRight className="w-3 h-3" />
           </a>
         </div>

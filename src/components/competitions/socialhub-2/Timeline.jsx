@@ -4,17 +4,18 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const events = [
-  { phase: "01", date: "Sep 04, 2026", title: "Competition Starts", note: "Brief released & registrations open globally" },
-  { phase: "02", date: "Sep 25, 2026", title: "Early Bird Ends", note: "Discounted registration tier closes at 11:59 PM IST" },
-  { phase: "03", date: "Oct 30, 2026", title: "Standard Reg. Ends", note: "Regular registration window concludes" },
-  { phase: "04", date: "Nov 05, 2026", title: "Late Reg. Ends", note: "Final registration cutoff at 11:59 PM IST" },
-  { phase: "05", date: "Nov 07, 2026", title: "Submission Deadline", note: "2 × A1 PDF uploaded via participant portal" },
+  { phase: "01", date: "Sep 07, 2026", title: "Competition Starts", note: "Brief released & registrations open globally" },
+  { phase: "02", date: "Oct 01, 2026", title: "Early Bird Ends", note: "Discounted registration tier closes at 11:59 PM IST" },
+  { phase: "03", date: "Nov 02, 2026", title: "Standard Reg. Ends", note: "Regular registration window concludes at 11:59 PM IST" },
+  { phase: "04", date: "Nov 10, 2026", title: "Late Reg. Ends", note: "Final registration cutoff at 11:59 PM IST" },
+  { phase: "05", date: "Nov 12, 2026", title: "Submission Deadline", note: "2 × A1 PDF uploaded via participant portal" },
   { phase: "06", date: "Jan 31, 2027", title: "Winner Announcement", note: "Global jury results reveal & digital publication" },
 ];
 
 function getStatus(dateStr) {
   const now = new Date();
   const d = new Date(dateStr);
+  d.setHours(23, 59, 59, 999);
   if (d < now) return "past";
   const diff = d.getTime() - now.getTime();
   if (diff < 1000 * 60 * 60 * 24 * 14) return "next";

@@ -90,6 +90,15 @@ export async function POST(request) {
             });
             const sheets = google.sheets({ auth, version: "v4" });
             let spreadsheetId = process.env.GOOGLE_SHEET_ID;
+
+            const isSocialHub =
+                (formData?.competitionName && /social\s*hub/i.test(formData.competitionName)) ||
+                (formData?.competitionId && /social-?hub/i.test(formData.competitionId));
+
+            if (isSocialHub) {
+                spreadsheetId = process.env.GOOGLE_SHEET_ID_SOCIALHUB_2 || "1eTc7sgojrxvRK100uXzXioFeJqlzCwhOnafbPWP44a8";
+            }
+
             try {
                 if (formData?.competitionId) {
                     const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";

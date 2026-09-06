@@ -6,10 +6,7 @@ import { motion, useInView } from "framer-motion";
 const stats = [
   { end: 1200, suffix: "+", label: "Participants", sub: "Season 1.0 global registrations" },
   { end: 25,   suffix: "+", label: "Countries",    sub: "Worldwide student representation" },
-  { end: 3,    suffix: "",  label: "Jury Experts", sub: "International architects & planners" },
-  { end: 20,   suffix: "K", label: "Prize Pool",   sub: "₹ Cash directly transferred", prefix: "₹" },
   { end: 100,  suffix: "+", label: "Entries",       sub: "Designs submitted for review" },
-  { end: 10,   suffix: "",  label: "Honorable\nMentions", sub: "Published in annual e-book" },
 ];
 
 function CountUp({ end, suffix = "", prefix = "", duration = 2 }) {
@@ -69,8 +66,8 @@ export default function AnimatedStats() {
           </p>
         </motion.div>
 
-        {/* Stat grid — no cards, just oversized numbers over thin rules */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-0 divide-x divide-stone-300/50 border border-stone-300/50">
+        {/* Stat grid — 3 columns for participants, countries, entries */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-stone-300/50 border border-stone-300/50">
           {stats.map((s, i) => (
             <motion.div
               key={i}
@@ -78,18 +75,18 @@ export default function AnimatedStats() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.07 }}
-              className="flex flex-col p-6 sm:p-8 lg:p-10 border-b sm:border-b-0 border-stone-300/50 last:border-b-0"
+              className="flex flex-col p-8 sm:p-10 lg:p-12"
             >
               {/* Big number */}
-              <div className="text-[clamp(2rem,4vw,3.5rem)] font-black leading-none tracking-tight text-slate-900 mb-3">
+              <div className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-black leading-none tracking-tight text-slate-900 mb-3">
                 <CountUp end={s.end} suffix={s.suffix} prefix={s.prefix || ""} />
               </div>
 
               {/* Label */}
-              <div className="text-sm font-semibold text-slate-700 mb-1 whitespace-pre-line">
+              <div className="text-base font-semibold text-slate-800 mb-1">
                 {s.label}
               </div>
-              <div className="text-[11px] text-stone-400 font-light leading-snug">
+              <div className="text-xs text-stone-500 font-light leading-snug">
                 {s.sub}
               </div>
             </motion.div>

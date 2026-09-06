@@ -10,9 +10,9 @@ const winners = [
   {
     rank: "01",
     label: "First Prize",
-    title: "The Urban Weaver Hub",
-    team: "Team Continuum — India",
-    summary: "A modular timber & rammed-earth community ecosystem blending traditional artisan weaving workshops with open public amphitheaters.",
+    title: "Neel Aniruddha Nafrey, Hussain Muffadel Zaveri",
+    team: "Rachna Sansad Academy Of Architecture",
+    summary: "The first prize-winning entry recognized for its innovative approach to reimagining inclusive community spaces.",
     images: [
       "/assets/competitions/socialhub/winner/w1.png",
       "/assets/competitions/socialhub/winner/w1-2.png",
@@ -22,9 +22,9 @@ const winners = [
   {
     rank: "02",
     label: "Second Prize",
-    title: "Oasis of Dialogue",
-    team: "Studio Sthapatya — Global",
-    summary: "A climate-responsive communal learning center featuring passive wind-catchers and shaded public courtyards for inter-generational exchange.",
+    title: "Laya Mariya Jose",
+    team: "School of Planning and Architecture, New Delhi",
+    summary: "A design combining creativity and strong architectural solutions for dynamic social environments.",
     images: [
       "/assets/competitions/socialhub/winner/w2.png",
       "/assets/competitions/socialhub/winner/w2-2.png",
@@ -34,9 +34,9 @@ const winners = [
   {
     rank: "03",
     label: "Third Prize",
-    title: "The Biophilic Commons",
-    team: "Atelier Praxis — India",
-    summary: "A regenerative urban intervention with rainwater harvesting towers and community gardening terraces revitalizing public life.",
+    title: "Akanksha Dulloo",
+    team: "School of Planning and Architecture, Delhi",
+    summary: "An outstanding design project that demonstrated exceptional spatial understanding and social sensitivity.",
     images: [
       "/assets/competitions/socialhub/winner/w3.png",
       "/assets/competitions/socialhub/winner/w3-2.png",
@@ -46,12 +46,12 @@ const winners = [
 ];
 
 const shortlisted = [
-  { id: "s1", title: "Vernacular Courtyard Hub",     img: "/assets/competitions/socialhub/winner/s1.png" },
-  { id: "s2", title: "The Modular Library",          img: "/assets/competitions/socialhub/winner/s2.png" },
-  { id: "s3", title: "Public Waterfront Pavilion",   img: "/assets/competitions/socialhub/winner/s3.png" },
-  { id: "s4", title: "Adaptive Memorial Space",      img: "/assets/competitions/socialhub/winner/s4.png" },
-  { id: "s5", title: "Urban Market & Agora",         img: "/assets/competitions/socialhub/winner/s5.png" },
-  { id: "s6", title: "Civic Forum Intervention",     img: "/assets/competitions/socialhub/winner/s6.png" },
+  { id: "s1", title: "Tharanya Shree",                           img: "/assets/competitions/socialhub/winner/s1.png" },
+  { id: "s2", title: "Kadambari Jathar",                         img: "/assets/competitions/socialhub/winner/s2.png" },
+  { id: "s3", title: "Eekshitha S, Bhavya Nama, Eshikka Babu",  img: "/assets/competitions/socialhub/winner/s3.png" },
+  { id: "s4", title: "Ishita, Rashi, Sneha, Gauri",              img: "/assets/competitions/socialhub/winner/s4.png" },
+  { id: "s5", title: "Priy Ranjan Yadav",                        img: "/assets/competitions/socialhub/winner/s5.png" },
+  { id: "s6", title: "Pihu Diwan",                              img: "/assets/competitions/socialhub/winner/s6.png" },
 ];
 
 const PastEntries = () => {

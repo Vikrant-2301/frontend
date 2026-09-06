@@ -1,49 +1,40 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-const TARGET_EVENTS = [
-  { label: "Submission Deadline",   date: new Date("2026-11-07T23:59:59+05:30"), cta: "Submit Now" },
-  { label: "Late Registration",     date: new Date("2026-11-05T23:59:59+05:30"), cta: "Register Late" },
-  { label: "Standard Reg. Closes",  date: new Date("2026-10-30T23:59:59+05:30"), cta: "Register Now" },
-  { label: "Early Bird Deadline",   date: new Date("2026-09-25T23:59:59+05:30"), cta: "Register Early" },
-];
+const COMPETITION_START = new Date("2026-09-07T00:00:00+05:30");
+const SUBMISSION_DEADLINE = new Date("2026-11-12T23:59:59+05:30");
+const WINNER_ANNOUNCEMENT = new Date("2027-01-31T23:59:59+05:30");
 
-function getNextEvent() {
+function getActiveStage() {
   const now = Date.now();
-  for (const ev of TARGET_EVENTS) {
-    if (ev.date.getTime() > now) return ev;
+  if (now < COMPETITION_START.getTime()) {
+    return {
+      label: "Competition Starts",
+      subLabel: "Until Competition Starts",
+      date: COMPETITION_START,
+      cta: "Register Now",
+      note: "Competition officially launches on September 7, 2026. Brief released & registrations open.",
+    };
   }
-  return null; // competition over
-}
-
-function useCountdown(target) {
-  const [remaining, setRemaining] = useState(() => {
-    if (!target) return null;
-    return Math.max(0, target.getTime() - Date.now());
-  });
-
-  useEffect(() => {
-    if (!target) return;
-    const id = setInterval(() => {
-      const diff = Math.max(0, target.getTime() - Date.now());
-      setRemaining(diff);
-      if (diff === 0) clearInterval(id);
-    }, 1000);
-    return () => clearInterval(id);
-  }, [target]);
-
-  if (!remaining && remaining !== 0) return null;
-
-  const totalSeconds = Math.floor(remaining / 1000);
-  const d = Math.floor(totalSeconds / 86400);
-  const h = Math.floor((totalSeconds % 86400) / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-
-  return { d, h, m, s };
+  if (now < SUBMISSION_DEADLINE.getTime()) {
+    return {
+      label: "Submission Deadline",
+      subLabel: "Until Submission Deadline",
+      date: SUBMISSION_DEADLINE,
+      cta: "Submit Now",
+      note: "Deadline strictly observed at 11:59 PM IST. No extensions.",
+    };
+  }
+  return {
+    label: "Winner Announcement",
+    subLabel: "Until Winner Announcement",
+    date: WINNER_ANNOUNCEMENT,
+    cta: "View Timeline",
+    note: "Submissions closed. Results will be announced on January 31, 2027.",
+  };
 }
 
 function Digit({ value, label }) {
@@ -69,10 +60,26 @@ function Digit({ value, label }) {
 }
 
 export default function CountdownTimer() {
-  const nextEvent = getNextEvent();
-  const time = useCountdown(nextEvent?.date ?? null);
+  const [stage, setStage] = useState(() => getActiveStage());
+  const [timeLeft, setTimeLeft] = useState(null);
 
-  if (!nextEvent) return null; // Don't show after competition ends
+  useEffect(() => {
+    const tick = () => {
+      const current = getActiveStage();
+      setStage(current);
+      const diff = Math.max(0, current.date.getTime() - Date.now());
+      const totalSeconds = Math.floor(diff / 1000);
+      const d = Math.floor(totalSeconds / 86400);
+      const h = Math.floor((totalSeconds % 86400) / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      setTimeLeft({ d, h, m, s });
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section
@@ -112,13 +119,13 @@ export default function CountdownTimer() {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Live Countdown
           </span>
-          <span className="text-[11px] font-mono text-stone-700 tracking-widest">
-            — {nextEvent.label}
+          <span className="text-[11px] font-mono text-stone-500 tracking-widest">
+            — {stage.label}
           </span>
         </motion.div>
 
         {/* Digits */}
-        {time ? (
+        {timeLeft ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -126,25 +133,25 @@ export default function CountdownTimer() {
             transition={{ duration: 0.7 }}
             className="flex items-start justify-center gap-6 sm:gap-10 lg:gap-16 mb-14"
           >
-            <Digit value={time.d} label="Days" />
+            <Digit value={timeLeft.d} label="Days" />
 
             <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
               :
             </div>
 
-            <Digit value={time.h} label="Hours" />
+            <Digit value={timeLeft.h} label="Hours" />
 
             <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
               :
             </div>
 
-            <Digit value={time.m} label="Minutes" />
+            <Digit value={timeLeft.m} label="Minutes" />
 
             <div className="text-[clamp(2rem,6vw,5rem)] font-black text-stone-700 leading-none pt-1 select-none">
               :
             </div>
 
-            <Digit value={time.s} label="Seconds" />
+            <Digit value={timeLeft.s} label="Seconds" />
           </motion.div>
         ) : (
           <div className="flex items-center justify-center py-16">
@@ -161,19 +168,19 @@ export default function CountdownTimer() {
           className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-10 border-t border-white/10"
         >
           <div className="text-center sm:text-left">
-            <p className="text-xs font-mono uppercase tracking-[0.2em] text-stone-600 mb-1">
-              Until {nextEvent.label}
+            <p className="text-xs font-mono uppercase tracking-[0.2em] text-stone-400 mb-1">
+              {stage.subLabel}
             </p>
             <p className="text-sm text-stone-400 font-light">
-              Deadline strictly observed at <span className="text-white font-medium">11:59 PM IST</span>. No extensions.
+              {stage.note}
             </p>
           </div>
 
           <a
-            href="/register"
-            className="group inline-flex items-center gap-2 px-8 py-4 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300 flex-shrink-0"
+            href="/register?competition=socialhub-2"
+            className="group inline-flex items-center gap-2 px-8 py-4 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300 flex-shrink-0 cursor-pointer"
           >
-            <span>{nextEvent.cta}</span>
+            <span>{stage.cta}</span>
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
         </motion.div>

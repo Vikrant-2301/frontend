@@ -51,6 +51,15 @@ const hardcodedCompetitions = [
     resultDate: "2026-08-16T12:00:00",
     submissionLink: "https://forms.gle/iY8gERkDnCmeuNW46",
   },
+  {
+    _id: "socialhub-2",
+    name: "Social Hub 2.0",
+    slug: "socialhub-2",
+    startDate: "2026-09-07T00:00:00",
+    endDate: "2026-11-12T23:59:00",
+    resultDate: "2026-12-01T12:00:00",
+    submissionLink: "https://forms.gle/HU6abofnGRpLmepC9",
+  },
 ];
 
 // --- Fade-in tile ---
@@ -169,6 +178,8 @@ const UserDashboard = () => {
                   let targetId = "spa-2025-static";
                   if (compNameStr.includes("architopia")) {
                     targetId = "architopia-2";
+                  } else if (compNameStr.includes("social hub") || compNameStr.includes("socialhub")) {
+                    targetId = "socialhub-2";
                   }
                   const hardcodedComp = hardcodedCompetitions.find(
                     (c) => c._id === targetId
@@ -197,6 +208,8 @@ const UserDashboard = () => {
                   let targetId = "spa-2025-static";
                   if (compNameStr.includes("architopia")) {
                     targetId = "architopia-2";
+                  } else if (compNameStr.includes("social hub") || compNameStr.includes("socialhub")) {
+                    targetId = "socialhub-2";
                   }
                   newMap[targetId] = reg;
                 });

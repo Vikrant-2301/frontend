@@ -25,26 +25,38 @@ export async function GET() {
 
     const sheets = google.sheets({ version: 'v4', auth });
 
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId: process.env.GOOGLE_SHEET_ID,
-      range: 'Sheet1!A:S',
-    });
+    const sheetIds = [
+      process.env.GOOGLE_SHEET_ID,
+      process.env.GOOGLE_SHEET_ID_SOCIALHUB_2 || "1eTc7sgojrxvRK100uXzXioFeJqlzCwhOnafbPWP44a8"
+    ].filter(Boolean);
 
-    let finalData = [...architopiaRegistrations];
+    let allSheetRows = [];
 
-    const rows = response.data.values;
-    if (rows && rows.length > 1) {
-      const header = rows[0];
-      const sheetData = rows.slice(1).map(row => {
-        let obj = {};
-        header.forEach((key, index) => {
-          obj[String(key)] = row[index] || ''; 
+    for (const sId of sheetIds) {
+      try {
+        const response = await sheets.spreadsheets.values.get({
+          spreadsheetId: sId,
+          range: 'Sheet1!A:S',
         });
-        return obj;
-      });
-      finalData = [...sheetData, ...architopiaRegistrations];
+
+        const rows = response.data.values;
+        if (rows && rows.length > 1) {
+          const header = rows[0];
+          const sheetData = rows.slice(1).map(row => {
+            let obj = {};
+            header.forEach((key, index) => {
+              obj[String(key)] = row[index] || '';
+            });
+            return obj;
+          });
+          allSheetRows = [...allSheetRows, ...sheetData];
+        }
+      } catch (err) {
+        console.warn(`Could not fetch rows for sheet ${sId}:`, err.message);
+      }
     }
-    
+
+    const finalData = [...allSheetRows, ...architopiaRegistrations];
     return NextResponse.json(finalData);
 
   } catch (error) {

@@ -45,8 +45,8 @@ const PageThree = () => {
 
   const handleDownload = () => {
     const a = document.createElement("a");
-    a.href = "/Social Hub 2.0 Draft brief.pdf";
-    a.download = "The_Social_Hub_2.0_Brief.pdf";
+    a.href = "/assets/competitions/socialhub-2/the%20social%20hub%20brief%202.0.pdf";
+    a.download = "the social hub brief 2.0.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -154,7 +154,7 @@ const PageThree = () => {
               viewport={{ once: true }}
               className="text-[11px] font-mono uppercase tracking-[0.2em] text-stone-500 mb-8"
             >
-              02 — Judging Criteria (6 Core Pillars)
+              02 — Judging Criteria
             </motion.p>
 
             <div className="divide-y divide-stone-300/50">
@@ -165,15 +165,10 @@ const PageThree = () => {
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-6 py-4"
+                  className="py-4"
                 >
-                  <div>
-                    <span className="text-sm font-semibold text-slate-800">{c.title}</span>
-                    <p className="text-xs text-stone-500 font-light">{c.desc}</p>
-                  </div>
-                  <span className="text-xs font-mono font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full self-start sm:self-auto mt-1 sm:mt-0">
-                    Pillar 0{i + 1}
-                  </span>
+                  <span className="text-sm font-semibold text-slate-800 block">{c.title}</span>
+                  <p className="text-xs text-stone-500 font-light mt-0.5">{c.desc}</p>
                 </motion.div>
               ))}
             </div>

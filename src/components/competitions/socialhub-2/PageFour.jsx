@@ -8,7 +8,7 @@ import { fetchSystemSettings } from "@/hooks/api";
 
 const rules = [
   { num: "01", title: "Global Student Eligibility", desc: "Open to all undergraduate to post-graduate candidates currently enrolled in architecture, urban planning, landscape design, or related programs worldwide." },
-  { num: "02", title: "Strict Submission Deadline", desc: "Submissions received after Nov 07, 2026 (11:59 PM IST) will strictly not be considered under any circumstances." },
+  { num: "02", title: "Strict Submission Deadline", desc: "Submissions received after Nov 12, 2026 (11:59 PM IST) will strictly not be considered under any circumstances." },
   { num: "03", title: "Non-Refundable Registration Fee", desc: "The registration fee is non-refundable. Registration must be completed before specified tier deadlines to remain eligible." },
   { num: "04", title: "Designated Communication Language", desc: "English is the official language for all project drawings, annotations, text descriptions, and correspondence." },
   { num: "05", title: "Design Presentation for Finalists", desc: "Selected participants will be required to provide a detailed design presentation to the jury via laptop (mobile presentations not accepted)." },
@@ -17,9 +17,9 @@ const rules = [
 ];
 
 const tiers = [
-  { label: "Early Bird Registration", priceINR: "₹150", priceUSD: "$2.0", period: "25 Aug – 25 Sep 2026", note: "Per Member · India ₹150 / Outside India $2.0 USD" },
-  { label: "Standard Registration",   priceINR: "₹300", priceUSD: "$4.0", period: "26 Sep – 30 Oct 2026", note: "Per Member · India ₹300 / Outside India $4.0 USD" },
-  { label: "Late Registration",       priceINR: "₹500", priceUSD: "$6.0", period: "31 Oct – 05 Nov 2026", note: "Per Member · India ₹500 / Outside India $6.0 USD" },
+  { label: "Early Bird Registration", priceINR: "₹150", priceUSD: "$2.0", period: "07 Sep – 01 Oct 2026", note: "Per Member · India ₹150 / Outside India $2.0 USD" },
+  { label: "Standard Registration",   priceINR: "₹300", priceUSD: "$4.0", period: "01 Oct – 02 Nov 2026", note: "Per Member · India ₹300 / Outside India $4.0 USD" },
+  { label: "Late Registration",       priceINR: "₹500", priceUSD: "$6.0", period: "02 Nov – 10 Nov 2026", note: "Per Member · India ₹500 / Outside India $6.0 USD" },
 ];
 
 const PageFour = () => {
@@ -52,10 +52,10 @@ const PageFour = () => {
             </h2>
           </div>
           <button
-            onClick={() => router.push(isRegOpen ? "/register" : "/register")}
-            className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300"
+            onClick={() => router.push("/register?competition=socialhub-2")}
+            className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#064e3b] text-white text-sm font-semibold rounded-full hover:bg-[#043d2e] transition-all duration-300 cursor-pointer"
           >
-            <span>{isRegOpen ? "Register Now" : "Register Now"}</span>
+            <span>Register Now</span>
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </button>
         </motion.div>

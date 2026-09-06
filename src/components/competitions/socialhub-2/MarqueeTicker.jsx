@@ -6,7 +6,6 @@ const items = [
   "₹20,000 Total Prize Pool",
   "6 Renowned Global Jury Members",
   "Exclusive Live Sustainable Design Webinar",
-  "Kapurthala-Hoshiarpur & Chandigarh Chapter Support",
   "Open to UG & PG Students Worldwide",
   "1 to 4 Members + Optional Faculty Mentor",
   "2 × A1 Sheet Submission · Max 50MB",

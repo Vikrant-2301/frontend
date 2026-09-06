@@ -4,9 +4,9 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const prizes = [
-  { rank: "01", label: "First Prize", amount: "₹10,000", perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Global Press Release · Webinar Access" },
-  { rank: "02", label: "Second Prize", amount: "₹6,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Website Exhibition · Webinar Access" },
-  { rank: "03", label: "Third Prize", amount: "₹4,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Digital Archive · Webinar Access" },
+  { rank: "01", label: "First Prize", amount: "₹10,000", perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Global Press Release" },
+  { rank: "02", label: "Second Prize", amount: "₹6,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Website Exhibition" },
+  { rank: "03", label: "Third Prize", amount: "₹4,000",  perks: "Certificate of Appreciation · DiscoverArch Publication Feature · Digital Archive" },
 ];
 
 const PageTwo = () => {
