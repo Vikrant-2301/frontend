@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -14,7 +14,7 @@ import {
   Building2, Quote, Volume2, VolumeX, Type, Sun, Moon, CheckCheck,
   HelpCircle, Lightbulb, Share, FileText, Send, Sparkle, Maximize2,
   X, Play, Pause, FastForward, SlidersHorizontal, BarChart3, HelpCircle as InfoIcon,
-  Copy, CloudRain, Wind, Coffee, Music, BookMarked, Keyboard, Download, GraduationCap
+  Copy, CloudRain, Wind, Coffee, Music, BookMarked, Keyboard, Download, GraduationCap, Headphones
 } from "lucide-react";
 import { FaWhatsapp, FaReddit } from "react-icons/fa";
 import { AuthorCard } from "@/components/blog/AuthorCard";
@@ -168,6 +168,7 @@ function KeyboardShortcutsModal({ onClose }) {
     { key: "A", label: "Appearance & Typography" },
     { key: "C", label: "Cite Article" },
     { key: "S", label: "Text-to-Speech Narration" },
+    { key: "M", label: "Toggle Ambient Study Sounds" },
     { key: "ESC", label: "Close All Modals / Lightbox" },
   ];
 
@@ -216,96 +217,40 @@ function KeyboardShortcutsModal({ onClose }) {
 }
 
 /* ─── Ambient Studio Focus Sound Generator (Web Audio API) ───────── */
-function AmbientFocusSoundPlayer({ isOpen, onClose }) {
-  const [activeSound, setActiveSound] = useState(null); // 'rain' | 'studio' | null
-  const audioCtxRef = useRef(null);
-  const nodeRef = useRef(null);
-
-  const stopSound = () => {
-    if (nodeRef.current) {
-      nodeRef.current.disconnect();
-      nodeRef.current = null;
-    }
-    setActiveSound(null);
-  };
-
-  const playSound = (type) => {
-    if (activeSound === type) {
-      stopSound();
-      return;
-    }
-    stopSound();
-
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") ctx.resume();
-
-      // Pink noise synthesis for rain / focus sound
-      const bufferSize = ctx.sampleRate * 2;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-        data[i] *= type === "rain" ? 0.04 : 0.025; // volume
-        b6 = white * 0.115926;
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      noise.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = type === "rain" ? "lowpass" : "bandpass";
-      filter.frequency.value = type === "rain" ? 800 : 450;
-
-      noise.connect(filter);
-      filter.connect(ctx.destination);
-      noise.start();
-      nodeRef.current = noise;
-      setActiveSound(type);
-      toast.success(`Playing ${type === "rain" ? "Rain on Glass" : "Studio White Noise"} soundscape`);
-    } catch (_) {
-      toast.error("Audio synthesis not available.");
-    }
-  };
-
-  useEffect(() => {
-    return () => stopSound();
-  }, []);
-
+function AmbientFocusSoundPlayer({
+  isOpen,
+  onClose,
+  activeSound,
+  playSound,
+  stopSound,
+  volume,
+  setVolume,
+}) {
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.9 }}
-        className="fixed bottom-20 left-4 2xl:left-8 z-50 bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl text-white w-64 space-y-3"
+        initial={{ opacity: 0, scale: 0.9, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 10 }}
+        className="fixed bottom-20 left-4 2xl:left-8 z-50 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-3xl p-5 shadow-2xl text-white w-72 space-y-3.5"
       >
         <div className="flex items-center justify-between pb-2 border-b border-slate-800">
           <div className="flex items-center gap-2">
-            <Music size={14} className="text-blue-400" />
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+            <Music size={15} className="text-blue-400" />
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-200">
               Ambient Focus Audio
             </span>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full text-slate-400 hover:text-white">
+          <button onClick={onClose} className="p-1 rounded-full text-slate-400 hover:text-white transition-colors">
             <X size={14} />
           </button>
         </div>
+
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Background ambient soundscape designed for uninterrupted architectural reading. Plays continuously in the background.
+        </p>
 
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -316,8 +261,8 @@ function AmbientFocusSoundPlayer({ isOpen, onClose }) {
                 : "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300"
             }`}
           >
-            <CloudRain size={18} />
-            <span>Rain Sound</span>
+            <CloudRain size={20} />
+            <span>Rain on Glass</span>
           </button>
           <button
             onClick={() => playSound("studio")}
@@ -327,15 +272,32 @@ function AmbientFocusSoundPlayer({ isOpen, onClose }) {
                 : "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300"
             }`}
           >
-            <Coffee size={18} />
+            <Coffee size={20} />
             <span>Studio Pink</span>
           </button>
+        </div>
+
+        {/* Volume Slider */}
+        <div className="space-y-1.5 pt-1">
+          <div className="flex justify-between items-center text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <span>Volume</span>
+            <span className="text-blue-400 font-mono">{Math.round(volume * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min="0.05"
+            max="1.0"
+            step="0.05"
+            value={volume}
+            onChange={(e) => setVolume(parseFloat(e.target.value))}
+            className="w-full accent-blue-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
+          />
         </div>
 
         {activeSound && (
           <button
             onClick={stopSound}
-            className="w-full py-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold uppercase tracking-wider transition-colors"
+            className="w-full py-2 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold uppercase tracking-wider transition-colors border border-rose-500/30"
           >
             Mute Ambient Audio
           </button>
@@ -369,6 +331,7 @@ function LeftMarginUtilityDock({
   openCitationModal,
   openShortcutsModal,
   toggleAmbientAudio,
+  activeAmbientSound,
 }) {
   const [showTocDrawer, setShowTocDrawer] = useState(false);
   const [showAppearanceMenu, setShowAppearanceMenu] = useState(false);
@@ -520,10 +483,20 @@ function LeftMarginUtilityDock({
         {/* Ambient Focus Sound */}
         <button
           onClick={toggleAmbientAudio}
-          title="Ambient Study Sounds"
-          className="p-2.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-50 transition-colors"
+          title={activeAmbientSound ? `Ambient audio active (${activeAmbientSound}) - Click to configure/mute` : "Ambient Study Sounds"}
+          className={`relative p-2.5 rounded-xl transition-all ${
+            activeAmbientSound
+              ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 animate-pulse"
+              : "text-slate-500 hover:text-indigo-600 hover:bg-slate-50"
+          }`}
         >
           <Music size={18} />
+          {activeAmbientSound && (
+            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+            </span>
+          )}
         </button>
 
         {/* Appearance Suite */}
@@ -775,6 +748,8 @@ function MobileReadingBar({
   toggleAudioSpeech,
   audioSupported,
   openCitationModal,
+  toggleAmbientAudio,
+  activeAmbientSound,
 }) {
   const [showTocSheet, setShowTocSheet] = useState(false);
   const [showAppearanceSheet, setShowAppearanceSheet] = useState(false);
@@ -834,6 +809,19 @@ function MobileReadingBar({
             {isPlayingAudio ? <VolumeX size={17} /> : <Volume2 size={17} />}
           </button>
         )}
+
+        <button
+          onClick={toggleAmbientAudio}
+          className={`p-2 rounded-full relative transition-all ${
+            activeAmbientSound ? "text-indigo-600 bg-indigo-50 animate-pulse" : "text-slate-600 hover:bg-slate-100"
+          }`}
+          title="Ambient Sound"
+        >
+          <Music size={17} />
+          {activeAmbientSound && (
+            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-indigo-500"></span>
+          )}
+        </button>
 
         <button
           onClick={openCitationModal}
@@ -1123,10 +1111,106 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isAmbientSoundOpen, setIsAmbientSoundOpen] = useState(false);
 
-  /* ── Audio Speech Reader ── */
+  /* ── Ambient Study Sound (Web Audio Engine) ── */
+  const [activeAmbientSound, setActiveAmbientSound] = useState(null); // 'rain' | 'studio' | null
+  const [ambientVolume, setAmbientVolume] = useState(0.35);
+  const audioCtxRef = useRef(null);
+  const ambientNodeRef = useRef(null);
+  const ambientGainRef = useRef(null);
+
+  const stopAmbientSound = useCallback(() => {
+    if (ambientNodeRef.current) {
+      try {
+        ambientNodeRef.current.stop();
+        ambientNodeRef.current.disconnect();
+      } catch (_) {}
+      ambientNodeRef.current = null;
+    }
+    setActiveAmbientSound(null);
+  }, []);
+
+  const handleSetAmbientVolume = useCallback((newVol) => {
+    setAmbientVolume(newVol);
+    if (ambientGainRef.current) {
+      try {
+        ambientGainRef.current.gain.setValueAtTime(newVol, audioCtxRef.current?.currentTime || 0);
+      } catch (_) {}
+    }
+  }, []);
+
+  const playAmbientSound = useCallback((type) => {
+    if (activeAmbientSound === type) {
+      stopAmbientSound();
+      return;
+    }
+    stopAmbientSound();
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+
+      // Gain node for smooth volume control
+      const gainNode = ctx.createGain();
+      gainNode.gain.setValueAtTime(ambientVolume, ctx.currentTime);
+      ambientGainRef.current = gainNode;
+
+      // Pink noise synthesis buffer (4 seconds looped seamlessly)
+      const bufferSize = ctx.sampleRate * 4;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.15;
+        b6 = white * 0.115926;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = type === "rain" ? "lowpass" : "bandpass";
+      filter.frequency.setValueAtTime(type === "rain" ? 700 : 420, ctx.currentTime);
+
+      noise.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      noise.start();
+      ambientNodeRef.current = noise;
+      setActiveAmbientSound(type);
+      toast.success(`Playing ${type === "rain" ? "Rain on Glass" : "Studio White Noise"} in background`);
+    } catch (e) {
+      toast.error("Audio synthesis not available in this browser.");
+    }
+  }, [activeAmbientSound, ambientVolume, stopAmbientSound]);
+
+  // Clean up ambient audio on unmount
+  useEffect(() => {
+    return () => {
+      stopAmbientSound();
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        try { audioCtxRef.current.close(); } catch (_) {}
+      }
+    };
+  }, [stopAmbientSound]);
+
+  /* ── Article Audio Narration (Web Speech Synthesis) ── */
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioSpeed, setAudioSpeed] = useState(1);
   const [audioSupported, setAudioSupported] = useState(false);
+  const speechQueueRef = useRef([]);
+  const speechIndexRef = useRef(0);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -1134,23 +1218,100 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
     }
   }, []);
 
-  const toggleAudioSpeech = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (isPlayingAudio) {
+  const stopAudioSpeech = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      setIsPlayingAudio(false);
-      toast("Speech narration paused");
-    } else {
-      const textToRead = (contentRef.current?.innerText || post.metaDescription || "").slice(0, 5000);
-      const utterance = new SpeechSynthesisUtterance(textToRead);
-      utterance.rate = audioSpeed;
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
+      window.__speechUtterance = null;
+    }
+    speechQueueRef.current = [];
+    speechIndexRef.current = 0;
+    setIsPlayingAudio(false);
+  }, []);
+
+  const playSpeechChunk = useCallback((index) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const queue = speechQueueRef.current;
+    if (!queue || index >= queue.length) {
+      stopAudioSpeech();
+      toast("Finished article narration");
+      return;
+    }
+
+    speechIndexRef.current = index;
+    const text = queue[index];
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = audioSpeed || 1.0;
+
+    utterance.onend = () => {
+      setTimeout(() => {
+        if (speechQueueRef.current.length > 0) {
+          playSpeechChunk(index + 1);
+        }
+      }, 50);
+    };
+
+    utterance.onerror = (e) => {
+      if (e.error !== "canceled" && e.error !== "interrupted") {
+        setTimeout(() => {
+          if (speechQueueRef.current.length > 0) {
+            playSpeechChunk(index + 1);
+          }
+        }, 50);
+      } else {
+        setIsPlayingAudio(false);
+      }
+    };
+
+    // Retain global reference to prevent Chrome garbage-collection bug
+    window.__speechUtterance = utterance;
+    try {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
       window.speechSynthesis.speak(utterance);
+    } catch (_) {}
+  }, [audioSpeed, stopAudioSpeech]);
+
+  const toggleAudioSpeech = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      toast.error("Speech narration is not supported on this browser.");
+      return;
+    }
+
+    if (isPlayingAudio) {
+      stopAudioSpeech();
+      toast("Speech narration stopped");
+    } else {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+
+      const rawText = (contentRef.current?.innerText || post.metaDescription || "").slice(0, 15000);
+      const chunks = rawText
+        .replace(/\s+/g, " ")
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 3);
+
+      if (chunks.length === 0) {
+        toast.error("No article text available to read.");
+        return;
+      }
+
+      speechQueueRef.current = chunks;
+      speechIndexRef.current = 0;
       setIsPlayingAudio(true);
       toast.success("Playing article narration...");
+      playSpeechChunk(0);
     }
-  };
+  }, [isPlayingAudio, post.metaDescription, stopAudioSpeech, playSpeechChunk]);
+
+  useEffect(() => {
+    return () => {
+      stopAudioSpeech();
+    };
+  }, [stopAudioSpeech]);
 
   /* ── Like & Share State ── */
   const { user, loading: authLoading } = useAuth();
@@ -1207,6 +1368,9 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
       } else if (e.key === "s" || e.key === "S") {
         e.preventDefault();
         toggleAudioSpeech();
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        setIsAmbientSoundOpen((prev) => !prev);
       } else if (e.key === "?") {
         e.preventDefault();
         setIsShortcutsOpen(true);
@@ -1214,7 +1378,7 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [user, userHasLiked, likeCount, isPlayingAudio]);
+  }, [user, userHasLiked, likeCount, isPlayingAudio, toggleAudioSpeech]);
 
   /* ── Process Content & KaTeX & Headings & Image Lightbox Click ── */
   useEffect(() => {
@@ -1225,11 +1389,15 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
       let processed = post.content;
       try {
         const katex = (await import("katex")).default;
-        processed = processed.replace(/\$\$(.*?)\$\$/gs, (m, f) => {
-          try { return katex.renderToString(f, { displayMode: true, throwOnError: false }); } catch { return m; }
+        // Block math: $$ ... $$ but never across HTML tags
+        processed = processed.replace(/\$\$([^$<>]+?)\$\$/gs, (m, f) => {
+          try { return katex.renderToString(f.trim(), { displayMode: true, throwOnError: false }); } catch { return m; }
         });
-        processed = processed.replace(/\$([^\$]+?)\$/gs, (m, f) => {
-          try { return katex.renderToString(f, { displayMode: false, throwOnError: false }); } catch { return m; }
+        // Inline math: $ ... $ strictly requiring LaTeX indicators (\, ^, _, {, }) and never matching currency amounts
+        processed = processed.replace(/(?<!\w)\$([^$<>\r\n]+?)\$(?!\w)/g, (m, f) => {
+          if (/^\s*[\d,.\s]+(k|m|b|million|billion)?\s*$/i.test(f)) return m;
+          if (!/[\\^_{}]/.test(f)) return m;
+          try { return katex.renderToString(f.trim(), { displayMode: false, throwOnError: false }); } catch { return m; }
         });
       } catch (_) {}
 
@@ -1342,6 +1510,11 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
       <AmbientFocusSoundPlayer
         isOpen={isAmbientSoundOpen}
         onClose={() => setIsAmbientSoundOpen(false)}
+        activeSound={activeAmbientSound}
+        playSound={playAmbientSound}
+        stopSound={stopAmbientSound}
+        volume={ambientVolume}
+        setVolume={handleSetAmbientVolume}
       />
 
       {/* ══ ARCHITECTURAL LEFT MARGIN FLOATING DOCK (DESKTOP) ═══════ */}
@@ -1368,6 +1541,7 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
         openCitationModal={() => setIsCitationOpen(true)}
         openShortcutsModal={() => setIsShortcutsOpen(true)}
         toggleAmbientAudio={() => setIsAmbientSoundOpen(!isAmbientSoundOpen)}
+        activeAmbientSound={activeAmbientSound}
       />
 
       {/* ══ MOBILE BOTTOM ACTION RIBBON ═════════════════════════════ */}
@@ -1391,10 +1565,12 @@ export default function BlogPostClient({ post, relatedPosts, readingTime, author
         toggleAudioSpeech={toggleAudioSpeech}
         audioSupported={audioSupported}
         openCitationModal={() => setIsCitationOpen(true)}
+        toggleAmbientAudio={() => setIsAmbientSoundOpen(!isAmbientSoundOpen)}
+        activeAmbientSound={activeAmbientSound}
       />
 
       {/* ══ CENTERED EDITORIAL ARTICLE CANVAS ═══════════════════════ */}
-      <main className="max-w-[780px] mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-28">
+      <main className="max-w-[780px] mx-auto px-5 sm:px-8 pt-28 sm:pt-36 pb-28 w-full overflow-x-clip">
         
         {/* ── Top Series Badge & Publication Date ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">

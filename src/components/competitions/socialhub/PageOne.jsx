@@ -1,6 +1,5 @@
 "use client";
 import { useRouter } from "next/navigation";
-import Head from "next/head";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 
@@ -15,14 +14,6 @@ const PageOne = () => {
     router.push("/featured/socialhub");
   };
 
-  // const handleRegister = () => {
-  //   if (currentDate < registrationStartDate) {
-  //     router.push("/competitions/countdown"); // Redirect to countdown page before registration starts
-  //   } else {
-  //     router.push("/register"); // Redirect to register page after timer is over
-  //   }
-  // };
-
   // Function to trigger PDF download
   const handleDownloadBrief = () => {
     const pdfUrl = "/assets/competitions/socialhub/Brief.pdf";
@@ -36,25 +27,6 @@ const PageOne = () => {
 
   return (
     <>
-      {/* SEO Improvements */}
-      <Head>
-        <title>The Social Hub - Reimagining Community Spaces</title>
-        <meta
-          name="description"
-          content="Join 'The Social Hub' competition and design inclusive community spaces. Participate and showcase your architectural vision!"
-        />
-        <meta
-          name="keywords"
-          content="architecture competition, social spaces, community design, student competition"
-        />
-        <meta name="author" content="DiscoverArch" />
-        <meta name="robots" content="index, follow" />
-        <link
-          rel="canonical"
-          href="https://www.discoverarch.org/competitions/socialhub"
-        />
-      </Head>
-
       <div className="overflow-hidden bg-[#faf9f0]">
         <div className="w-full max-w-6xl mx-auto pt-10 md:pt-44 flex flex-col gap-10 px-5">
           <div className="flex flex-col lg:flex-row lg:gap-1 md:flex-col gap-5">
@@ -109,9 +81,11 @@ const PageOne = () => {
             </div>
             <div className="px-3 translate-y-[70px] md:translate-y-0">
               <img
-                className="w-full lg:translate-x-10 lg:-translate-y-20 scale-110 lg:scale-100 translate-x-10"
+                className="w-full h-auto max-w-[620px] lg:translate-x-10 lg:-translate-y-20 scale-110 lg:scale-100 translate-x-10"
                 src="/assets/competitions/socialhub/1.svg"
-                alt="Social Hub Illustration"
+                alt="The Social Hub Competition Illustration"
+                width={600}
+                height={450}
               />
             </div>
           </div>

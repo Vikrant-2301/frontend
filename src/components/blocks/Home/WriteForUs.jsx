@@ -75,7 +75,7 @@ const topics = [
 
 export function WriteForUs() {
   return (
-    <section className="relative py-16 sm:py-20 md:py-28 overflow-hidden" style={{ background: "#02091a" }}>
+    <section data-nosnippet className="relative py-16 sm:py-20 md:py-28 overflow-hidden" style={{ background: "#02091a" }}>
       {/* Grid pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.025]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)", backgroundSize: "72px 72px" }} />
       <div className="absolute top-0 left-0 right-0 h-px" style={{ background: "linear-gradient(90deg,transparent,rgba(29,78,216,0.5),transparent)" }} />
@@ -99,7 +99,7 @@ export function WriteForUs() {
             </motion.h2>
           </div>
           <FadeUp delay={0.2} className="text-slate-500 text-sm max-w-xs leading-relaxed shrink-0">
-            DiscoverArch invites students, emerging architects, and design thinkers to publish their writings on our platform and reach a global community.
+            Our community journal invites students, emerging architects, and design thinkers to publish their writings on DiscoverArch and reach a global community.
           </FadeUp>
         </div>
 

@@ -19,12 +19,23 @@ export const metadata = {
   },
 };
 
-const fetchBlogs = async () => {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const PRIMARY_API =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const FALLBACK_API = "https://backend-09d7.onrender.com/api/v1";
 
+const fetchWithFallback = async (endpoint, options = {}) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/blogs`, {
+    const res = await fetch(`${PRIMARY_API}${endpoint}`, options);
+    if (res.ok) return res;
+  } catch (err) {
+    // Local API failed -> use live backend
+  }
+  return fetch(`${FALLBACK_API}${endpoint}`, options);
+};
+
+const fetchBlogs = async () => {
+  try {
+    const res = await fetchWithFallback(`/blogs`, {
       cache: "no-store",
     });
 

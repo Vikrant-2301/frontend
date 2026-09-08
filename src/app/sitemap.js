@@ -3,24 +3,40 @@ export const revalidate = 3600; // Re-generate sitemap every 1 hour
 export default async function sitemap() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";
 
-  // 1. Static Routes with Priority
+  // 1. Core & Pillar Routes with Priority
   const routes = [
-    "",
-    "/about",
-    "/contact",
-    "/career",
-    "/competitions",
-    "/featured",
-    "/gallery",
-    "/tools",
-    "/blog",
+    { path: "", priority: 1.0, changeFrequency: "daily" },
+    { path: "/competitions", priority: 0.9, changeFrequency: "daily" },
+    { path: "/competitions/student-project-awards-2025", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/competitions/socialhub-2", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/competitions/socialhub", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/competitions/architopia-2", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/competitions/architopia", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/competitions/archiveda", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/featured", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/featured/student-project-awards-2025", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/featured/socialhub", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/featured/archiveda", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/blog", priority: 0.9, changeFrequency: "daily" },
+    { path: "/products", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/gallery", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/tools", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/jury-panel", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/team", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/career", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/wallpapers", priority: 0.6, changeFrequency: "monthly" },
+    { path: "/terms-conditions", priority: 0.3, changeFrequency: "yearly" },
+    { path: "/privacy-policy", priority: 0.3, changeFrequency: "yearly" },
+    { path: "/refund-policy", priority: 0.3, changeFrequency: "yearly" },
   ];
 
-  const staticEntries = routes.map((route) => ({
-    url: `${siteUrl}${route}`,
+  const staticEntries = routes.map((item) => ({
+    url: `${siteUrl}${item.path}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: route === "" ? 1.0 : 0.8, // Home is 1.0, others 0.8
+    changeFrequency: item.changeFrequency,
+    priority: item.priority,
   }));
 
   // 2. Dynamic Blog Routes

@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Table, BarChart3, FileText, Clock, Code } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchAuthors, uploadBlogImage } from "@/hooks/api";
 import { toast } from "sonner";
@@ -79,6 +79,7 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
   });
   const [loading, setLoading] = useState(false);
   const [authors, setAuthors] = useState([]);
+  const [editorMode, setEditorMode] = useState("visual");
   const quillRef = useRef(null);
 
   // Fetch authors when modal opens (Only if user is NOT a member)
@@ -97,12 +98,18 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
     }
   }, [isOpen, isMember]);
 
+const hasCustomHtml = (html) => {
+  if (!html) return false;
+  return /<div[\s>]|<table[\s>]|<section[\s>]|<svg[\s>]|<figure[\s>]|<style[\s>]|class\s*=/i.test(html);
+};
+
   // Set form data
   useEffect(() => {
     if (initialData) {
+      const rawContent = initialData.content || "";
       setFormData({
         title: initialData.title || "",
-        content: initialData.content || "",
+        content: rawContent,
         featuredImage: initialData.featuredImage || "",
         author: initialData.author?._id || initialData.author || "",
         tags: Array.isArray(initialData.tags)
@@ -112,6 +119,14 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         metaDescription: initialData.metaDescription || "",
         slug: initialData.slug || "",
       });
+
+      // Automatically default to HTML mode if content has custom elements/classes
+      // This prevents ReactQuill from mounting and sanitizing away charts, tables, and styles!
+      if (hasCustomHtml(rawContent)) {
+        setEditorMode("html");
+      } else {
+        setEditorMode("visual");
+      }
     } else {
       setFormData({
         title: "",
@@ -123,8 +138,23 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
         metaDescription: "",
         slug: "",
       });
+      setEditorMode("visual");
     }
   }, [initialData, mode, isOpen, isMember]);
+
+  const handleToggleEditorMode = () => {
+    if (editorMode === "html") {
+      if (hasCustomHtml(formData.content)) {
+        const confirmSwitch = window.confirm(
+          "Warning: This article contains custom HTML components (bar charts, custom CSS styling, or data tables). Switching to Visual Mode will sanitize and remove custom elements. Are you sure you want to switch to Visual Mode?"
+        );
+        if (!confirmSwitch) return;
+      }
+      setEditorMode("visual");
+    } else {
+      setEditorMode("html");
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -138,6 +168,82 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
   const handleContentChange = useCallback((value) => {
     setFormData((prev) => ({ ...prev, content: value }));
   }, []);
+
+  const insertHtmlSnippet = useCallback((htmlSnippet) => {
+    const quill = quillRef.current?.getEditor();
+    if (!quill || editorMode === "html") {
+      setFormData((prev) => ({
+        ...prev,
+        content: (prev.content || "") + "\n" + htmlSnippet,
+      }));
+      toast.success("Snippet appended to content.");
+      return;
+    }
+    const range = quill.getSelection(true);
+    const index = range ? range.index : quill.getLength();
+    quill.clipboard.dangerouslyPasteHTML(index, htmlSnippet);
+    quill.setSelection(index + 1);
+    toast.success("Inserted into editor.");
+  }, [editorMode]);
+
+  const handleInsertTable = () => {
+    const tableHtml = `
+<table>
+  <thead>
+    <tr><th>Rank</th><th>Country / Region</th><th>Avg Gross Salary</th><th>Key Highlights</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>01</td><td>Switzerland</td><td>$105,000</td><td>Highest purchasing power; low income tax</td></tr>
+    <tr><td>02</td><td>United States</td><td>$97,500</td><td>Broadest market size; healthcare & data centre demand</td></tr>
+    <tr><td>03</td><td>Germany</td><td>$84,700</td><td>Largest EU market; national retrofit mandates</td></tr>
+  </tbody>
+</table>
+<p><br></p>`;
+    insertHtmlSnippet(tableHtml);
+  };
+
+  const handleInsertBarChart = () => {
+    const chartHtml = `
+<div class="chart-card">
+  <div class="chart-title">Average Annual Architect Salary (2026)</div>
+  <div class="chart-sub">Gross annual pay, converted to USD equivalent</div>
+  <div class="barchart">
+    <div class="row"><div class="label">Switzerland</div><div class="track"><div class="fill" style="width:95%"></div></div><div class="value">$105,000</div></div>
+    <div class="row"><div class="label">United States</div><div class="track"><div class="fill" style="width:88%"></div></div><div class="value">$97,500</div></div>
+    <div class="row"><div class="label">Germany</div><div class="track"><div class="fill rust" style="width:76%"></div></div><div class="value">$84,700</div></div>
+  </div>
+</div>
+<p><br></p>`;
+    insertHtmlSnippet(chartHtml);
+  };
+
+  const handleInsertCallout = () => {
+    const noteHtml = `
+<div class="note">
+  <b>Important Note:</b> Enter your key takeaway or disclaimer here.
+</div>
+<p><br></p>`;
+    insertHtmlSnippet(noteHtml);
+  };
+
+  const handleInsertTimeline = () => {
+    const timelineHtml = `
+<div class="timeline-wrap">
+  <div class="timeline">
+    <div class="point" style="left:2%"></div>
+    <div class="tyear" style="left:2%">2026</div>
+    <div class="tlabel" style="left:2%">Decarbonisation and retrofit mandates take effect</div>
+    <div class="point row-b" style="left:50%"></div>
+    <div class="tyear row-b" style="left:50%">2028</div>
+    <div class="tlabel row-b" style="left:50%">National municipality plans submitted</div>
+    <div class="point" style="left:98%"></div>
+    <div class="tyear" style="left:98%">2030</div>
+    <div class="tlabel" style="left:98%">Target completion milestone</div>
+  </div>
+</div>
+<p><br></p>`;
+    insertHtmlSnippet(timelineHtml);
+  };
 
   // --- IMAGE HANDLER (Stable) ---
   const insertFigure = useCallback((quill, url, captionText) => {
@@ -430,20 +536,90 @@ function AddBlogModal({ isOpen, onClose, onSubmit, initialData, mode }) {
             </div>
           </div>
 
-          {/* ── Rich Text Editor ──────────────────────────────── */}
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blog Content</label>
+          {/* ── Rich Text Editor & Interactive Formatting Provisions ────── */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                  Blog Content
+                </label>
+                {editorMode === "html" && hasCustomHtml(formData.content) && (
+                  <span className="text-[10px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                    ⚡ Custom Rich HTML (Charts &amp; Tables Preserved)
+                  </span>
+                )}
+              </div>
+
+              {/* Quick provisions for Tables, Bar Charts, Callouts, Timelines & HTML mode */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleInsertTable}
+                  className="px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center gap-1 shadow-sm transition-colors"
+                  title="Insert responsive table"
+                >
+                  <Table size={12} className="text-blue-600" /> + Table
+                </button>
+                <button
+                  type="button"
+                  onClick={handleInsertBarChart}
+                  className="px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center gap-1 shadow-sm transition-colors"
+                  title="Insert responsive bar chart"
+                >
+                  <BarChart3 size={12} className="text-indigo-600" /> + Bar Chart
+                </button>
+                <button
+                  type="button"
+                  onClick={handleInsertCallout}
+                  className="px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center gap-1 shadow-sm transition-colors"
+                  title="Insert callout note"
+                >
+                  <FileText size={12} className="text-amber-600" /> + Callout Note
+                </button>
+                <button
+                  type="button"
+                  onClick={handleInsertTimeline}
+                  className="px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg flex items-center gap-1 shadow-sm transition-colors"
+                  title="Insert milestone timeline"
+                >
+                  <Clock size={12} className="text-emerald-600" /> + Timeline
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleEditorMode}
+                  className={`px-2.5 py-1 text-[11px] font-bold border rounded-lg flex items-center gap-1 transition-colors ${
+                    editorMode === "html"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border-slate-200"
+                  }`}
+                  title="Switch between Visual editor and HTML code editor"
+                >
+                  <Code size={12} /> {editorMode === "html" ? "Visual Mode" : "HTML Code"}
+                </button>
+              </div>
+            </div>
+
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <ReactQuill
-                ref={quillRef}
-                theme="snow"
-                value={formData.content}
-                onChange={handleContentChange}
-                modules={editorModules}
-                formats={formats}
-                placeholder="Start writing your article here…"
-                className="h-72 mb-12"
-              />
+              {editorMode === "visual" ? (
+                <ReactQuill
+                  ref={quillRef}
+                  theme="snow"
+                  value={formData.content}
+                  onChange={handleContentChange}
+                  modules={editorModules}
+                  formats={formats}
+                  placeholder="Start writing your article here… Use the buttons above to quickly insert tables, bar charts, callouts, or switch to HTML mode."
+                  className="h-72 mb-12"
+                />
+              ) : (
+                <textarea
+                  value={formData.content}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
+                  placeholder="Paste or edit raw HTML content here (tables, charts, custom divs, etc.)..."
+                  className="w-full h-80 p-4 font-mono text-xs leading-relaxed text-slate-800 bg-slate-50 border-0 outline-none resize-y"
+                  spellCheck={false}
+                />
+              )}
             </div>
           </div>
 

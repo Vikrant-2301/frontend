@@ -252,7 +252,7 @@ function ShaderCanvas({ fragSource, pixelRatio }) {
 
     const getDpr = () => {
       const sys = window.devicePixelRatio || 1;
-      return Math.max(1, Math.min(2, pixelRatio ?? sys)); // parens for ?? with ||
+      return Math.max(1, Math.min(1.25, pixelRatio ?? sys));
     };
 
     function applySize() {

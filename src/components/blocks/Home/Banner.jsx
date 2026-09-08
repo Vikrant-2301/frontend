@@ -303,7 +303,7 @@ export function Banner() {
           className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center mt-3 sm:mt-5 max-w-xl sm:max-w-2xl mx-auto px-2"
         >
           <p className="text-xs sm:text-sm md:text-base text-white/60 font-normal leading-normal">
-            The ecosystem for architects and students to{" "}
+            DiscoverArch is the global ecosystem for architects and students to{" "}
             <span className="inline-block font-semibold text-white min-w-[190px] sm:min-w-[240px] text-left sm:text-center">
               <span
                 ref={dynamicWordRef}

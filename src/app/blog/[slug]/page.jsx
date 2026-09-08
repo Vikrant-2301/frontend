@@ -3,24 +3,47 @@ import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import BlogPostClient from "@/components/blog/BlogPostClient";
 
-const API_BASE_URL =
+const PRIMARY_API =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const FALLBACK_API = "https://backend-09d7.onrender.com/api/v1";
+
+const fetchWithFallback = async (endpoint, options = {}) => {
+  try {
+    const res = await fetch(`${PRIMARY_API}${endpoint}`, options);
+    if (res.ok || res.status === 404) return res;
+  } catch (err) {
+    // Local API failed (e.g. ECONNREFUSED) -> seamlessly fall back to live backend
+  }
+  return fetch(`${FALLBACK_API}${endpoint}`, options);
+};
+
+export const revalidate = 15;
 
 const fetchPublicBlogBySlug = async (slug) => {
-  const res = await fetch(`${API_BASE_URL}/blogs/${slug}`, {
-    next: { revalidate: 3600 },
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to fetch blog post");
-  return res.json();
+  try {
+    const res = await fetchWithFallback(`/blogs/${slug}`, {
+      next: { revalidate: 15 },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return null;
+    return res.json();
+  } catch (err) {
+    console.error("fetchPublicBlogBySlug error:", err);
+    return null;
+  }
 };
 
 const fetchPublicBlogs = async () => {
-  const res = await fetch(`${API_BASE_URL}/blogs`, {
-    next: { revalidate: 3600 },
-  });
-  if (!res.ok) throw new Error("Failed to fetch blogs");
-  return res.json();
+  try {
+    const res = await fetchWithFallback(`/blogs`, {
+      next: { revalidate: 15 },
+    });
+    if (!res.ok) return [];
+    return res.json();
+  } catch (err) {
+    console.error("fetchPublicBlogs error:", err);
+    return [];
+  }
 };
 
 const getRelatedPosts = (post, allBlogs) => {
