@@ -687,7 +687,7 @@ const ParticipantForm = memo(({ participant, index, onUpdate, onBlur, errors, is
                                 const yr = `${i + 1}${['st', 'nd', 'rd'][i] || 'th'} Year`;
                                 return <SelectItem key={yr} value={yr} className="py-2 text-sm">{yr}</SelectItem>;
                             })}
-                            <SelectItem value="Graduated / Professional" className="py-2 text-sm">Graduated / Professional</SelectItem>
+                            <SelectItem value="2026 Passout" className="py-2 text-sm">2026 Passout</SelectItem>
                         </SelectContent>
                     </Select>
                     {getError('academicYear') && <p className="text-red-500 text-xs font-medium mt-1">{getError('academicYear')}</p>}
