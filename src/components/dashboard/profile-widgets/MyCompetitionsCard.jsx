@@ -127,6 +127,13 @@ const CompetitionBanner = ({ comp, userRegistration, color = "#0071e3", index })
       );
       if (matchingKey) return userRegistration[matchingKey];
     }
+    // Also scan all object values in userRegistration for pay_ or payment ID pattern
+    for (const val of Object.values(userRegistration)) {
+      if (typeof val === 'string') {
+        const pm = val.match(/(pay_[a-zA-Z0-9]+|free_reg_[a-zA-Z0-9]+)/i);
+        if (pm) return pm[0].trim();
+      }
+    }
     return null;
   };
   const rawTeamId = getVal(["Payment ID", "PAYMENT ID", "Transaction ID"]);
@@ -216,16 +223,32 @@ const CompetitionBanner = ({ comp, userRegistration, color = "#0071e3", index })
               <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-400 bg-gray-100 px-3.5 py-2 rounded-xl">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Ended
               </div>
+            ) : comp.submissionLink ? (
+              <a
+                href={comp.submissionLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center gap-2 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                  style={{ background: color }}
+                >
+                  {isSubmissionClosed ? "Submission Form" : "Submit Now"}{" "}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </motion.button>
+              </a>
             ) : isSubmissionClosed ? (
               <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-100 px-3.5 py-2 rounded-xl">
                 <Clock className="w-3.5 h-3.5" /> In Review
               </div>
             ) : (
-              <Link href={comp.submissionLink || "/dashboard/submissions"}>
+              <Link href="/dashboard/submissions">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-2 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors"
+                  className="flex items-center gap-2 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
                   style={{ background: color }}
                 >
                   Submit Now <ArrowRight className="w-3.5 h-3.5" />
@@ -275,7 +298,11 @@ const MyCompetitionsCard = ({ competitions = [], registrationsMap = {} }) => {
               <CompetitionBanner
                 key={comp._id}
                 comp={comp}
-                userRegistration={registrationsMap[comp._id]}
+                userRegistration={
+                  registrationsMap[comp._id] ||
+                  (comp.slug && registrationsMap[comp.slug]) ||
+                  (comp.name && registrationsMap[comp.name])
+                }
                 color={accentColors[i % accentColors.length]}
                 index={i}
               />
@@ -313,7 +340,11 @@ const MyCompetitionsCard = ({ competitions = [], registrationsMap = {} }) => {
               <CompetitionBanner
                 key={comp._id}
                 comp={comp}
-                userRegistration={registrationsMap[comp._id]}
+                userRegistration={
+                  registrationsMap[comp._id] ||
+                  (comp.slug && registrationsMap[comp.slug]) ||
+                  (comp.name && registrationsMap[comp.name])
+                }
                 color="#9ca3af"
                 index={i}
               />

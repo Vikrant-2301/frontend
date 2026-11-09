@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import {
   FaInstagram, FaFacebookF, FaLinkedinIn,
@@ -15,13 +15,10 @@ import {
   Users,
   Globe,
   Download,
-  Clock,
   Sparkles,
   ChevronRight,
   ExternalLink
 } from "lucide-react";
-
-const LAUNCH_TIME = new Date("2026-09-07T14:00:00+05:30");
 
 const socials = [
   { href: "https://instagram.com/discoverarch",             Icon: FaInstagram,  label: "Instagram" },
@@ -32,15 +29,6 @@ const socials = [
   { href: "https://www.facebook.com/discoverarch1",         Icon: FaFacebookF,  label: "Facebook" },
 ];
 
-function getTimeLeft() {
-  const diff = Math.max(0, LAUNCH_TIME.getTime() - Date.now());
-  const totalSeconds = Math.floor(diff / 1000);
-  const d = Math.floor(totalSeconds / 86400);
-  const h = Math.floor((totalSeconds % 86400) / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  return { d, h, m, s, launched: diff === 0 };
-}
 
 /* Stagger variants for right panel */
 const containerVariants = {
@@ -61,9 +49,6 @@ const itemVariants = {
 };
 
 export default function RegistrationPopup({ onClose }) {
-  const [isLaunched, setIsLaunched] = useState(() => Date.now() >= LAUNCH_TIME.getTime());
-  const [timeLeft, setTimeLeft]     = useState(getTimeLeft);
-
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -71,18 +56,6 @@ export default function RegistrationPopup({ onClose }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (isLaunched) return;
-    const id = setInterval(() => {
-      const tl = getTimeLeft();
-      setTimeLeft(tl);
-      if (tl.launched) {
-        setIsLaunched(true);
-        clearInterval(id);
-      }
-    }, 1000);
-    return () => clearInterval(id);
-  }, [isLaunched]);
 
   const handleClose = () => {
     document.body.style.overflow = "auto";
@@ -99,8 +72,6 @@ export default function RegistrationPopup({ onClose }) {
     a.click();
     document.body.removeChild(a);
   };
-
-  const pad = (n) => String(n).padStart(2, "0");
 
   return (
     <AnimatePresence>
@@ -165,6 +136,18 @@ export default function RegistrationPopup({ onClose }) {
                 }}
               />
 
+              {/* Subtle Diwali lights — warm gold within the DiscoverArch palette */}
+              <div className="absolute top-0 left-8 right-8 h-px pointer-events-none bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+              <div className="absolute top-3 left-10 right-10 flex justify-between pointer-events-none opacity-80">
+                {[0, 1, 2, 3, 4, 5, 6].map((light) => (
+                  <span
+                    key={light}
+                    className="w-1.5 h-1.5 rounded-full bg-amber-300"
+                    style={{ boxShadow: "0 0 10px 2px rgba(251,191,36,0.45)" }}
+                  />
+                ))}
+              </div>
+
               {/* Ambient Blue Gradients (DiscoverArch AI aesthetic) */}
               <div
                 className="absolute -top-24 -left-24 w-[380px] h-[380px] rounded-full pointer-events-none"
@@ -192,9 +175,9 @@ export default function RegistrationPopup({ onClose }) {
                   <span
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-bold tracking-[0.2em] uppercase border"
                     style={{
-                      background: "rgba(29,78,216,0.18)",
-                      borderColor: "rgba(59,130,246,0.35)",
-                      color: "#93c5fd",
+                      background: "linear-gradient(135deg, rgba(29,78,216,0.20), rgba(217,119,6,0.12))",
+                      borderColor: "rgba(251,191,36,0.38)",
+                      color: "#fcd34d",
                     }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
@@ -227,7 +210,7 @@ export default function RegistrationPopup({ onClose }) {
                       className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 px-3 py-1.5 rounded-lg shadow-lg backdrop-blur-md border"
                       style={{
                         background: "rgba(2,9,26,0.85)",
-                        borderColor: "rgba(59,130,246,0.4)",
+                        borderColor: "rgba(251,191,36,0.42)",
                       }}
                     >
                       <Trophy size={13} className="text-amber-400" />
@@ -308,7 +291,11 @@ export default function RegistrationPopup({ onClose }) {
               animate="show"
               className="flex-1 p-6 sm:p-8 lg:p-9 flex flex-col justify-between relative bg-white"
             >
-              {/* Soft blue corner glow (matches AboutSectionOne Section A) */}
+              {/* Soft blue + Diwali-gold corner glow */}
+              <div
+                className="absolute -top-20 right-12 w-40 h-40 rounded-full pointer-events-none"
+                style={{ background: "radial-gradient(circle, rgba(251,191,36,0.13) 0%, transparent 70%)", filter: "blur(18px)" }}
+              />
               <div
                 className="absolute top-0 right-0 w-[350px] h-[350px] rounded-full pointer-events-none"
                 style={{
@@ -343,7 +330,7 @@ export default function RegistrationPopup({ onClose }) {
                     }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
-                    {isLaunched ? "REGISTRATIONS OPEN" : "EARLY BIRD REGISTRATION"}
+                    "REGISTRATIONS OPEN"
                   </span>
                   <span className="hidden sm:inline-block text-[10px] font-bold tracking-[0.22em] uppercase text-slate-400">
                     Architecture Competition
@@ -370,82 +357,30 @@ export default function RegistrationPopup({ onClose }) {
                   </div>
                 </motion.div>
 
-                {/* 
-                  ====================================================================
-                  Luxury Chronometer Countdown (Hybrid Dark Chronometer Module)
-                  ====================================================================
-                */}
+                {/* Diwali deadline extension announcement */}
                 <motion.div
                   variants={itemVariants}
-                  className="mb-5 p-3.5 sm:p-4 rounded-2xl border shadow-sm"
-                  style={{
-                    background: "linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)",
-                    borderColor: "rgba(191,219,254,0.8)",
-                  }}
+                  className="relative mb-5 overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-orange-50 p-3.5 sm:p-4 shadow-[0_8px_24px_-18px_rgba(180,83,9,0.45)]"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
-                        style={{ background: "linear-gradient(135deg, #1d4ed8, #2563eb)" }}
-                      >
-                        <Clock size={16} />
-                      </div>
-                      <div>
-                        <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-blue-700 leading-tight">
-                          {isLaunched ? "Registration Status" : "Official Launch Countdown"}
-                        </div>
-                        <div className="text-xs font-semibold text-slate-700 leading-tight mt-0.5">
-                          {isLaunched ? "Submissions & Brief Active Now" : "Sep 7, 2026 — 2:00 PM IST"}
-                        </div>
-                      </div>
+                  <div className="absolute -right-5 -top-7 h-24 w-24 rounded-full bg-amber-200/30 blur-2xl pointer-events-none" />
+                  <div className="relative flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-white text-amber-600 shadow-sm">
+                      <Sparkles size={17} />
                     </div>
-
-                    {!isLaunched ? (
-                      <div
-                        className="flex items-center gap-1.5 sm:gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl border shadow-inner"
-                        style={{ background: "#02091a", borderColor: "rgba(29,78,216,0.3)" }}
-                      >
-                        {timeLeft.d > 0 && (
-                          <>
-                            <div className="text-center min-w-[28px] sm:min-w-[32px]">
-                              <div className="text-sm sm:text-base font-bold font-mono text-white tabular-nums leading-none">
-                                {pad(timeLeft.d)}
-                              </div>
-                              <div className="text-[7px] font-bold tracking-wider uppercase text-blue-300 mt-1">Days</div>
-                            </div>
-                            <span className="text-blue-500 font-bold text-xs">:</span>
-                          </>
-                        )}
-                        <div className="text-center min-w-[28px] sm:min-w-[32px]">
-                          <div className="text-sm sm:text-base font-bold font-mono text-blue-400 tabular-nums leading-none">
-                            {pad(timeLeft.h)}
-                          </div>
-                          <div className="text-[7px] font-bold tracking-wider uppercase text-blue-300 mt-1">Hours</div>
-                        </div>
-                        <span className="text-blue-500 font-bold text-xs">:</span>
-                        <div className="text-center min-w-[28px] sm:min-w-[32px]">
-                          <div className="text-sm sm:text-base font-bold font-mono text-white tabular-nums leading-none">
-                            {pad(timeLeft.m)}
-                          </div>
-                          <div className="text-[7px] font-bold tracking-wider uppercase text-blue-300 mt-1">Mins</div>
-                        </div>
-                        <span className="text-blue-500 font-bold text-xs">:</span>
-                        <div className="text-center min-w-[28px] sm:min-w-[32px]">
-                          <div className="text-sm sm:text-base font-bold font-mono text-blue-400 tabular-nums leading-none">
-                            {pad(timeLeft.s)}
-                          </div>
-                          <div className="text-[7px] font-bold tracking-wider uppercase text-blue-300 mt-1">Secs</div>
-                        </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[9px] font-extrabold tracking-[0.2em] uppercase text-amber-700">
+                          Diwali Special · Deadline Extended
+                        </span>
+                        <span className="h-1 w-1 rounded-full bg-amber-500" />
+                        <span className="text-[9px] font-semibold tracking-wide text-amber-700/80">
+                          A little more time to create
+                        </span>
                       </div>
-                    ) : (
-                      <span
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm"
-                        style={{ background: "#1d4ed8" }}
-                      >
-                        <Sparkles size={14} /> Open Now
-                      </span>
-                    )}
+                      <p className="mt-1 text-sm font-bold tracking-tight text-slate-900">
+                        Registrations extended till <span className="text-amber-700">20 November 2026</span>
+                      </p>
+                    </div>
                   </div>
                 </motion.div>
 
@@ -524,15 +459,17 @@ export default function RegistrationPopup({ onClose }) {
               */}
               <motion.div variants={itemVariants} className="pt-2 relative z-10 mt-auto">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link
-                    href={isLaunched ? "/register?competition=socialhub-2" : "/competitions/socialhub-2"}
+                  <a
+                    href="https://forms.gle/HU6abofnGRpLmepC9"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={handleClose}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white font-semibold text-sm transition-all duration-300 hover:opacity-95 hover:-translate-y-0.5 active:translate-y-0 shadow-[0_10px_25px_-5px_rgba(29,78,216,0.45)] group cursor-pointer"
-                    style={{ background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #1e40af 100%)" }}
+                    style={{ background: "linear-gradient(110deg, #1d4ed8 0%, #2563eb 58%, #b7791f 140%)" }}
                   >
-                    <span>{isLaunched ? "Register for Competition" : "Explore & Register"}</span>
+                    <span>Submit Your Entry</span>
                     <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
+                  </a>
 
                   <button
                     type="button"
@@ -550,7 +487,7 @@ export default function RegistrationPopup({ onClose }) {
                     onClick={handleClose}
                     className="hover:text-blue-700 transition-colors flex items-center gap-1 group"
                   >
-                    <span>View competition details & guidelines</span>
+                    <span>Explore competition details & guidelines</span>
                     <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                   <button

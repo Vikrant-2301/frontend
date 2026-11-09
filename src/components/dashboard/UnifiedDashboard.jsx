@@ -28,6 +28,44 @@ export default function UnifiedDashboard() {
   const { user, loading: authLoading } = useAuth();
   const [currentView, setCurrentView] = useState("profile");
 
+  // Fuzzy email matching: strips dots/hyphens/underscores in local part
+  const extractEmail = (str) => {
+    if (!str || typeof str !== 'string') return '';
+    const match = str.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    return match ? match[0].toLowerCase().trim() : '';
+  };
+
+  const normalizeEmail = (email) => {
+    if (!email) return '';
+    const lower = email.toLowerCase().trim();
+    const atIdx = lower.lastIndexOf('@');
+    if (atIdx === -1) return lower;
+    const local = lower.slice(0, atIdx).replace(/[.\-_]/g, '');
+    const domain = lower.slice(atIdx + 1);
+    return `${local}@${domain}`;
+  };
+
+  const emailsMatch = (a, b) => {
+    if (!a || !b) return false;
+    const cleanA = typeof a === 'string' ? a.toLowerCase().trim() : '';
+    const cleanB = typeof b === 'string' ? b.toLowerCase().trim() : '';
+    if (cleanA === cleanB) return true;
+
+    const extA = extractEmail(cleanA);
+    const extB = extractEmail(cleanB);
+    if (extA && extB) {
+      if (extA === extB) return true;
+      if (normalizeEmail(extA) === normalizeEmail(extB)) return true;
+    }
+    if (extA && (extA === cleanB || normalizeEmail(extA) === normalizeEmail(cleanB))) return true;
+    if (extB && (extB === cleanA || normalizeEmail(extB) === normalizeEmail(cleanA))) return true;
+
+    if (cleanB && cleanA.includes(cleanB)) return true;
+    if (cleanA && cleanB.includes(cleanA)) return true;
+
+    return normalizeEmail(cleanA) === normalizeEmail(cleanB);
+  };
+
   // This is now the single source of truth for all dashboard data
   const [dashboardData, setDashboardData] = useState({
     userProfile: null,
@@ -77,21 +115,51 @@ export default function UnifiedDashboard() {
         ]);
 
       // Filter sheet registrations for current user
-      const userSheetRegistrations = sheetRegistrations.filter(
-        (reg) => reg.Email && reg.Email.toLowerCase() === user.email.toLowerCase()
-      );
+      const userEmail = (user.email || '').toLowerCase().trim();
+      const userSheetRegistrations = Array.isArray(sheetRegistrations)
+        ? sheetRegistrations.filter((reg) => {
+            const regEmail = (
+              reg.Email ||
+              reg.email ||
+              reg["Email Address"] ||
+              reg["Email ID"] ||
+              reg["Student Email"] ||
+              ""
+            );
+
+            if (emailsMatch(regEmail, userEmail)) return true;
+
+            return Object.values(reg).some(
+              (v) => typeof v === "string" && emailsMatch(v, userEmail)
+            );
+          })
+        : [];
 
       // Construct registered competitions list
       const registeredCompetitions = [];
 
       if (userSheetRegistrations.length > 0) {
         userSheetRegistrations.forEach((reg) => {
-           const compNameStr = (reg['Competition Name'] || reg['Competition'] || '').toLowerCase();
-           let targetName = "Student Project Awards 2025";
+           const compNameStr = (
+             reg['Competition Name'] ||
+             reg['Competition'] ||
+             reg['competitionName'] ||
+             reg['competition'] ||
+             ''
+           ).toLowerCase().trim();
+
+           let targetName = "Social Hub 2.0";
            if (compNameStr.includes('architopia')) {
                targetName = "ARCHITOPIA 2.0";
-           } else if (compNameStr.includes('social hub') || compNameStr.includes('socialhub')) {
+           } else if (
+             compNameStr.includes('social hub') ||
+             compNameStr.includes('socialhub') ||
+             compNameStr.includes('sovcial') ||
+             compNameStr.includes('social')
+           ) {
                targetName = "Social Hub 2.0";
+           } else if (compNameStr.includes('spa') || compNameStr.includes('student project')) {
+               targetName = "Student Project Awards 2025";
            }
            
            const matchedDbComp = allCompetitions.find(comp => comp.name.toLowerCase() === targetName.toLowerCase());
@@ -108,9 +176,9 @@ export default function UnifiedDashboard() {
                   // Fallback push hardcoded shape
                   registeredCompetitions.push({
                       ...hardcodedComp,
-                      startDate: new Date().toISOString(),
-                      endDate: "2026-08-16T23:59:00",
-                      resultDate: "2026-08-30T12:00:00",
+                      startDate: targetName === "Social Hub 2.0" ? "2026-09-07T00:00:00" : new Date().toISOString(),
+                      endDate: targetName === "Social Hub 2.0" ? "2026-11-12T23:59:59+05:30" : "2026-08-16T23:59:00",
+                      resultDate: targetName === "Social Hub 2.0" ? "2027-01-31T23:59:59+05:30" : "2026-08-30T12:00:00",
                       status: "active"
                   });
               }

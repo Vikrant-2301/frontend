@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import Image from "next/image";
 import AsdBanner from "@/components/ui/asd";
+import DiwaliOverlay from "@/components/blocks/Home/DiwaliOverlay";
 import {
   ArrowRight,
   Layers,
@@ -239,6 +240,9 @@ export function Banner() {
           background: "linear-gradient(0deg, rgba(3, 7, 18, 0.95) 0%, transparent 100%)",
         }}
       />
+
+      {/* ────────────────── DIWALI FESTIVE OVERLAY ───────────────────────── */}
+      <DiwaliOverlay />
 
       {/* ────────────────── 2. CENTER BALANCED HERO CLUSTER ─────────────── */}
       <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-16 sm:pt-20 pb-4">

@@ -5,6 +5,8 @@ import dbConnect from "@/lib/mongodb";
 import Coupon from "@/lib/models/Coupon";
 // CORRECTED IMPORT PATH:
 import FailedRegistration from "@/lib/models/FailedRegistration"; 
+import Registration from "@/lib/models/Registration";
+import Competition from "@/lib/models/Competition";
 import nodemailer from "nodemailer";
 
 // mapFormDataToStudents function remains the same...
@@ -113,23 +115,73 @@ export async function POST(request) {
                 }
             } catch {}
             
-            const getRows = await sheets.spreadsheets.values.get({ spreadsheetId, range: "A:A" });
-            const rowCount = getRows.data.values ? getRows.data.values.length : 1;
+            let tabTitle = 'Sheet1';
+            try {
+                const meta = await sheets.spreadsheets.get({ spreadsheetId });
+                if (meta.data.sheets && meta.data.sheets.length > 0) {
+                    tabTitle = meta.data.sheets[0].properties.title || 'Sheet1';
+                }
+            } catch (metaErr) {
+                console.warn("Could not fetch sheet tab title, defaulting to Sheet1:", metaErr.message);
+            }
+
+            const getRows = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${tabTitle}!A:A` }).catch(() => ({ data: {} }));
+            const rowCount = getRows.data?.values ? getRows.data.values.length : 1;
             
             const studentValues = students.map((student, index) => [
                 rowCount + index, student.email, student.name, student.phone, student.academicYear, `'${student.dob}`,
                 student.collegeName, student.course, student.nationality, student.mentorName, student.mentorEmail,
                 student.mentorCollege, student.mentorPosition, student.mentorPhoneNumber, paymentData.razorpay_payment_id,
                 student.howDidYouKnow, student.couponCode, new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }),
-                formData.competitionName || 'N/A'
+                formData.competitionName || (isSocialHub ? 'Social Hub 2.0' : 'N/A')
             ]);
 
             await sheets.spreadsheets.values.append({
-                spreadsheetId, range: "Sheet1!A2:S", valueInputOption: "USER_ENTERED",
+                spreadsheetId, range: `${tabTitle}!A2:S`, valueInputOption: "USER_ENTERED",
                 requestBody: { values: studentValues },
             });
 
             console.log("✅ Google Sheets update successful.");
+
+            // Also store in MongoDB Registration collection for instant reliability
+            try {
+                let compDoc = null;
+                if (formData?.competitionId) {
+                    compDoc = await Competition.findById(formData.competitionId).catch(() => null);
+                }
+                if (!compDoc) {
+                    compDoc = await Competition.findOne({
+                        $or: [
+                            { slug: "socialhub-2" },
+                            { name: { $regex: /social\s*hub/i } }
+                        ]
+                    }).catch(() => null);
+                }
+
+                if (compDoc) {
+                    for (const s of students) {
+                        if (s.email) {
+                            await Registration.findOneAndUpdate(
+                                { userEmail: s.email.toLowerCase().trim(), competitionId: compDoc._id },
+                                {
+                                    userEmail: s.email.toLowerCase().trim(),
+                                    competitionId: compDoc._id,
+                                    registrationData: {
+                                        ...formData,
+                                        "Payment ID": paymentData.razorpay_payment_id,
+                                        "Competition Name": formData.competitionName || compDoc.name,
+                                    },
+                                    status: 'approved',
+                                    paymentStatus: 'paid'
+                                },
+                                { upsert: true, new: true }
+                            ).catch(e => console.warn("Failed saving Registration doc:", e.message));
+                        }
+                    }
+                }
+            } catch (dbSaveErr) {
+                console.warn("MongoDB Registration sync notice:", dbSaveErr.message);
+            }
 
         } catch (sheetsError) {
             console.error("❌ Google Sheets API Error:", sheetsError.message);

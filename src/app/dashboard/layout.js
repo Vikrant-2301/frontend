@@ -46,8 +46,11 @@ export default function DashboardLayout({ children }) {
     <div className="bg-[#f5f5f7] min-h-screen">
       <div className="flex flex-row items-start w-full">
 
-        {/* ── Desktop Sidebar (collapsible width) ───────────────── */}
-        <div className="hidden lg:block flex-shrink-0 sticky top-[80px] h-[calc(100vh-80px)] z-30 overflow-hidden">
+        {/* ── Desktop Sidebar Spacer (reserves layout space) ───── */}
+        <div className={`hidden lg:block flex-shrink-0 transition-all duration-300 ${collapsed ? "w-16" : "w-72"}`} />
+
+        {/* ── Desktop Sidebar (Fixed to viewport, always full height) ─ */}
+        <div className={`hidden lg:block fixed top-[80px] bottom-0 left-0 z-30 bg-[#0f0f11] transition-all duration-300 overflow-hidden ${collapsed ? "w-16" : "w-72"}`}>
           <DashboardSidebar
             user={user}
             isOpen={sidebarOpen}

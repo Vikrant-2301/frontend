@@ -33,6 +33,46 @@ import {
 } from "@/hooks/api";
 import { fetchUserNotificationsLocal } from "@/hooks/adminLocalApi";
 
+const extractEmail = (str) => {
+  if (!str || typeof str !== 'string') return '';
+  const match = str.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  return match ? match[0].toLowerCase().trim() : '';
+};
+
+// Normalize an email for fuzzy comparison:
+// Gmail ignores dots in the local part, so we strip them.
+// We also strip hyphens to catch common typos (e.g. vikrant-yadav vs vikrant.yadav).
+const normalizeEmail = (email) => {
+  if (!email) return '';
+  const lower = email.toLowerCase().trim();
+  const atIdx = lower.lastIndexOf('@');
+  if (atIdx === -1) return lower;
+  const local = lower.slice(0, atIdx).replace(/[.\-_]/g, '');
+  const domain = lower.slice(atIdx + 1);
+  return `${local}@${domain}`;
+};
+
+const emailsMatch = (a, b) => {
+  if (!a || !b) return false;
+  const cleanA = typeof a === 'string' ? a.toLowerCase().trim() : '';
+  const cleanB = typeof b === 'string' ? b.toLowerCase().trim() : '';
+  if (cleanA === cleanB) return true;
+
+  const extA = extractEmail(cleanA);
+  const extB = extractEmail(cleanB);
+  if (extA && extB) {
+    if (extA === extB) return true;
+    if (normalizeEmail(extA) === normalizeEmail(extB)) return true;
+  }
+  if (extA && (extA === cleanB || normalizeEmail(extA) === normalizeEmail(cleanB))) return true;
+  if (extB && (extB === cleanA || normalizeEmail(extB) === normalizeEmail(cleanA))) return true;
+
+  if (cleanB && cleanA.includes(cleanB)) return true;
+  if (cleanA && cleanB.includes(cleanA)) return true;
+
+  return normalizeEmail(cleanA) === normalizeEmail(cleanB);
+};
+
 const hardcodedCompetitions = [
   {
     _id: "spa-2025-static",
@@ -56,8 +96,8 @@ const hardcodedCompetitions = [
     name: "Social Hub 2.0",
     slug: "socialhub-2",
     startDate: "2026-09-07T00:00:00",
-    endDate: "2026-11-12T23:59:00",
-    resultDate: "2026-12-01T12:00:00",
+    endDate: "2026-11-12T23:59:59+05:30",
+    resultDate: "2027-01-31T23:59:59+05:30",
     submissionLink: "https://forms.gle/HU6abofnGRpLmepC9",
   },
 ];
@@ -118,7 +158,7 @@ const UserDashboard = () => {
       }
 
       try {
-        const [fetchedUserData, dbNotifications, dbRegistrations, certsResponse] =
+        const [fetchedUserData, dbNotifications, dbRegistrations, certsResponse, sheetRegistrations] =
           await Promise.all([
             fetchUserByEmail(authUser.email),
             fetchUserNotificationsLocal(authUser.email).catch(() => []),
@@ -126,6 +166,7 @@ const UserDashboard = () => {
             fetch(`/api/user-certificates?email=${encodeURIComponent(authUser.email)}`)
               .then(res => res.json())
               .catch(() => ({ certificates: [] })),
+            fetchSheetRegistrations().catch(() => []),
           ]);
 
         setUserData(fetchedUserData);
@@ -144,11 +185,105 @@ const UserDashboard = () => {
         const dbComps = [];
         const regMap = {};
 
+        // 1. Process DB registrations
         if (dbRegistrations && dbRegistrations.length > 0) {
           dbRegistrations.forEach((reg) => {
             if (reg.competitionId) {
-              dbComps.push(reg.competitionId);
-              regMap[reg.competitionId._id] = reg.registrationData;
+              const comp = reg.competitionId;
+              const matchedHardcoded = hardcodedCompetitions.find(
+                (c) =>
+                  c._id === comp._id ||
+                  c.slug === comp.slug ||
+                  c.name?.toLowerCase() === (comp.name || '').toLowerCase()
+              );
+
+              const mergedComp = {
+                ...comp,
+                submissionLink: comp.submissionLink || matchedHardcoded?.submissionLink || "https://forms.gle/HU6abofnGRpLmepC9",
+                endDate: comp.endDate || matchedHardcoded?.endDate || "2026-11-12T23:59:59+05:30",
+              };
+
+              dbComps.push(mergedComp);
+              if (reg.competitionId._id) regMap[reg.competitionId._id] = reg.registrationData;
+              if (reg.competitionId.slug) regMap[reg.competitionId.slug] = reg.registrationData;
+              if (reg.competitionId.name) regMap[reg.competitionId.name] = reg.registrationData;
+            }
+          });
+        }
+
+        // 2. Process Google Sheet registrations
+        const userEmail = authUser.email.toLowerCase().trim();
+        const mySheetRegs = Array.isArray(sheetRegistrations)
+          ? sheetRegistrations.filter((reg) => {
+              const regEmail = (
+                reg.Email ||
+                reg.email ||
+                reg["Email Address"] ||
+                reg["Email ID"] ||
+                reg["Student Email"] ||
+                ""
+              );
+
+              if (emailsMatch(regEmail, userEmail)) return true;
+
+              return Object.values(reg).some(
+                (v) => typeof v === "string" && emailsMatch(v, userEmail)
+              );
+            })
+          : [];
+
+        if (mySheetRegs.length > 0) {
+          mySheetRegs.forEach((reg) => {
+            const compNameStr = (
+              reg["Competition Name"] ||
+              reg["Competition"] ||
+              reg["competitionName"] ||
+              reg["competition"] ||
+              reg["Competition Title"] ||
+              ""
+            ).toLowerCase().trim();
+
+            let targetId = "socialhub-2";
+            if (compNameStr.includes("architopia")) {
+              targetId = "architopia-2";
+            } else if (
+              compNameStr.includes("social hub") ||
+              compNameStr.includes("socialhub") ||
+              compNameStr.includes("sovcial") ||
+              compNameStr.includes("social")
+            ) {
+              targetId = "socialhub-2";
+            } else if (compNameStr.includes("spa") || compNameStr.includes("student project")) {
+              targetId = "spa-2025-static";
+            }
+
+            const hardcodedComp = hardcodedCompetitions.find((c) => c._id === targetId);
+
+            if (hardcodedComp) {
+              const existingCompIdx = dbComps.findIndex(
+                (c) =>
+                  c._id === hardcodedComp._id ||
+                  c.slug === hardcodedComp.slug ||
+                  c.name?.toLowerCase() === hardcodedComp.name?.toLowerCase()
+              );
+
+              if (existingCompIdx === -1) {
+                dbComps.push(hardcodedComp);
+              } else {
+                dbComps[existingCompIdx] = {
+                  ...hardcodedComp,
+                  ...dbComps[existingCompIdx],
+                  submissionLink: dbComps[existingCompIdx].submissionLink || hardcodedComp.submissionLink,
+                  endDate: hardcodedComp.endDate,
+                  resultDate: hardcodedComp.resultDate || dbComps[existingCompIdx].resultDate,
+                };
+              }
+            }
+
+            regMap[targetId] = reg;
+            if (hardcodedComp) {
+              regMap[hardcodedComp.slug] = reg;
+              regMap[hardcodedComp.name] = reg;
             }
           });
         }
@@ -156,68 +291,6 @@ const UserDashboard = () => {
         setCompetitions(dbComps);
         setUserRegistration(regMap);
         setDataLoading(false);
-
-        fetchSheetRegistrations()
-          .then((sheetRegistrations) => {
-            const mySheetRegs = sheetRegistrations.filter(
-              (reg) =>
-                reg.Email &&
-                reg.Email.toLowerCase().trim() ===
-                  authUser.email.toLowerCase().trim()
-            );
-
-            if (mySheetRegs.length > 0) {
-              setCompetitions((prevComps) => {
-                let newComps = [...prevComps];
-                mySheetRegs.forEach((reg) => {
-                  const compNameStr = (
-                    reg["Competition Name"] ||
-                    reg["Competition"] ||
-                    ""
-                  ).toLowerCase();
-                  let targetId = "spa-2025-static";
-                  if (compNameStr.includes("architopia")) {
-                    targetId = "architopia-2";
-                  } else if (compNameStr.includes("social hub") || compNameStr.includes("socialhub")) {
-                    targetId = "socialhub-2";
-                  }
-                  const hardcodedComp = hardcodedCompetitions.find(
-                    (c) => c._id === targetId
-                  );
-                  if (hardcodedComp) {
-                    const isAlreadyInDB = newComps.some(
-                      (c) =>
-                        c.slug === hardcodedComp.slug ||
-                        c.name === hardcodedComp.name ||
-                        c._id === hardcodedComp._id
-                    );
-                    if (!isAlreadyInDB) newComps.push(hardcodedComp);
-                  }
-                });
-                return newComps;
-              });
-
-              setUserRegistration((prevMap) => {
-                const newMap = { ...prevMap };
-                mySheetRegs.forEach((reg) => {
-                  const compNameStr = (
-                    reg["Competition Name"] ||
-                    reg["Competition"] ||
-                    ""
-                  ).toLowerCase();
-                  let targetId = "spa-2025-static";
-                  if (compNameStr.includes("architopia")) {
-                    targetId = "architopia-2";
-                  } else if (compNameStr.includes("social hub") || compNameStr.includes("socialhub")) {
-                    targetId = "socialhub-2";
-                  }
-                  newMap[targetId] = reg;
-                });
-                return newMap;
-              });
-            }
-          })
-          .catch((err) => console.error("Sheet/Competitions fetch error", err));
       } catch (error) {
         console.error("Dashboard primary load failed", error);
         toast.error("Could not load profile.");
@@ -376,13 +449,13 @@ const UserDashboard = () => {
         </div>
 
         {/* ── MAIN BENTO GRID ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
           {/* LEFT: Competitions (spans 2 cols) */}
-          <FadeTile delay={0.15} className="lg:col-span-2">
+          <FadeTile delay={0.15} className="lg:col-span-2 flex flex-col gap-6">
             <div
               data-tour-id="competitions-card"
-              className="bg-white rounded-2xl border border-gray-100 overflow-hidden h-full"
+              className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
               style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
             >
               {/* Card Header */}
@@ -414,7 +487,7 @@ const UserDashboard = () => {
             {/* My Certificates */}
             <div
               data-tour-id="certificates-card"
-              className="bg-white rounded-2xl border border-gray-100 overflow-hidden h-full mt-6"
+              className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
               style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}
             >
               <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
@@ -441,7 +514,7 @@ const UserDashboard = () => {
           </FadeTile>
 
           {/* RIGHT: Sidebar cards */}
-          <div data-tour-id="notifications-card" className="flex flex-col gap-6">
+          <div data-tour-id="notifications-card" className="flex flex-col gap-6 lg:sticky lg:top-6">
 
             {/* Calendar */}
             <FadeTile delay={0.2}>

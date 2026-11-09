@@ -1570,8 +1570,174 @@ html {
   animation: da-progress-indeterminate 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+
+
 .animate-shimmer-fast {
   animation: da-shimmer-fast 1.5s ease-in-out infinite;
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════
+   DIWALI FESTIVE OVERLAY — Animations & Styles
+   All effects are decorative-only; no layout dimensions are changed.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Fairy Light Twinkle ────────────────────────────────────────── */
+@keyframes diwali-twinkle {
+  0%, 100% { opacity: 1;    filter: brightness(1);   }
+  20%       { opacity: 0.55; filter: brightness(0.8); }
+  50%       { opacity: 0.9;  filter: brightness(1.2); }
+  75%       { opacity: 0.7;  filter: brightness(0.9); }
+}
+
+@keyframes diwali-halo-pulse {
+  0%, 100% { opacity: 0.12; }
+  50%       { opacity: 0.22; }
+}
+
+.diwali-light-bulb {
+  animation: diwali-twinkle 3.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.diwali-light-halo {
+  animation: diwali-halo-pulse 3.5s ease-in-out infinite;
+}
+
+/* ── Flame Flicker ──────────────────────────────────────────────── */
+@keyframes diwali-flame-flicker {
+  0%, 100% { transform: scaleY(1)    scaleX(1)    translateY(0);    opacity: 1;    }
+  15%       { transform: scaleY(1.1)  scaleX(0.94) translateY(-1px); opacity: 0.95; }
+  30%       { transform: scaleY(0.9)  scaleX(1.05) translateY(1px);  opacity: 0.88; }
+  50%       { transform: scaleY(1.12) scaleX(0.96) translateY(-2px); opacity: 1;    }
+  70%       { transform: scaleY(0.95) scaleX(1.03) translateY(0.5px);opacity: 0.92; }
+  85%       { transform: scaleY(1.05) scaleX(0.98) translateY(-1px); opacity: 0.97; }
+}
+
+@keyframes diwali-flame-glow-pulse {
+  0%, 100% { opacity: 0.5;  transform: scaleX(1);   }
+  50%       { opacity: 0.75; transform: scaleX(1.1); }
+}
+
+.diwali-flame-outer {
+  animation: diwali-flame-flicker 2.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.diwali-flame-inner {
+  animation: diwali-flame-flicker 1.8s ease-in-out infinite 0.15s;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.diwali-flame-glow {
+  animation: diwali-flame-glow-pulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ── Diya Entrance Fade-in ──────────────────────────────────────── */
+@keyframes diwali-diya-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.diwali-diya {
+  animation: diwali-diya-enter 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.8s;
+  opacity: 0;
+}
+
+.diwali-diya-secondary {
+  animation-delay: 1.1s;
+}
+
+/* ── Corner Ornament Fade-in ────────────────────────────────────── */
+@keyframes diwali-ornament-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.diwali-corner-ornament {
+  animation: diwali-ornament-enter 1.8s ease forwards;
+  animation-delay: 0.5s;
+  opacity: 0;
+}
+
+/* ── Ambient Gold Particles ─────────────────────────────────────── */
+@keyframes diwali-particle-shimmer {
+  0%, 100% { opacity: 0;    transform: scale(1)   translateY(0);    }
+  30%       { opacity: 0.65; transform: scale(1.4) translateY(-2px); }
+  60%       { opacity: 0.35; transform: scale(0.9) translateY(1px);  }
+}
+
+.diwali-particle {
+  background: radial-gradient(circle, rgba(212,160,44,0.8) 0%, rgba(255,200,80,0.3) 60%, transparent 100%);
+  animation: diwali-particle-shimmer 7s ease-in-out infinite;
+  opacity: 0;
+}
+
+/* ── Wire SVG visibility ────────────────────────────────────────── */
+.diwali-wire-svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ── Diya group entrance ────────────────────────────────────────── */
+.diwali-diya-group {
+  animation: diwali-diya-enter 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.6s;
+  opacity: 0;
+}
+
+/* ── Lights container entrance ──────────────────────────────────── */
+.diwali-lights-container {
+  animation: diwali-ornament-enter 1.6s ease forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+
+/* ─── Responsive: tablet ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .diwali-diya-group {
+    transform: scale(0.85);
+    transform-origin: bottom center;
+  }
+}
+
+/* ─── Responsive: mobile ────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .diwali-diya-group {
+    transform: scale(0.7);
+    transform-origin: bottom center;
+  }
+
+  /* Reduce particles on mobile */
+  .diwali-particle:nth-child(n+9) {
+    display: none;
+  }
+}
+
+/* ─── Respect prefers-reduced-motion ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .diwali-light-bulb,
+  .diwali-light-halo,
+  .diwali-flame-outer,
+  .diwali-flame-inner,
+  .diwali-flame-glow,
+  .diwali-particle {
+    animation: none;
+    opacity: 1;
+  }
+
+  .diwali-diya,
+  .diwali-diya-group,
+  .diwali-corner-ornament,
+  .diwali-lights-container {
+    animation: none;
+    opacity: 1;
+  }
+}
 
