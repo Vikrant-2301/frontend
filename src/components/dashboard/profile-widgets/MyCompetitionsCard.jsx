@@ -223,6 +223,10 @@ const CompetitionBanner = ({ comp, userRegistration, color = "#0071e3", index })
               <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-400 bg-gray-100 px-3.5 py-2 rounded-xl">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Ended
               </div>
+            ) : isSubmissionClosed ? (
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl">
+                <Clock className="w-3.5 h-3.5" /> Submissions Closed
+              </div>
             ) : comp.submissionLink ? (
               <a
                 href={comp.submissionLink}
@@ -235,14 +239,9 @@ const CompetitionBanner = ({ comp, userRegistration, color = "#0071e3", index })
                   className="flex items-center gap-2 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
                   style={{ background: color }}
                 >
-                  {isSubmissionClosed ? "Submission Form" : "Submit Now"}{" "}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Submit Now <ArrowRight className="w-3.5 h-3.5" />
                 </motion.button>
               </a>
-            ) : isSubmissionClosed ? (
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-100 px-3.5 py-2 rounded-xl">
-                <Clock className="w-3.5 h-3.5" /> In Review
-              </div>
             ) : (
               <Link href="/dashboard/submissions">
                 <motion.button

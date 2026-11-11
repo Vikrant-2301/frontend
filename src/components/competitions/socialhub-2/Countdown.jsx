@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 const COMPETITION_START = new Date("2026-09-07T14:00:00+05:30");
-const SUBMISSION_DEADLINE = new Date("2026-11-12T23:59:59+05:30");
+const SUBMISSION_DEADLINE = new Date("2026-11-20T23:59:59+05:30");
 const WINNER_ANNOUNCEMENT = new Date("2027-01-31T23:59:59+05:30");
 
 function getActiveStage() {

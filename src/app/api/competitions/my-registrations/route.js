@@ -58,7 +58,7 @@ export async function GET(request) {
                         name: "Social Hub 2.0",
                         slug: "socialhub-2",
                         startDate: "2026-09-07T00:00:00",
-                        endDate: "2026-11-12T23:59:59+05:30",
+                        endDate: "2026-11-20T23:59:59+05:30",
                         resultDate: "2027-01-31T23:59:59+05:30",
                         submissionLink: "https://forms.gle/HU6abofnGRpLmepC9",
                     };

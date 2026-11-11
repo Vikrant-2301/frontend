@@ -60,17 +60,9 @@ const emailsMatch = (a, b) => {
 
   const extA = extractEmail(cleanA);
   const extB = extractEmail(cleanB);
-  if (extA && extB) {
-    if (extA === extB) return true;
-    if (normalizeEmail(extA) === normalizeEmail(extB)) return true;
-  }
-  if (extA && (extA === cleanB || normalizeEmail(extA) === normalizeEmail(cleanB))) return true;
-  if (extB && (extB === cleanA || normalizeEmail(extB) === normalizeEmail(cleanA))) return true;
-
-  if (cleanB && cleanA.includes(cleanB)) return true;
-  if (cleanA && cleanB.includes(cleanA)) return true;
-
-  return normalizeEmail(cleanA) === normalizeEmail(cleanB);
+  if (!extA || !extB) return false;
+  if (extA === extB) return true;
+  return normalizeEmail(extA) === normalizeEmail(extB);
 };
 
 const hardcodedCompetitions = [
@@ -96,7 +88,7 @@ const hardcodedCompetitions = [
     name: "Social Hub 2.0",
     slug: "socialhub-2",
     startDate: "2026-09-07T00:00:00",
-    endDate: "2026-11-12T23:59:59+05:30",
+    endDate: "2026-11-20T23:59:59+05:30",
     resultDate: "2027-01-31T23:59:59+05:30",
     submissionLink: "https://forms.gle/HU6abofnGRpLmepC9",
   },
@@ -200,7 +192,7 @@ const UserDashboard = () => {
               const mergedComp = {
                 ...comp,
                 submissionLink: comp.submissionLink || matchedHardcoded?.submissionLink || "https://forms.gle/HU6abofnGRpLmepC9",
-                endDate: comp.endDate || matchedHardcoded?.endDate || "2026-11-12T23:59:59+05:30",
+                endDate: comp.endDate || matchedHardcoded?.endDate || "2026-11-20T23:59:59+05:30",
               };
 
               dbComps.push(mergedComp);
@@ -227,7 +219,7 @@ const UserDashboard = () => {
               if (emailsMatch(regEmail, userEmail)) return true;
 
               return Object.values(reg).some(
-                (v) => typeof v === "string" && emailsMatch(v, userEmail)
+                (v) => typeof v === "string" && v.includes("@") && emailsMatch(v, userEmail)
               );
             })
           : [];
@@ -280,10 +272,14 @@ const UserDashboard = () => {
               }
             }
 
-            regMap[targetId] = reg;
-            if (hardcodedComp) {
-              regMap[hardcodedComp.slug] = reg;
-              regMap[hardcodedComp.name] = reg;
+            // Only overwrite regMap if targetId not yet set OR this is a direct match on the primary registrant's email
+            const isDirectMatch = emailsMatch(reg.Email || reg.email, userEmail);
+            if (!regMap[targetId] || isDirectMatch) {
+              regMap[targetId] = reg;
+              if (hardcodedComp) {
+                regMap[hardcodedComp.slug] = reg;
+                regMap[hardcodedComp.name] = reg;
+              }
             }
           });
         }

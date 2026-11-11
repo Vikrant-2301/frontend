@@ -8,7 +8,7 @@ import { fetchSystemSettings } from "@/hooks/api";
 
 const rules = [
   { num: "01", title: "Global Student Eligibility", desc: "Open to all undergraduate to post-graduate candidates currently enrolled in architecture, urban planning, landscape design, or related programs worldwide." },
-  { num: "02", title: "Strict Submission Deadline", desc: "Submissions received after Nov 12, 2026 (11:59 PM IST) will strictly not be considered under any circumstances." },
+  { num: "02", title: "Strict Submission Deadline", desc: "Submissions received after Nov 20, 2026 (11:59 PM IST) will strictly not be considered under any circumstances." },
   { num: "03", title: "Non-Refundable Registration Fee", desc: "The registration fee is non-refundable. Registration must be completed before specified tier deadlines to remain eligible." },
   { num: "04", title: "Designated Communication Language", desc: "English is the official language for all project drawings, annotations, text descriptions, and correspondence." },
   { num: "05", title: "Design Presentation for Finalists", desc: "Selected participants will be required to provide a detailed design presentation to the jury via laptop (mobile presentations not accepted)." },

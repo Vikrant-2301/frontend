@@ -53,17 +53,9 @@ export default function UnifiedDashboard() {
 
     const extA = extractEmail(cleanA);
     const extB = extractEmail(cleanB);
-    if (extA && extB) {
-      if (extA === extB) return true;
-      if (normalizeEmail(extA) === normalizeEmail(extB)) return true;
-    }
-    if (extA && (extA === cleanB || normalizeEmail(extA) === normalizeEmail(cleanB))) return true;
-    if (extB && (extB === cleanA || normalizeEmail(extB) === normalizeEmail(cleanA))) return true;
-
-    if (cleanB && cleanA.includes(cleanB)) return true;
-    if (cleanA && cleanB.includes(cleanA)) return true;
-
-    return normalizeEmail(cleanA) === normalizeEmail(cleanB);
+    if (!extA || !extB) return false;
+    if (extA === extB) return true;
+    return normalizeEmail(extA) === normalizeEmail(extB);
   };
 
   // This is now the single source of truth for all dashboard data
@@ -130,7 +122,7 @@ export default function UnifiedDashboard() {
             if (emailsMatch(regEmail, userEmail)) return true;
 
             return Object.values(reg).some(
-              (v) => typeof v === "string" && emailsMatch(v, userEmail)
+              (v) => typeof v === "string" && v.includes("@") && emailsMatch(v, userEmail)
             );
           })
         : [];
@@ -177,7 +169,7 @@ export default function UnifiedDashboard() {
                   registeredCompetitions.push({
                       ...hardcodedComp,
                       startDate: targetName === "Social Hub 2.0" ? "2026-09-07T00:00:00" : new Date().toISOString(),
-                      endDate: targetName === "Social Hub 2.0" ? "2026-11-12T23:59:59+05:30" : "2026-08-16T23:59:00",
+                      endDate: targetName === "Social Hub 2.0" ? "2026-11-20T23:59:59+05:30" : "2026-08-16T23:59:00",
                       resultDate: targetName === "Social Hub 2.0" ? "2027-01-31T23:59:59+05:30" : "2026-08-30T12:00:00",
                       status: "active"
                   });

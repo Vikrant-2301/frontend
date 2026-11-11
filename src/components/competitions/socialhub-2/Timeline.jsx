@@ -8,7 +8,7 @@ const events = [
   { phase: "02", date: "Oct 01, 2026", title: "Early Bird Ends", note: "Discounted registration tier closes at 11:59 PM IST" },
   { phase: "03", date: "Nov 02, 2026", title: "Standard Reg. Ends", note: "Regular registration window concludes at 11:59 PM IST" },
   { phase: "04", date: "Nov 10, 2026", title: "Late Reg. Ends", note: "Final registration cutoff at 11:59 PM IST" },
-  { phase: "05", date: "Nov 12, 2026", title: "Submission Deadline", note: "2 × A1 PDF uploaded via participant portal" },
+  { phase: "05", date: "Nov 20, 2026", title: "Submission Deadline", note: "2 × A1 PDF uploaded via participant portal" },
   { phase: "06", date: "Jan 31, 2027", title: "Winner Announcement", note: "Global jury results reveal & digital publication" },
 ];
 
