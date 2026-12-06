@@ -1,7 +1,8 @@
 "use client";
 
 import AboutSectionOne from "@/components/about/AboutSectionOne";
-import Banner from "@/components/blocks/Home/Banner";
+import WinterBanner from "@/components/blocks/Home/WinterBanner";
+// import Banner from "@/components/blocks/Home/Banner";
 import Testimonials from "@/components/blocks/Home/testimonials";
 import { WriteForUs, PortfolioFeatureSection } from "@/components/blocks/Home/WriteForUs";
 
@@ -10,7 +11,8 @@ function HomePage() {
     <div className="relative overflow-hidden">
       {/* Main content */}
       <div className="relative z-10">
-        <Banner />
+        {/* Temporary Winter Theme Hero — restore <Banner /> after winter */}
+        <WinterBanner />
         <AboutSectionOne />
         {/* Portfolio feature highlight — NEW */}
         <PortfolioFeatureSection />
