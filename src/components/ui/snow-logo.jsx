@@ -173,8 +173,8 @@ export function SnowLogo({
     let notified = false;
 
     const seedFlakes = () => {
-      const scale = clamp(H / 900, 0.62, 1.35);
-      const count = Math.round(clamp((W * H) / 7000, 48, 280) * live.current.snow);
+      const scale = clamp(H / 900, 0.62, 1.3);
+      const count = Math.round(clamp((W * H) / 11500, 32, 145) * live.current.snow);
       flakes = [];
       for (let i = 0; i < count; i += 1) {
         const pick = hash(i * 3.17 + 1);
@@ -422,7 +422,7 @@ export function SnowLogo({
       const rect = root.getBoundingClientRect();
       W = Math.max(1, rect.width);
       H = Math.max(1, rect.height);
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       seedFlakes();

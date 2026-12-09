@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
+import CompetitionLookbookSection from "@/components/featured/CompetitionLookbookSection";
 
 const postData = [
   {
@@ -101,30 +102,14 @@ export default function ArchitopiaFeatured() {
             </h2>
           </div>
 
-          {/* Grid Display */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {postData.map((item, index) => (
-              <div
-                key={index}
-                className="relative text-center group cursor-pointer"
-                onClick={() => openModal(item)}
-              >
-                <Image
-                  src={item.imgSrc}
-                  alt={item.heading}
-                  width={400}
-                  height={400}
-                  className="rounded-xl object-cover"
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-60 rounded-xl flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <h3 className="text-white text-lg font-semibold">
-                    {item.heading}
-                  </h3>
-                  <p className="text-white text-sm mt-2">{item.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Interactive Frosted Folder Lookbook */}
+          <CompetitionLookbookSection
+            posts={postData}
+            competitionTitle="Architopia"
+            competitionYear="2024"
+            tint="#60a5fa"
+            onSelectPost={openModal}
+          />
         </div>
 
         {/* Modal section */}

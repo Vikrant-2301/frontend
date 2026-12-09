@@ -1,345 +1,313 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Calendar, Sparkles, Trophy, Users, Star, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import BookCarousel3D from "@/components/ui/cue-3d-book-carousel-reading-mode";
 
-/* ─── Animation Primitives ─── */
-function FadeLine({ children, delay = 0, className = "" }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
+/**
+ * Uses the site's own font (inherited) and its navy / blue palette.
+ * Covers are deep matte cloth tones; the tricolour appears only as a tiny
+ * mark on each cover and as the live indicator.
+ */
+const cloth = (light, base, dark) => `linear-gradient(150deg, ${light} 0%, ${base} 58%, ${dark} 100%)`;
+const spine = (light, base, dark) => `linear-gradient(90deg, ${light} 0%, ${base} 50%, ${dark} 100%)`;
 
-/* ─── Data Configuration ─── */
-const currentCompetitions = [
+const COMPETITION_BOOKS = [
   {
-    title: "THE SOCIAL HUB 2.0",
+    title: "The Social Hub 2.0",
     href: "/competitions/socialhub-2",
     status: "Live Now",
-    badgeColor: "green",
+    badge: "Edition 02",
     category: "Community",
-    description: "From museums to memorials, craft a place that unites and inspires! Select a site rich in heritage, history, or storytelling, and design resilient socio-cultural gathering spaces.",
-    imageUrl: "/assets/competitions/socialhub-2/social hub2 poster.png",
-    keyDateLabel: "Registration",
-    keyDateValue: "Open Now",
-    callToAction: "Explore Brief & Register",
-    icon: Users,
+    tagline: "Reimagining Socio-Cultural Spaces · ₹20,000",
+    description:
+      "From museums to memorials, craft a place that unites and inspires. Design resilient socio-cultural gathering spaces.",
+    img: "/assets/competitions/socialhub-2/socialhub2_logo.png",
+    color: "#0f2a6b",
+    coverBg: cloth("#1d44a0", "#0f2a6b", "#091b4a"),
+    spineBg: spine("#1d44a0", "#0f2a6b", "#0a1d50"),
+    ink: "#f8fafc",
+    accent: "#93c5fd",
+    spineW: 52,
+    h: 365,
+    isMain: true,
+    live: true,
+    cta: "Explore brief & register",
   },
-];
-
-const pastCompetitions = [
   {
-    title: "ARCHITOPIA 2.0",
+    title: "ArchiTopia 2.0",
     href: "/competitions/architopia-2",
-    imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
+    status: "Archive",
+    badge: "2025",
     category: "Residential",
-    description: "A challenge to design a residence that is not just a shelter, but a manifesto—a dream home that reflects the unique personality, philosophy, and lifestyle of an architect.",
+    tagline: "Architect's Dream Residence Manifesto",
+    description:
+      "A challenge to design a residence that is not just a shelter, but a manifesto reflecting an architect's lifestyle.",
+    img: "/assets/competitions/architopia2/Architopia%202.0.svg",
+    color: "#1c1b4b",
+    coverBg: cloth("#2f2e78", "#1c1b4b", "#111039"),
+    spineBg: spine("#2f2e78", "#1c1b4b", "#14133d"),
+    ink: "#f8fafc",
+    accent: "#c7d2fe",
+    spineW: 44,
+    h: 345,
+    cta: "View competition",
   },
   {
     title: "Student Project Awards",
     href: "/competitions/student-project-awards-2025",
-    imageUrl: "/assets/ui/comp.png",
-    category: "Awards",
-    description: "Showcase your best architectural and design projects. A platform for emerging talents to gain recognition.",
+    status: "Awards",
+    badge: "2025",
+    category: "Annual Showcase",
+    tagline: "Global Academic Excellence · ₹55,000",
+    description:
+      "Showcase your best architectural and design projects. A global platform for emerging talents to gain recognition.",
+    img: "/assets/competitions/student-project-awards/Asset%207.svg",
+    color: "#0b3a4a",
+    coverBg: cloth("#14607a", "#0b3a4a", "#072631"),
+    spineBg: spine("#14607a", "#0b3a4a", "#082b37"),
+    ink: "#f8fafc",
+    accent: "#a5e6e0",
+    spineW: 48,
+    h: 355,
+    cta: "View awards",
   },
   {
-    title: "The Social Hub: Reimagining Community Spaces",
+    title: "The Social Hub",
     href: "/competitions/socialhub",
-    imageUrl: "/assets/ui/socialhub.png",
+    status: "Edition 1.0",
+    badge: "Vol. 01",
     category: "Community",
-    description: "An exploration into modern public spaces that foster connection and interaction.",
+    tagline: "Public Spaces & Urban Connection",
+    description:
+      "An exploration into modern public spaces that foster community connection, inclusivity, and vibrant urban life.",
+    img: "/assets/competitions/socialhub/comp.svg",
+    color: "#1e293b",
+    coverBg: cloth("#3a4a63", "#1e293b", "#0f172a"),
+    spineBg: spine("#3a4a63", "#1e293b", "#131c2e"),
+    ink: "#f8fafc",
+    accent: "#cbd5e1",
+    spineW: 38,
+    h: 335,
+    rotZ: -2,
+    cta: "View edition 1.0",
   },
   {
-    title: "ARCHIVEDA: Design Beyond Books",
+    title: "ArchiVeda",
     href: "/competitions/archiveda",
-    imageUrl: "/assets/ui/archiveda.png",
+    status: "Archive",
+    badge: "2025",
     category: "Library Design",
-    description: "Reinventing the concept of the library in the digital age.",
+    tagline: "Design Beyond Books",
+    description:
+      "Design Beyond Books: reinventing the concept of the library as a living cultural hub in the digital age.",
+    monogram: "AV",
+    color: "#0b1220",
+    coverBg: cloth("#1a263d", "#0b1220", "#060b15"),
+    spineBg: spine("#1a263d", "#0b1220", "#080e1a"),
+    ink: "#f8fafc",
+    accent: "#ff9933",
+    spineW: 46,
+    h: 350,
+    cta: "View competition",
   },
   {
-    title: "ARCHITOPIA: Architect's Dream House",
+    // the light volume: echoes the white navbar and gives the shelf some rhythm
+    title: "ArchiTopia",
     href: "/competitions/architopia",
-    imageUrl: "/assets/ui/architopia.png",
+    status: "Edition 1.0",
+    badge: "2024",
     category: "Residential",
-    description: "A challenge to design a personal, innovative, and sustainable living space.",
+    tagline: "Architect's Dream House",
+    description:
+      "Architect's Dream House: a challenge to design a personal, innovative, and sustainable living space.",
+    monogram: "AT",
+    color: "#dfe6f3",
+    coverBg: cloth("#ffffff", "#eef2fa", "#d6deee"),
+    spineBg: spine("#ffffff", "#eef2fa", "#cfd8ea"),
+    ink: "#0b1b4a",
+    accent: "#2563eb",
+    spineW: 40,
+    h: 330,
+    rotZ: -3,
+    cta: "View edition 1.0",
   },
 ];
 
-const filters = ["All Projects", "Residential", "Community", "Library Design", "Awards"];
+const FILTERS = ["All", "Live Now", "Community", "Residential", "Library Design", "Awards"];
+const matches = (b, f) => f === "All" || b.category === f || b.status === f;
+const pad = (n) => String(n).padStart(2, "0");
 
-/* ─── Premium UI Components ─── */
+export default function CompetitionsClient() {
+  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const shelfRef = useRef(null);
 
-function UnifiedHeader() {
-  return (
-    <section className="relative pt-36 pb-20 md:pt-48 md:pb-28 overflow-hidden bg-slate-900 text-white">
-      {/* Background Effects */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
-        backgroundSize: "64px 64px"
-      }} />
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-500/20 rounded-full blur-[100px] mix-blend-screen pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[800px] h-[500px] bg-indigo-500/20 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10 text-center">
-        <FadeLine delay={0.1}>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-6">
-            <Sparkles className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-semibold tracking-widest uppercase text-slate-300">Global Competitions</span>
-          </div>
-        </FadeLine>
-        <FadeLine delay={0.2}>
-          <h1 className="text-[clamp(3rem,6vw,5.5rem)] font-extrabold tracking-tight leading-[1.05] mb-6">
-            Shape the Future of <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
-              Architecture
-            </span>
-          </h1>
-        </FadeLine>
-        <FadeLine delay={0.3}>
-          <p className="text-slate-400 text-lg md:text-xl font-light max-w-2xl mx-auto">
-            Join a global community of designers, architects, and visionaries. Push the boundaries of spatial design through our curated competitions.
-          </p>
-        </FadeLine>
-      </div>
-    </section>
+  const filteredBooks = useMemo(
+    () => COMPETITION_BOOKS.filter((b) => matches(b, selectedFilter)),
+    [selectedFilter]
   );
-}
 
-function StatusBadge({ status, color }) {
-  const styles = {
-    orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-    slate: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-    blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    green: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  };
-
-  return (
-    <div className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-widest ${styles[color] || styles.blue}`}>
-      {status === "Jury Evaluation" && (
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-orange-500" />
-        </span>
-      )}
-      {status}
-    </div>
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((f) => [f, COMPETITION_BOOKS.filter((b) => matches(b, f)).length])),
+    []
   );
-}
 
-function FeaturedCompetitions() {
+  const handleActive = useCallback((i) => setActiveIndex(i), []);
+  const active = filteredBooks[Math.min(activeIndex, filteredBooks.length - 1)];
+
   return (
-    <section className="relative py-20 bg-slate-900 border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-          {currentCompetitions.map((comp, idx) => (
-            <FadeLine key={idx} delay={0.1 + idx * 0.1}>
-              <Link href={comp.href} className="group block h-full">
-                <div className="relative h-full flex flex-col bg-slate-800/50 border border-white/10 rounded-[2rem] overflow-hidden hover:bg-slate-800 transition-colors duration-500">
-                  {/* Image Section */}
-                  <div className="relative w-full aspect-[16/9] overflow-hidden bg-slate-900 p-8 flex items-center justify-center">
-                    {/* Background glow on hover */}
-                    <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/10 transition-colors duration-500" />
-                    
-                    <motion.div
-                      className="relative w-full h-full max-w-xs transition-transform duration-700 ease-out group-hover:scale-105 group-hover:rotate-1"
-                    >
-                      <Image
-                        src={comp.imageUrl}
-                        alt={comp.title}
-                        fill
-                        className="object-contain drop-shadow-2xl"
-                      />
-                    </motion.div>
-                    
-                    {/* Overlay Badges */}
-                    <div className="absolute top-6 left-6 flex items-center gap-3">
-                      <StatusBadge status={comp.status} color={comp.badgeColor} />
-                    </div>
-                  </div>
-
-                  {/* Content Section */}
-                  <div className="flex-1 p-8 md:p-10 flex flex-col relative">
-                    <div className="flex items-center gap-2 mb-4">
-                       <comp.icon className="w-5 h-5 text-blue-400" />
-                       <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                         {comp.category}
-                       </span>
-                    </div>
-                    
-                    <h3 className="text-3xl font-bold text-white mb-4 group-hover:text-blue-400 transition-colors duration-300">
-                      {comp.title}
-                    </h3>
-                    
-                    <p className="text-slate-400 text-sm leading-relaxed mb-8 flex-1">
-                      {comp.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/10">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">
-                          {comp.keyDateLabel}
-                        </p>
-                        <p className="text-sm font-semibold text-white">
-                          {comp.keyDateValue}
-                        </p>
-                      </div>
-                      <div className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full transition-colors duration-300 group-hover:bg-blue-600">
-                        {comp.callToAction}
-                        <ArrowUpRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </FadeLine>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ArchivesSection({ filters, activeFilter, setActiveFilter, filteredCompetitions }) {
-  return (
-    <section className="relative py-24 md:py-32 bg-slate-50 overflow-hidden">
-      {/* Light aesthetic glow */}
-      <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%)" }} />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
-        
-        {/* Editorial Heading */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-10 border-b border-slate-200">
+    <div className="min-h-[100svh] bg-[#02091a] text-white flex flex-col selection:bg-blue-500/40">
+      {/* Header */}
+      <header className="relative shrink-0 pt-28 sm:pt-32 pb-5 px-5 sm:px-8 border-b border-white/[0.07]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_50%_100%_at_50%_0%,rgba(37,99,235,0.14),transparent_75%)]" />
+        <div className="relative max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <FadeLine className="mb-4">
-              <span className="text-[10px] font-bold tracking-[0.26em] uppercase text-blue-600">
-                The Archives
-              </span>
-            </FadeLine>
-            <h2 className="text-[clamp(2rem,4vw,3rem)] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-              Explore past design <br className="hidden md:block" /> excellence.
-            </h2>
+            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-2.5">
+              Competitions
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.05]">
+              Design briefs, <span className="text-slate-500">on the shelf.</span>
+            </h1>
           </div>
-          
-          {/* Refined Filter Bar */}
-          <FadeLine delay={0.2} className="flex flex-wrap gap-2 md:justify-end max-w-xl">
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter;
+
+          <nav
+            aria-label="Filter competitions"
+            className="-mx-5 px-5 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+          >
+            {FILTERS.map((filter) => {
+              const on = selectedFilter === filter;
+              const empty = counts[filter] === 0;
               return (
                 <button
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`relative px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
-                    isActive 
-                      ? "bg-slate-900 text-white shadow-lg" 
-                      : "bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                  type="button"
+                  disabled={empty}
+                  aria-pressed={on}
+                  onClick={() => {
+                    setSelectedFilter(filter);
+                    setActiveIndex(0);
+                  }}
+                  className="relative shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                 >
-                  {filter}
+                  {on && (
+                    <motion.span
+                      layoutId="filter-pill"
+                      className="absolute inset-0 rounded-full bg-white"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 ${
+                      on ? "text-[#02091a]" : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {filter}
+                  </span>
+                  {!on && (
+                    <span className="absolute inset-0 rounded-full border border-white/10 hover:border-white/25 transition-colors" />
+                  )}
                 </button>
               );
             })}
-          </FadeLine>
+          </nav>
         </div>
+      </header>
 
-        {/* Bento Grid layout for Archives */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <AnimatePresence mode="popLayout">
-            {filteredCompetitions.map((comp, idx) => (
+      {/* Shelf */}
+      <section className="relative flex-1 min-h-[460px] sm:min-h-[500px]">
+        <BookCarousel3D
+          ref={shelfRef}
+          books={filteredBooks}
+          initialIndex={0}
+          onActiveChange={handleActive}
+        />
+      </section>
+
+      {/* Caption for the centred book */}
+      <section className="shrink-0 border-t border-white/[0.07] bg-[#010612] px-5 sm:px-8 py-6">
+        <div className="max-w-6xl mx-auto min-h-[128px] sm:min-h-[96px]">
+          <AnimatePresence mode="wait" initial={false}>
+            {active && (
               <motion.div
-                layout
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                key={comp.title}
-                className="group"
+                key={active.title}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-1 md:grid-cols-[150px_1fr_auto] gap-x-10 gap-y-4 items-start md:items-center"
               >
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs tabular-nums font-medium text-slate-400">
+                      {pad(Math.min(activeIndex, filteredBooks.length - 1) + 1)}
+                      <span className="text-slate-600"> / {pad(filteredBooks.length)}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-blue-400">
+                      {active.live && (
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-[#ff9933] opacity-70 animate-ping" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#ff9933]" />
+                        </span>
+                      )}
+                      {active.status}
+                    </span>
+                  </div>
+                  {filteredBooks.length > 1 && (
+                    <div className="mt-3 flex items-center gap-1.5">
+                      {filteredBooks.map((b, i) => (
+                        <button
+                          key={b.title}
+                          type="button"
+                          aria-label={`Go to ${b.title}`}
+                          onClick={() => shelfRef.current?.goTo(i)}
+                          className={`h-[3px] rounded-full transition-all duration-300 ${
+                            i === activeIndex ? "w-7 bg-blue-500" : "w-3.5 bg-white/20 hover:bg-white/45"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="max-w-2xl">
+                  <h2 className="text-2xl sm:text-[28px] font-semibold tracking-tight leading-tight">
+                    {active.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-400">{active.tagline}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-500 hidden lg:block">
+                    {active.description}
+                  </p>
+                </div>
+
                 <Link
-                  href={comp.href}
-                  className="block h-full bg-white border border-slate-200 rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,0,0,0.08)] hover:-translate-y-1 hover:border-blue-200"
+                  href={active.href}
+                  className="group inline-flex items-center gap-2 self-start md:self-center rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.7)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
                 >
-                  {/* Card Image */}
-                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-100">
-                    <Image
-                      src={comp.imageUrl}
-                      alt={comp.title}
-                      fill
-                      className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  </div>
-                  
-                  {/* Card Body */}
-                  <div className="p-8 flex flex-col justify-between" style={{ minHeight: "200px" }}>
-                    <div>
-                      <div className="flex items-center gap-2 mb-3">
-                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
-                           {comp.category}
-                         </span>
-                      </div>
-                      <h3 className="font-bold text-slate-900 leading-tight text-xl mb-3 group-hover:text-blue-600 transition-colors">
-                        {comp.title}
-                      </h3>
-                      <p className="text-slate-500 text-sm leading-relaxed font-light line-clamp-2">
-                         {comp.description}
-                      </p>
-                    </div>
-                    
-                    <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-slate-400 group-hover:text-blue-600 transition-colors uppercase tracking-widest">
-                      Explore Project
-                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </div>
-                  </div>
+                  {active.cta || "View competition"}
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </motion.div>
-            ))}
+            )}
           </AnimatePresence>
-        </motion.div>
+        </div>
+      </section>
 
-        {filteredCompetitions.length === 0 && (
-           <div className="py-20 text-center">
-             <p className="text-slate-400 font-light">No competitions found for this category.</p>
-           </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-export default function CompetitionsClient() {
-  const [activeFilter, setActiveFilter] = useState("All Projects");
-
-  const filteredCompetitions =
-    activeFilter === "All Projects"
-      ? pastCompetitions
-      : pastCompetitions.filter((c) => c.category === activeFilter);
-
-  return (
-    <div className="min-h-screen bg-slate-900 font-sans selection:bg-blue-500/30 selection:text-white">
-      <main className="w-full">
-        <UnifiedHeader />
-        <FeaturedCompetitions />
-        <ArchivesSection 
-          filters={filters} 
-          activeFilter={activeFilter} 
-          setActiveFilter={setActiveFilter} 
-          filteredCompetitions={filteredCompetitions} 
-        />
-      </main>
+      {/* Archive link */}
+      <footer className="shrink-0 border-t border-white/[0.07] bg-[#010612] px-5 sm:px-8 py-3.5">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
+          <p className="text-[13px] text-slate-500">Looking for past winners and jury selections?</p>
+          <Link
+            href="/featured"
+            className="group inline-flex items-center gap-2 text-[13px] font-medium text-slate-200 hover:text-white transition-colors"
+          >
+            Browse the featured archive
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }
-

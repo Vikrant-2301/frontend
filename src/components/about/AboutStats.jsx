@@ -1,24 +1,52 @@
 "use client";
 
-import CountUp from "react-countup";
-import { motion } from "framer-motion";
+import * as React from "react";
+import { WarpCarousel, WARP_CAROUSEL_CARDS } from "@/components/ui/warp-carousel";
 
-const stats = [
-  { end: 5000, suffix: "+", label: "Students", sub: "Across all programmes" },
-  { end: 250, suffix: "+", label: "Colleges", sub: "Institutions worldwide" },
-  { end: 25, suffix: "+", label: "Countries", sub: "Global representation" },
+const statsCards = [
   {
-    end: 40,
-    suffix: "+",
-    label: "Projects Featured",
-    sub: "On the world stage",
+    ...WARP_CAROUSEL_CARDS[0],
+    title: "Students\nenrolled",
+    value: "5K",
+    unit: "+",
+    footer: "Across all programmes",
+    detail: "ring",
+  },
+  {
+    ...WARP_CAROUSEL_CARDS[1],
+    title: "Colleges\nworldwide",
+    value: "250",
+    unit: "+",
+    footer: "Institutions worldwide",
+    detail: "cross",
+    labels: ["Network", "IN", "INTL"],
+  },
+  {
+    ...WARP_CAROUSEL_CARDS[2],
+    title: "Global\ncountries",
+    value: "25",
+    unit: "+",
+    footer: "Global representation",
+    detail: "slider",
+    labels: ["India", "Global"],
+  },
+  {
+    ...WARP_CAROUSEL_CARDS[3],
+    title: "Projects\nfeatured",
+    value: "40",
+    unit: "+",
+    footer: "On the world stage",
+    detail: "wave",
   },
 ];
 
 export default function AboutStats() {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
   return (
     <section
-      className="relative py-16 md:py-20 overflow-hidden"
+      aria-label="DiscoverArch Statistics"
+      className="relative flex flex-col justify-center py-4 sm:py-6 min-h-[calc(100svh-64px)] overflow-hidden"
       style={{ background: "#02091a" }}
     >
       {/* Top accent line */}
@@ -49,57 +77,39 @@ export default function AboutStats() {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 lg:px-20 relative z-10">
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 rounded-2xl overflow-hidden border"
-          style={{
-            borderColor: "rgba(255,255,255,0.06)",
-            background: "rgba(255,255,255,0.02)",
-          }}
-        >
-          {stats.map(({ end, suffix, label, sub }, i) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{
-                duration: 0.6,
-                delay: i * 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="group relative flex flex-col items-center text-center px-4 sm:px-6 py-8 sm:py-10 md:py-14 hover:bg-white/[0.025] transition-colors duration-500"
-              style={
-                i < stats.length - 1
-                  ? { borderRight: "1px solid rgba(255,255,255,0.05)" }
-                  : {}
-              }
-            >
-              {/* Accent top line */}
-              <div
-                className="w-5 h-[2px] rounded-full mb-5 sm:mb-7 group-hover:w-10 transition-all duration-500"
-                style={{
-                  background: "linear-gradient(90deg, #1d4ed8, #3b82f6)",
-                }}
-              />
-              <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-none tabular-nums">
-                <CountUp
-                  end={end}
-                  duration={2}
-                  separator=","
-                  enableScrollSpy
-                  scrollSpyDelay={60}
-                />
-                <span style={{ color: "#3b82f6" }}>{suffix}</span>
-              </div>
-              <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs font-semibold text-white/65 tracking-wide uppercase">
-                {label}
-              </p>
-              <p className="mt-1 text-[9px] sm:text-[10px] text-slate-700 tracking-wide">
-                {sub}
-              </p>
-            </motion.div>
-          ))}
+      <div className="w-full relative z-10 flex flex-col items-center">
+        <div className="h-[clamp(340px,62svh,620px)] sm:h-[clamp(400px,70svh,680px)] w-full">
+          <WarpCarousel
+            cards={statsCards}
+            index={activeIndex}
+            onIndexChange={setActiveIndex}
+            background="#02091a"
+            step={1}
+            interval={3.8}
+            ariaLabel="DiscoverArch community statistics"
+            style={{ width: "100%", height: "100%", minHeight: 340 }}
+          />
+        </div>
+
+        <div className="mt-3 sm:mt-4 px-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
+          {statsCards.map((card, i) => {
+            const active = i === activeIndex;
+            return (
+              <button
+                key={card.title}
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition-all border ${
+                  active
+                    ? "bg-white text-slate-950 border-white shadow-sm"
+                    : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {card.value}
+                {card.unit || ""} · {card.title.replace("\n", " ")}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

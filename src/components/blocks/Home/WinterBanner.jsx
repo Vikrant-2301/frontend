@@ -114,7 +114,7 @@ export function WinterBanner({ autoplay = true }) {
     <section aria-label="DiscoverArch Winter Hero" className="shd-demo w-full">
       <style>{WINTER_STYLE}</style>
       <div ref={stageRef} className="shd-stage" onPointerDown={stop} onKeyDown={stop}>
-        <img className="shd-bg" src={SCENE} alt="" draggable={false} />
+        <img className="shd-bg" src={SCENE} alt="" draggable={false} fetchPriority="high" decoding="async" />
         <div className="shd-veil" aria-hidden="true" />
         <div
           className="shd-lights"
@@ -147,7 +147,7 @@ export function WinterBanner({ autoplay = true }) {
         />
 
         <div className="shd-copy" key={round}>
-          <div className="shd-eyebrow">Winter Edition · Proudly Indian</div>
+          <div className="shd-eyebrow">Winter Edition</div>
           <h1 className="shd-title">Season of Design</h1>
           <p className="shd-text">
             Empowering India&apos;s next generation of architects and students to design, showcase, and connect globally.
