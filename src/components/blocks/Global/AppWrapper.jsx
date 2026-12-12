@@ -43,7 +43,6 @@ export default function AppWrapper({ children }) {
         </div>
       )}
 
-      <div id="mobile-nav-root" />
       <main className={isDashboardPage ? "pt-[80px]" : ""}>{children}</main>
 
       {showFooterAndPopup && (

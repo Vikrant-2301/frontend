@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import nodemailer from "nodemailer";
 import dbConnect from "@/lib/mongodb";
 import Contact from "@/lib/models/Contact";
+import { requireAdmin, escapeHtml } from "@/lib/portfolioAuth";
 
 export async function POST(req, { params }) {
   try {
-    await dbConnect();
+    const { error } = await requireAdmin(req);
+    if (error) return error;
+
     const { id } = params;
+    if (!mongoose.isValidObjectId(id)) {
+      return NextResponse.json({ error: "Invalid contact ID" }, { status: 400 });
+    }
+
+    await dbConnect();
     const { message, subject, by } = await req.json();
 
     const contact = await Contact.findById(id);
@@ -28,12 +37,12 @@ export async function POST(req, { params }) {
       subject: subject || `Re: Ticket #${contact.ticketId}`,
       html: `
         <div style="font-family:sans-serif;">
-          <p>Dear <strong>${contact.name}</strong>,</p>
-          <p>${message}</p>
+          <p>Dear <strong>${escapeHtml(contact.name)}</strong>,</p>
+          <p>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
           <br/>
           <p>Regards,<br/>DiscoverArch Support</p>
           <hr/>
-          <p style="font-size:12px;color:#666;">Ticket ID: ${contact.ticketId}</p>
+          <p style="font-size:12px;color:#666;">Ticket ID: ${escapeHtml(contact.ticketId)}</p>
         </div>
       `,
     });

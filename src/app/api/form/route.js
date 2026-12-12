@@ -1,6 +1,7 @@
 // src/app/api/form/route.js
 import { google } from "googleapis";
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import dbConnect from "@/lib/mongodb";
 import Coupon from "@/lib/models/Coupon";
 // CORRECTED IMPORT PATH:
@@ -8,6 +9,7 @@ import FailedRegistration from "@/lib/models/FailedRegistration";
 import Registration from "@/lib/models/Registration";
 import Competition from "@/lib/models/Competition";
 import nodemailer from "nodemailer";
+import { escapeHtml, timingSafeEqualStr } from "@/lib/portfolioAuth";
 
 // mapFormDataToStudents function remains the same...
 const mapFormDataToStudents = (formData, couponCode) => {
@@ -48,9 +50,9 @@ const sendAdminAlert = async (paymentId, errorDetails) => {
         html: `
             <p><strong>A new registration failed to save to Google Sheets after a successful payment.</strong></p>
             <p>The data has been saved to the 'failedregistrations' collection in MongoDB as a fallback.</p>
-            <p><strong>Payment ID:</strong> ${paymentId}</p>
+            <p><strong>Payment ID:</strong> ${escapeHtml(paymentId)}</p>
             <p><strong>Error Details:</strong></p>
-            <pre style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${errorDetails}</pre>
+            <pre style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${escapeHtml(errorDetails)}</pre>
             <p><strong>Action Required:</strong> Please manually add this entry to the Google Sheet from the database to ensure the user is correctly registered.</p>
         `,
     });
@@ -65,6 +67,22 @@ export async function POST(request) {
     try {
         if (!formData || !paymentData?.razorpay_payment_id) {
             return NextResponse.json({ msg: "Missing form or payment data" }, { status: 400 });
+        }
+
+        // Verify Razorpay payment signature when Razorpay secret is configured
+        const razorpaySecret = process.env.RAZORPAY_SECRET;
+        if (razorpaySecret) {
+            const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = paymentData;
+            if (!razorpay_order_id || !razorpay_signature) {
+                return NextResponse.json({ msg: "Missing payment verification signature" }, { status: 400 });
+            }
+            const expectedSig = crypto
+                .createHmac("sha256", razorpaySecret)
+                .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+                .digest("hex");
+            if (!timingSafeEqualStr(expectedSig, String(razorpay_signature))) {
+                return NextResponse.json({ msg: "Invalid payment signature" }, { status: 400 });
+            }
         }
         
         if (couponCode) {
@@ -103,7 +121,10 @@ export async function POST(request) {
 
             try {
                 if (formData?.competitionId) {
-                    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+                    const isDev = process.env.NODE_ENV === "development";
+                    const base =
+                        process.env.NEXT_PUBLIC_API_BASE_URL ||
+                        (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
                     const res = await fetch(`${base}/competitions/${formData.competitionId}`);
                     if (res.ok) {
                         const comp = await res.json();
@@ -195,8 +216,12 @@ export async function POST(request) {
             await failedEntry.save();
             console.log("✅ Fallback: Saved registration to MongoDB.");
 
-            await sendAdminAlert(paymentData.razorpay_payment_id, sheetsError.message);
-            console.log("✅ Fallback: Admin alert email sent.");
+            try {
+                await sendAdminAlert(paymentData.razorpay_payment_id, sheetsError.message);
+                console.log("✅ Fallback: Admin alert email sent.");
+            } catch (alertErr) {
+                console.error("Failed to send admin alert email:", alertErr?.message || alertErr);
+            }
         }
         
         return NextResponse.json({ msg: "success" }, { status: 200 });

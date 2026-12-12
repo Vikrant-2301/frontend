@@ -16,7 +16,10 @@ export async function POST(req) {
       const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
       const projectId = process.env.RECAPTCHA_PROJECT_ID;
       const apiKey = process.env.RECAPTCHA_API_KEY;
-      if (!tkn || !siteKey || !projectId || !apiKey) return { ok: true };
+      if (!siteKey || !projectId || !apiKey) {
+        return process.env.NODE_ENV === "production" ? { ok: false } : { ok: true };
+      }
+      if (!tkn) return { ok: false };
       const url = `https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/assessments?key=${apiKey}`;
       const res = await fetch(url, {
         method: "POST",

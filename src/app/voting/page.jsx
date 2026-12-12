@@ -335,10 +335,7 @@ function VotingPageContent() {
   const [timeLeft, setTimeLeft] = useState({
     days: "00", hours: "00", minutes: "00", seconds: "00"
   });
-  const [isVotingClosedState, setIsVotingClosedState] = useState(() => {
-    const targetDate = new Date("2026-03-18T23:10:00+05:30");
-    return targetDate.getTime() - new Date().getTime() <= 0;
-  });
+  const [isVotingClosedState, setIsVotingClosedState] = useState(false);
 
   // View States
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -559,13 +556,6 @@ function VotingPageContent() {
 
   return (
     <div className={isVotingClosedState ? "bg-zinc-950 min-h-screen text-white relative" : "bg-white min-h-screen relative"}>
-      <div className="fixed bottom-4 right-4 z-[100] scale-75 origin-bottom-right pointer-events-auto">
-        <Turnstile
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-          options={{ theme: 'auto', size: 'invisible' }}
-          onSuccess={(token) => console.log('Turnstile verified on page load')}
-        />
-      </div>
       {/* Global Share Modal (Root Level for Z-Index Safety) */}
       <AnimatePresence>
         {shareModalOpen && selectedProject && (

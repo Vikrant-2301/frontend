@@ -17,26 +17,7 @@ const NewsLetterBox = () => {
       // Need to make sure the backend route is reachable.
       // If backend is on port 5000 and frontend on 3000, we might need full URL or proxy.
       // Based on previous files, it seems like a separate backend.
-      // I'll try the relative path first, but if it fails I'd need the backend URL.
-      // Actually, looking at the code, it seems the user has a `backend` folder and a `src` folder. 
-      // This suggests a MERN stack where backend might be running on a different port.
-      // However, usually in these tasks, I should assumethe API is available at the configured base URL.
-      // Since I don't see an axios instance with base URL, I'll assume I need to hit the backend directly.
-      // Let's check if there's an existing axios instance or config.
-      // Using a relative path `/api/newsletter/subscribe` assumes Next.js API routes OR a proxy.
-      // But the backend folder suggests an Express server.
-      // I will use `process.env.NEXT_PUBLIC_API_URL` if available, or fallback to a common local port like 5000.
-      // Wait, let's look at `DiscoverArch/src/lib/axios.js` or similar if it exists. 
-      // I didn't verify that.
-      // To be safe, I'll use a hardcoded helper or just standard fetch to the likely endpoint.
-      // But wait, the user's previous code in `newsletterController.js` (step 21)
-      // implies it's an Express controller.
-      // Let's assume the backend is at http://localhost:5000 for now or similar.
-      // Actually, I'll stick to a relative path `/api/newsletter/subscribe` if the user has set up rewrites.
-      // If not, it might fail. 
-      // Let's use a generic approach.
-      
-      const response = await axios.post("http://localhost:5000/api/newsletter/subscribe", formData);
+      await axios.post("/api/newsletter", formData);
       setMessage("Success! You're on the list.");
       setFormData({ name: "", email: "" });
     } catch (error) {

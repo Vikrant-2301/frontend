@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import QRCode from "qrcode";
+import { escapeXml } from "@/lib/portfolioAuth";
 
 export const dynamic = 'force-dynamic';
 
@@ -95,19 +96,23 @@ export async function GET(req) {
     const isAward = ["winner", "honorableMention", "top50"].includes(type);
     
     // The user wants to map SVG in the public folder to be mapped with the competition.
-    let svgFileName = svgTemplate;
+    let svgFileName = svgTemplate ? path.basename(svgTemplate) : null;
     
     // Fallback logic if no specific template is mapped for this certification
     if (!svgFileName) {
       try {
-        const backendBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+        const isDev = process.env.NODE_ENV === "development";
+        const backendBaseUrl =
+          process.env.NEXT_PUBLIC_API_BASE_URL ||
+          (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
         const res = await fetch(`${backendBaseUrl}/competitions/all`);
         if (res.ok) {
           const comps = await res.json();
           // Find competition by matching name or slug-like comparison
           const comp = comps.find(c => c.name === competitionName || c.name.toLowerCase() === competitionName.toLowerCase());
           if (comp) {
-            svgFileName = isAward ? comp.achievementTemplate : comp.participationTemplate;
+            const rawTpl = isAward ? comp.achievementTemplate : comp.participationTemplate;
+            svgFileName = rawTpl ? path.basename(rawTpl) : null;
           }
         }
       } catch (err) {
@@ -125,19 +130,27 @@ export async function GET(req) {
       }
     }
 
-    const svgPath = path.join(process.cwd(), "public", "certificates", svgFileName);
+    if (!/^[a-zA-Z0-9._-]+\.svg$/.test(svgFileName)) {
+      return NextResponse.json({ error: "Invalid certificate template" }, { status: 400 });
+    }
+
+    const certDir = path.resolve(process.cwd(), "public", "certificates");
+    const svgPath = path.resolve(certDir, svgFileName);
+    if (!svgPath.startsWith(certDir + path.sep)) {
+      return NextResponse.json({ error: "Invalid certificate template path" }, { status: 400 });
+    }
     let svgContent = await fs.readFile(svgPath, "utf-8");
 
     // Generate dynamic content
     const certificateText = getCertificateText(type, position, competitionName);
     const awardSection = getAwardSection(type, position);
 
-    // Replace all placeholders
-    svgContent = svgContent.replace(/{{NAME}}/g, name);
-    svgContent = svgContent.replace(/{{CERTIFICATE_TEXT}}/g, certificateText);
-    svgContent = svgContent.replace(/{{AWARD_SECTION}}/g, awardSection); // This will be empty for participation certs
-    svgContent = svgContent.replace(/{{CERTIFICATE_ID}}/g, `DA/A/${certificateId.replace("DAA", "")}`);
-    svgContent = svgContent.replace(/{{ISSUE_DATE}}/g, issueDate);
+    // Replace all placeholders with XML-escaped values
+    svgContent = svgContent.replace(/{{NAME}}/g, escapeXml(name));
+    svgContent = svgContent.replace(/{{CERTIFICATE_TEXT}}/g, escapeXml(certificateText));
+    svgContent = svgContent.replace(/{{AWARD_SECTION}}/g, awardSection);
+    svgContent = svgContent.replace(/{{CERTIFICATE_ID}}/g, escapeXml(`DA/A/${certificateId.replace("DAA", "")}`));
+    svgContent = svgContent.replace(/{{ISSUE_DATE}}/g, escapeXml(issueDate));
 
     // Generate QR code for verification
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.discoverarch.org";

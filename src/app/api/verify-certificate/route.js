@@ -58,7 +58,10 @@ export async function POST(req) {
     // 1. Try querying backend API / database first
     let dbCertificates = [];
     try {
-      const backendBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const isDev = process.env.NODE_ENV === "development";
+      const backendBaseUrl =
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
       const response = await fetch(`${backendBaseUrl}/certifications/email/${encodeURIComponent(trimmedEmail)}`, {
         cache: 'no-store'
       });
@@ -79,11 +82,6 @@ export async function POST(req) {
         const cTeam = normalizeTeamId(c.teamId);
         return cTeam && (cTeam === normTeamId || normTeamId.includes(cTeam) || cTeam.includes(normTeamId));
       });
-
-      if (!dbMatch && dbCertificates.length === 1) {
-        // Only one certificate for this email
-        dbMatch = dbCertificates[0];
-      }
 
       if (!dbMatch) {
         // Match by name

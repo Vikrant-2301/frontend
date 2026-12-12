@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { v4 as uuidv4 } from "uuid";
 import dbConnect from "@/lib/mongodb"; 
 import Contact from "@/lib/models/Contact";
+import { escapeHtml } from "@/lib/portfolioAuth";
 
 export async function POST(req) {
   try {
@@ -14,7 +15,10 @@ export async function POST(req) {
       const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
       const projectId = process.env.RECAPTCHA_PROJECT_ID;
       const apiKey = process.env.RECAPTCHA_API_KEY;
-      if (!tkn || !siteKey || !projectId || !apiKey) return { ok: true };
+      if (!siteKey || !projectId || !apiKey) {
+        return process.env.NODE_ENV === "production" ? { ok: false } : { ok: true };
+      }
+      if (!tkn) return { ok: false };
       const url = `https://recaptchaenterprise.googleapis.com/v1/projects/${projectId}/assessments?key=${apiKey}`;
       const res = await fetch(url, {
         method: "POST",
@@ -59,12 +63,12 @@ export async function POST(req) {
       subject: `New Inquiry: ${subject || 'Support'} [#${ticketId}]`,
       html: `
         <h3>New Contact Request</h3>
-        <p><strong>From:</strong> ${name} (${email})</p>
-        <p><strong>Ticket ID:</strong> ${ticketId}</p>
-        <p><strong>Subject:</strong> ${subject || 'Support Query'}</p>
+        <p><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p>
+        <p><strong>Ticket ID:</strong> ${escapeHtml(ticketId)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(subject || 'Support Query')}</p>
         <p><strong>Message:</strong></p>
         <blockquote style="background:#f3f4f6; padding:10px; border-left:4px solid #3b82f6;">
-          ${message}
+          ${escapeHtml(message).replace(/\n/g, "<br/>")}
         </blockquote>
       `,
     });
@@ -75,9 +79,9 @@ export async function POST(req) {
       to: email,
       subject: `We received your message - Ticket #${ticketId}`,
       html: `
-        <p>Dear <strong>${name}</strong>,</p>
+        <p>Dear <strong>${escapeHtml(name)}</strong>,</p>
         <p>Thank you for contacting <strong>DiscoverArch</strong>. We have received your query.</p>
-        <p>Your Ticket ID is <strong>#${ticketId}</strong>.</p>
+        <p>Your Ticket ID is <strong>#${escapeHtml(ticketId)}</strong>.</p>
         <p>Our team will review your message and get back to you shortly.</p>
         <br/>
         <p>Best Regards,<br/>DiscoverArch Team</p>

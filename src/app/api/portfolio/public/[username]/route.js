@@ -8,7 +8,10 @@ import Portfolio from '@/lib/models/Portfolio';
 import PortfolioProject from '@/lib/models/PortfolioProject';
 import axios from 'axios';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+const isDev = process.env.NODE_ENV === 'development';
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (isDev ? 'http://localhost:8000/api/v1' : 'https://backend-09d7.onrender.com/api/v1');
 
 export async function GET(request, { params }) {
   try {
@@ -29,8 +32,14 @@ export async function GET(request, { params }) {
     let userProfile = null;
     try {
       // The portfolio's userId is the Prisma UUID; we fetch by ID via the existing backend
-      const { data } = await axios.get(`${API_BASE}/auth/users/id/${portfolio.userId}`);
-      userProfile = data;
+      const { data } = await axios.get(`${API_BASE}/auth/users/id/${encodeURIComponent(portfolio.userId)}`);
+      if (data && typeof data === 'object') {
+        const { password, resetToken, resetTokenExpiry, __v, ...safeProfile } = data;
+        if (!portfolio.contactShowEmail) {
+          delete safeProfile.email;
+        }
+        userProfile = safeProfile;
+      }
     } catch {
       // If the profile fetch fails, we still return what we have
     }

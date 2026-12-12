@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import dbConnect from "@/lib/mongodb";
 import Newsletter from "@/lib/models/Newsletter";
+import { requireAdmin, escapeHtml } from "@/lib/portfolioAuth";
 
 export async function POST(req) {
   try {
+    const { error } = await requireAdmin(req);
+    if (error) return error;
+
     await dbConnect();
     const { ids = [], emails = [], subject, message } = await req.json();
 
@@ -31,6 +35,7 @@ export async function POST(req) {
       },
     });
 
+    const safeMessage = escapeHtml(message).replace(/\n/g, "<br/>");
     const sendAll = await Promise.all(
       recipients.map((to) =>
         transporter.sendMail({
@@ -39,7 +44,7 @@ export async function POST(req) {
           subject,
           html: `
             <div style="font-family:sans-serif;color:#111;">
-              <p>${message}</p>
+              <p>${safeMessage}</p>
               <hr/>
               <p style="font-size:12px;color:#666;">DiscoverArch Newsletter</p>
             </div>

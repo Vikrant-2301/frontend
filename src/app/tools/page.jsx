@@ -8,6 +8,7 @@ import {
   Network,
   LayoutGrid,
   Bot,
+  Ruler,
   ArrowRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -140,6 +141,17 @@ const tools = [
     accent: "#10b981",
     accentBg: "rgba(16,185,129,0.08)",
     points: ["Heuristic analysis", "Score breakdown", "Instant results"],
+  },
+  {
+    idx: "07",
+    name: "Stair Calculator",
+    description:
+      "Compute ergonomic riser, tread, and flight dimensions compliant with architectural building codes.",
+    href: "/tools/stair-calculator",
+    icon: <Ruler className="w-full h-full" />,
+    accent: "#06b6d4",
+    accentBg: "rgba(6,182,212,0.08)",
+    points: ["Riser & tread ratio", "Code compliance", "Total run & steps"],
   },
 ];
 

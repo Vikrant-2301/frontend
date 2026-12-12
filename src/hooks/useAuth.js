@@ -14,7 +14,10 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const router = useRouter();
 
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+    const isDev = process.env.NODE_ENV === 'development';
+    const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
     const API_URL = `${API_BASE_URL}/auth`;
 
     const fetchAndSetUser = async (token, email) => {
@@ -109,8 +112,11 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        localStorage.clear();
-        sessionStorage.clear();
+        const authKeys = ['jwtToken', 'token', 'email', 'role', 'userId', 'isVerified', 'returnTo', 'redirectAfterLogin'];
+        authKeys.forEach((k) => {
+            localStorage.removeItem(k);
+            sessionStorage.removeItem(k);
+        });
         setUser(null);
         router.replace('/auth/login');
     };

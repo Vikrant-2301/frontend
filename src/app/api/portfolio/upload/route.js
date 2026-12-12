@@ -22,8 +22,27 @@ const r2 = new S3Client({
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 const MAX_SIZE_MB = 8;
 
+function hasValidImageMagicBytes(buf) {
+  if (!buf || buf.length < 12) return false;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+  // PNG: 89 50 4E 47
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return true;
+  // GIF: GIF8
+  if (buf.subarray(0, 4).toString('ascii') === 'GIF8') return true;
+  // WebP: RIFF....WEBP
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return true;
+  // AVIF: ....ftypavif / ....ftypavis
+  if (buf.subarray(4, 8).toString('ascii') === 'ftyp') return true;
+  return false;
+}
+
 export async function POST(request) {
   try {
+    if (!process.env.R2_ACCOUNT_ID || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !process.env.R2_BUCKET_NAME || !process.env.R2_PUBLIC_URL) {
+      return NextResponse.json({ error: 'Storage not configured on server' }, { status: 500 });
+    }
+
     const user = await getAuthUserFromRequest(request);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -42,6 +61,10 @@ export async function POST(request) {
 
     if (buffer.byteLength > MAX_SIZE_MB * 1024 * 1024) {
       return NextResponse.json({ error: `File too large. Maximum is ${MAX_SIZE_MB}MB.` }, { status: 400 });
+    }
+
+    if (!hasValidImageMagicBytes(buffer)) {
+      return NextResponse.json({ error: 'File contents do not match a valid image format.' }, { status: 400 });
     }
 
     const ext = file.type.split('/')[1].replace('jpeg', 'jpg');

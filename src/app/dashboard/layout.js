@@ -13,12 +13,15 @@ const STORAGE_KEY = "dashboardSidebarCollapsed";
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem(STORAGE_KEY) === "true";
-    }
-    return false;
-  });
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        setCollapsed(true);
+      }
+    } catch {}
+  }, []);
 
   const { user, loading } = useAuth();
   const router = useRouter();

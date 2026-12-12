@@ -5,14 +5,21 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import Portfolio from '@/lib/models/Portfolio';
+import PortfolioProject from '@/lib/models/PortfolioProject';
+import PortfolioMessage from '@/lib/models/PortfolioMessage';
 import { getAuthUserFromRequest } from '@/lib/portfolioAuth';
 
 export async function PATCH(request, { params }) {
   try {
     const user = await getAuthUserFromRequest(request);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    if (!mongoose.isValidObjectId(params.portfolioId)) {
+      return NextResponse.json({ error: 'Invalid portfolio ID' }, { status: 400 });
+    }
 
     await dbConnect();
     const portfolio = await Portfolio.findOne({ _id: params.portfolioId, userId: user.id });
@@ -64,8 +71,18 @@ export async function DELETE(request, { params }) {
     const user = await getAuthUserFromRequest(request);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+    if (!mongoose.isValidObjectId(params.portfolioId)) {
+      return NextResponse.json({ error: 'Invalid portfolio ID' }, { status: 400 });
+    }
+
     await dbConnect();
-    await Portfolio.findOneAndDelete({ _id: params.portfolioId, userId: user.id });
+    const deleted = await Portfolio.findOneAndDelete({ _id: params.portfolioId, userId: user.id });
+    if (deleted) {
+      await Promise.all([
+        PortfolioProject.deleteMany({ portfolioId: String(deleted._id) }),
+        PortfolioMessage.deleteMany({ portfolioId: String(deleted._id) }),
+      ]);
+    }
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error('[DELETE /api/portfolio/:id]', err);

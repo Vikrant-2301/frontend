@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import MySubmissionsPanel from "@/components/dashboard/MySubmissionsPanel";
-import { fetchSheetRegistrations, fetchMyRegistrations } from "@/hooks/api";
+import { fetchMyRegistrations } from "@/hooks/api";
 import { Loader2 } from "lucide-react";
 
 const extractEmail = (str) => {
@@ -76,10 +76,8 @@ const SubmissionsPage = () => {
       try {
         const userEmail = (user.email || '').toLowerCase().trim();
 
-        const [sheetRegistrations, dbRegistrations] = await Promise.all([
-          fetchSheetRegistrations().catch(() => []),
-          fetchMyRegistrations(user.email).catch(() => [])
-        ]);
+        const dbRegistrations = await fetchMyRegistrations(user.email).catch(() => []);
+        const sheetRegistrations = [];
 
         let userRegisteredCompetitions = [];
 

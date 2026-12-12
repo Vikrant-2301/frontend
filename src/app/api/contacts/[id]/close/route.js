@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import Contact from "@/lib/models/Contact";
+import { requireAdmin } from "@/lib/portfolioAuth";
 
-export async function POST(_req, { params }) {
+export async function POST(req, { params }) {
   try {
-    await dbConnect();
+    const { error } = await requireAdmin(req);
+    if (error) return error;
+
     const { id } = params;
+    if (!mongoose.isValidObjectId(id)) {
+      return NextResponse.json({ error: "Invalid contact ID" }, { status: 400 });
+    }
+
+    await dbConnect();
     const contact = await Contact.findById(id);
     if (!contact) return NextResponse.json({ error: "Not found" }, { status: 404 });
     contact.status = "Closed";

@@ -41,7 +41,7 @@ api.interceptors.request.use(config => {
 
 export const fetchSheetRegistrations = async () => {
     try {
-        const { data } = await axios.get('/api/registrations');
+        const { data } = await axios.get('/api/registrations', { headers: getAuthHeaders() });
         return data;
     } catch (error) {
         throw new Error(error.response?.data?.error || "Could not connect to the registration sheet.");
@@ -358,8 +358,10 @@ export const updateWallpaperApi = async (id, data) => (await api.put(`/wallpaper
 export const deleteWallpaperApi = async (id) => (await api.delete(`/wallpapers/${id}`)).data;
 
 // --- MONGODB REGISTRATIONS (NEW) ---
-export const fetchMyRegistrations = async (email) => (await axios.get(`/api/competitions/my-registrations?email=${email}`)).data;
-export const fetchAdminRegistrationsDB = async () => (await axios.get('/api/admin/registrations/database')).data;
+export const fetchMyRegistrations = async (email) =>
+  (await axios.get(`/api/competitions/my-registrations?email=${encodeURIComponent(email || '')}`, { headers: getAuthHeaders() })).data;
+export const fetchAdminRegistrationsDB = async () =>
+  (await axios.get('/api/admin/registrations/database', { headers: getAuthHeaders() })).data;
 
 export default api;
 

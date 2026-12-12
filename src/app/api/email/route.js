@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import crypto from "crypto";
+import { getAuthUserFromRequest, escapeHtml, timingSafeEqualStr } from "@/lib/portfolioAuth";
 
 function formatTeamId(paymentId) {
     if (!paymentId) return "";
@@ -9,10 +11,28 @@ function formatTeamId(paymentId) {
 
 export async function POST(req) {
     try {
-        const { individual, teamMembers, paymentId, amount, currency, competitionName, date } = await req.json();
+        const body = await req.json();
+        const { individual, teamMembers, paymentId, razorpay_order_id, razorpay_signature, amount, currency, competitionName, date } = body;
 
         if (!paymentId || (!individual && (!teamMembers || !Array.isArray(teamMembers) || teamMembers.length === 0))) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+        }
+
+        // Authorize either an authenticated admin OR a valid Razorpay payment signature
+        let authorized = false;
+        const user = await getAuthUserFromRequest(req);
+        if (user && String(user.role || "").toLowerCase() === "admin") {
+            authorized = true;
+        } else if (process.env.RAZORPAY_SECRET && razorpay_order_id && razorpay_signature) {
+            const expectedSig = crypto
+                .createHmac("sha256", process.env.RAZORPAY_SECRET)
+                .update(`${razorpay_order_id}|${paymentId}`)
+                .digest("hex");
+            authorized = timingSafeEqualStr(expectedSig, String(razorpay_signature));
+        }
+
+        if (!authorized) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const fromEmail = "register.discoverarch@gmail.com";
@@ -108,13 +128,13 @@ export async function POST(req) {
                                 
                                 <h1 class="headline">Registration Confirmed</h1>
                                 <p class="subtext">
-                                    Hello <strong>${name}</strong>,<br/>
-                                    We have successfully received your payment for <strong>${competitionName || 'Architecture Competition'}</strong>. You are now officially registered.
+                                    Hello <strong>${escapeHtml(name)}</strong>,<br/>
+                                    We have successfully received your payment for <strong>${escapeHtml(competitionName || 'Architecture Competition')}</strong>. You are now officially registered.
                                 </p>
 
                                 <div class="team-card">
                                     <span class="team-label">Your Official Team ID</span>
-                                    <span class="team-code">${teamId}</span>
+                                    <span class="team-code">${escapeHtml(teamId)}</span>
                                     <p style="font-size: 12px; color: #9ca3af; margin: 15px 0 0 0;">Use this ID on all your submission sheets.</p>
                                 </div>
 
@@ -130,7 +150,7 @@ export async function POST(req) {
                                         </tr>
                                         <tr>
                                             <td style="padding-bottom: 8px; font-size: 14px; color: #374151;">Transaction ID</td>
-                                            <td style="padding-bottom: 8px; font-size: 14px; color: #111827; text-align: right; font-family: monospace;">${paymentId}</td>
+                                            <td style="padding-bottom: 8px; font-size: 14px; color: #111827; text-align: right; font-family: monospace;">${escapeHtml(paymentId)}</td>
                                         </tr>
                                         <tr>
                                             <td style="padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 16px; font-weight: 700; color: #000000;">Total Paid</td>
@@ -143,17 +163,17 @@ export async function POST(req) {
                                     <tr>
                                         <td class="info-cell">
                                             <span class="info-label">Date Paid</span>
-                                            <span class="info-val">${invoiceDate}</span>
+                                            <span class="info-val">${escapeHtml(invoiceDate)}</span>
                                         </td>
                                         <td class="info-cell">
                                             <span class="info-label">Participant</span>
-                                            <span class="info-val">${name}</span>
+                                            <span class="info-val">${escapeHtml(name)}</span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td class="info-cell">
                                             <span class="info-label">Competition</span>
-                                            <span class="info-val">${competitionName || 'Standard Entry'}</span>
+                                            <span class="info-val">${escapeHtml(competitionName || 'Standard Entry')}</span>
                                         </td>
                                         <td class="info-cell">
                                             <span class="info-label">Payment Method</span>

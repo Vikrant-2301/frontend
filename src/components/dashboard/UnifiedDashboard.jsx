@@ -6,7 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 import {
   fetchAllCompetitions,
   fetchUserByEmail,
-  fetchSheetRegistrations,
+  fetchMyRegistrations,
   fetchUserNotifications,
   fetchUsers,
   fetchRegistrations as fetchAdminRegistrations,
@@ -83,7 +83,7 @@ export default function UnifiedDashboard() {
       {
         _id: "architopia-2",
         name: "ARCHITOPIA 2.0",
-        submissionLink: "https://docs.google.com/forms/d/e/1FAIpQLSfg-fYqFP0mb23_944LdoeYwa4VswSLfkk7f7D5n-RSLAQlkw/viewform?usp=header"
+        submissionLink: "https://forms.gle/dBVsxH1hB9T6qT9H8"
       },
       {
         _id: "socialhub-2",
@@ -98,33 +98,24 @@ export default function UnifiedDashboard() {
 
     try {
       // Fetch all necessary data in parallel
-      const [userProfile, allCompetitions, userNotifications, sheetRegistrations] =
+      const [userProfile, allCompetitions, userNotifications, myDbRegistrations] =
         await Promise.all([
           fetchUserByEmail(user.email).catch(() => null),
           fetchAllCompetitions().catch(() => []),
           fetchUserNotifications(user.email).catch(() => []),
-          fetchSheetRegistrations().catch(() => []),
+          fetchMyRegistrations(user.email).catch(() => []),
         ]);
 
-      // Filter sheet registrations for current user
-      const userEmail = (user.email || '').toLowerCase().trim();
-      const userSheetRegistrations = Array.isArray(sheetRegistrations)
-        ? sheetRegistrations.filter((reg) => {
-            const regEmail = (
-              reg.Email ||
-              reg.email ||
-              reg["Email Address"] ||
-              reg["Email ID"] ||
-              reg["Student Email"] ||
-              ""
-            );
-
-            if (emailsMatch(regEmail, userEmail)) return true;
-
-            return Object.values(reg).some(
-              (v) => typeof v === "string" && v.includes("@") && emailsMatch(v, userEmail)
-            );
-          })
+      const userSheetRegistrations = Array.isArray(myDbRegistrations)
+        ? myDbRegistrations.map((reg) => ({
+            ...(reg.registrationData || {}),
+            Email: reg.userEmail,
+            "Competition Name":
+              reg.competitionId?.name ||
+              reg.registrationData?.["Competition Name"] ||
+              reg.registrationData?.competitionName ||
+              "Social Hub 2.0",
+          }))
         : [];
 
       // Construct registered competitions list

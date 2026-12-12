@@ -44,9 +44,9 @@ export function Banner() {
   const statsBarRef  = useRef(null);
   const glowOrb1Ref  = useRef(null);
   const glowOrb2Ref  = useRef(null);
+  const spotlightRef = useRef(null);
 
   const [wordIndex, setWordIndex] = useState(0);
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
 
   // Rotating subtitle words with GSAP flip animation
   useEffect(() => {
@@ -72,14 +72,13 @@ export function Banner() {
     return () => clearInterval(interval);
   }, []);
 
-  // Interactive mouse spotlight
+  // Interactive mouse spotlight (updates DOM directly without React re-renders)
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !spotlightRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
   };
 
   // GSAP Master Entrance & Ambient Loops
@@ -212,11 +211,10 @@ export function Banner() {
 
       {/* Dynamic Mouse Spotlight Glow */}
       <div
-        className="absolute z-[2] pointer-events-none transition-opacity duration-300 opacity-0 sm:opacity-80"
+        ref={spotlightRef}
+        className="absolute top-0 left-0 z-[2] pointer-events-none transition-opacity duration-300 opacity-0 sm:opacity-80"
         style={{
-          top: mousePos.y,
-          left: mousePos.x,
-          transform: "translate(-50%, -50%)",
+          transform: "translate3d(-1000px, -1000px, 0) translate(-50%, -50%)",
           width: 550,
           height: 550,
           background: "radial-gradient(circle, rgba(59, 130, 246, 0.09) 0%, transparent 65%)",

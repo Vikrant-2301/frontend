@@ -976,11 +976,11 @@ export default function AuthForm({ isRegistering }) {
             © {new Date().getFullYear()} DiscoverArch. All rights reserved.
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-slate-600 transition-colors">
+            <Link href="/privacy-policy" className="hover:text-slate-600 transition-colors">
               Privacy Policy
             </Link>
             <span>•</span>
-            <Link href="/terms" className="hover:text-slate-600 transition-colors">
+            <Link href="/terms-conditions" className="hover:text-slate-600 transition-colors">
               Terms of Service
             </Link>
           </div>

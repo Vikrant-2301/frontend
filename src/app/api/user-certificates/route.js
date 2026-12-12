@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { certificateData } from "@/data/certificateData";
+import { requireAuth } from "@/lib/portfolioAuth";
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
   try {
+    const { user, error } = await requireAuth(req);
+    if (error) return error;
+
     const { searchParams } = new URL(req.url);
-    const email = searchParams.get("email");
+    const requestedEmail = searchParams.get("email");
+    const email =
+      String(user.role || "").toLowerCase() === "admin" && requestedEmail
+        ? requestedEmail
+        : user.email;
 
     if (!email) {
       return NextResponse.json({ success: false, certificates: [] }, { status: 400 });
@@ -17,7 +25,10 @@ export async function GET(req) {
     // 1. Fetch from Backend Mongo DB
     let dbCertificates = [];
     try {
-      const backendBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+      const isDev = process.env.NODE_ENV === "development";
+      const backendBaseUrl =
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
       const res = await fetch(`${backendBaseUrl}/certifications/email/${encodeURIComponent(cleanEmail)}`, {
         cache: 'no-store'
       });

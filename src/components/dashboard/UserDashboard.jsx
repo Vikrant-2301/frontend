@@ -150,16 +150,26 @@ const UserDashboard = () => {
       }
 
       try {
-        const [fetchedUserData, dbNotifications, dbRegistrations, certsResponse, sheetRegistrations] =
+        const token =
+          typeof window !== "undefined"
+            ? localStorage.getItem("jwtToken") || sessionStorage.getItem("jwtToken")
+            : null;
+        const authHeaders = token && token !== "undefined" && token !== "null"
+          ? { Authorization: `Bearer ${token}` }
+          : {};
+
+        const [fetchedUserData, dbNotifications, dbRegistrations, certsResponse] =
           await Promise.all([
             fetchUserByEmail(authUser.email),
             fetchUserNotificationsLocal(authUser.email).catch(() => []),
             fetchMyRegistrations(authUser.email).catch(() => []),
-            fetch(`/api/user-certificates?email=${encodeURIComponent(authUser.email)}`)
+            fetch(`/api/user-certificates?email=${encodeURIComponent(authUser.email)}`, {
+              headers: authHeaders,
+            })
               .then(res => res.json())
               .catch(() => ({ certificates: [] })),
-            fetchSheetRegistrations().catch(() => []),
           ]);
+        const sheetRegistrations = [];
 
         setUserData(fetchedUserData);
         const userCerts = Array.isArray(certsResponse?.certificates)

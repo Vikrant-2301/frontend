@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { requireAdmin, timingSafeEqualStr } from "@/lib/portfolioAuth";
 
 export async function POST(req) {
   try {
+    const { error } = await requireAdmin(req);
+    if (error) return error;
+
     const { userId, newRole, adminPassword } = await req.json();
 
     // 1. Validate input
@@ -10,18 +14,22 @@ export async function POST(req) {
     }
 
     // 2. Check admin action password
-    if (adminPassword !== process.env.ADMIN_ACTION_PASSWORD) {
+    const expectedPassword = process.env.ADMIN_ACTION_PASSWORD;
+    if (!expectedPassword || !timingSafeEqualStr(String(adminPassword), expectedPassword)) {
       return NextResponse.json({ error: "Invalid admin password" }, { status: 401 });
     }
 
     // 3. Prepare the request to your backend
-    const auth = req.headers.get("authorization") || ""; // Pass the admin's auth token
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+    const auth = req.headers.get("authorization") || "";
+    const isDev = process.env.NODE_ENV === "development";
+    const base =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
     const headers = { "Content-Type": "application/json", Authorization: auth };
-    
+
     // 4. This is the new, correct endpoint URL
-    const backendUrl = `${base}/auth/users/${userId}/role`;
-    
+    const backendUrl = `${base}/auth/users/${encodeURIComponent(userId)}/role`;
+
     // 5. The backend controller expects a body like: { "role": "newRole" }
     const backendBody = JSON.stringify({ role: newRole });
 

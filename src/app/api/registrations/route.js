@@ -4,12 +4,16 @@ import architopiaRegistrations from '../../../data/architopia_registrations.json
 import dbConnect from '@/lib/mongodb';
 import FailedRegistration from '@/lib/models/FailedRegistration';
 import Registration from '@/lib/models/Registration';
-import Competition from '@/lib/models/Competition';
+import '@/lib/models/Competition';
+import { requireAdmin } from '@/lib/portfolioAuth';
 
 // Add this line to opt out of caching and ensure fresh data on every request
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request) {
+  const { error } = await requireAdmin(request);
+  if (error) return error;
+
   console.log("Attempting to fetch registrations...");
 
   let allSheetRows = [];
@@ -161,11 +165,7 @@ export async function GET() {
       failedRegs.forEach(f => {
         const formData = f.formData || {};
         const paymentData = f.paymentData || {};
-        const compName = formData.competitionName || (
-          formData.competitionId && /social/i.test(formData.competitionId)
-            ? "Social Hub 2.0"
-            : "Social Hub 2.0"
-        );
+        const compName = formData.competitionName || "Social Hub 2.0";
         const paymentId = paymentData.razorpay_payment_id || f._id?.toString() || "N/A";
 
         if (formData.registrationType === "team" && Array.isArray(formData.teamMembers)) {

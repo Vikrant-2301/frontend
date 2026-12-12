@@ -9,7 +9,6 @@ import {
   Trophy,
   Users,
   Globe2,
-  Award,
   Check,
   Instagram,
   Linkedin,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 
 const competitionUrl = "/competitions/socialhub-2";
+const liveStreamUrl = "https://youtube.com/live/DHFct39EK_Q?feature=share";
 
 const socials = [
   { href: "https://instagram.com/discoverarch", label: "Instagram", Icon: Instagram },
@@ -29,8 +29,8 @@ const socials = [
 const facts = [
   { icon: Trophy, value: "₹20,000", label: "Total prize pool" },
   { icon: Globe2, value: "06", label: "Global jury members" },
-  { icon: Users, value: "Top 50", label: "Shortlisted projects" },
-  { icon: Award, value: "10", label: "Honourable mentions" },
+  { icon: Users, value: "Mailed", label: "Shortlisted entrants" },
+  { icon: Youtube, value: "1:00 PM", label: "IST Live · 13 Dec" },
 ];
 
 const stages = [
@@ -243,12 +243,12 @@ export default function RegistrationPopup({ onClose }) {
                 animate="visible"
                 className="mb-3.5 flex flex-wrap items-center gap-2 landscape:pr-11"
               >
-                <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[9px] font-bold uppercase tracking-[.18em] text-blue-700">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" />
-                  Final jury stage
+                <span className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[9px] font-bold uppercase tracking-[.18em] text-red-700">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
+                  Live tomorrow · 1:00 PM IST
                 </span>
                 <span className="text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">
-                  International architecture competition
+                  13 December 2026
                 </span>
               </motion.div>
 
@@ -259,19 +259,20 @@ export default function RegistrationPopup({ onClose }) {
                 transition={{ delay: 0.06 }}
               >
                 <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[.28em] text-blue-700">
-                  One journey. A world of ideas.
+                  The Social Hub 2.0 · Final Stage
                 </p>
                 <h2
                   id="social-hub-popup-title"
                   className="max-w-[520px] text-[clamp(1.85rem,3.6vw,3.15rem)] font-semibold leading-[.95] tracking-[-.055em] text-[#07132c]"
                 >
                   THE FINAL
-                  <span className="block text-blue-700">JURY.</span>
+                  <span className="block text-blue-700">JURY LIVE.</span>
                 </h2>
                 <p className="mt-2.5 max-w-[440px] text-xs leading-relaxed text-slate-600 sm:text-[13.5px] sm:leading-6">
-                  The design submissions are in. The Social Hub 2.0 now moves
-                  into its final jury stage, where ideas for more inclusive,
-                  connected and sustainable communities take the spotlight.
+                  The final jury for The Social Hub 2.0 goes live tomorrow at{" "}
+                  <span className="font-semibold text-slate-900">1:00 PM IST</span>.
+                  Shortlisted participants have been mailed—join the YouTube
+                  livestream as our global jury evaluates the top entries.
                 </p>
               </motion.div>
 
@@ -310,12 +311,12 @@ export default function RegistrationPopup({ onClose }) {
                 className="border-l-2 border-blue-600 pl-4"
               >
                 <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">
-                  Recognising the work. Celebrating the ideas.
+                  Shortlisted participants mailed · Watch live
                 </p>
                 <p className="mt-1.5 text-xs leading-6 text-slate-600">
-                  From the shortlisted entries to the final awards, discover
-                  the competition, its jury and the recognition awaiting
-                  outstanding work.
+                  All shortlisted entrants have received their jury schedule via
+                  email. Everyone is welcome to watch the live jury session on
+                  YouTube.
                 </p>
               </motion.div>
             </div>
@@ -327,17 +328,20 @@ export default function RegistrationPopup({ onClose }) {
               transition={{ delay: 0.22 }}
               className="relative z-10 mt-4 sm:mt-5"
             >
-              <Link
-                href={competitionUrl}
+              <a
+                href={liveStreamUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={close}
-                className="group flex min-h-[46px] w-full items-center justify-center gap-3 rounded-xl bg-[#1749d1] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(23,73,209,.25)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#103db9] hover:shadow-[0_16px_34px_rgba(23,73,209,.32)] sm:min-h-[48px] sm:px-6"
+                className="group flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#1749d1] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(23,73,209,.25)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#103db9] hover:shadow-[0_16px_34px_rgba(23,73,209,.32)] sm:min-h-[48px] sm:px-6"
               >
-                Explore The Social Hub 2.0
+                <Youtube size={18} />
+                <span>Watch Jury Live on YouTube</span>
                 <ArrowUpRight
                   size={17}
                   className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
-              </Link>
+              </a>
 
               <div className="mt-4 flex items-center justify-between gap-4">
                 <Link

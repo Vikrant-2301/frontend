@@ -48,7 +48,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!authLoading && !user) {
       toast.error("Please log in to complete your order.");
-      sessionStorage.setItem("redirectAfterLogin", `/checkout/${productId || "cart"}`);
+      sessionStorage.setItem("returnTo", `/checkout/${productId || "cart"}`);
       router.push("/auth/login");
     }
   }, [authLoading, user, router, productId]);
