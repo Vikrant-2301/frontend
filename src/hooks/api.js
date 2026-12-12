@@ -168,8 +168,28 @@ export const deleteVotingProject = async (id) => api.delete(`/voting/${id}`);
 export const fetchAllVotes = async () => (await api.get('/voting/admin/votes')).data;
 export const fetchVotingStats = async () => (await api.get('/voting/admin/stats')).data;
 
-export const fetchSystemSettings = async () => (await api.get('/settings')).data;
-export const updateSystemSettings = async (settings) => (await api.put('/settings', settings)).data;
+export const fetchSystemSettings = async () => {
+  try {
+    const { data } = await axios.get('/api/system-settings');
+    return data;
+  } catch {
+    return (await api.get('/settings')).data;
+  }
+};
+
+export const updateSystemSettings = async (settings) => {
+  const { data } = await axios.put('/api/system-settings', settings, {
+    headers: getAuthHeaders(),
+  });
+  // Keep legacy Express settings in sync if registrationOpen or votingOpen changed
+  if (settings.registrationOpen !== undefined || settings.votingOpen !== undefined) {
+    api.put('/settings', settings).catch(() => {});
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('da:settings-updated', { detail: data }));
+  }
+  return data;
+};
 
 // --- WALLPAPERS SYSTEM ---
 export const fetchWallpapers = async (params = {}) => {
@@ -362,6 +382,9 @@ export const fetchMyRegistrations = async (email) =>
   (await axios.get(`/api/competitions/my-registrations?email=${encodeURIComponent(email || '')}`, { headers: getAuthHeaders() })).data;
 export const fetchAdminRegistrationsDB = async () =>
   (await axios.get('/api/admin/registrations/database', { headers: getAuthHeaders() })).data;
+
+// --- SYSTEM HEALTH ---
+export const fetchBackendHealth = async () => (await api.get('/health', { timeout: 6000 })).data;
 
 export default api;
 

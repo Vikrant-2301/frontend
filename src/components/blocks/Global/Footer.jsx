@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const Footer = () => {
+const Footer = ({ newsletterEnabled = true }) => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -169,6 +169,7 @@ const Footer = () => {
           transition={{ staggerChildren: 0.15 }}
         >
           {/* === Top Section: Newsletter CTA === */}
+          {newsletterEnabled && (
           <motion.div
             variants={sectionVariants}
             className="text-center bg-black/20 border border-white/10 rounded-2xl p-8 md:p-12 mb-20 backdrop-blur-sm"
@@ -212,6 +213,7 @@ const Footer = () => {
               </div>
             </form>
           </motion.div>
+          )}
 
           {/* === Middle Section: Links and Brand === */}
           <motion.div

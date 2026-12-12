@@ -2,39 +2,38 @@
 
 import React, { useState, useEffect, createContext, useContext } from "react";
 import {
-  LogOut, LayoutDashboard, Users, FileText,
-  Award, BadgeCheck, User, Shield, Newspaper, PenTool,
-  MessageSquare, Mail, Megaphone, Trophy,
-  Sparkles, PanelLeftClose, PanelLeftOpen,
-  ChevronRight, Image as ImageIcon, ScrollText, GraduationCap,
+  LogOut, LayoutDashboard, Users, Award, BadgeCheck, User, Shield,
+  Newspaper, PenTool, MessageSquare, Mail, Megaphone, Trophy,
+  PanelLeftClose, PanelLeftOpen, Image as ImageIcon, ScrollText,
+  GraduationCap, BookOpen, ExternalLink, Compass,
 } from "lucide-react";
+import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-// ── Sidebar Context ────────────────────────────────────────────────────────────
 export const SidebarContext = createContext({ collapsed: false });
 export const useSidebar = () => useContext(SidebarContext);
 
-// ── Nav Config ─────────────────────────────────────────────────────────────────
 const adminNavItems = [
-  { title: "Overview",      view: "home",          icon: LayoutDashboard, group: "main" },
-  { title: "Users",         view: "users",         icon: Users,           group: "main" },
-  { title: "Voting",        view: "voting",        icon: Trophy,          group: "main" },
-  { title: "Competitions",  view: "competitions",  icon: Award,           group: "content" },
-  { title: "Certificates",  view: "certifications",icon: ScrollText,      group: "content" },
-  { title: "Registrations", view: "registrations", icon: BadgeCheck,      group: "content" },
-  { title: "Mentors",       view: "mentors",       icon: GraduationCap,   group: "content" },
-  { title: "Wallpapers",    view: "wallpapers",    icon: ImageIcon,       group: "content" },
-  { title: "Blog",          view: "blog",          icon: Newspaper,       group: "content" },
-  { title: "Authors",       view: "authors",       icon: PenTool,         group: "content" },
-  { title: "Messages",      view: "contacts",      icon: MessageSquare,   group: "comms" },
-  { title: "Newsletter",    view: "newsletter",    icon: Mail,            group: "comms" },
-  { title: "Notifications", view: "notifications", icon: Megaphone,       group: "comms" },
-  { title: "My Profile",    view: "profile",       icon: User,            group: "account" },
-  { title: "Security",      view: "settings",      icon: Shield,          group: "account" },
+  { title: "Overview",      view: "home",           icon: LayoutDashboard, group: "main" },
+  { title: "Users",         view: "users",          icon: Users,           group: "main" },
+  { title: "Voting",        view: "voting",         icon: Trophy,          group: "main" },
+  { title: "Competitions",  view: "competitions",   icon: Award,           group: "content" },
+  { title: "Courses",       view: "courses",        icon: BookOpen,        group: "content" },
+  { title: "Certificates",  view: "certifications", icon: ScrollText,      group: "content" },
+  { title: "Registrations", view: "registrations",  icon: BadgeCheck,      group: "content" },
+  { title: "Mentors",       view: "mentors",        icon: GraduationCap,   group: "content" },
+  { title: "Wallpapers",    view: "wallpapers",     icon: ImageIcon,       group: "content" },
+  { title: "Blog",          view: "blog",           icon: Newspaper,       group: "content" },
+  { title: "Authors",       view: "authors",        icon: PenTool,         group: "content" },
+  { title: "Messages",      view: "contacts",       icon: MessageSquare,   group: "comms" },
+  { title: "Newsletter",    view: "newsletter",     icon: Mail,            group: "comms" },
+  { title: "Notifications", view: "notifications",  icon: Megaphone,       group: "comms" },
+  { title: "Profile",       view: "profile",        icon: User,            group: "account" },
+  { title: "Security",      view: "settings",       icon: Shield,          group: "account" },
 ];
 
 const memberNavItems = [
@@ -43,66 +42,46 @@ const memberNavItems = [
   { title: "Wallpapers",   view: "wallpapers",     icon: ImageIcon,       group: "content" },
   { title: "Blog",         view: "blog",           icon: Newspaper,       group: "content" },
   { title: "Authors",      view: "authors",        icon: PenTool,         group: "content" },
-  { title: "My Profile",   view: "profile",        icon: User,            group: "account" },
+  { title: "Profile",      view: "profile",        icon: User,            group: "account" },
   { title: "Security",     view: "settings",       icon: Shield,          group: "account" },
 ];
 
 const groupLabels = {
-  main: "Dashboard", content: "Content", comms: "Communications", account: "Account",
+  main: "Workspace",
+  content: "Publishing & Programs",
+  comms: "Communications",
+  account: "Account",
 };
 
-const getNavItems = (role) => role === "admin" ? adminNavItems : memberNavItems;
+const getNavItems = (role) => (role === "admin" ? adminNavItems : memberNavItems);
 
-// ── Single Nav Button ──────────────────────────────────────────────────────────
 const NavButton = ({ item, currentView, setCurrentView, collapsed, setIsOpen }) => {
   const isActive = currentView === item.view;
 
   const btn = (
-    <motion.div
-      onClick={() => { setCurrentView(item.view); if (setIsOpen) setIsOpen(false); }}
-      whileHover={{ x: collapsed ? 0 : 2 }}
-      whileTap={{ scale: 0.97 }}
-      className={`relative w-full flex items-center gap-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer group overflow-hidden
-        ${collapsed ? "justify-center p-2.5" : "px-3 py-2.5"}
-        ${isActive ? "text-white" : "text-slate-400 hover:text-slate-100"}`}
+    <button
+      type="button"
+      onClick={() => {
+        setCurrentView(item.view);
+        if (setIsOpen) setIsOpen(false);
+      }}
+      className={`relative w-full flex items-center gap-2.5 rounded-md text-[13px] font-medium transition-colors cursor-pointer
+        ${collapsed ? "justify-center p-2" : "px-2.5 py-1.5"}
+        ${isActive ? "bg-[#1D4ED8]/15 text-white" : "text-[#9CA3AF] hover:text-white hover:bg-white/[0.04]"}`}
     >
-      <AnimatePresence>
-        {isActive && (
-          <motion.div
-            layoutId="admin-active-pill"
-            className="absolute inset-0 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500 rounded-xl z-0 shadow-lg shadow-blue-500/20"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ type: "spring", stiffness: 350, damping: 30 }}
-          />
-        )}
-      </AnimatePresence>
-
-      {!isActive && (
-        <div className="absolute inset-0 rounded-xl bg-white/0 group-hover:bg-white/5 transition-colors duration-200" />
+      {isActive && (
+        <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-r bg-[#3B82F6]" />
       )}
-
-      <div className={`relative z-10 flex items-center justify-center w-7 h-7 rounded-lg flex-shrink-0 transition-all duration-200
-        ${isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"}`}>
-        <item.icon className="h-[17px] w-[17px]" />
-      </div>
-
-      {!collapsed && (
-        <span className="z-10 relative flex-1 truncate">{item.title}</span>
-      )}
-
-      {!collapsed && isActive && (
-        <ChevronRight className="z-10 w-3.5 h-3.5 text-white/50 ml-auto flex-shrink-0" />
-      )}
-    </motion.div>
+      <item.icon className={`h-4 w-4 flex-shrink-0 ${isActive ? "text-[#60A5FA]" : "text-[#6B7280]"}`} />
+      {!collapsed && <span className="truncate">{item.title}</span>}
+    </button>
   );
 
   if (collapsed) {
     return (
       <Tooltip delayDuration={0}>
         <TooltipTrigger asChild>{btn}</TooltipTrigger>
-        <TooltipContent side="right" className="bg-gray-900 text-white text-xs border-gray-700">
+        <TooltipContent side="right" className="bg-[#121417] text-white text-xs border-[#23272E]">
           {item.title}
         </TooltipContent>
       </Tooltip>
@@ -112,10 +91,8 @@ const NavButton = ({ item, currentView, setCurrentView, collapsed, setIsOpen }) 
   return btn;
 };
 
-// ── Sidebar Content (Desktop only) ────────────────────────────────────────────
 const SidebarContent = ({ user, currentView, setCurrentView, collapsed, setCollapsed, setIsOpen }) => {
   const { logout } = useAuth();
-
   const navItems = getNavItems(user?.role);
 
   const grouped = navItems.reduce((acc, item) => {
@@ -126,49 +103,51 @@ const SidebarContent = ({ user, currentView, setCurrentView, collapsed, setColla
 
   return (
     <TooltipProvider>
-      <div className="flex flex-col h-full bg-[#0f0f11] text-slate-300 select-none">
-
-        {/* ── Header: Logo + Title + Collapse Toggle ──────────────── */}
-        <div className={`flex items-center border-b border-white/5 transition-all duration-300 ${collapsed ? "flex-col gap-2 py-3 px-2" : "px-4 py-3 gap-2.5"}`}>
-          {/* Logo orb */}
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
-
-          {/* Title — hidden when collapsed */}
+      <div className="flex flex-col h-full bg-[#121417] text-[#9CA3AF] select-none border-r border-[#23272E]">
+        {/* Header */}
+        <div
+          className={`flex items-center border-b border-[#23272E] h-[52px] flex-shrink-0 ${
+            collapsed ? "justify-center px-2" : "px-3.5 justify-between"
+          }`}
+        >
           {!collapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-white font-bold text-sm tracking-tight leading-none">DiscoverArch</p>
-              <p className="text-slate-500 text-[10px] mt-0.5">Admin Console</p>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-md bg-[#1D4ED8] flex items-center justify-center flex-shrink-0">
+                <Compass className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-white font-semibold text-[13px] tracking-tight leading-none truncate">
+                  DiscoverArch
+                </p>
+                <p className="text-[#6B7280] text-[11px] mt-0.5 capitalize truncate">
+                  {user?.role === "admin" ? "Admin studio" : "Member studio"}
+                </p>
+              </div>
             </div>
           )}
 
-          {/* Collapse toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-300 hover:bg-white/5 transition-colors flex-shrink-0"
+            className="p-1.5 rounded-md text-[#6B7280] hover:text-white hover:bg-white/[0.06] transition-colors flex-shrink-0"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {collapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
+            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
         </div>
 
-        {/* ── Navigation ────────────────────────────────────────────────── */}
-        <nav className={`flex-grow overflow-y-auto space-y-4 py-3 ${collapsed ? "px-2" : "px-3"}`}
-          style={{ scrollbarWidth: "none" }}>
+        {/* Navigation (fits cleanly in 100vh without internal scroll) */}
+        <nav
+          className={`flex-grow overflow-y-auto space-y-2.5 py-2.5 ${collapsed ? "px-2" : "px-2.5"}`}
+          style={{ scrollbarWidth: "none" }}
+        >
           {Object.entries(grouped).map(([group, items]) => (
             <div key={group}>
-              {!collapsed && (
-                <p className="text-[9px] uppercase tracking-[0.12em] text-slate-600 font-bold px-3 mb-1">
+              {!collapsed ? (
+                <p className="text-[11px] text-[#6B7280] font-medium px-2.5 mb-1">
                   {groupLabels[group]}
                 </p>
-              )}
-              {collapsed && (
-                <div className="h-px bg-white/5 mx-1 mb-2" />
+              ) : (
+                <div className="h-px bg-[#23272E] mx-1 mb-1.5" />
               )}
               <div className="space-y-0.5">
                 {items.map((item) => (
@@ -186,56 +165,55 @@ const SidebarContent = ({ user, currentView, setCurrentView, collapsed, setColla
           ))}
         </nav>
 
-        {/* ── Footer ────────────────────────────────────────────────────── */}
-        <div className={`border-t border-white/5 py-2 ${collapsed ? "px-2" : "px-3"}`}>
-          {collapsed ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <motion.button
-                  onClick={logout}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-full flex justify-center p-2.5 rounded-xl text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-colors"
-                >
-                  <LogOut className="h-[17px] w-[17px]" />
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-gray-900 text-white text-xs border-gray-700">
-                Sign Out
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <motion.button
-              onClick={logout}
-              whileHover={{ x: 2 }}
-              whileTap={{ scale: 0.97 }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 group"
+        {/* Footer */}
+        <div className={`border-t border-[#23272E] py-2 space-y-0.5 flex-shrink-0 ${collapsed ? "px-2" : "px-2.5"}`}>
+          {!collapsed && (
+            <Link
+              href="/"
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium text-[#9CA3AF] hover:bg-white/[0.04] hover:text-white transition-colors"
             >
-              <LogOut className="h-[17px] w-[17px] group-hover:scale-110 transition-transform" />
-              <span>Sign Out</span>
-            </motion.button>
+              <ExternalLink className="h-3.5 w-3.5 text-[#6B7280]" />
+              <span>Visit website</span>
+            </Link>
           )}
+          {user?.role === "member" && !collapsed && (
+            <Link
+              href="/dashboard"
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium text-[#9CA3AF] hover:bg-white/[0.04] hover:text-white transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-[#6B7280]" />
+              <span>User portal</span>
+            </Link>
+          )}
+          <button
+            onClick={logout}
+            className={`w-full flex items-center gap-2.5 rounded-md text-[12px] font-medium text-[#9CA3AF] hover:bg-red-500/10 hover:text-red-400 transition-colors ${
+              collapsed ? "justify-center p-2" : "px-2.5 py-1.5"
+            }`}
+            title="Sign out"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            {!collapsed && <span>Sign out</span>}
+          </button>
         </div>
       </div>
     </TooltipProvider>
   );
 };
 
-// ── Mobile Bottom Nav ──────────────────────────────────────────────────────────
 export const MobileBottomNav = ({ user, currentView, setCurrentView }) => {
-  const { logout } = useAuth();
   const navItems = getNavItems(user?.role);
 
-  // Pick the most important items for bottom nav (max 5)
   const bottomItems = [
-    navItems.find(i => i.view === "home"),
-    navItems.find(i => i.view === "users"),
-    navItems.find(i => i.view === "registrations") || navItems.find(i => i.view === "blog"),
-    navItems.find(i => i.view === "contacts") || navItems.find(i => i.view === "notifications"),
-    navItems.find(i => i.view === "profile"),
+    navItems.find((i) => i.view === "home"),
+    navItems.find((i) => i.view === "users"),
+    navItems.find((i) => i.view === "registrations") || navItems.find((i) => i.view === "blog"),
+    navItems.find((i) => i.view === "contacts") || navItems.find((i) => i.view === "notifications"),
+    navItems.find((i) => i.view === "profile"),
   ].filter(Boolean);
 
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0f0f11]/95 backdrop-blur-xl border-t border-white/10 safe-area-pb">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#121417]/95 backdrop-blur-md border-t border-[#23272E]">
       <div className="flex items-center justify-around px-2 py-1">
         {bottomItems.map((item) => {
           const isActive = currentView === item.view;
@@ -243,24 +221,12 @@ export const MobileBottomNav = ({ user, currentView, setCurrentView }) => {
             <button
               key={item.view}
               onClick={() => setCurrentView(item.view)}
-              className="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl flex-1 transition-all duration-200 relative group"
+              className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-md flex-1 transition-colors ${
+                isActive ? "text-[#60A5FA]" : "text-[#6B7280]"
+              }`}
             >
-              <AnimatePresence>
-                {isActive && (
-                  <motion.div
-                    layoutId="mobile-nav-pill"
-                    className="absolute inset-0 bg-blue-500/15 rounded-xl"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-              </AnimatePresence>
-              <item.icon className={`w-5 h-5 transition-colors duration-200 ${isActive ? "text-blue-400" : "text-slate-500"}`} />
-              <span className={`text-[9px] font-semibold transition-colors duration-200 ${isActive ? "text-blue-400" : "text-slate-600"}`}>
-                {item.title}
-              </span>
+              <item.icon className="w-4 h-4" />
+              <span className="text-[10px] font-medium">{item.title}</span>
             </button>
           );
         })}
@@ -269,7 +235,6 @@ export const MobileBottomNav = ({ user, currentView, setCurrentView }) => {
   );
 };
 
-// ── Mobile Top Nav (for "More" / full menu access on mobile) ──────────────────
 export const MobileNavDrawer = ({ user, currentView, setCurrentView, isOpen, setIsOpen }) => {
   const { logout } = useAuth();
   const navItems = getNavItems(user?.role);
@@ -284,22 +249,21 @@ export const MobileNavDrawer = ({ user, currentView, setCurrentView, isOpen, set
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="lg:hidden fixed inset-0 bg-black/60 z-[60] backdrop-blur-sm"
+            className="lg:hidden fixed inset-0 bg-black/60 z-[60] backdrop-blur-xs"
             onClick={() => setIsOpen(false)}
           />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 350, damping: 35 }}
-            className="lg:hidden fixed bottom-0 left-0 right-0 z-[70] bg-[#0f0f11] rounded-t-3xl border-t border-white/10 max-h-[75vh] overflow-y-auto"
+            transition={{ type: "spring", stiffness: 360, damping: 36 }}
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-[70] bg-[#121417] rounded-t-2xl border-t border-[#23272E] max-h-[75vh] overflow-y-auto"
           >
-            {/* Handle */}
-            <div className="flex justify-center pt-3 pb-1">
+            <div className="flex justify-center pt-3 pb-2">
               <div className="w-10 h-1 rounded-full bg-white/20" />
             </div>
-            <div className="px-4 pb-2 pt-1">
-              <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">All Sections</p>
+            <div className="px-4 pb-2">
+              <p className="text-[#9CA3AF] text-xs font-medium">All sections</p>
             </div>
             <div className="px-3 pb-8 grid grid-cols-3 gap-2">
               {navItems.map((item) => {
@@ -307,24 +271,30 @@ export const MobileNavDrawer = ({ user, currentView, setCurrentView, isOpen, set
                 return (
                   <button
                     key={item.view}
-                    onClick={() => { setCurrentView(item.view); setIsOpen(false); }}
-                    className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all duration-200 border ${
+                    onClick={() => {
+                      setCurrentView(item.view);
+                      setIsOpen(false);
+                    }}
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-lg transition-colors border ${
                       isActive
-                        ? "bg-blue-500/20 border-blue-500/30 text-blue-400"
-                        : "border-white/5 text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                        ? "bg-[#1D4ED8]/20 border-[#3B82F6]/40 text-white"
+                        : "border-[#23272E] text-[#9CA3AF] hover:bg-white/[0.04]"
                     }`}
                   >
-                    <item.icon className="w-5 h-5" />
-                    <span className="text-[10px] font-semibold leading-tight text-center">{item.title}</span>
+                    <item.icon className="w-4 h-4" />
+                    <span className="text-[11px] font-medium text-center">{item.title}</span>
                   </button>
                 );
               })}
               <button
-                onClick={() => { logout(); setIsOpen(false); }}
-                className="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-red-500/20 text-red-400 hover:bg-red-500/10 transition-all duration-200"
+                onClick={() => {
+                  logout();
+                  setIsOpen(false);
+                }}
+                className="flex flex-col items-center gap-1.5 p-3 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 transition-colors"
               >
-                <LogOut className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Sign Out</span>
+                <LogOut className="w-4 h-4" />
+                <span className="text-[11px] font-medium">Sign out</span>
               </button>
             </div>
           </motion.div>
@@ -334,8 +304,7 @@ export const MobileNavDrawer = ({ user, currentView, setCurrentView, isOpen, set
   );
 };
 
-// ── Main Export ────────────────────────────────────────────────────────────────
-const AdminSidebar = ({ user, currentView, setCurrentView, isOpen, setIsOpen }) => {
+const AdminSidebar = ({ user, currentView, setCurrentView }) => {
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("adminSidebarCollapsed") === "true";
@@ -347,26 +316,20 @@ const AdminSidebar = ({ user, currentView, setCurrentView, isOpen, setIsOpen }) 
     localStorage.setItem("adminSidebarCollapsed", String(collapsed));
   }, [collapsed]);
 
-  const handleSetCollapsed = (val) => {
-    setCollapsed(val);
-  };
-
   return (
     <SidebarContext.Provider value={{ collapsed }}>
-      {/* ── Desktop Sidebar ─────────────────────────────────────── */}
-      <motion.aside
-        className="hidden lg:flex flex-col h-full overflow-hidden"
-        animate={{ width: collapsed ? 64 : 256 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      <aside
+        className="hidden lg:flex flex-col h-full overflow-hidden transition-[width] duration-200"
+        style={{ width: collapsed ? 60 : 232 }}
       >
         <SidebarContent
           user={user}
           currentView={currentView}
           setCurrentView={setCurrentView}
           collapsed={collapsed}
-          setCollapsed={handleSetCollapsed}
+          setCollapsed={setCollapsed}
         />
-      </motion.aside>
+      </aside>
     </SidebarContext.Provider>
   );
 };

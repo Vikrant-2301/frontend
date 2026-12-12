@@ -164,20 +164,37 @@ const CompetitionRow = ({ comp, index, onEdit, handleDeleteCompetition }) => {
 };
 
 // ── Main Component ────────────────────────────────────────────────────────────
-function CompetitionsTable({ competitionsData, onEdit, handleDeleteCompetition, handleOpenAddCompetitionModal, loading }) {
+function CompetitionsTable({
+  competitionsData,
+  competitions,
+  onEdit,
+  onDelete,
+  onAdd,
+  handleDeleteCompetition,
+  handleOpenAddCompetitionModal,
+  loading,
+}) {
+  const list = Array.isArray(competitionsData)
+    ? competitionsData
+    : Array.isArray(competitions)
+    ? competitions
+    : [];
+  const handleAdd = onAdd || handleOpenAddCompetitionModal;
+  const handleDelete = onDelete || handleDeleteCompetition;
+
   if (loading) {
     return (
       <div className="space-y-3">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-28 bg-white rounded-2xl animate-pulse border border-gray-100" />
+          <div key={i} className="h-28 bg-white rounded-lg animate-pulse border border-[#E5E5E0]" />
         ))}
       </div>
     );
   }
 
-  const active   = competitionsData.filter(c => getStatus(c.startDate, c.endDate) === "Active");
-  const upcoming = competitionsData.filter(c => getStatus(c.startDate, c.endDate) === "Upcoming");
-  const ended    = competitionsData.filter(c => getStatus(c.startDate, c.endDate) === "Ended");
+  const active   = list.filter(c => getStatus(c.startDate, c.endDate) === "Active");
+  const upcoming = list.filter(c => getStatus(c.startDate, c.endDate) === "Upcoming");
+  const ended    = list.filter(c => getStatus(c.startDate, c.endDate) === "Ended");
 
   const Section = ({ title, items, dot }) => {
     if (items.length === 0) return null;
@@ -185,8 +202,8 @@ function CompetitionsTable({ competitionsData, onEdit, handleDeleteCompetition, 
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className={`w-2 h-2 rounded-full ${dot}`} />
-          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">{title}</h3>
-          <span className="text-xs font-bold bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">{items.length}</span>
+          <h3 className="text-xs font-semibold text-[#5C626B]">{title}</h3>
+          <span className="text-xs font-semibold bg-[#F7F7F5] border border-[#E5E5E0] text-[#111315] px-1.5 py-0.5 rounded tabular-nums">{items.length}</span>
         </div>
         <div className="space-y-3">
           {items.map((comp, i) => (
@@ -195,7 +212,7 @@ function CompetitionsTable({ competitionsData, onEdit, handleDeleteCompetition, 
               comp={comp}
               index={i}
               onEdit={onEdit}
-              handleDeleteCompetition={handleDeleteCompetition}
+              handleDeleteCompetition={handleDelete}
             />
           ))}
         </div>
@@ -204,40 +221,44 @@ function CompetitionsTable({ competitionsData, onEdit, handleDeleteCompetition, 
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E0]">
         <div>
-          <h2 className="text-xl font-black text-gray-900 tracking-tight">Competitions</h2>
-          <p className="text-sm text-gray-500 mt-0.5">{competitionsData.length} total • {active.length} active</p>
+          <h2 className="text-lg font-semibold text-[#111315] tracking-tight">Competitions</h2>
+          <p className="text-xs text-[#5C626B] mt-0.5">{list.length} total • {active.length} active</p>
         </div>
-        <button
-          onClick={handleOpenAddCompetitionModal}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gray-900 hover:bg-black text-white text-sm font-bold rounded-xl transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" /> Add Competition
-        </button>
+        {handleAdd && (
+          <button
+            onClick={handleAdd}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#111315] hover:bg-black text-white text-xs font-medium rounded-lg transition-colors"
+          >
+            <Plus className="w-4 h-4" /> Add competition
+          </button>
+        )}
       </div>
 
-      {competitionsData.length > 0 ? (
-        <div className="space-y-8">
-          <Section title="Active" items={active} dot="bg-emerald-500 animate-pulse" />
-          <Section title="Upcoming" items={upcoming} dot="bg-blue-500" />
-          <Section title="Ended" items={ended} dot="bg-gray-400" />
+      {list.length > 0 ? (
+        <div className="space-y-6">
+          <Section title="Active" items={active} dot="bg-[#0D9488]" />
+          <Section title="Upcoming" items={upcoming} dot="bg-[#1D4ED8]" />
+          <Section title="Ended" items={ended} dot="bg-[#8B919A]" />
         </div>
       ) : (
-        <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-gray-200">
-          <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <Trophy className="w-6 h-6 text-gray-400" />
+        <div className="text-center py-16 bg-white rounded-lg border border-dashed border-[#E5E5E0]">
+          <div className="w-12 h-12 rounded-lg bg-[#F7F7F5] border border-[#E5E5E0] flex items-center justify-center mx-auto mb-3">
+            <Trophy className="w-5 h-5 text-[#5C626B]" />
           </div>
-          <h3 className="text-base font-bold text-gray-900 mb-1">No competitions yet</h3>
-          <p className="text-sm text-gray-500 mb-5">Create your first competition to get started.</p>
-          <button
-            onClick={handleOpenAddCompetitionModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-900 hover:bg-black text-white text-sm font-bold rounded-xl transition-colors"
-          >
-            <Plus className="w-4 h-4" /> Add Competition
-          </button>
+          <h3 className="text-sm font-semibold text-[#111315] mb-1">No competitions yet</h3>
+          <p className="text-xs text-[#5C626B] mb-4">Create your first competition to get started.</p>
+          {handleAdd && (
+            <button
+              onClick={handleAdd}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#111315] hover:bg-black text-white text-xs font-medium rounded-lg transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Add competition
+            </button>
+          )}
         </div>
       )}
     </div>

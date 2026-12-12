@@ -112,7 +112,7 @@ export function WinterBanner({ autoplay = true }) {
 
   return (
     <section aria-label="DiscoverArch Winter Hero" className="shd-demo w-full">
-      <style>{WINTER_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: WINTER_STYLE }} />
       <div ref={stageRef} className="shd-stage" onPointerDown={stop} onKeyDown={stop}>
         <img className="shd-bg" src={SCENE} alt="" draggable={false} fetchPriority="high" decoding="async" />
         <div className="shd-veil" aria-hidden="true" />

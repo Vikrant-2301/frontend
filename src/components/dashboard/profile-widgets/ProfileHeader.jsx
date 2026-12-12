@@ -4,49 +4,39 @@
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  MoreHorizontal,
-  Eye,
   Share2,
   Check,
   MapPin,
   Briefcase,
   GraduationCap,
   ExternalLink,
-  Edit3,
+  Pencil,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
 
 const ProfileHeader = ({ user, onEdit }) => {
   const [copied, setCopied] = useState(false);
 
   const userInitials =
-    (user.firstName?.charAt(0) || "") +
-    (user.lastName?.charAt(0) || user.email.charAt(0) || "U").toUpperCase();
+    ((user.firstName?.charAt(0) || "") +
+      (user.lastName?.charAt(0) || user.email?.charAt(0) || "U")).toUpperCase();
 
   const avatarSrc = user.avatarUrl || `https://avatar.vercel.sh/${user.email}`;
 
   const profileLink =
     typeof window !== "undefined"
-      ? `${window.location.origin}/profile/${user.username || user._id}`
+      ? `${window.location.origin}/u/${user.username || user._id}`
       : "";
 
   const handleShare = () => {
     if (!profileLink) return;
-    navigator.clipboard.writeText(profileLink);
+    navigator.clipboard?.writeText(profileLink);
     setCopied(true);
-    toast.success("Public profile link copied!");
+    toast.success("Profile link copied");
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Stats
   const stats = [
     { label: "Projects", value: user.projects?.length || 0 },
     { label: "Experience", value: user.workExperience?.length || 0 },
@@ -54,127 +44,112 @@ const ProfileHeader = ({ user, onEdit }) => {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-      {/* Cover Banner */}
-      <div
-        className="h-32 w-full relative"
-        style={{
-          background: `linear-gradient(135deg, #1d1d1f 0%, #2d2d30 40%, #0071e3 100%)`,
-        }}
-      >
-        {/* Decorative pattern */}
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `radial-gradient(circle at 25% 50%, white 1px, transparent 1px), radial-gradient(circle at 75% 50%, white 1px, transparent 1px)`,
-            backgroundSize: "30px 30px",
-          }}
-        />
-        {/* Top-right actions */}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-2 bg-white/10 backdrop-blur-sm text-white/80 hover:bg-white/20 rounded-xl transition-colors border border-white/20">
-                <MoreHorizontal className="w-4 h-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-xl shadow-xl border-gray-100">
-              <DropdownMenuItem asChild>
-                <Link href={`/profile/${user.username || user._id}`} target="_blank">
-                  <Eye className="mr-2 h-4 w-4" />
-                  <span>View Public Profile</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleShare}>
-                {copied ? (
-                  <Check className="mr-2 h-4 w-4 text-green-600" />
-                ) : (
-                  <Share2 className="mr-2 h-4 w-4" />
-                )}
-                <span>{copied ? "Link Copied!" : "Share Profile"}</span>
-              </DropdownMenuItem>
-              {onEdit && (
-                <DropdownMenuItem onClick={onEdit}>
-                  <Edit3 className="mr-2 h-4 w-4" />
-                  <span>Edit Profile</span>
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
+    <div className="bg-white rounded-lg border border-[#E5E5E0] overflow-hidden">
+      {/* Subtle architectural blueprint top rule */}
+      <div className="h-2 w-full bg-[#121417]" />
 
-      {/* Avatar + Info */}
-      <div className="px-6 pb-6">
-        {/* Avatar row */}
-        <div className="flex items-end justify-between -mt-10 mb-4">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            className="relative"
-          >
-            <Avatar className="w-20 h-20 border-4 border-white shadow-xl ring-2 ring-gray-100">
-              <AvatarImage src={avatarSrc} alt={user.firstName} className="object-cover" />
-              <AvatarFallback className="text-2xl font-bold bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+      <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        {/* Left: Avatar + Identity */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
+          <div className="relative flex-shrink-0 w-fit">
+            <Avatar className="w-16 h-16 sm:w-20 sm:h-20 border border-[#E5E5E0]">
+              <AvatarImage src={avatarSrc} alt={user.firstName || "User"} className="object-cover" />
+              <AvatarFallback className="text-xl font-bold bg-[#111315] text-white">
                 {userInitials}
               </AvatarFallback>
             </Avatar>
-            <div className="absolute bottom-1 right-1 h-4 w-4 bg-emerald-500 rounded-full border-2 border-white shadow-sm" />
-          </motion.div>
+            <span
+              className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 bg-[#0D9488] rounded-full border-2 border-white"
+              title="Active"
+            />
+          </div>
 
-          {/* Share / View buttons */}
-          <div className="flex gap-2">
-            <Link href={`/profile/${user.username || user._id}`} target="_blank">
-              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors">
-                <ExternalLink className="w-3.5 h-3.5" /> Public Profile
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-xl font-semibold text-[#111315] tracking-tight truncate">
+                {user.firstName} {user.lastName}
+              </h2>
+              {user.role && (
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F7F7F5] border border-[#E5E5E0] text-[#5C626B] capitalize">
+                  {user.role}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs">
+              {user.username && (
+                <span className="text-[#1D4ED8] font-medium">@{user.username}</span>
+              )}
+              {user.username && <span className="text-[#D1D5DB]">•</span>}
+              <span className="text-[#5C626B] font-medium">
+                {user.professionalTitle || "Member"}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5 text-xs text-[#5C626B]">
+              {user.currentLocation && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#8B919A]" />
+                  {user.currentLocation}
+                </span>
+              )}
+              {user.nameOfOrganisation && (
+                <span className="inline-flex items-center gap-1">
+                  <Briefcase className="w-3.5 h-3.5 text-[#8B919A]" />
+                  {user.nameOfOrganisation}
+                </span>
+              )}
+              {user.yearOfGraduation && (
+                <span className="inline-flex items-center gap-1">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#8B919A]" />
+                  Class of {user.yearOfGraduation}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Actions + Compact Stats */}
+        <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#111315] bg-[#F7F7F5] hover:bg-[#EFEFEA] border border-[#E5E5E0] transition-colors cursor-pointer"
+            >
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-[#0D9488]" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5 text-[#5C626B]" />
+              )}
+              {copied ? "Copied" : "Share link"}
+            </button>
+
+            <Link href={`/u/${user.username || user._id}`} target="_blank">
+              <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#111315] bg-white hover:bg-[#F7F7F5] border border-[#E5E5E0] transition-colors cursor-pointer">
+                <ExternalLink className="w-3.5 h-3.5 text-[#5C626B]" />
+                Public profile
               </button>
             </Link>
-          </div>
-        </div>
 
-        {/* Name & title */}
-        <div className="mb-4">
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
-            {user.firstName} {user.lastName}
-          </h2>
-          {user.username && (
-            <p className="text-sm text-blue-600 font-semibold mt-0.5">@{user.username}</p>
-          )}
-          <p className="text-gray-500 font-medium mt-1">
-            {user.professionalTitle || "Member"}
-          </p>
-
-          {/* Meta info */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-sm text-gray-500">
-            {user.currentLocation && (
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                {user.currentLocation}
-              </span>
-            )}
-            {user.nameOfOrganisation && (
-              <span className="flex items-center gap-1">
-                <Briefcase className="w-3.5 h-3.5 text-gray-400" />
-                {user.nameOfOrganisation}
-              </span>
-            )}
-            {user.yearOfGraduation && (
-              <span className="flex items-center gap-1">
-                <GraduationCap className="w-3.5 h-3.5 text-gray-400" />
-                Class of {user.yearOfGraduation}
-              </span>
+            {onEdit && (
+              <button
+                onClick={onEdit}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-white bg-[#111315] hover:bg-black transition-colors cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                Edit profile
+              </button>
             )}
           </div>
-        </div>
 
-        {/* Mini stats bar */}
-        <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="text-center">
-              <p className="text-xl font-bold text-gray-900">{value}</p>
-              <p className="text-xs text-gray-500 font-medium">{label}</p>
-            </div>
-          ))}
+          <div className="grid grid-cols-3 border border-[#E5E5E0] rounded-md divide-x divide-[#E5E5E0] bg-[#F7F7F5]">
+            {stats.map(({ label, value }) => (
+              <div key={label} className="px-4 py-1.5 text-center">
+                <p className="text-sm font-bold text-[#111315] tabular-nums">{value}</p>
+                <p className="text-[11px] text-[#5C626B]">{label}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

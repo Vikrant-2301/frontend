@@ -9,6 +9,24 @@ import { toast } from 'sonner';
 
 const AuthContext = createContext(null);
 
+const USER_CACHE_KEY = 'da_cached_user';
+
+const readCachedUser = () => {
+    try {
+        const raw = sessionStorage.getItem(USER_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+};
+
+const writeCachedUser = (u) => {
+    try {
+        if (u) sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify(u));
+        else sessionStorage.removeItem(USER_CACHE_KEY);
+    } catch {}
+};
+
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -22,18 +40,19 @@ export const AuthProvider = ({ children }) => {
 
     const fetchAndSetUser = async (token, email) => {
         try {
-            const verifyRes = await axios.get(`${API_URL}/verify-token`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const [verifyRes, profileRes] = await Promise.all([
+                axios.get(`${API_URL}/verify-token`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                }),
+                axios.get(`${API_URL}/users/${email}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                }),
+            ]);
 
             if (!verifyRes.data.valid) {
                 logout();
                 return null;
             }
-
-            const profileRes = await axios.get(`${API_URL}/users/${email}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
 
             const fullUser = {
                 ...profileRes.data,
@@ -42,6 +61,7 @@ export const AuthProvider = ({ children }) => {
             };
 
             setUser(fullUser);
+            writeCachedUser(fullUser);
             return fullUser;
 
         } catch (err) {
@@ -53,16 +73,25 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const checkAuth = async () => {
-            setLoading(true);
             const token = localStorage.getItem('jwtToken') || sessionStorage.getItem('jwtToken');
             const email = localStorage.getItem('email') || sessionStorage.getItem('email');
             const role = localStorage.getItem('role') || sessionStorage.getItem('role');
 
             if (token && email) {
-                // If we already have the role in storage, set a temporary user object
-                // This helps with immediate redirects while the full user data is being fetched
+                // Hydrate instantly from cache or storage so dashboards never block on mount
+                const cached = readCachedUser();
+                if (cached && cached.email === email) {
+                    setUser({ ...cached, token, role: role || cached.role });
+                    setLoading(false);
+                    // Background refresh without blocking UI
+                    fetchAndSetUser(token, email);
+                    return;
+                }
                 if (role) {
                     setUser({ email, token, role });
+                    setLoading(false);
+                    fetchAndSetUser(token, email);
+                    return;
                 }
                 await fetchAndSetUser(token, email);
             }
@@ -93,7 +122,7 @@ export const AuthProvider = ({ children }) => {
                     sessionStorage.removeItem('returnTo');
                     localStorage.removeItem('returnTo');
                     router.replace(returnTo);
-                } else if (fullUser.role === 'admin') {
+                } else if (fullUser.role === 'admin' || fullUser.role === 'member') {
                     router.replace('/admin/dashboard');
                 } else {
                     router.replace('/dashboard');
@@ -112,7 +141,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        const authKeys = ['jwtToken', 'token', 'email', 'role', 'userId', 'isVerified', 'returnTo', 'redirectAfterLogin'];
+        const authKeys = ['jwtToken', 'token', 'email', 'role', 'userId', 'isVerified', 'returnTo', 'redirectAfterLogin', USER_CACHE_KEY];
         authKeys.forEach((k) => {
             localStorage.removeItem(k);
             sessionStorage.removeItem(k);
@@ -165,7 +194,7 @@ export const AuthProvider = ({ children }) => {
                     sessionStorage.removeItem('returnTo');
                     localStorage.removeItem('returnTo');
                     router.replace(returnTo);
-                } else if (fullUser.role === 'admin') {
+                } else if (fullUser.role === 'admin' || fullUser.role === 'member') {
                     router.replace('/admin/dashboard');
                 } else {
                     router.replace('/dashboard');
