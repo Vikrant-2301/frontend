@@ -3,6 +3,8 @@ import dbConnect from "@/lib/mongodb";
 import PendingBlog from "@/lib/models/PendingBlog";
 import { requireAuth, requireAdmin } from "@/lib/portfolioAuth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req) {
   try {
     const { error } = await requireAdmin(req);

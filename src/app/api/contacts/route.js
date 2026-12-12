@@ -3,6 +3,8 @@ import dbConnect from "@/lib/mongodb";
 import Contact from "@/lib/models/Contact";
 import { requireAdmin } from "@/lib/portfolioAuth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req) {
   try {
     const { error } = await requireAdmin(req);

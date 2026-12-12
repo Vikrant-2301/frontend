@@ -4,6 +4,8 @@ import Notification from "@/lib/models/Notification";
 import nodemailer from "nodemailer";
 import { requireAdmin, escapeHtml } from "@/lib/portfolioAuth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req) {
   try {
     const { error } = await requireAdmin(req);
