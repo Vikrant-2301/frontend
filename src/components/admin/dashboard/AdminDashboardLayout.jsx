@@ -16,7 +16,7 @@ import {
   addCertification,
   updateCertification,
   deleteCertification,
-  fetchRegistrations,
+  fetchSheetRegistrations,
   fetchUserByEmail,
   updateUser,
   fetchAdminBlogs,
@@ -46,11 +46,14 @@ import {
   fetchPendingBlogs,
   deletePendingBlog,
   createPendingBlog,
+  fetchAdminMentors,
+  fetchAdminLegacyUsers,
 } from "@/hooks/adminLocalApi";
 
 import AdminSidebar, { MobileBottomNav, MobileNavDrawer } from "@/components/admin/dashboard/AdminSidebar";
 import UsersTable from "@/components/admin/tables/UsersTable";
 import RegistrationsTable from "@/components/admin/tables/RegistrationsTable";
+import MentorsTable from "@/components/admin/tables/MentorsTable";
 import CoursesTable from "@/components/admin/tables/CoursesTable";
 import PostsTable from "@/components/admin/tables/PostsTable";
 import CertificationsTable from "@/components/admin/tables/CertificationsTable";
@@ -122,7 +125,7 @@ const AdminContentArea = ({
   fetchData,
 }) => {
   // Local state for registration view selector
-  const [regSource, setRegSource] = useState("student-project-award-2025");
+  const [regSource, setRegSource] = useState("all-db");
 
   if (loading && currentView !== "home") {
     return (
@@ -153,7 +156,48 @@ const AdminContentArea = ({
           loading={loading}
         />
       );
-    case "registrations":
+    case "registrations": {
+      const dbList = data.dbRegistrations || [];
+      const compCounts = new Map();
+      dbList.forEach((r) => {
+        const slug = r.competitionSlug || "other";
+        const label = r.competitionName || slug;
+        const prev = compCounts.get(slug) || { slug, label, count: 0 };
+        prev.count += 1;
+        compCounts.set(slug, prev);
+      });
+      const compOptions = Array.from(compCounts.values());
+
+      const normalizeExternalReg = (r, idx) => ({
+        _id: r._id || `${r.source || "ext"}-${idx}`,
+        fullName: r.fullName || r.Name || r.name || r.Email?.split("@")[0] || "Unknown",
+        email: r.email || r.Email || "N/A",
+        phoneNumber: r.phoneNumber || r.Phone || r["Phone Number"] || "N/A",
+        collegeName: r.collegeName || r["College Name"] || r.College || "N/A",
+        course: r.course || r.Course || "N/A",
+        academicYear: r.academicYear || r["Academic Year"] || "N/A",
+        paymentId: r["Payment ID"] || r.paymentId || r.razorpay_payment_id || "N/A",
+        competitionName: r["Competition Name"] || r.Competition || r.competitionName || "",
+        registrationType: r.registrationType || "individual",
+        teamMembers: r.teamMembers || [],
+        createdAt: r.createdAt || r.Timestamp || new Date().toISOString(),
+        source: r.source || "google-sheet",
+        errorDetails: r.errorDetails || "",
+        raw: r,
+      });
+
+      const legacyList = Array.isArray(data.registrations) ? data.registrations : [];
+      const failedRegs = legacyList
+        .filter((r) => r.source === "mongodb-failedregistration")
+        .map(normalizeExternalReg);
+
+      const selectedRows =
+        regSource === "all-db"
+          ? dbList
+          : regSource === "failed"
+          ? failedRegs
+          : dbList.filter((r) => (r.competitionSlug || "other") === regSource);
+
       return (
         <div className="space-y-4">
              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
@@ -165,26 +209,36 @@ const AdminContentArea = ({
                         onChange={(e) => setRegSource(e.target.value)}
                         className="flex-1 sm:flex-none p-2 px-3 text-sm border border-gray-200 rounded-xl bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium text-gray-700 min-w-0"
                     >
-                        <option value="student-project-award-2025">SPA 2025 (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'student-project-award-2025').length || 0}</option>
-                        <option value="the-social-hub">The Social Hub (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'the-social-hub').length || 0}</option>
-                        <option value="archi-veda">ArchiVeda (Database) — {data.dbRegistrations?.filter(r => r.competitionSlug === 'archi-veda').length || 0}</option>
-                        <option value="sheet">Legacy Registrations (Sheet) — {data.registrations?.length || 0}</option>
+                        <option value="all-db">All Competitions (Database) — {dbList.length}</option>
+                        {compOptions.map((opt) => (
+                          <option key={opt.slug} value={opt.slug}>
+                            {opt.label} (Database) — {opt.count}
+                          </option>
+                        ))}
+                        {failedRegs.length > 0 && (
+                          <option value="failed">Failed Registrations (Payment Sync) — {failedRegs.length}</option>
+                        )}
                     </select>
                 </div>
             </div>
 
             <RegistrationsTable
-            registrationsData={
-                regSource === 'sheet' 
-                ? data.registrations 
-                : (data.dbRegistrations || []).filter(r => r.competitionSlug === regSource)
-            }
+            registrationsData={selectedRows}
             competitions={data.competitions}
             onViewTeam={handlers.handleViewTeam}
             loading={loading}
             />
         </div>
       );
+    }
+    case "mentors":
+      return (
+        <MentorsTable
+          mentorsData={data.mentors || []}
+          loading={loading}
+        />
+      );
+    case "courses":
       return (
         <CoursesTable
           coursesData={data.courses}
@@ -623,6 +677,8 @@ export default function AdminDashboardLayout() {
     registrations: [],
     competitions: [],
     dbRegistrations: [], // Added this
+    mentors: [],
+    legacyUsers: [],
     stats: {},
     adminProfile: null,
   });
@@ -664,7 +720,7 @@ export default function AdminDashboardLayout() {
         fetchCourses(),
         fetchPosts(),
         fetchCertifications(),
-        fetchRegistrations(),
+        fetchSheetRegistrations(),
         fetchUserByEmail(user.email),
         fetchAdminBlogs(),
         fetchAuthors(),
@@ -674,6 +730,8 @@ export default function AdminDashboardLayout() {
         fetchPendingBlogs(),
         fetchAllCompetitions(),
         fetchAdminRegistrationsDB(), // Added fetch
+        fetchAdminMentors(),
+        fetchAdminLegacyUsers(),
       ]);
       const get = (i, def = []) =>
         results[i]?.status === "fulfilled" ? results[i].value : def;
@@ -681,7 +739,7 @@ export default function AdminDashboardLayout() {
       const courses = get(1, []);
       const posts = get(2, []);
       const certs = get(3, []);
-      const regs = get(4, []);
+      const failedAndLocalRegs = get(4, []);
       const adminProfile =
         results[5]?.status === "fulfilled" ? results[5].value : null;
       const blogs = get(6, []);
@@ -692,6 +750,8 @@ export default function AdminDashboardLayout() {
       const pendingBlogs = get(11, []);
       const competitions = get(12, []);
       const dbRegsVal = get(13, []); // Get DB registrations
+      const mentors = get(14, []);
+      const legacyUsers = get(15, []);
 
       // Normalize DB registrations
       // Normalize and Group DB registrations by Payment ID
@@ -706,6 +766,14 @@ export default function AdminDashboardLayout() {
                 return 'N/A';
             };
 
+            const rawCompName = reg.competitionId?.name || getVal(['Competition Name', 'Competition']);
+            const compName = rawCompName && rawCompName !== 'N/A' ? rawCompName : 'Legacy / Unlinked';
+            const compSlug =
+              reg.competitionId?.slug ||
+              (reg.competitionId?._id ? String(reg.competitionId._id) : null) ||
+              compName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+              'legacy-unlinked';
+
             return {
                 _id: reg._id,
                 fullName: getVal(['Name', 'Participant Name', 'Full Name', 'Name of the Participant']) !== 'N/A' ? getVal(['Name', 'Participant Name', 'Full Name', 'Name of the Participant']) : (reg.userEmail?.split('@')[0] || 'Unknown'),
@@ -716,24 +784,27 @@ export default function AdminDashboardLayout() {
                 academicYear: getVal(['Year', 'Academic Year', 'Batch']),
                 nationality: getVal(['Nationality', 'Country']),
                 paymentId: getVal(['Payment ID', 'Transaction ID', 'Payment Reference Number', 'PAYMENT ID']),
+                archicode: d.archicode || null,
                 registrationType: 'individual',
                 teamMembers: [],
                 raw: d,
                 createdAt: reg.createdAt,
-                competitionSlug: reg.competitionId?.slug
+                competitionSlug: compSlug,
+                competitionName: compName,
             };
         });
 
-      // Group by Payment ID
+      // Group by Competition + Payment ID
       const groupedRegs = {};
       const individualRegs = [];
 
       allDbRegs.forEach(reg => {
           if (reg.paymentId && reg.paymentId !== 'N/A') {
-              if (!groupedRegs[reg.paymentId]) {
-                  groupedRegs[reg.paymentId] = [];
+              const groupKey = `${reg.competitionSlug || 'other'}::${reg.paymentId}`;
+              if (!groupedRegs[groupKey]) {
+                  groupedRegs[groupKey] = [];
               }
-              groupedRegs[reg.paymentId].push(reg);
+              groupedRegs[groupKey].push(reg);
           } else {
               individualRegs.push(reg);
           }
@@ -762,6 +833,8 @@ export default function AdminDashboardLayout() {
       ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
 
+      const regs = Array.isArray(failedAndLocalRegs) ? failedAndLocalRegs : [];
+
       const mergedBlogs = [
         ...blogs,
         ...pendingBlogs.map((pb) => ({
@@ -771,8 +844,45 @@ export default function AdminDashboardLayout() {
           author: null,
         })),
       ];
+      const activeEmails = new Set(
+        (Array.isArray(users) ? users : []).map((u) => String(u.email || "").toLowerCase().trim())
+      );
+      const parseLegacyDate = (raw, fallback) => {
+        if (!raw) return fallback;
+        const s = String(raw).trim();
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (m) {
+          const [, dd, mm, yyyy, hh = "0", min = "0", ss = "0"] = m;
+          const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd), Number(hh), Number(min), Number(ss));
+          if (!Number.isNaN(d.getTime())) return d.toISOString();
+        }
+        const parsed = new Date(s);
+        return Number.isNaN(parsed.getTime()) ? fallback : parsed.toISOString();
+      };
+
+      const mappedLegacyUsers = (Array.isArray(legacyUsers) ? legacyUsers : [])
+        .filter((lu) => lu.email && !activeEmails.has(lu.email.toLowerCase().trim()))
+        .map((lu) => {
+          const parts = String(lu.fullName || "").trim().split(/\s+/);
+          return {
+            _id: lu._id,
+            firstName: parts[0] || lu.email.split("@")[0],
+            lastName: parts.slice(1).join(" "),
+            email: lu.email,
+            username: lu.username !== "N/A" ? lu.username : undefined,
+            phoneNumber: lu.phoneNumber !== "N/A" ? lu.phoneNumber : "",
+            role: lu.role || "user",
+            currentLocation: lu.currentLocation !== "N/A" ? lu.currentLocation : "",
+            professionalTitle: lu.professionalTitle !== "N/A" ? lu.professionalTitle : "",
+            nameOfOrganisation: lu.organization !== "N/A" ? lu.organization : "",
+            createdAt: parseLegacyDate(lu.registeredAt, lu.createdAt || new Date().toISOString()),
+            isLegacyUser: true,
+          };
+        });
+      const combinedUsers = [...(Array.isArray(users) ? users : []), ...mappedLegacyUsers];
+
       setData({
-        users,
+        users: combinedUsers,
         courses,
         posts,
         blogs: mergedBlogs,
@@ -780,13 +890,15 @@ export default function AdminDashboardLayout() {
         certifications: certs,
         registrations: regs,
         dbRegistrations, // Add to state
+        mentors,
+        legacyUsers,
         competitions,
         adminProfile,
         contacts,
         subscribers,
         notifications,
         stats: {
-          users: users.length,
+          users: combinedUsers.length,
           courses: courses.length,
           posts: posts.length,
           blogs: mergedBlogs.length,
@@ -1091,7 +1203,7 @@ export default function AdminDashboardLayout() {
 
   const viewTitles = {
     home: "Overview", users: "Users", voting: "Voting",
-    competitions: "Competitions", registrations: "Registrations",
+    competitions: "Competitions", registrations: "Registrations", mentors: "Mentors",
     blog: "Blog Posts", authors: "Authors", contacts: "Messages",
     newsletter: "Newsletter", notifications: "Notifications",
     profile: "My Profile", settings: "Security",

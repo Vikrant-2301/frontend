@@ -399,6 +399,7 @@ export default function AuthForm({ isRegistering }) {
 
   // Loading States
   const [loading, setLoading] = useState(false);
+  const [legacyPrompt, setLegacyPrompt] = useState(null);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
@@ -469,10 +470,24 @@ export default function AuthForm({ isRegistering }) {
     const error = validateForm(0);
     if (error) return toast.error(error);
 
+    setLegacyPrompt(null);
     setLoading(true);
     try {
       await login(form.email, form.password, form.rememberMe);
     } catch (err) {
+      try {
+        const res = await fetch("/api/auth/check-legacy-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email }),
+        });
+        const check = await res.json();
+        if (check?.isLegacyUser) {
+          setLegacyPrompt({ fullName: check.fullName || "", email: form.email });
+          toast.info("Please create a new account to restore access with this email.", { duration: 6000 });
+          return;
+        }
+      } catch {}
       toast.error(err.message || "Login failed. Please check your credentials.");
     } finally {
       setLoading(false);
@@ -726,6 +741,35 @@ export default function AuthForm({ isRegistering }) {
                 onSubmit={isRegisteringState ? handleSignupSubmit : handleLoginSubmit}
                 className="space-y-4"
               >
+                {/* Legacy User Migration Prompt */}
+                {!isRegisteringState && legacyPrompt && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+                    <p className="text-xs font-bold">
+                      {legacyPrompt.fullName ? `Welcome back, ${legacyPrompt.fullName}!` : "Welcome back!"}
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-amber-800">
+                      Your previous account ({legacyPrompt.email}) was deactivated due to prolonged inactivity. Please create a new account to continue — your competition registrations and portfolio data remain linked to your email.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parts = (legacyPrompt.fullName || "").trim().split(/\s+/);
+                        setForm((prev) => ({
+                          ...prev,
+                          firstName: prev.firstName || parts[0] || "",
+                          lastName: prev.lastName || parts.slice(1).join(" ") || "",
+                          password: "",
+                        }));
+                        setLegacyPrompt(null);
+                        toggleMode(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors"
+                    >
+                      Create New Account →
+                    </button>
+                  </div>
+                )}
+
                 {/* Google Sign In Option */}
                 <div className="w-full">
                   <div className="w-full flex justify-center [&>div]:w-full">

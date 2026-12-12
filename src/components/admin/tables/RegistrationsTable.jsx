@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import {
   Search, Users as TeamIcon, Mail, Phone, Calendar,
   GraduationCap, Building, CreditCard, Download,
-  ChevronLeft, ChevronRight, BadgeCheck, User,
+  ChevronLeft, ChevronRight, BadgeCheck, User, Trophy,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { motion } from "framer-motion";
@@ -17,6 +17,13 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
 
   const normalize = (v) => String(v || "").toLowerCase();
 
+  const getCompName = (reg) =>
+    reg.competitionName ||
+    reg.raw?.["Competition Name"] ||
+    reg.raw?.Competition ||
+    reg.raw?.competitionName ||
+    "";
+
   const filteredData = registrationsData.filter((reg) => {
     const term = normalize(searchTerm);
     const matchSearch =
@@ -24,7 +31,8 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
       normalize(reg.email).includes(term) ||
       normalize(reg.paymentId).includes(term) ||
       normalize(reg.phoneNumber).includes(term) ||
-      normalize(reg.collegeName).includes(term);
+      normalize(reg.collegeName).includes(term) ||
+      normalize(getCompName(reg)).includes(term);
     const matchType =
       filterType === "all" ||
       (filterType === "team" && reg.registrationType === "team") ||
@@ -40,6 +48,7 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
     const exportData = filteredData.map((reg, i) => {
       const base = {
         "S.No": i + 1,
+        Competition: getCompName(reg) || "N/A",
         "Payment ID": reg.paymentId || "N/A",
         Type: reg.registrationType,
         College: reg.collegeName,
@@ -70,17 +79,36 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
     );
   }
 
-  const teamCount = registrationsData.filter((r) => r.registrationType === "team").length;
+  const teamRegs = registrationsData.filter((r) => r.registrationType === "team");
+  const teamCount = teamRegs.length;
   const indivCount = registrationsData.filter((r) => r.registrationType === "individual").length;
+  const teamPeopleCount = teamRegs.reduce(
+    (sum, r) => sum + (Array.isArray(r.teamMembers) && r.teamMembers.length > 0 ? r.teamMembers.length : 1),
+    0
+  );
+  const totalPeople = registrationsData.reduce(
+    (sum, r) =>
+      sum +
+      (r.registrationType === "team" && Array.isArray(r.teamMembers) && r.teamMembers.length > 0
+        ? r.teamMembers.length
+        : 1),
+    0
+  );
 
   return (
     <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black text-gray-900 tracking-tight">Registrations</h2>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 className="text-xl font-black text-gray-900 tracking-tight">Registrations</h2>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              <TeamIcon className="w-3.5 h-3.5" />
+              {totalPeople} total people
+            </span>
+          </div>
           <p className="text-sm text-gray-500 mt-0.5">
-            {registrationsData.length} total · {teamCount} teams · {indivCount} individuals
+            {registrationsData.length} entries · {teamCount} teams ({teamPeopleCount} people) · {indivCount} individuals
           </p>
         </div>
         <button
@@ -168,6 +196,26 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
                           <CreditCard className="w-3 h-3 flex-shrink-0" />
                           {reg.paymentId || "N/A"}
                         </div>
+                        {reg.source === "mongodb-failedregistration" && (
+                          <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200">
+                            Failed Sync
+                          </span>
+                        )}
+                        {reg.source === "google-sheet" && (
+                          <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                            Google Sheet
+                          </span>
+                        )}
+                        {reg.source === "architopia-archive" && (
+                          <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                            Archive JSON
+                          </span>
+                        )}
+                        {reg.source === "backend-legacy" && (
+                          <span className="inline-block mb-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+                            Backend Legacy
+                          </span>
+                        )}
                         <p className="text-[10px] text-gray-400">
                           {new Date(reg.createdAt).toLocaleDateString()}
                         </p>
@@ -230,17 +278,25 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
                         </div>
                       </td>
 
-                      {/* Type badge */}
+                      {/* Type & Competition badge */}
                       <td className="px-5 py-4">
-                        {reg.registrationType === "team" ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-blue-50 text-blue-700 border-blue-200">
-                            <TeamIcon className="w-3 h-3" /> Team
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">
-                            <BadgeCheck className="w-3 h-3" /> Individual
-                          </span>
-                        )}
+                        <div className="flex flex-col items-start gap-1.5">
+                          {reg.registrationType === "team" ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-blue-50 text-blue-700 border-blue-200">
+                              <TeamIcon className="w-3 h-3" /> Team
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-bold bg-emerald-50 text-emerald-700 border-emerald-200">
+                              <BadgeCheck className="w-3 h-3" /> Individual
+                            </span>
+                          )}
+                          {getCompName(reg) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 max-w-[180px] truncate" title={getCompName(reg)}>
+                              <Trophy className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
+                              <span className="truncate">{getCompName(reg)}</span>
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </motion.tr>
                   ))}
@@ -274,6 +330,16 @@ function RegistrationsTable({ registrationsData, onViewTeam, loading }) {
                       <span className="text-[10px] text-gray-400">{new Date(reg.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
+
+                  {/* Competition badge on mobile */}
+                  {getCompName(reg) && (
+                    <div>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                        <Trophy className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
+                        {getCompName(reg)}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Participant name */}
                   <div>

@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import {
   fetchUsers,
   deleteUser,
-  fetchRegistrations,
   fetchUserByEmail,
   updateUser,
   fetchAdminRegistrationsDB,
@@ -71,32 +70,31 @@ export default function AdminDashboard() {
     if (!user) return;
     setLoading(true);
     try {
-      const [users, regs, dbRegsVal, adminProfile] = await Promise.all([
+      const [users, dbRegsVal, adminProfile] = await Promise.all([
         fetchUsers(),
-        fetchRegistrations(),
         fetchAdminRegistrationsDB().catch(e => { console.error("DB Fetch Error", e); return []; }),
         fetchUserByEmail(user.email),
       ]);
+      const regs = [];
       
       const dbRegs = Array.isArray(dbRegsVal) ? dbRegsVal : [];
-
-      setData({
-        users,
-        registrations: regs,
-        dbRegistrations: dbRegs.map(reg => {
+      const mappedDb = dbRegs.map(reg => {
             const d = reg.registrationData || {};
-            // Helper to get value from object with various possible keys
             const get = (keys) => {
                 for (const k of keys) {
-                    // Try exact match first
                     if (d[k]) return d[k];
-                    // Try case-insensitive
                     const foundKey = Object.keys(d).find(dk => dk.toLowerCase() === k.toLowerCase());
                     if (foundKey) return d[foundKey];
                 }
                 return 'N/A';
             };
-
+            const rawCompName = reg.competitionId?.name || get(['Competition Name', 'Competition']);
+            const compName = rawCompName && rawCompName !== 'N/A' ? rawCompName : 'Legacy / Unlinked';
+            const compSlug =
+              reg.competitionId?.slug ||
+              (reg.competitionId?._id ? String(reg.competitionId._id) : null) ||
+              compName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
+              'legacy-unlinked';
             return {
                 _id: reg._id,
                 fullName: get(['Name', 'Participant Name', 'Full Name']) !== 'N/A' ? get(['Name', 'Participant Name', 'Full Name']) : (reg.userEmail?.split('@')[0] || 'Unknown'),
@@ -106,12 +104,49 @@ export default function AdminDashboard() {
                 course: get(['Course', 'Degree', 'Program']),
                 academicYear: get(['Year', 'Academic Year', 'Batch']),
                 nationality: get(['Nationality', 'Country']),
-                registrationType: 'individual', // Default to individual for now unless team data is structured
-                teamMembers: [], 
-                // Add raw data for debugging if needed
+                paymentId: get(['Payment ID', 'Transaction ID', 'Payment Reference Number', 'PAYMENT ID']),
+                competitionSlug: compSlug,
+                competitionName: compName,
+                createdAt: reg.createdAt,
+                registrationType: 'individual',
+                teamMembers: [],
                 raw: d
             };
+        });
+
+      const groupedByPid = {};
+      const soloDb = [];
+      mappedDb.forEach(r => {
+        if (r.paymentId && r.paymentId !== 'N/A') {
+          const k = `${r.competitionSlug}::${r.paymentId}`;
+          if (!groupedByPid[k]) groupedByPid[k] = [];
+          groupedByPid[k].push(r);
+        } else {
+          soloDb.push(r);
+        }
+      });
+      const dbRegistrations = [
+        ...soloDb,
+        ...Object.values(groupedByPid).map(group => {
+          if (group.length === 1) return group[0];
+          return {
+            ...group[0],
+            registrationType: 'team',
+            teamMembers: group.map(m => ({
+              name: m.fullName,
+              email: m.email,
+              phone: m.phoneNumber,
+              college: m.collegeName,
+              role: 'Member',
+            })),
+          };
         }),
+      ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      setData({
+        users,
+        registrations: regs,
+        dbRegistrations,
         stats: {
           users: users.length,
           regs: regs.length, // Just legacy count for now or sum?
@@ -175,8 +210,7 @@ export default function AdminDashboard() {
                     onChange={(e) => setSelectedView(e.target.value)}
                     className="p-2 border rounded-md bg-white shadow-sm focus:ring-2 focus:ring-violet-500 outline-none"
                 >
-                    <option value="spa-2025-db">Student Project Award 2025 (Database) - {data.dbRegistrations?.length || 0}</option>
-                    <option value="sheet">Legacy Registrations (Sheet) - {data.registrations?.length || 0}</option>
+                    <option value="spa-2025-db">All Competitions (Database) - {data.dbRegistrations?.length || 0}</option>
                 </select>
             </div>
         </div>

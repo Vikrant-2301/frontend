@@ -17,7 +17,7 @@ export async function GET(request) {
         const registrations = await Registration.find({})
             .populate('competitionId')
             .sort({ createdAt: -1 })
-            .limit(1000)
+            .limit(5000)
             .lean();
 
         return NextResponse.json(registrations);

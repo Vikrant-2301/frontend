@@ -6,7 +6,7 @@ import {
   Award, BadgeCheck, User, Shield, Newspaper, PenTool,
   MessageSquare, Mail, Megaphone, Trophy,
   Sparkles, PanelLeftClose, PanelLeftOpen,
-  ChevronRight, Image as ImageIcon, ScrollText,
+  ChevronRight, Image as ImageIcon, ScrollText, GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { motion, AnimatePresence } from "framer-motion";
@@ -26,6 +26,7 @@ const adminNavItems = [
   { title: "Competitions",  view: "competitions",  icon: Award,           group: "content" },
   { title: "Certificates",  view: "certifications",icon: ScrollText,      group: "content" },
   { title: "Registrations", view: "registrations", icon: BadgeCheck,      group: "content" },
+  { title: "Mentors",       view: "mentors",       icon: GraduationCap,   group: "content" },
   { title: "Wallpapers",    view: "wallpapers",    icon: ImageIcon,       group: "content" },
   { title: "Blog",          view: "blog",          icon: Newspaper,       group: "content" },
   { title: "Authors",       view: "authors",       icon: PenTool,         group: "content" },

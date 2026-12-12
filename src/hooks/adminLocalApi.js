@@ -37,3 +37,6 @@ export const fetchUserNotificationsLocal = async (email) => (await localApi.post
 export const fetchPendingBlogs = async () => (await localApi.get('/api/pending-blogs')).data;
 export const createPendingBlog = async (data) => (await localApi.post('/api/pending-blogs', data)).data;
 export const deletePendingBlog = async (id) => localApi.delete(`/api/pending-blogs/${id}`);
+
+export const fetchAdminMentors = async () => (await localApi.get('/api/admin/mentors')).data;
+export const fetchAdminLegacyUsers = async () => (await localApi.get('/api/admin/legacy-users')).data;
