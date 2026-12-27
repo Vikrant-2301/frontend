@@ -28,6 +28,9 @@ module.exports = {
   		}
   	},
   	extend: {
+  		fontFamily: {
+  			raisah: ['"Raisah"', 'sans-serif'],
+  		},
   		transitionDuration: {
   			'1200': '1200ms',
   			'1500': '1500ms',

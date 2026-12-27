@@ -2,45 +2,38 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
-import AboutStats from "./AboutStats";
-import AboutTeam from "./AboutTeam";
-import AboutTestimonials from "./AboutTestimonials";
+import dynamic from "next/dynamic";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { mediaPartners } from "@/data/mediaPartners";
+import LazyImage from "@/components/ui/lazy-image";
 
-/* ─── Animation helpers ───────────────────────────────────── */
+const AboutStats = dynamic(() => import("./AboutStats"), { ssr: true });
+const AboutTeam = dynamic(() => import("./AboutTeam"), { ssr: false });
+const AboutTestimonials = dynamic(() => import("./AboutTestimonials"), { ssr: false });
+
+/* ─── Animation helpers (GPU-composited, zero layout thrash) ── */
 function SlideWords({ text, className, delay = 0 }) {
   return (
     <motion.h2
       className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
-      variants={{ visible: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden mr-[0.22em] last:mr-0">
-          <motion.span
-            className="inline-block"
-            variants={{
-              hidden: { y: "110%", opacity: 0 },
-              visible: { y: 0, opacity: 1, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-            }}
-          >{w}</motion.span>
-        </span>
-      ))}
+      {text}
     </motion.h2>
   );
 }
 
-function FadeLine({ children, delay = 0, className = "", tag: Tag = "div" }) {
+function FadeLine({ children, delay = 0, className = "" }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >{children}</motion.div>
   );
@@ -99,7 +92,13 @@ function WhoWeAre() {
             className="md:col-span-5 relative rounded-2xl overflow-hidden bg-slate-100"
             style={{ height: "260px" }}
           >
-            <img src="/assets/ui/about.png" alt="" className="absolute inset-0 w-full h-full object-cover opacity-60 saturate-0 contrast-110" />
+            <LazyImage
+              src="/assets/ui/about.png"
+              alt="About DiscoverArch"
+              wrapperClassName="absolute inset-0 w-full h-full"
+              className="w-full h-full object-cover opacity-60 saturate-0 contrast-110"
+              skeletonClassName="bg-slate-200"
+            />
             <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(37,99,235,0.08) 0%, transparent 60%)" }} />
             <div className="absolute bottom-5 left-5 flex flex-wrap gap-1.5">
               {["Community-Driven", "Open Access", "Industry-Backed"].map(t => (
@@ -225,7 +224,7 @@ const services = [
     sub: "From studio desk to design profession.",
     body: "To help you cross the wide gap between university and the professional world, DiscoverArch delivers the practical training you need. Through live webinars with practicing architects, intensive skill-building workshops, and our curated Toolbox of resources.",
     points: ["Live Architect Webinars", "Skill-Building Workshops", "Curated Resource Toolbox"],
-    href: "/tools",
+    href: "/career",
     icon: (
       <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" stroke="currentColor" strokeWidth="1.4">
         <rect x="10" y="10" width="44" height="44" rx="4" strokeLinecap="round"/>
@@ -366,7 +365,13 @@ function MissionValues() {
             style={{ height: "360px", minHeight: "280px" }}
           >
             <motion.div style={{ y: imgY }} className="absolute inset-0 w-full h-[115%] -top-[7.5%]">
-              <img src="/assets/ui/vision.png" alt="" className="w-full h-full object-cover saturate-0 opacity-70" />
+              <LazyImage
+                src="/assets/ui/vision.png"
+                alt="DiscoverArch Vision"
+                wrapperClassName="w-full h-full"
+                className="w-full h-full object-cover saturate-0 opacity-70"
+                skeletonClassName="bg-slate-200"
+              />
             </motion.div>
             {/* Light overlay */}
             <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(248,250,252,0.97) 0%, rgba(248,250,252,0.3) 55%, transparent 100%)" }} />
@@ -452,18 +457,19 @@ export default function AboutSectionOne() {
             Recognised By Industry Leaders
           </p>
         </motion.div>
-        <style>{`
+        <style dangerouslySetInnerHTML={{ __html: `
           @keyframes scrollMarquee {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
+            0% { transform: translate3d(0%, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
           }
           .marquee-container {
             animation: scrollMarquee 40s linear infinite;
+            will-change: transform;
           }
           .marquee-parent:hover .marquee-container {
             animation-play-state: paused;
           }
-        `}</style>
+        ` }} />
         <div className="relative flex overflow-hidden marquee-parent"
           style={{
             maskImage: "linear-gradient(90deg,transparent,black 6%,black 94%,transparent)",
@@ -480,7 +486,7 @@ export default function AboutSectionOne() {
                 key={i}
                 className="w-16 sm:w-20 md:w-28 flex-shrink-0 opacity-20 hover:opacity-100 grayscale hover:grayscale-0 hover:scale-105 transition-all duration-500 block"
               >
-                <Image src={p.src} alt="" width={140} height={70} className="object-contain" />
+                <Image src={p.src} alt={p.name || ""} width={140} height={70} loading="lazy" className="object-contain" />
               </a>
             ))}
           </div>

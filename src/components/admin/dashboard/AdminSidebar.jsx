@@ -5,7 +5,7 @@ import {
   LogOut, LayoutDashboard, Users, Award, BadgeCheck, User, Shield,
   Newspaper, PenTool, MessageSquare, Mail, Megaphone, Trophy,
   PanelLeftClose, PanelLeftOpen, Image as ImageIcon, ScrollText,
-  GraduationCap, BookOpen, ExternalLink, Compass,
+  GraduationCap, BookOpen, ExternalLink, Compass, BarChart3,
 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,6 +32,7 @@ const adminNavItems = [
   { title: "Messages",      view: "contacts",       icon: MessageSquare,   group: "comms" },
   { title: "Newsletter",    view: "newsletter",     icon: Mail,            group: "comms" },
   { title: "Notifications", view: "notifications",  icon: Megaphone,       group: "comms" },
+  { title: "Next Comp Poll",view: "polls",          icon: BarChart3,       group: "comms" },
   { title: "Profile",       view: "profile",        icon: User,            group: "account" },
   { title: "Security",      view: "settings",       icon: Shield,          group: "account" },
 ];
@@ -116,7 +117,7 @@ const SidebarContent = ({ user, currentView, setCurrentView, collapsed, setColla
                 <Compass className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
-                <p className="text-white font-semibold text-[13px] tracking-tight leading-none truncate">
+                <p className="font-raisah text-white font-semibold text-[13px] tracking-tight leading-none truncate">
                   DiscoverArch
                 </p>
                 <p className="text-[#6B7280] text-[11px] mt-0.5 capitalize truncate">

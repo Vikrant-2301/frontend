@@ -295,25 +295,25 @@ const Navbar = ({ isNostalgicPage = false }) => {
   return (
     <>
       {/* Scroll spacer only if NOT on dashboard/nostalgic (they manage their own layout) */}
-      {!isDashboard && !isNostalgicPage && scrolled && <div className="h-[40px]" />}
+      {!isDashboard && !isNostalgicPage && scrolled && <div className="hidden md:block h-[40px]" />}
       
       <nav className="flex items-center justify-center">
         <div
-          className={`fixed z-50 flex w-full justify-between items-center transition-all duration-700 ease-in-out ${
+          className={`fixed z-50 flex justify-between items-center transition-all duration-500 ease-out ${
             isNostalgicPage
-              ? "top-0 h-[64px] rounded-none border-l-0 border-r-0 border-t-0 px-4 md:px-6"
-              : `bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/60 ${
+              ? "top-0 w-full h-[64px] rounded-none border-l-0 border-r-0 border-t-0 px-4 md:px-6"
+              : `bg-white/90 backdrop-blur-[40px] backdrop-saturate-[1.8] border border-white/70 ${
                   scrolled
                     ? `${
                         !isDashboard
-                          ? "top-0 h-[64px]"
-                          : "top-0 left-0 right-0 h-[80px]"
-                      } rounded-none border-t-0 border-l-0 border-r-0 shadow-[0_4px_24px_rgba(0,0,0,0.07)] px-4 md:px-6`
+                          ? "top-3 md:top-0 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] md:w-full h-[54px] md:h-[64px] rounded-full md:rounded-none md:border-t-0 md:border-l-0 md:border-r-0 shadow-[0_10px_32px_rgba(2,9,26,0.18)] md:shadow-[0_4px_24px_rgba(0,0,0,0.07)] px-5 md:px-6"
+                          : "top-0 left-0 right-0 w-full h-[80px] rounded-none border-t-0 border-l-0 border-r-0 shadow-[0_4px_24px_rgba(0,0,0,0.07)] px-4 md:px-6"
+                      }`
                     : `${
                         !isDashboard
-                          ? "top-3 md:top-4 w-[calc(100%-1.5rem)] md:w-[95%] h-[56px] md:h-[64px] rounded-xl md:rounded-lg"
-                          : "w-[calc(100%-1.5rem)] md:w-[95%] mt-3 md:mt-4 h-[56px] md:h-[64px] rounded-xl md:rounded-lg"
-                      } mx-auto shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-3 md:px-6`
+                          ? "top-3.5 md:top-4 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] md:w-[95%] h-[54px] md:h-[64px] rounded-full md:rounded-2xl"
+                          : "w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] md:w-[95%] mt-3.5 md:mt-4 h-[54px] md:h-[64px] rounded-full md:rounded-2xl"
+                      } mx-auto shadow-[0_10px_36px_rgba(2,9,26,0.20)] px-5 md:px-6`
                 }`
           }`}
           style={isNostalgicPage ? {
@@ -329,6 +329,7 @@ const Navbar = ({ isNostalgicPage = false }) => {
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/" className="flex items-center gap-1" id="logo">
+                {/* Temporarily hidden GIF logo
                 <Image
                   src="/assets/ui/logo_gif.gif"
                   alt="logo"
@@ -338,23 +339,29 @@ const Navbar = ({ isNostalgicPage = false }) => {
                   priority
                   unoptimized
                 />
-                <div className="flex flex-col leading-none">
-                  <p className={`font-semibold ${isNostalgicPage ? "text-white" : "text-gray-800"}`}>DiscoverArch</p>
-                  <span style={{
-                    fontSize: "0.59rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
-                    background: "linear-gradient(90deg, #FF9933 0%, #FF9933 30%, #888 48%, #888 52%, #138808 70%, #138808 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "3px",
-                    marginTop: "1px",
-                  }}>
-                    Proudly Indian
+                */}
+                <div className="inline-flex flex-col justify-center leading-none w-fit">
+                  <p className={`font-raisah font-semibold tracking-tight leading-[0.88] text-xl sm:text-[22px] ${isNostalgicPage ? "text-white" : "text-gray-800"}`}>discoverarch</p>
+                  <span
+                    aria-label="Proudly Indian"
+                    className="w-full flex items-center justify-between uppercase font-bold mt-[1px] select-none"
+                    style={{ fontSize: "0.62rem", lineHeight: 1 }}
+                  >
+                    {"PROUDLY INDIAN".split("").map((ch, idx) => {
+                      const color =
+                        idx < 5
+                          ? "#FF9933"
+                          : idx < 9
+                          ? isNostalgicPage
+                            ? "#CBD5E1"
+                            : "#64748B"
+                          : "#138808";
+                      return (
+                        <span key={idx} style={{ color }}>
+                          {ch === " " ? "\u00A0" : ch}
+                        </span>
+                      );
+                    })}
                   </span>
                 </div>
               </Link>
@@ -366,9 +373,6 @@ const Navbar = ({ isNostalgicPage = false }) => {
 
           {/* Right Group */}
           <div className="flex items-center gap-2 md:gap-3">
-            {/* AI Orb — always visible */}
-            <AIOrb />
-
             <div className="hidden xl:flex items-center gap-2">
               {user ? (
                 <DropdownMenu>

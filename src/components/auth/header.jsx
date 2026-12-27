@@ -10,7 +10,7 @@ const font = Poppins({
 export const Header = ({ label }) => {
   return (
     <div className="w-full flex flex-col gap-y-4 items-center jc">
-      <h1 className={cn("text-3xl font-semibold", font.className)}>
+      <h1 className="font-raisah text-3xl font-semibold">
         DiscoverArch
       </h1>
       <p className="text-muted-foreground text-sm">{label}</p>

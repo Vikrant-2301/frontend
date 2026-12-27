@@ -61,6 +61,15 @@ const ProfileCardComponent = ({
   const enterTimerRef = useRef(null);
   const leaveRafRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgErrored, setImgErrored] = useState(false);
+  const avatarImgRef = useRef(null);
+
+  useEffect(() => {
+    if (avatarImgRef.current?.complete && avatarImgRef.current?.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, [avatarUrl]);
 
   const tiltEngine = useMemo(() => {
     if (!enableTilt) return null;
@@ -324,12 +333,31 @@ const ProfileCardComponent = ({
             cursor: 'pointer'
           }}
         >
+          {/* Skeleton shimmer while avatar loads */}
+          {avatarUrl && !imgLoaded && !imgErrored && (
+            <div
+              aria-hidden="true"
+              className="animate-pulse"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: cardRadius,
+                background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
+                zIndex: 1
+              }}
+            />
+          )}
+
           {/* Full-cover avatar photo */}
-          {avatarUrl && (
+          {avatarUrl && !imgErrored && (
             <img
+              ref={avatarImgRef}
               src={avatarUrl}
               alt={`${name} profile photo`}
               loading="lazy"
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgErrored(true)}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -338,13 +366,13 @@ const ProfileCardComponent = ({
                 objectFit: 'cover',
                 objectPosition: 'center top',
                 borderRadius: cardRadius,
+                opacity: imgLoaded ? 1 : 0,
                 transform: isHovered
                   ? `translateX(calc((var(--pointer-from-left) - 0.5) * 8px)) translateY(calc((var(--pointer-from-top) - 0.5) * 4px))`
                   : 'none',
-                transition: isHovered ? 'none' : 'transform 0.5s ease',
+                transition: isHovered ? 'opacity 0.45s ease' : 'transform 0.5s ease, opacity 0.45s ease',
                 zIndex: 1
               }}
-              onError={e => { e.target.style.display = 'none'; }}
             />
           )}
 

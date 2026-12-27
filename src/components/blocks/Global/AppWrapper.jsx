@@ -31,10 +31,10 @@ export default function AppWrapper({ children }) {
 
   useEffect(() => {
     try {
-      const popupShown = sessionStorage.getItem("architopia2_cert_popup_v1");
-      if (!popupShown) {
+      const shown = sessionStorage.getItem("da_sh2_winner_popup_v1");
+      if (!shown) {
         setShowPopup(true);
-        sessionStorage.setItem("architopia2_cert_popup_v1", "true");
+        sessionStorage.setItem("da_sh2_winner_popup_v1", "true");
       }
     } catch {}
   }, []);
@@ -179,7 +179,7 @@ export default function AppWrapper({ children }) {
         </div>
       )}
 
-      {showPopup && showFooterAndPopup && (
+      {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />
       )}
 

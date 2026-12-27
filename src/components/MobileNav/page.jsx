@@ -197,7 +197,6 @@ export default function MobileNav() {
       ],
     },
     { title: "Featured", icon: Star, children: featured, tourId: "nav-featured" },
-    { title: "Tools", href: "/tools", icon: PenTool, tourId: "nav-tools" },
     { title: "Contact", href: "/contact", icon: Mail, tourId: "nav-contact" },
     { title: "More", icon: Grid, children: more, tourId: "nav-certificate" },
   ];
@@ -270,7 +269,7 @@ export default function MobileNav() {
                       unoptimized
                     />
                   </div>
-                  <span className="text-base font-semibold tracking-widest text-white uppercase">
+                  <span className="font-raisah text-base font-semibold tracking-widest text-white uppercase">
                     DiscoverArch
                   </span>
                 </div>

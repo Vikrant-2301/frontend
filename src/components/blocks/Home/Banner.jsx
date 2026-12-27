@@ -4,16 +4,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import Link from "next/link";
-import Image from "next/image";
+import { Space_Grotesk } from "next/font/google";
 import AsdBanner from "@/components/ui/asd";
+import LensWordmark from "@/components/ui/lens-wordmark";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
 import {
   ArrowRight,
+  ArrowUpRight,
+  BookOpen,
   Layers,
   Trophy,
-  Globe2,
-  GraduationCap,
-  Sparkles,
-  Users,
 } from "lucide-react";
 
 /* ─── Rotating dynamic keywords (Zero line jumping) ────────── */
@@ -21,29 +25,74 @@ const dynamicWords = [
   "win global design challenges",
   "build verified 3D portfolios",
   "publish spatial discourse",
-  "connect with 5,000+ creators",
+  "connect with fellow creators",
 ];
 
-/* ─── Key Metrics ──────────────────────────────────────────── */
-const stats = [
-  { value: "5,000+", label: "Architects & Students", icon: Users },
-  { value: "25+",    label: "Global Countries",    icon: Globe2 },
-  { value: "250+",   label: "Institutions & Unis", icon: GraduationCap },
-  { value: "500K+",  label: "Community Reach",     icon: Sparkles },
+/* ─── Bottom Quick-Jump Studio Dock (Replaces static stats) ── */
+const studioHighlights = [
+  {
+    tag: "Live Competition",
+    title: "The Social Hub 2.0",
+    description: "Final jury & ₹20,000 prize pool",
+    href: "/competitions",
+    icon: Trophy,
+    accent: "text-blue-400",
+    dot: "bg-blue-400",
+  },
+  {
+    tag: "Portfolio Studio",
+    title: "Portfolio Builder",
+    description: "Verified architectural boards & CVs",
+    href: "/auth/signup",
+    icon: Layers,
+    accent: "text-sky-400",
+    dot: "bg-sky-400",
+  },
+  {
+    tag: "Editorial & Archive",
+    title: "Design Discourse",
+    description: "Essays, briefs & past winners",
+    href: "/blog",
+    icon: BookOpen,
+    accent: "text-indigo-300",
+    dot: "bg-indigo-400",
+  },
 ];
+
+const HERO_BEAM_CSS = `
+@keyframes daHeroBeamSweep {
+  0%, 100% {
+    transform: translate3d(-6%, 0, 0) rotate(-14deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(6%, 0, 0) rotate(-11deg);
+    opacity: 0.78;
+  }
+}
+.da-hero-beam {
+  animation: daHeroBeamSweep 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .da-hero-beam {
+    animation: none;
+  }
+}
+`;
 
 export function Banner() {
   const containerRef = useRef(null);
-  const badgeRef     = useRef(null);
-  const logoRef      = useRef(null);
-  const titleLine1   = useRef(null);
-  const titleLine2   = useRef(null);
-  const descRef      = useRef(null);
+  const badgeRef = useRef(null);
+  const wordmarkRef = useRef(null);
+  const titleLine1 = useRef(null);
+  const titleLine2 = useRef(null);
+  const descRef = useRef(null);
   const dynamicWordRef = useRef(null);
-  const actionsRef   = useRef(null);
-  const statsBarRef  = useRef(null);
-  const glowOrb1Ref  = useRef(null);
-  const glowOrb2Ref  = useRef(null);
+  const actionsRef = useRef(null);
+  const dockRef = useRef(null);
+  const glowOrb1Ref = useRef(null);
+  const glowOrb2Ref = useRef(null);
   const spotlightRef = useRef(null);
 
   const [wordIndex, setWordIndex] = useState(0);
@@ -54,16 +103,16 @@ export function Banner() {
       if (!dynamicWordRef.current) return;
 
       gsap.to(dynamicWordRef.current, {
-        y: -16,
+        y: -14,
         opacity: 0,
-        duration: 0.32,
+        duration: 0.3,
         ease: "power2.in",
         onComplete: () => {
           setWordIndex((prev) => (prev + 1) % dynamicWords.length);
           gsap.fromTo(
             dynamicWordRef.current,
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }
           );
         },
       });
@@ -86,9 +135,8 @@ export function Banner() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-      // Ambient Background Glow Orbs Breathing Loop
       gsap.to(glowOrb1Ref.current, {
-        scale: 1.2,
+        scale: 1.18,
         opacity: 0.65,
         duration: 4.5,
         repeat: -1,
@@ -97,7 +145,7 @@ export function Banner() {
       });
 
       gsap.to(glowOrb2Ref.current, {
-        scale: 1.25,
+        scale: 1.22,
         opacity: 0.55,
         duration: 5.5,
         repeat: -1,
@@ -105,60 +153,53 @@ export function Banner() {
         ease: "sine.inOut",
       });
 
-      // 1. Top floating badge reveal
       tl.fromTo(
         badgeRef.current,
-        { opacity: 0, y: -20, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.7)" },
-        0.15
+        { opacity: 0, y: -16, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.6)" },
+        0.1
       );
 
-      // 2. Logo reveal with smooth scale
       tl.fromTo(
-        logoRef.current,
-        { opacity: 0, y: 20, scale: 0.92 },
+        wordmarkRef.current,
+        { opacity: 0, y: 20, scale: 0.96 },
         { opacity: 1, y: 0, scale: 1, duration: 0.9 },
-        0.3
+        0.2
       );
 
-      // 3. Headline Line 1 reveal
       tl.fromTo(
         titleLine1.current,
-        { opacity: 0, y: 35, skewY: 1.2 },
-        { opacity: 1, y: 0, skewY: 0, duration: 0.95 },
-        0.45
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.85 },
+        0.35
       );
 
-      // 4. Headline Line 2 reveal
       tl.fromTo(
         titleLine2.current,
-        { opacity: 0, y: 35, skewY: 1.2 },
-        { opacity: 1, y: 0, skewY: 0, duration: 0.95 },
-        0.6
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.85 },
+        0.48
       );
 
-      // 5. Subtitle reveal
       tl.fromTo(
         descRef.current,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8 },
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.75 },
+        0.62
+      );
+
+      tl.fromTo(
+        actionsRef.current?.children || [],
+        { opacity: 0, y: 16, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.75, stagger: 0.1, ease: "back.out(1.4)" },
         0.75
       );
 
-      // 6. Action buttons with bounce
       tl.fromTo(
-        actionsRef.current?.children || [],
-        { opacity: 0, y: 20, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.1, ease: "back.out(1.4)" },
+        dockRef.current,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.85 },
         0.9
-      );
-
-      // 7. Stats bar reveal & stagger items
-      tl.fromTo(
-        statsBarRef.current,
-        { opacity: 0, y: 25 },
-        { opacity: 1, y: 0, duration: 0.9 },
-        1.05
       );
 
       // Magnetic hover on buttons
@@ -166,8 +207,8 @@ export function Banner() {
       buttons?.forEach((btn) => {
         btn.addEventListener("mousemove", (e) => {
           const rect = btn.getBoundingClientRect();
-          const x = (e.clientX - rect.left - rect.width / 2) * 0.25;
-          const y = (e.clientY - rect.top - rect.height / 2) * 0.25;
+          const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
+          const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
           gsap.to(btn, { x, y, duration: 0.3, ease: "power2.out" });
         });
         btn.addEventListener("mouseleave", () => {
@@ -183,125 +224,141 @@ export function Banner() {
     <section
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full h-[100svh] min-h-[600px] max-h-[1080px] overflow-hidden bg-[#030712] text-white flex flex-col justify-between select-none"
+      className="relative w-full min-h-[100svh] overflow-hidden bg-[#02091a] text-white flex flex-col justify-between select-none"
     >
-      {/* ────────────────── 1. BACKGROUND SHADER & AMBIENT GLOWS ────────── */}
+      <style dangerouslySetInnerHTML={{ __html: HERO_BEAM_CSS }} />
+
+      {/* ────────────────── 1. BACKGROUND SHADER, BEAM & GLOWS ────────── */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <AsdBanner />
       </div>
 
-      {/* Ambient Glowing Orbs for Rich Atmosphere (Mobile & Desktop) */}
+      {/* Diagonal Shaft of Ambient Light matching Footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1/2 left-[-10%] w-[120%] h-[180%] z-[1] da-hero-beam"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 20%, rgba(59,130,246,0.10) 45%, rgba(147,197,253,0.16) 50%, rgba(59,130,246,0.08) 55%, transparent 80%)",
+          filter: "blur(42px)",
+        }}
+      />
+
+      {/* Ambient Glowing Orbs */}
       <div
         ref={glowOrb1Ref}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[650px] h-[320px] sm:h-[650px] rounded-full pointer-events-none z-[1]"
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[680px] h-[320px] sm:h-[680px] rounded-full pointer-events-none z-[1]"
         style={{
-          background: "radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, rgba(99, 102, 241, 0.08) 45%, transparent 70%)",
-          filter: "blur(60px)",
+          background:
+            "radial-gradient(circle, rgba(37, 99, 235, 0.20) 0%, rgba(99, 102, 241, 0.08) 45%, transparent 70%)",
+          filter: "blur(64px)",
         }}
       />
 
       <div
         ref={glowOrb2Ref}
-        className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-[280px] sm:w-[500px] h-[280px] sm:h-[500px] rounded-full pointer-events-none z-[1]"
+        className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-[280px] sm:w-[520px] h-[280px] sm:h-[520px] rounded-full pointer-events-none z-[1]"
         style={{
-          background: "radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, transparent 65%)",
-          filter: "blur(50px)",
+          background:
+            "radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 65%)",
+          filter: "blur(52px)",
         }}
       />
 
       {/* Dynamic Mouse Spotlight Glow */}
       <div
         ref={spotlightRef}
-        className="absolute top-0 left-0 z-[2] pointer-events-none transition-opacity duration-300 opacity-0 sm:opacity-80"
+        className="absolute top-0 left-0 z-[2] pointer-events-none transition-opacity duration-300 opacity-0 sm:opacity-90"
         style={{
           transform: "translate3d(-1000px, -1000px, 0) translate(-50%, -50%)",
-          width: 550,
-          height: 550,
-          background: "radial-gradient(circle, rgba(59, 130, 246, 0.09) 0%, transparent 65%)",
-          filter: "blur(40px)",
+          width: 600,
+          height: 600,
+          background:
+            "radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, transparent 65%)",
+          filter: "blur(44px)",
         }}
       />
 
-      {/* Top Vignette */}
+      {/* Top & Bottom Vignettes */}
       <div
         className="absolute inset-x-0 top-0 h-32 z-[3] pointer-events-none"
         style={{
-          background: "linear-gradient(180deg, rgba(3, 7, 18, 0.9) 0%, transparent 100%)",
+          background:
+            "linear-gradient(180deg, rgba(2, 9, 26, 0.9) 0%, transparent 100%)",
         }}
       />
-
-      {/* Bottom Vignette */}
       <div
         className="absolute inset-x-0 bottom-0 h-36 z-[3] pointer-events-none"
         style={{
-          background: "linear-gradient(0deg, rgba(3, 7, 18, 0.95) 0%, transparent 100%)",
+          background:
+            "linear-gradient(0deg, rgba(2, 9, 26, 0.96) 0%, transparent 100%)",
         }}
       />
 
       {/* ────────────────── 2. CENTER BALANCED HERO CLUSTER ─────────────── */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-16 sm:pt-20 pb-4">
-
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-24 sm:pt-28 pb-6">
         {/* Micro Live Network Badge */}
-        <div ref={badgeRef} style={{ opacity: 0 }} className="mb-4 sm:mb-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-500/25 bg-blue-950/40 backdrop-blur-xl shadow-[0_0_16px_rgba(59,130,246,0.15)]">
+        <div ref={badgeRef} style={{ opacity: 0 }} className="mb-3 sm:mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-400/25 bg-blue-950/45 backdrop-blur-xl shadow-[0_0_20px_rgba(59,130,246,0.18)]">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-            <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] uppercase text-blue-200/90 font-mono">
+            <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-200/90 font-mono">
               Global Architecture Network
             </span>
           </div>
         </div>
 
-        {/* Centered DiscoverArch Brand Emblem */}
-        <div ref={logoRef} style={{ opacity: 0 }} className="mb-4 sm:mb-5">
-          <div className="p-1.5 sm:p-2 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-sm shadow-inner inline-flex">
-            <Image
-              src="/assets/ui/full_logo.png"
-              alt="DiscoverArch"
-              width={220}
-              height={54}
-              className="object-contain w-auto h-7 sm:h-9 md:h-10"
-              style={{
-                filter: "brightness(0) invert(1)",
-                opacity: 0.95,
-              }}
-              priority
-            />
-          </div>
+        {/* Interactive Glowing DiscoverArch Lens Wordmark (No dark mist box over grid) */}
+        <div
+          ref={wordmarkRef}
+          style={{ opacity: 0 }}
+          className="w-full max-w-xl sm:max-w-2xl mx-auto mb-3 sm:mb-4"
+        >
+          <LensWordmark
+            text="discoverarch"
+            backgroundColor="transparent"
+            mist={0}
+            blur={0.12}
+            inset={1}
+            lensSize={115}
+            color="#FFFFFF"
+            midColor="rgba(219, 234, 254, 0.92)"
+            bottomColor="rgba(96, 165, 250, 0.82)"
+            outlineColor="rgba(147, 197, 253, 0.95)"
+            glassColor="rgba(59, 130, 246, 0.16)"
+            glowColor="rgba(147, 197, 253, 0.5)"
+            font={{ fontFamily: "Raisah", fontWeight: 500, letterSpacing: "-0.02em" }}
+            showGuides={false}
+            align="center"
+          />
         </div>
 
         {/* Symmetrical Master Headline */}
-        <div className="w-full max-w-4xl mx-auto space-y-1 sm:space-y-1.5">
+        <div className={`${spaceGrotesk.className} w-full max-w-3xl mx-auto space-y-0.5`}>
           <h1
             ref={titleLine1}
             style={{ opacity: 0 }}
-            className="text-[clamp(1.85rem,4.4vw,3.6rem)] font-extrabold tracking-[-0.035em] leading-[1.12] text-white"
+            className="text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium tracking-[-0.02em] leading-[1.2] text-white/95"
           >
-            <span className="hidden sm:inline">Where Architecture&apos;s Next Generation</span>
-            <span className="inline sm:hidden">
-              Where Architecture&apos;s<br />Next Generation
-            </span>
+            Where Architecture&apos;s Next Generation
           </h1>
 
           <h2
             ref={titleLine2}
             style={{ opacity: 0 }}
-            className="text-[clamp(1.85rem,4.4vw,3.6rem)] font-extrabold tracking-[-0.035em] leading-[1.12] text-white/55"
+            className="text-[clamp(1.35rem,2.6vw,2.15rem)] font-normal tracking-[-0.02em] leading-[1.2] text-blue-200/65"
           >
-            <span className="hidden sm:inline">Designs, Showcases & Connects.</span>
-            <span className="inline sm:hidden">
-              Designs, Showcases<br />& Connects.
-            </span>
+            Designs, Showcases &amp; Connects.
           </h2>
         </div>
 
-        {/* Guaranteed Single-Line Subtitle (Fixed Height, No Jump) */}
+        {/* Guaranteed Single-Line Subtitle */}
         <div
           ref={descRef}
           style={{ opacity: 0 }}
-          className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center mt-3 sm:mt-5 max-w-xl sm:max-w-2xl mx-auto px-2"
+          className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center mt-3 sm:mt-4 max-w-xl sm:max-w-2xl mx-auto px-2"
         >
-          <p className="text-xs sm:text-sm md:text-base text-white/60 font-normal leading-normal">
-            DiscoverArch is the global ecosystem for architects and students to{" "}
+          <p className="text-xs sm:text-sm md:text-base text-slate-300/75 font-normal leading-normal">
+            An ecosystem built for architects and students to{" "}
             <span className="inline-block font-semibold text-white min-w-[190px] sm:min-w-[240px] text-left sm:text-center">
               <span
                 ref={dynamicWordRef}
@@ -314,10 +371,10 @@ export function Banner() {
           </p>
         </div>
 
-        {/* Apple-Style Action Buttons with Magnetic Feel */}
+        {/* Action Buttons with Magnetic Feel */}
         <div
           ref={actionsRef}
-          className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none"
+          className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none"
         >
           <Link
             href="/competitions"
@@ -332,49 +389,55 @@ export function Banner() {
             href="/auth/signup"
             className="magnetic-btn btn-apple-glass w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium"
           >
-            <Layers className="w-4 h-4 text-white/70" />
+            <Layers className="w-4 h-4 text-white/75" />
             <span>Build Portfolio</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-medium border border-emerald-500/30">
               Free
             </span>
           </Link>
         </div>
-
       </div>
 
-      {/* ────────────────── 3. BOTTOM METRICS BAR ─────────────────────────── */}
+      {/* ────────────────── 3. STUDIO QUICK-JUMP DOCK ──────────────────────── */}
       <div
-        ref={statsBarRef}
+        ref={dockRef}
         style={{ opacity: 0 }}
-        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-4 sm:pb-6"
+        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-5 sm:pb-7"
       >
-        <div className="w-full rounded-2xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl px-4 sm:px-6 py-3 sm:py-4 shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 divide-y-0 sm:divide-y-0 md:divide-x divide-white/[0.06]">
-            {stats.map((s, i) => {
-              const Icon = s.icon;
-              return (
-                <div
-                  key={i}
-                  className={`flex flex-col items-center text-center p-1.5 sm:p-2 ${
-                    i > 0 ? "md:pl-4" : ""
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <Icon className="w-3.5 h-3.5 text-blue-400/80 hidden sm:inline-block" />
-                    <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-white">
-                      {s.value}
-                    </span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5">
+          {studioHighlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group relative flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-blue-400/35 hover:bg-white/[0.06] backdrop-blur-xl px-4 py-3.5 transition-all duration-300 shadow-[0_8px_28px_rgba(0,0,0,0.3)]"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="mt-0.5 w-9 h-9 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:border-blue-400/30 transition-colors">
+                    <Icon className={`w-4 h-4 ${item.accent}`} />
                   </div>
-                  <span className="text-[9.5px] sm:text-[11px] font-medium text-white/45 tracking-wider uppercase">
-                    {s.label}
-                  </span>
+                  <div className="min-w-0 text-left">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
+                      <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-white truncate mt-0.5">
+                      {item.title}
+                    </p>
+                    <p className="text-[11.5px] text-slate-400 truncate">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+                <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+              </Link>
+            );
+          })}
         </div>
       </div>
-
     </section>
   );
 }

@@ -40,3 +40,5 @@ export const deletePendingBlog = async (id) => localApi.delete(`/api/pending-blo
 
 export const fetchAdminMentors = async () => (await localApi.get('/api/admin/mentors')).data;
 export const fetchAdminLegacyUsers = async () => (await localApi.get('/api/admin/legacy-users')).data;
+export const fetchCompetitionPolls = async () => (await localApi.get('/api/competition-poll')).data;
+export const deleteCompetitionPoll = async (id) => localApi.delete(`/api/competition-poll?id=${encodeURIComponent(id)}`);

@@ -1,28 +1,38 @@
 "use client";
 
-import AboutSectionOne from "@/components/about/AboutSectionOne";
-import WinterBanner from "@/components/blocks/Home/WinterBanner";
-// import Banner from "@/components/blocks/Home/Banner";
-import Testimonials from "@/components/blocks/Home/testimonials";
-import { WriteForUs, PortfolioFeatureSection } from "@/components/blocks/Home/WriteForUs";
+import dynamic from "next/dynamic";
+import Banner from "@/components/blocks/Home/Banner";
+
+const AboutSectionOne = dynamic(
+  () => import("@/components/about/AboutSectionOne"),
+  { ssr: true }
+);
+const PortfolioFeatureSection = dynamic(
+  () =>
+    import("@/components/blocks/Home/WriteForUs").then(
+      (mod) => mod.PortfolioFeatureSection
+    ),
+  { ssr: true }
+);
+const WriteForUs = dynamic(
+  () =>
+    import("@/components/blocks/Home/WriteForUs").then((mod) => mod.WriteForUs),
+  { ssr: true }
+);
+const Testimonials = dynamic(
+  () => import("@/components/blocks/Home/testimonials"),
+  { ssr: false }
+);
 
 function HomePage() {
   return (
-    <div className="relative overflow-hidden">
-      {/* Main content */}
+    <div className="relative overflow-x-clip">
       <div className="relative z-10">
-        {/* Temporary Winter Theme Hero — restore <Banner /> after winter */}
-        <WinterBanner />
+        <Banner />
         <AboutSectionOne />
-        {/* Portfolio feature highlight — NEW */}
         <PortfolioFeatureSection />
-        {/* Write for us / Community publishing — NEW */}
         <WriteForUs />
-        {/* <JoinUs /> */}
-        {/* <Partners /> */}
-        {/* <MyTeam /> */}
         <Testimonials />
-        {/* <Articles className="hidden md:block" /> */}
       </div>
     </div>
   );

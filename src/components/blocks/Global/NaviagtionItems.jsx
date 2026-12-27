@@ -433,7 +433,6 @@ export function NavigationItems({ scrolled = true, isNostalgicPage = false }) {
             tourId="nav-featured"
             isNostalgicPage={isNostalgicPage}
           />
-          <NavLink href="/tools" data-tour-id="nav-tools" isNostalgicPage={isNostalgicPage}>Tools</NavLink>
           <NavTrigger
             label="More"
             isActive={openMenu === "more"}

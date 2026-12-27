@@ -1,368 +1,426 @@
 "use client";
 
-import { useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  X,
-  ArrowUpRight,
-  Trophy,
-  Users,
-  Globe2,
-  Check,
-  Instagram,
-  Linkedin,
-  Youtube,
-  Twitter,
-} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ArrowUpRight, ArrowRight, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
-const competitionUrl = "/competitions/socialhub-2";
-const liveStreamUrl = "https://youtube.com/live/DHFct39EK_Q?feature=share";
+const WINNER_DATE = new Date("2027-01-31T23:59:59+05:30").getTime();
+const POLL_VOTED_KEY = "da_sh2_poll_voted_v1";
 
-const socials = [
-  { href: "https://instagram.com/discoverarch", label: "Instagram", Icon: Instagram },
-  { href: "https://www.linkedin.com/company/discoverarch/", label: "LinkedIn", Icon: Linkedin },
-  { href: "https://www.youtube.com/@discoverarch", label: "YouTube", Icon: Youtube },
-  { href: "https://x.com/discoverarch", label: "X", Icon: Twitter },
+// `id` is what gets sent to the API, so keep these values unchanged.
+const THEME_OPTIONS = [
+  { id: "Adaptive Reuse & Heritage", sub: "Transform historic structures" },
+  { id: "Sustainable Urban Housing", sub: "Net-zero community living" },
+  { id: "Micro-Living & Tiny Spaces", sub: "High-efficiency compact homes" },
+  { id: "Climate-Resilient Coastal", sub: "Flood & heat adaptive design" },
+  { id: "Eco-Pavilion & Landscape", sub: "Biophilic civic installations" },
+  { id: "Open Thesis / Wildcard", sub: "Any bold spatial manifesto" },
 ];
 
-const facts = [
-  { icon: Trophy, value: "₹20,000", label: "Total prize pool" },
-  { icon: Globe2, value: "06", label: "Global jury members" },
-  { icon: Users, value: "Mailed", label: "Shortlisted entrants" },
-  { icon: Youtube, value: "1:00 PM", label: "IST Live · 13 Dec" },
-];
+const ROLES = ["Student", "Young Architect", "Studio / Team", "Enthusiast"];
 
-const stages = [
-  { number: "01", label: "The brief", complete: true },
-  { number: "02", label: "Design", complete: true },
-  { number: "03", label: "Submission", complete: true },
-  { number: "04", label: "Final jury", complete: false },
-];
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2";
 
-const reveal = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+const FIELD =
+  "h-11 w-full rounded-none border-0 border-b border-stone-300 bg-transparent px-0 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-stone-900 sm:text-sm";
 
-export default function RegistrationPopup({ onClose }) {
+function getCountdown() {
+  const diff = Math.max(0, WINNER_DATE - Date.now());
+  return {
+    done: diff === 0,
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff / 3600000) % 24),
+    mins: Math.floor((diff / 60000) % 60),
+  };
+}
+
+// Escape to close, keep keyboard focus inside, and stop the page scrolling behind.
+function useDialogBehaviour(ref, onClose) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
+    const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    ref.current?.focus();
 
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose?.();
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeRef.current?.();
+      if (e.key !== "Tab" || !ref.current) return;
+
+      const items = ref.current.querySelectorAll(
+        "a[href], button:not([disabled]), input:not([disabled])"
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey && (active === first || active === ref.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
 
-    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
+      document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus?.();
     };
-  }, [onClose]);
+  }, [ref]);
+}
 
-  const close = () => onClose?.();
+// Original line drawing: three nested arches on a ground line.
+function Arches() {
+  return (
+    <svg
+      viewBox="0 0 320 190"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
+      aria-hidden="true"
+      className="mx-auto hidden w-full max-w-[280px] text-stone-400 lg:block [@media(max-height:720px)]:!hidden"
+    >
+      {[
+        "M40 180V120a120 120 0 0 1 240 0v60",
+        "M70 180V120a90 90 0 0 1 180 0v60",
+        "M100 180V120a60 60 0 0 1 120 0v60",
+      ].map((d, i) => (
+        <motion.path
+          key={d}
+          d={d}
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.2, delay: 0.15 + i * 0.15, ease: "easeInOut" }}
+        />
+      ))}
+      <path d="M8 180h304" />
+      <path d="M160 0v180" strokeDasharray="2 5" />
+      <circle cx="160" cy="120" r="3" fill="currentColor" />
+    </svg>
+  );
+}
+
+export default function RegistrationPopup({ onClose }) {
+  const { user } = useAuth();
+  const [selectedTheme, setSelectedTheme] = useState(THEME_OPTIONS[0].id);
+  const [customIdea, setCustomIdea] = useState("");
+  const [roleType, setRoleType] = useState(ROLES[0]);
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [summary, setSummary] = useState(null);
+  const [countdown, setCountdown] = useState(null);
+  const dialogRef = useRef(null);
+
+  useDialogBehaviour(dialogRef, onClose);
+
+  useEffect(() => {
+    if (user?.email) setEmail(user.email);
+  }, [user?.email]);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(POLL_VOTED_KEY) === "true") {
+        fetch("/api/competition-poll?summary=true")
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.breakdown) {
+              setSummary(d);
+              setSubmitted(true);
+            }
+          })
+          .catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setCountdown(getCountdown());
+    tick();
+    const id = setInterval(tick, 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedTheme) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/competition-poll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ selectedTheme, customIdea, roleType, email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not submit vote");
+      setSummary(data.summary);
+      setSubmitted(true);
+      try {
+        localStorage.setItem(POLL_VOTED_KEY, "true");
+      } catch {}
+      toast.success("Vote recorded! Thanks for shaping our next competition.");
+    } catch (err) {
+      toast.error(err.message || "Failed to submit vote");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <AnimatePresence>
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-stone-950/50 backdrop-blur-md sm:items-center sm:p-6"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
+    >
       <motion.div
-        className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#030817]/85 p-3 backdrop-blur-xl sm:p-5"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) close();
-        }}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="poll-popup-title"
+        tabIndex={-1}
+        initial={{ opacity: 0, y: 32 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 32 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative flex max-h-[94dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_40px_120px_-20px_rgba(12,10,9,0.45)] outline-none sm:rounded-[28px] lg:h-[660px]"
       >
-        {/* Ambient light */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 45%, rgba(37,99,235,.20), transparent 52%), radial-gradient(ellipse at 12% 90%, rgba(14,165,233,.10), transparent 35%)",
-          }}
-        />
-
-        <motion.section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="social-hub-popup-title"
-          initial={{ opacity: 0, y: 28, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 18, scale: 0.98 }}
-          transition={{ type: "spring", stiffness: 240, damping: 26 }}
-          className="relative z-10 my-auto grid w-full overflow-hidden rounded-[22px] border border-white/15 bg-[#f8faff] shadow-[0_35px_120px_rgba(0,0,0,.55)] sm:rounded-[26px] portrait:max-w-[480px] portrait:grid-cols-1 landscape:max-w-[min(1060px,94vw)] landscape:grid-cols-[1.04fr_.96fr]"
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close popup"
+          className={`absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-stone-500 backdrop-blur transition hover:rotate-90 hover:text-stone-950 ${FOCUS}`}
         >
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close popup"
-            className="absolute right-3.5 top-3.5 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/95 text-slate-700 shadow-sm backdrop-blur transition hover:rotate-90 hover:bg-white hover:text-slate-950 sm:right-4 sm:top-4"
-          >
-            <X size={16} />
-          </button>
+          <X className="h-5 w-5" strokeWidth={1.5} />
+        </button>
 
-          {/* LEFT / TOP: architectural visual */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-[#050d22] p-5 text-white sm:p-6 landscape:p-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.10]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)",
-                backgroundSize: "42px 42px",
-                maskImage:
-                  "linear-gradient(to bottom, black, transparent 90%)",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-blue-600/30 blur-[100px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full bg-cyan-500/15 blur-[100px]"
-            />
-
-            <div className="relative z-10 flex items-center justify-between gap-4 portrait:pr-11">
-              <img
-                src="/assets/ui/full_logo.png"
-                alt="DiscoverArch"
-                className="h-5 w-auto object-contain brightness-0 invert sm:h-6"
-              />
-              <span className="rounded-full border border-blue-300/30 bg-blue-400/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.2em] text-blue-200 sm:px-3 sm:py-1.5">
-                Edition 02
-              </span>
-            </div>
-
-            <div className="relative z-10 mt-4 flex flex-1 flex-col justify-center">
-              <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-blue-300">
-                <span className="h-px w-7 bg-blue-400" />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+          {/* Results announcement */}
+          <aside className="flex flex-col justify-between gap-6 bg-[#F6F3EE] px-6 pb-7 pt-8 text-center sm:px-10 lg:col-span-5 lg:overflow-y-auto lg:py-10">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-stone-500">
                 The Social Hub 2.0
-              </div>
-
-              <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0b1730] p-1.5 shadow-[0_25px_70px_rgba(0,0,0,.45)] sm:p-2">
-                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-[#071126] landscape:aspect-[16/10]">
-                  <img
-                    src="/assets/competitions/socialhub-2/socialhub2.png"
-                    alt="The Social Hub 2.0 architectural concept"
-                    className="h-full w-full object-contain p-2 transition duration-700 hover:scale-[1.035]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030a19]/80 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3.5 sm:bottom-3.5 sm:left-4">
-                    <p className="text-[8px] font-semibold uppercase tracking-[.24em] text-blue-200 sm:text-[9px]">
-                      Reimagining community spaces
-                    </p>
-                    <p className="mt-0.5 text-lg font-semibold tracking-tight text-white sm:text-xl">
-                      Ideas move us forward.
-                    </p>
-                  </div>
-                  <div className="absolute right-2.5 top-2.5 rounded-full border border-white/20 bg-[#061126]/75 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.16em] text-white backdrop-blur sm:right-3 sm:top-3 sm:px-3 sm:text-[9px]">
-                    Architecture · 2026
-                  </div>
-                </div>
-              </div>
+              </p>
+              <h2 className="mt-4 font-serif text-3xl leading-[1.15] text-stone-950 lg:text-[40px]">
+                Winners announced
+                <span className="block italic text-blue-800">31 January 2027</span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-stone-600">
+                Our global jury is evaluating all shortlisted entries. Official
+                results, ₹20,000 prize awards, and the digital publication go
+                live on January 31, 2027.
+              </p>
             </div>
 
-            <div className="relative z-10 mt-4 border-t border-white/10 pt-3.5 sm:pt-4">
-              <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-[9px] font-bold uppercase tracking-[.25em] text-slate-400">
-                  The competition journey
-                </span>
-                <span className="text-[9px] font-medium uppercase tracking-[.16em] text-blue-300">
-                  Final stage
-                </span>
-              </div>
+            <Arches />
 
-              <div className="grid grid-cols-4 gap-2">
-                {stages.map((stage, index) => (
-                  <div key={stage.number} className="min-w-0">
-                    <div className="mb-2 flex items-center gap-1.5">
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${
-                          stage.complete
-                            ? "bg-blue-500 text-white"
-                            : "border border-blue-300 bg-blue-300/10 text-blue-200"
-                        }`}
-                      >
-                        {stage.complete ? <Check size={11} /> : stage.number}
-                      </span>
-                      {index < stages.length - 1 && (
-                        <span className="h-px flex-1 bg-white/15" />
-                      )}
-                    </div>
-                    <p
-                      className={`text-[9px] leading-tight sm:text-[10px] ${
-                        stage.complete ? "text-slate-400" : "font-semibold text-white"
-                      }`}
-                    >
-                      {stage.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3.5 flex items-center justify-between border-t border-white/10 pt-3">
-                <span className="text-[9px] font-bold uppercase tracking-[.24em] text-slate-500">
-                  DiscoverArch
-                </span>
-                <div className="flex items-center gap-3 text-slate-400">
-                  {socials.map(({ href, label, Icon }) => (
-                    <a
-                      key={label}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      className="transition hover:-translate-y-0.5 hover:text-blue-300"
-                    >
-                      <Icon size={14} />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT / BOTTOM: final jury announcement */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-[#fbfcff] px-5 py-5 sm:px-7 sm:py-6 landscape:px-7 landscape:py-6 lg:landscape:px-9 lg:landscape:py-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-blue-100/70 blur-[90px]"
-            />
-
-            <div className="relative z-10">
-              <motion.div
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                className="mb-3.5 flex flex-wrap items-center gap-2 landscape:pr-11"
-              >
-                <span className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[9px] font-bold uppercase tracking-[.18em] text-red-700">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
-                  Live tomorrow · 1:00 PM IST
-                </span>
-                <span className="text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">
-                  13 December 2026
-                </span>
-              </motion.div>
-
-              <motion.div
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                transition={{ delay: 0.06 }}
-              >
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[.28em] text-blue-700">
-                  The Social Hub 2.0 · Final Stage
+            <div>
+              {countdown?.done ? (
+                <p className="font-serif text-xl italic text-stone-900">
+                  Results day has arrived
                 </p>
-                <h2
-                  id="social-hub-popup-title"
-                  className="max-w-[520px] text-[clamp(1.85rem,3.6vw,3.15rem)] font-semibold leading-[.95] tracking-[-.055em] text-[#07132c]"
-                >
-                  THE FINAL
-                  <span className="block text-blue-700">JURY LIVE.</span>
-                </h2>
-                <p className="mt-2.5 max-w-[440px] text-xs leading-relaxed text-slate-600 sm:text-[13.5px] sm:leading-6">
-                  The final jury for The Social Hub 2.0 goes live tomorrow at{" "}
-                  <span className="font-semibold text-slate-900">1:00 PM IST</span>.
-                  Shortlisted participants have been mailed—join the YouTube
-                  livestream as our global jury evaluates the top entries.
-                </p>
-              </motion.div>
-
-              <motion.div
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                transition={{ delay: 0.12 }}
-                className="my-4 grid grid-cols-2 gap-2.5 sm:my-5"
-              >
-                {facts.map(({ icon: Icon, value, label }) => (
-                  <div
-                    key={label}
-                    className="group flex min-h-[64px] items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white/80 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_28px_rgba(30,64,175,.08)] sm:p-3"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-                      <Icon size={17} strokeWidth={1.8} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-base font-bold tracking-tight text-[#101b32] sm:text-lg">
-                        {value}
-                      </span>
-                      <span className="mt-0.5 block text-[9px] font-semibold uppercase leading-tight tracking-[.12em] text-slate-400 sm:text-[10px]">
+              ) : (
+                <dl className="flex justify-center divide-x divide-stone-300">
+                  {[
+                    ["Days", countdown?.days],
+                    ["Hours", countdown?.hours],
+                    ["Minutes", countdown?.mins],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex w-24 flex-col-reverse">
+                      <dt className="mt-1 text-[9px] uppercase tracking-[0.25em] text-stone-500">
                         {label}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </motion.div>
-
-              <motion.div
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                transition={{ delay: 0.18 }}
-                className="border-l-2 border-blue-600 pl-4"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">
-                  Shortlisted participants mailed · Watch live
-                </p>
-                <p className="mt-1.5 text-xs leading-6 text-slate-600">
-                  All shortlisted entrants have received their jury schedule via
-                  email. Everyone is welcome to watch the live jury session on
-                  YouTube.
-                </p>
-              </motion.div>
-            </div>
-
-            <motion.div
-              variants={reveal}
-              initial="hidden"
-              animate="visible"
-              transition={{ delay: 0.22 }}
-              className="relative z-10 mt-4 sm:mt-5"
-            >
-              <a
-                href={liveStreamUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={close}
-                className="group flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#1749d1] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(23,73,209,.25)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#103db9] hover:shadow-[0_16px_34px_rgba(23,73,209,.32)] sm:min-h-[48px] sm:px-6"
-              >
-                <Youtube size={18} />
-                <span>Watch Jury Live on YouTube</span>
-                <ArrowUpRight
-                  size={17}
-                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-
-              <div className="mt-4 flex items-center justify-between gap-4">
+                      </dt>
+                      <dd className="font-serif text-4xl tabular-nums text-stone-950">
+                        {value === undefined ? "–" : String(value).padStart(2, "0")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="mt-4 text-xs text-stone-500">
+                11:59 PM IST ·{" "}
                 <Link
-                  href={competitionUrl}
-                  onClick={close}
-                  className="text-[11px] font-medium text-slate-500 transition hover:text-blue-700"
+                  href="/competitions/socialhub-2"
+                  onClick={onClose}
+                  className="text-stone-900 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-900"
                 >
-                  Discover the jury & competition details
+                  View timeline
                 </Link>
-                <button
-                  type="button"
-                  onClick={close}
-                  className="text-[11px] font-medium text-slate-400 transition hover:text-slate-800"
+              </p>
+            </div>
+          </aside>
+
+          {/* Poll */}
+          <div className="lg:col-span-7 lg:min-h-0 lg:overflow-y-auto">
+            <AnimatePresence mode="wait">
+              {!submitted ? (
+                <motion.form
+                  key="poll-form"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onSubmit={handleSubmit}
+                  className="flex min-h-full flex-col"
                 >
-                  Maybe later
-                </button>
-              </div>
-            </motion.div>
+                  <div className="flex-1 px-6 pb-4 pt-8 sm:px-10 lg:pt-10">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-800">
+                      Community poll · Next edition
+                    </p>
+                    <h3 id="poll-popup-title" className="mt-3 max-w-md text-balance font-serif text-2xl leading-tight text-stone-950 sm:text-[30px]">
+                      What competition should we host next?
+                    </h3>
+
+                    <fieldset className="mt-5">
+                      <legend className="sr-only">Choose a theme</legend>
+                      <div className="grid border-t border-stone-200 sm:grid-cols-2 sm:gap-x-6">
+                        {THEME_OPTIONS.map((opt) => (
+                          <label key={opt.id} className="group flex cursor-pointer items-center gap-3 border-b border-stone-200 py-3">
+                            <input
+                              type="radio"
+                              name="theme"
+                              value={opt.id}
+                              checked={selectedTheme === opt.id}
+                              onChange={() => setSelectedTheme(opt.id)}
+                              className="peer sr-only"
+                            />
+                            <span className="min-w-0 flex-1 transition-transform duration-300 group-hover:translate-x-1 peer-checked:translate-x-1 peer-checked:[&>span:first-child]:text-blue-800">
+                              <span className="block text-sm font-medium text-stone-900">{opt.id}</span>
+                              <span className="block text-xs text-stone-500">{opt.sub}</span>
+                            </span>
+                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-stone-300 transition after:h-1.5 after:w-1.5 after:rounded-full after:bg-white after:content-[''] peer-checked:border-blue-800 peer-checked:bg-blue-800 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700 peer-focus-visible:ring-offset-2" />
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <fieldset className="mt-5">
+                      <legend className="text-[10px] font-semibold uppercase tracking-[0.25em] text-stone-500">
+                        I am a
+                      </legend>
+                      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                        {ROLES.map((role) => (
+                          <label key={role} className="cursor-pointer">
+                            <input
+                              type="radio"
+                              name="role"
+                              value={role}
+                              checked={roleType === role}
+                              onChange={() => setRoleType(role)}
+                              className="peer sr-only"
+                            />
+                            <span className="block border-b border-transparent py-1.5 text-sm text-stone-500 transition-colors hover:text-stone-900 peer-checked:border-stone-950 peer-checked:font-medium peer-checked:text-stone-950 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700">
+                              {role}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <div className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        aria-label="Suggest a brief or topic (optional)"
+                        value={customIdea}
+                        onChange={(e) => setCustomIdea(e.target.value)}
+                        placeholder="Suggest a topic (optional)"
+                        className={FIELD}
+                      />
+                      <input
+                        type="email"
+                        aria-label="Email for early alert (optional)"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email for early alert (optional)"
+                        className={FIELD}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sticky bottom-0 flex items-center justify-between gap-4 bg-white/95 px-6 py-4 backdrop-blur sm:px-10">
+                    <button type="button" onClick={onClose} className={`text-sm text-stone-500 hover:text-stone-950 ${FOCUS}`}>
+                      Maybe later
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className={`group inline-flex h-12 items-center gap-3 rounded-full bg-stone-950 px-7 text-sm font-medium text-white transition-colors hover:bg-blue-900 disabled:opacity-60 ${FOCUS}`}
+                    >
+                      Submit vote
+                      {submitting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      )}
+                    </button>
+                  </div>
+                </motion.form>
+              ) : (
+                <motion.div
+                  key="poll-results"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex min-h-full flex-col justify-center px-6 py-10 sm:px-10"
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-800">
+                    Vote recorded · {summary?.total || 1} total
+                  </p>
+                  <h3 id="poll-popup-title" className="mt-3 font-serif text-[30px] leading-tight text-stone-950">
+                    What the community wants
+                  </h3>
+
+                  <ul className="mt-7 space-y-5">
+                    {(summary?.breakdown || []).map((item, i) => (
+                      <li key={item.theme}>
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="text-sm text-stone-900">{item.theme}</span>
+                          <span className="shrink-0 font-serif text-lg tabular-nums text-stone-950">
+                            {item.percent}%
+                            <span className="ml-2 font-sans text-xs text-stone-400">{item.count}</span>
+                          </span>
+                        </div>
+                        <div className="mt-2 h-px bg-stone-200">
+                          <motion.div
+                            className="h-[3px] -translate-y-px rounded-full bg-blue-800"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${item.percent}%` }}
+                            transition={{ duration: 0.8, delay: i * 0.07, ease: "easeOut" }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
+                    <Link
+                      href="/competitions/socialhub-2"
+                      onClick={onClose}
+                      className={`inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-950 ${FOCUS}`}
+                    >
+                      Social Hub 2.0 timeline <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className={`h-12 rounded-full bg-stone-950 px-9 text-sm font-medium text-white hover:bg-blue-900 ${FOCUS}`}
+                    >
+                      Done
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </motion.section>
+        </div>
       </motion.div>
-    </AnimatePresence>
+    </div>
   );
 }

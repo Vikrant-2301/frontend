@@ -48,6 +48,8 @@ import {
   createPendingBlog,
   fetchAdminMentors,
   fetchAdminLegacyUsers,
+  fetchCompetitionPolls,
+  deleteCompetitionPoll,
 } from "@/hooks/adminLocalApi";
 
 import AdminSidebar, { MobileBottomNav, MobileNavDrawer } from "@/components/admin/dashboard/AdminSidebar";
@@ -89,6 +91,7 @@ import {
 import ContactsTable from "../tables/ContactsTable";
 import NewsletterTable from "../tables/NewsletterTable";
 import NotificationsTable from "../tables/NotificationsTable";
+import PollResponsesTable from "../tables/PollResponsesTable";
 import WallpapersTable from "../tables/WallpapersTable";
 import AddNotificationModal from "../modals/AddNotificationModal";
 import AdminVotingPage from "@/app/admin/dashboard/voting/page";
@@ -430,6 +433,14 @@ const AdminContentArea = ({
           data={data.notifications}
           onAdd={handlers.handleOpenAddNotificationModal}
           onDelete={handlers.handleDeleteNotification}
+        />
+      );
+    case "polls":
+      return (
+        <PollResponsesTable
+          pollData={data.polls}
+          onDelete={handlers.handleDeletePoll}
+          loading={viewLoading && !(data.polls?.responses?.length)}
         />
       );
     case "profile":
@@ -976,6 +987,7 @@ const INITIAL_ADMIN_DATA = {
   dbRegistrations: [],
   mentors: [],
   legacyUsers: [],
+  polls: { responses: [], summary: { total: 0, breakdown: [] } },
   adminProfile: null,
 };
 
@@ -1145,6 +1157,20 @@ export default function AdminDashboardLayout() {
       simpleSlice("posts", fetchPosts, "posts");
       simpleSlice("mentors", fetchAdminMentors, "mentors");
 
+      if (needed.includes("polls")) {
+        runners.push(
+          fetchCompetitionPolls()
+            .catch(() => ({ responses: [], summary: { total: 0, breakdown: [] } }))
+            .then((res) => {
+              loadedSlicesRef.current.add("polls");
+              setData((prev) => ({
+                ...prev,
+                polls: res || { responses: [], summary: { total: 0, breakdown: [] } },
+              }));
+            })
+        );
+      }
+
       if (needed.includes("profile")) {
         runners.push(
           fetchUserByEmail(user.email)
@@ -1193,6 +1219,8 @@ export default function AdminDashboardLayout() {
           return ["subscribers"];
         case "notifications":
           return ["notifications", "users"];
+        case "polls":
+          return ["polls"];
         case "profile":
           return ["profile"];
         default:
@@ -1480,6 +1508,7 @@ export default function AdminDashboardLayout() {
     handleDeleteSubscriber: createDeleteHandler(deleteAdminSubscriber, "subscriber", "subscribers"),
     handleOpenAddNotificationModal: () => setIsAddNotificationModalOpen(true),
     handleDeleteNotification: createDeleteHandler(deleteNotification, "notification", "notifications"),
+    handleDeletePoll: createDeleteHandler(deleteCompetitionPoll, "poll response", "polls"),
     handleOpenAddCompetitionModal: () => {
       setCompetitionForm({ mode: "add", data: null });
       setIsAddCompetitionModalOpen(true);
@@ -1507,6 +1536,7 @@ export default function AdminDashboardLayout() {
     contacts: "Messages",
     newsletter: "Newsletter",
     notifications: "Notifications",
+    polls: "Next Competition Poll",
     profile: "My Profile",
     settings: "Security",
   };

@@ -1,9 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
+import LazyImage from "@/components/ui/lazy-image";
 
-/* ─── Data ──────────────────────────────────────────────────── */
 const reviews = [
   {
     name: "Tanvi Pawde",
@@ -97,72 +96,72 @@ const reviews = [
   },
 ];
 
-/* ─── Styles ────────────────────────────────────────────────── */
-const CARD_GLASS = {
-  background: "rgba(255,255,255,0.032)",
-  backdropFilter: "blur(24px)",
-  borderColor: "rgba(255,255,255,0.07)",
-};
+const MARQUEE_CSS = `
+@keyframes daMarqueeLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes daMarqueeRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.da-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.da-marquee-left {
+  animation: daMarqueeLeft 46s linear infinite;
+}
+.da-marquee-right {
+  animation: daMarqueeRight 46s linear infinite;
+}
+.da-marquee-wrap:hover .da-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .da-marquee-track { animation: none; }
+}
+`;
 
-/* ─── Components ────────────────────────────────────────────── */
-function TiltCard({ name, username, body, img }) {
-  const cardRef = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const xSpring = useSpring(x, { stiffness: 200, damping: 25 });
-  const ySpring = useSpring(y, { stiffness: 200, damping: 25 });
-  const rotateX = useTransform(ySpring, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(xSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
-
-  function onMove(e) {
-    const rect = cardRef.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
-  }
-  function onLeave() { x.set(0); y.set(0); }
-
+function ReviewCard({ name, username, body, img }) {
   return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ rotateX, rotateY, perspective: "800px", ...CARD_GLASS }}
-      className="group relative flex-shrink-0 w-[280px] md:w-[320px] p-5 rounded-2xl border mx-2 cursor-default overflow-hidden"
+    <div
+      className="group relative flex-shrink-0 w-[280px] md:w-[320px] p-5 rounded-2xl border mx-2 cursor-default transition-transform duration-300 ease-out hover:-translate-y-1"
+      style={{
+        background: "rgba(10, 20, 44, 0.88)",
+        borderColor: "rgba(255,255,255,0.08)",
+      }}
     >
-      <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.06) 0%, transparent 60%)" }} />
-
       <p className="text-slate-300 text-[13px] leading-relaxed line-clamp-4 font-light italic">
         &ldquo;{body}&rdquo;
       </p>
 
       <div className="flex items-center gap-3 mt-5 pt-4 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-        <img 
-          src={img} 
-          alt={name} 
-          className="w-9 h-9 rounded-full bg-slate-800 border border-white/10"
+        <LazyImage
+          src={img}
+          alt={name}
+          wrapperClassName="relative w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-white/10"
+          className="w-9 h-9 rounded-full object-cover bg-slate-800"
+          skeletonClassName="bg-slate-700"
         />
         <div className="overflow-hidden">
           <p className="text-[13px] font-semibold text-white truncate">{name}</p>
           <p className="text-[11px] truncate" style={{ color: "#60a5fa99" }}>{username}</p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function MarqueeRow({ items, reverse = false, duration = 40 }) {
+function MarqueeRow({ items, reverse = false }) {
   return (
-    <div className="overflow-hidden">
-      <motion.div
-        className="flex"
-        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
-        transition={{ ease: "linear", duration, repeat: Infinity }}
-      >
+    <div className="overflow-hidden da-marquee-wrap">
+      <div className={`da-marquee-track ${reverse ? "da-marquee-right" : "da-marquee-left"}`}>
         {[...items, ...items].map((r, i) => (
-          <TiltCard key={i} {...r} />
+          <ReviewCard key={i} {...r} />
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -173,9 +172,12 @@ export default function Testimonials() {
 
   return (
     <section className="relative overflow-hidden py-16 sm:py-20 md:py-28" style={{ background: "#f5f6fa" }}>
+      <style dangerouslySetInnerHTML={{ __html: MARQUEE_CSS }} />
       <div className="absolute top-0 left-0 right-0 h-px bg-slate-200" />
-      {/* Subtle top-right accent */}
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(219,234,254,0.5) 0%, transparent 70%)" }} />
+      <div
+        className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(219,234,254,0.5) 0%, transparent 70%)" }}
+      />
 
       {/* Header */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 mb-10 md:mb-14 relative z-10">
@@ -184,16 +186,20 @@ export default function Testimonials() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="inline-flex items-center gap-2 mb-3 sm:mb-4 px-3 py-1 rounded-full border border-blue-200 bg-blue-50"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-              <span className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: "#1d4ed8" }}>Testimonials</span>
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: "#1d4ed8" }}>
+                Testimonials
+              </span>
             </motion.div>
             <motion.h2
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900"
             >
               Voices from our community
@@ -202,7 +208,8 @@ export default function Testimonials() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             className="text-slate-500 text-sm max-w-xs leading-relaxed shrink-0"
           >
             Join thousands of students and architects on their design journey with DiscoverArch.
@@ -211,18 +218,17 @@ export default function Testimonials() {
       </div>
 
       {/* Marquee Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+      <div
         className="relative py-8 sm:py-10 mx-3 sm:mx-6 md:mx-8 lg:mx-12 rounded-2xl overflow-hidden border"
         style={{
           background: "linear-gradient(160deg, #02091a 0%, #04102a 100%)",
           borderColor: "rgba(255,255,255,0.05)",
         }}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(ellipse, rgba(29,78,216,0.15) 0%, transparent 70%)" }} />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(ellipse, rgba(29,78,216,0.15) 0%, transparent 70%)" }}
+        />
 
         <div
           className="space-y-5 sm:space-y-6"
@@ -231,28 +237,24 @@ export default function Testimonials() {
             WebkitMaskImage: "linear-gradient(90deg, transparent, black 6%, black 94%, transparent)",
           }}
         >
-          <MarqueeRow items={row1} reverse={false} duration={45} />
-          <MarqueeRow items={row2} reverse={true} duration={45} />
+          <MarqueeRow items={row1} reverse={false} />
+          <MarqueeRow items={row2} reverse={true} />
         </div>
-      </motion.div>
+      </div>
 
       {/* CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="text-center mt-10 sm:mt-12 relative z-10"
-      >
-        <a href="/competitions"
-          className="group inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 rounded-full text-sm font-semibold text-white transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30"
+      <div className="text-center mt-10 sm:mt-12 relative z-10">
+        <a
+          href="/competitions"
+          className="group inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 rounded-full text-sm font-semibold text-white transition-transform duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30"
           style={{ background: "linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%)", boxShadow: "0 4px 20px rgba(29,78,216,0.3)" }}
         >
           Explore Competitions
           <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
           </svg>
         </a>
-      </motion.div>
+      </div>
     </section>
   );
 }
