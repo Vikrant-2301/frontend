@@ -2,10 +2,16 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { Space_Grotesk } from "next/font/google";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowUpRight, ArrowRight, Loader2 } from "lucide-react";
+import { X, ArrowUpRight, ArrowRight, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 const WINNER_DATE = new Date("2027-01-31T23:59:59+05:30").getTime();
 const POLL_VOTED_KEY = "da_sh2_poll_voted_v1";
@@ -23,10 +29,10 @@ const THEME_OPTIONS = [
 const ROLES = ["Student", "Young Architect", "Studio / Team", "Enthusiast"];
 
 const FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#02091a]";
 
 const FIELD =
-  "h-11 w-full rounded-none border-0 border-b border-stone-300 bg-transparent px-0 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-stone-900 sm:text-sm";
+  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-base text-white outline-none transition-colors placeholder:text-slate-500 focus:border-blue-400/60 focus:bg-white/[0.05] sm:text-sm";
 
 function getCountdown() {
   const diff = Math.max(0, WINNER_DATE - Date.now());
@@ -79,33 +85,33 @@ function useDialogBehaviour(ref, onClose) {
   }, [ref]);
 }
 
-// Original line drawing: three nested arches on a ground line.
+// Architectural line drawing: three nested arches on a ground line.
 function Arches() {
   return (
     <svg
-      viewBox="0 0 320 190"
+      viewBox="0 0 320 175"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1"
+      strokeWidth="1.15"
       aria-hidden="true"
-      className="mx-auto hidden w-full max-w-[280px] text-stone-400 lg:block [@media(max-height:720px)]:!hidden"
+      className="mx-auto hidden w-full max-w-[250px] text-blue-400/45 lg:block [@media(max-height:720px)]:!hidden"
     >
       {[
-        "M40 180V120a120 120 0 0 1 240 0v60",
-        "M70 180V120a90 90 0 0 1 180 0v60",
-        "M100 180V120a60 60 0 0 1 120 0v60",
+        "M40 165V105a120 120 0 0 1 240 0v60",
+        "M70 165V105a90 90 0 0 1 180 0v60",
+        "M100 165V105a60 60 0 0 1 120 0v60",
       ].map((d, i) => (
         <motion.path
           key={d}
           d={d}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 1.2, delay: 0.15 + i * 0.15, ease: "easeInOut" }}
+          transition={{ duration: 1.1, delay: 0.15 + i * 0.14, ease: "easeInOut" }}
         />
       ))}
-      <path d="M8 180h304" />
-      <path d="M160 0v180" strokeDasharray="2 5" />
-      <circle cx="160" cy="120" r="3" fill="currentColor" />
+      <path d="M8 165h304" />
+      <path d="M160 0v165" strokeDasharray="2 5" />
+      <circle cx="160" cy="105" r="3.5" fill="currentColor" />
     </svg>
   );
 }
@@ -178,7 +184,7 @@ export default function RegistrationPopup({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-stone-950/50 backdrop-blur-md sm:items-center sm:p-6"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#02091a]/75 backdrop-blur-md sm:items-center sm:p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
     >
       <motion.div
@@ -187,70 +193,103 @@ export default function RegistrationPopup({ onClose }) {
         aria-modal="true"
         aria-labelledby="poll-popup-title"
         tabIndex={-1}
-        initial={{ opacity: 0, y: 32 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 32 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative flex max-h-[94dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_40px_120px_-20px_rgba(12,10,9,0.45)] outline-none sm:rounded-[28px] lg:h-[660px]"
+        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 28, scale: 0.98 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className={`${spaceGrotesk.className} relative flex max-h-[94dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-t-[28px] border border-white/15 bg-[#02091a] text-white shadow-[0_40px_120px_-20px_rgba(0,0,0,0.85)] outline-none sm:rounded-[28px] lg:h-[650px]`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close popup"
-          className={`absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-stone-500 backdrop-blur transition hover:rotate-90 hover:text-stone-950 ${FOCUS}`}
+          className={`absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-slate-300 backdrop-blur-md transition hover:rotate-90 hover:bg-white hover:text-[#02091a] ${FOCUS}`}
         >
-          <X className="h-5 w-5" strokeWidth={1.5} />
+          <X className="h-4 w-4" strokeWidth={1.75} />
         </button>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
-          {/* Results announcement */}
-          <aside className="flex flex-col justify-between gap-6 bg-[#F6F3EE] px-6 pb-7 pt-8 text-center sm:px-10 lg:col-span-5 lg:overflow-y-auto lg:py-10">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-stone-500">
-                The Social Hub 2.0
-              </p>
-              <h2 className="mt-4 font-serif text-3xl leading-[1.15] text-stone-950 lg:text-[40px]">
+          {/* Left Panel: Results Announcement + Architectural Grid & Glow */}
+          <aside className="relative flex flex-col justify-between gap-6 overflow-hidden border-b border-white/10 bg-[#030d24] px-6 pb-7 pt-8 text-center sm:px-9 lg:col-span-5 lg:border-b-0 lg:border-r lg:overflow-y-auto lg:py-9">
+            {/* Subtle Architectural Grid */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.05]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+                backgroundSize: "48px 48px",
+              }}
+            />
+            {/* Ambient Cobalt Glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, transparent 70%)",
+                filter: "blur(36px)",
+              }}
+            />
+
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-950/50 px-3 py-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-200">
+                  The Social Hub 2.0
+                </span>
+              </div>
+
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight leading-[1.12] text-white lg:text-[36px]">
                 Winners announced
-                <span className="block italic text-blue-800">31 January 2027</span>
+                <span className="mt-1 block bg-gradient-to-r from-blue-300 via-sky-200 to-blue-400 bg-clip-text text-transparent">
+                  31 January 2027
+                </span>
               </h2>
-              <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-stone-600">
+
+              <p className="mx-auto mt-3.5 max-w-sm text-[13px] leading-relaxed text-slate-400">
                 Our global jury is evaluating all shortlisted entries. Official
                 results, ₹20,000 prize awards, and the digital publication go
                 live on January 31, 2027.
               </p>
             </div>
 
-            <Arches />
+            <div className="relative z-10">
+              <Arches />
+            </div>
 
-            <div>
+            <div className="relative z-10">
               {countdown?.done ? (
-                <p className="font-serif text-xl italic text-stone-900">
+                <p className="text-lg font-medium text-blue-300">
                   Results day has arrived
                 </p>
               ) : (
-                <dl className="flex justify-center divide-x divide-stone-300">
+                <dl className="grid grid-cols-3 gap-2.5 max-w-[290px] mx-auto">
                   {[
                     ["Days", countdown?.days],
                     ["Hours", countdown?.hours],
-                    ["Minutes", countdown?.mins],
+                    ["Mins", countdown?.mins],
                   ].map(([label, value]) => (
-                    <div key={label} className="flex w-24 flex-col-reverse">
-                      <dt className="mt-1 text-[9px] uppercase tracking-[0.25em] text-stone-500">
+                    <div
+                      key={label}
+                      className="flex flex-col-reverse rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3 backdrop-blur-md"
+                    >
+                      <dt className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-slate-400">
                         {label}
                       </dt>
-                      <dd className="font-serif text-4xl tabular-nums text-stone-950">
+                      <dd className="text-3xl font-semibold tabular-nums text-white">
                         {value === undefined ? "–" : String(value).padStart(2, "0")}
                       </dd>
                     </div>
                   ))}
                 </dl>
               )}
-              <p className="mt-4 text-xs text-stone-500">
+              <p className="mt-4 text-xs text-slate-400">
                 11:59 PM IST ·{" "}
                 <Link
                   href="/competitions/socialhub-2"
                   onClick={onClose}
-                  className="text-stone-900 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-900"
+                  className="font-medium text-blue-300 underline decoration-blue-400/40 underline-offset-4 hover:text-white hover:decoration-white"
                 >
                   View timeline
                 </Link>
@@ -258,8 +297,8 @@ export default function RegistrationPopup({ onClose }) {
             </div>
           </aside>
 
-          {/* Poll */}
-          <div className="lg:col-span-7 lg:min-h-0 lg:overflow-y-auto">
+          {/* Right Panel: Community Poll */}
+          <div className="relative lg:col-span-7 lg:min-h-0 lg:overflow-y-auto bg-[#02091a]">
             <AnimatePresence mode="wait">
               {!submitted ? (
                 <motion.form
@@ -270,61 +309,99 @@ export default function RegistrationPopup({ onClose }) {
                   onSubmit={handleSubmit}
                   className="flex min-h-full flex-col"
                 >
-                  <div className="flex-1 px-6 pb-4 pt-8 sm:px-10 lg:pt-10">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-800">
+                  <div className="flex-1 px-6 pb-4 pt-8 sm:px-9 lg:pt-9">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-blue-400">
                       Community poll · Next edition
                     </p>
-                    <h3 id="poll-popup-title" className="mt-3 max-w-md text-balance font-serif text-2xl leading-tight text-stone-950 sm:text-[30px]">
+                    <h3
+                      id="poll-popup-title"
+                      className="mt-2.5 max-w-md text-balance text-2xl font-semibold tracking-tight leading-tight text-white sm:text-[28px]"
+                    >
                       What competition should we host next?
                     </h3>
 
                     <fieldset className="mt-5">
                       <legend className="sr-only">Choose a theme</legend>
-                      <div className="grid border-t border-stone-200 sm:grid-cols-2 sm:gap-x-6">
-                        {THEME_OPTIONS.map((opt) => (
-                          <label key={opt.id} className="group flex cursor-pointer items-center gap-3 border-b border-stone-200 py-3">
-                            <input
-                              type="radio"
-                              name="theme"
-                              value={opt.id}
-                              checked={selectedTheme === opt.id}
-                              onChange={() => setSelectedTheme(opt.id)}
-                              className="peer sr-only"
-                            />
-                            <span className="min-w-0 flex-1 transition-transform duration-300 group-hover:translate-x-1 peer-checked:translate-x-1 peer-checked:[&>span:first-child]:text-blue-800">
-                              <span className="block text-sm font-medium text-stone-900">{opt.id}</span>
-                              <span className="block text-xs text-stone-500">{opt.sub}</span>
-                            </span>
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-stone-300 transition after:h-1.5 after:w-1.5 after:rounded-full after:bg-white after:content-[''] peer-checked:border-blue-800 peer-checked:bg-blue-800 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700 peer-focus-visible:ring-offset-2" />
-                          </label>
-                        ))}
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        {THEME_OPTIONS.map((opt) => {
+                          const active = selectedTheme === opt.id;
+                          return (
+                            <label
+                              key={opt.id}
+                              className={`group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all ${
+                                active
+                                  ? "border-blue-400/60 bg-blue-500/15 shadow-[0_0_24px_rgba(37,99,235,0.18)]"
+                                  : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.05]"
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="theme"
+                                value={opt.id}
+                                checked={active}
+                                onChange={() => setSelectedTheme(opt.id)}
+                                className="peer sr-only"
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span
+                                  className={`block text-sm font-medium transition-colors ${
+                                    active ? "text-white" : "text-slate-200"
+                                  }`}
+                                >
+                                  {opt.id}
+                                </span>
+                                <span className="block text-[11.5px] text-slate-400">
+                                  {opt.sub}
+                                </span>
+                              </span>
+                              <span
+                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all ${
+                                  active
+                                    ? "border-blue-400 bg-blue-500 text-white"
+                                    : "border-white/20 bg-transparent text-transparent"
+                                }`}
+                              >
+                                <Check className="h-3 w-3" strokeWidth={2.5} />
+                              </span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </fieldset>
 
                     <fieldset className="mt-5">
-                      <legend className="text-[10px] font-semibold uppercase tracking-[0.25em] text-stone-500">
+                      <legend className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">
                         I am a
                       </legend>
-                      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
-                        {ROLES.map((role) => (
-                          <label key={role} className="cursor-pointer">
-                            <input
-                              type="radio"
-                              name="role"
-                              value={role}
-                              checked={roleType === role}
-                              onChange={() => setRoleType(role)}
-                              className="peer sr-only"
-                            />
-                            <span className="block border-b border-transparent py-1.5 text-sm text-stone-500 transition-colors hover:text-stone-900 peer-checked:border-stone-950 peer-checked:font-medium peer-checked:text-stone-950 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700">
-                              {role}
-                            </span>
-                          </label>
-                        ))}
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {ROLES.map((role) => {
+                          const active = roleType === role;
+                          return (
+                            <label key={role} className="cursor-pointer">
+                              <input
+                                type="radio"
+                                name="role"
+                                value={role}
+                                checked={active}
+                                onChange={() => setRoleType(role)}
+                                className="peer sr-only"
+                              />
+                              <span
+                                className={`block rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                                  active
+                                    ? "border-blue-400/60 bg-blue-500/20 text-white"
+                                    : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white"
+                                }`}
+                              >
+                                {role}
+                              </span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </fieldset>
 
-                    <div className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
                       <input
                         type="text"
                         aria-label="Suggest a brief or topic (optional)"
@@ -345,16 +422,20 @@ export default function RegistrationPopup({ onClose }) {
                     </div>
                   </div>
 
-                  <div className="sticky bottom-0 flex items-center justify-between gap-4 bg-white/95 px-6 py-4 backdrop-blur sm:px-10">
-                    <button type="button" onClick={onClose} className={`text-sm text-stone-500 hover:text-stone-950 ${FOCUS}`}>
+                  <div className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-white/10 bg-[#02091a]/95 px-6 py-4 backdrop-blur-md sm:px-9">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className={`text-sm text-slate-400 transition-colors hover:text-white ${FOCUS}`}
+                    >
                       Maybe later
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className={`group inline-flex h-12 items-center gap-3 rounded-full bg-stone-950 px-7 text-sm font-medium text-white transition-colors hover:bg-blue-900 disabled:opacity-60 ${FOCUS}`}
+                      className={`btn-apple-glow group inline-flex h-11 items-center gap-2.5 rounded-full px-6 text-sm font-semibold text-white disabled:opacity-60 ${FOCUS}`}
                     >
-                      Submit vote
+                      <span>Submit vote</span>
                       {submitting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -368,28 +449,35 @@ export default function RegistrationPopup({ onClose }) {
                   key="poll-results"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex min-h-full flex-col justify-center px-6 py-10 sm:px-10"
+                  className="flex min-h-full flex-col justify-center px-6 py-9 sm:px-9"
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-800">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-blue-400">
                     Vote recorded · {summary?.total || 1} total
                   </p>
-                  <h3 id="poll-popup-title" className="mt-3 font-serif text-[30px] leading-tight text-stone-950">
+                  <h3
+                    id="poll-popup-title"
+                    className="mt-2.5 text-[28px] font-semibold tracking-tight leading-tight text-white"
+                  >
                     What the community wants
                   </h3>
 
-                  <ul className="mt-7 space-y-5">
+                  <ul className="mt-6 space-y-4">
                     {(summary?.breakdown || []).map((item, i) => (
                       <li key={item.theme}>
                         <div className="flex items-baseline justify-between gap-4">
-                          <span className="text-sm text-stone-900">{item.theme}</span>
-                          <span className="shrink-0 font-serif text-lg tabular-nums text-stone-950">
+                          <span className="text-sm font-medium text-slate-200">
+                            {item.theme}
+                          </span>
+                          <span className="shrink-0 text-base font-semibold tabular-nums text-white">
                             {item.percent}%
-                            <span className="ml-2 font-sans text-xs text-stone-400">{item.count}</span>
+                            <span className="ml-2 text-xs font-normal text-slate-400">
+                              {item.count}
+                            </span>
                           </span>
                         </div>
-                        <div className="mt-2 h-px bg-stone-200">
+                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
                           <motion.div
-                            className="h-[3px] -translate-y-px rounded-full bg-blue-800"
+                            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400"
                             initial={{ width: 0 }}
                             animate={{ width: `${item.percent}%` }}
                             transition={{ duration: 0.8, delay: i * 0.07, ease: "easeOut" }}
@@ -399,18 +487,18 @@ export default function RegistrationPopup({ onClose }) {
                     ))}
                   </ul>
 
-                  <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
                     <Link
                       href="/competitions/socialhub-2"
                       onClick={onClose}
-                      className={`inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-950 ${FOCUS}`}
+                      className={`inline-flex items-center gap-1.5 text-sm text-slate-300 transition-colors hover:text-white ${FOCUS}`}
                     >
                       Social Hub 2.0 timeline <ArrowUpRight className="h-4 w-4" />
                     </Link>
                     <button
                       type="button"
                       onClick={onClose}
-                      className={`h-12 rounded-full bg-stone-950 px-9 text-sm font-medium text-white hover:bg-blue-900 ${FOCUS}`}
+                      className={`btn-apple-glow h-11 rounded-full px-8 text-sm font-semibold text-white ${FOCUS}`}
                     >
                       Done
                     </button>

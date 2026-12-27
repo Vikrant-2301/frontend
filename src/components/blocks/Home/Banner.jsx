@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Space_Grotesk } from "next/font/google";
 import AsdBanner from "@/components/ui/asd";
 import LensWordmark from "@/components/ui/lens-wordmark";
+import BannerSnow from "@/components/ui/banner-snow";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -295,11 +296,17 @@ export function Banner() {
         }}
       />
 
+      {/* Interactive Snowfall + Cursor Wake + Bottom Collected Snowdrift */}
+      <BannerSnow />
+
       {/* ────────────────── 2. CENTER BALANCED HERO CLUSTER ─────────────── */}
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-24 sm:pt-28 pb-6">
         {/* Micro Live Network Badge */}
         <div ref={badgeRef} style={{ opacity: 0 }} className="mb-3 sm:mb-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-400/25 bg-blue-950/45 backdrop-blur-xl shadow-[0_0_20px_rgba(59,130,246,0.18)]">
+          <div
+            data-snow-surface="pill"
+            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-400/25 bg-blue-950/45 backdrop-blur-xl shadow-[0_0_20px_rgba(59,130,246,0.18)]"
+          >
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
             <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-200/90 font-mono">
               Global Architecture Network
@@ -310,6 +317,8 @@ export function Banner() {
         {/* Interactive Glowing DiscoverArch Lens Wordmark (No dark mist box over grid) */}
         <div
           ref={wordmarkRef}
+          data-snow-surface="wordmark"
+          data-snow-text="discoverarch"
           style={{ opacity: 0 }}
           className="w-full max-w-xl sm:max-w-2xl mx-auto mb-3 sm:mb-4"
         >
@@ -378,6 +387,7 @@ export function Banner() {
         >
           <Link
             href="/competitions"
+            data-snow-surface="pill"
             className="magnetic-btn btn-apple-glow w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white"
           >
             <Trophy className="w-4 h-4 text-blue-100" />
@@ -387,6 +397,7 @@ export function Banner() {
 
           <Link
             href="/auth/signup"
+            data-snow-surface="pill"
             className="magnetic-btn btn-apple-glass w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium"
           >
             <Layers className="w-4 h-4 text-white/75" />
@@ -411,6 +422,7 @@ export function Banner() {
               <Link
                 key={item.title}
                 href={item.href}
+                data-snow-surface="card"
                 className="group relative flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-blue-400/35 hover:bg-white/[0.06] backdrop-blur-xl px-4 py-3.5 transition-all duration-300 shadow-[0_8px_28px_rgba(0,0,0,0.3)]"
               >
                 <div className="flex items-start gap-3 min-w-0">

@@ -179,9 +179,11 @@ export default function AppWrapper({ children }) {
         </div>
       )}
 
+      {/* Temporarily hidden popup
       {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (
         <RegistrationPopup onClose={() => setShowPopup(false)} />
       )}
+      */}
 
       <GlobalTour user={user} />
     </>
