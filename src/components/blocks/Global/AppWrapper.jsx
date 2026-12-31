@@ -4,9 +4,11 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { AnimatePresence } from "framer-motion";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import RegistrationPopup from "../Home/RegistrationPopup";
+import NewYearPopup from "../Home/NewYearPopup";
 import GlobalTour from "./GlobalTour";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSystemSettings } from "@/hooks/api";
@@ -31,12 +33,16 @@ export default function AppWrapper({ children }) {
 
   useEffect(() => {
     try {
-      const shown = sessionStorage.getItem("da_sh2_winner_popup_v1");
+      const shown = sessionStorage.getItem("da_new_year_2027_popup_v1");
       if (!shown) {
         setShowPopup(true);
-        sessionStorage.setItem("da_sh2_winner_popup_v1", "true");
+        sessionStorage.setItem("da_new_year_2027_popup_v1", "true");
       }
     } catch {}
+
+    const handleOpenNewYear = () => setShowPopup(true);
+    window.addEventListener("da:open-new-year-popup", handleOpenNewYear);
+    return () => window.removeEventListener("da:open-new-year-popup", handleOpenNewYear);
   }, []);
 
   useEffect(() => {
@@ -178,6 +184,12 @@ export default function AppWrapper({ children }) {
           <Footer newsletterEnabled={settings?.newsletterEnabled !== false} />
         </div>
       )}
+
+      <AnimatePresence>
+        {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (
+          <NewYearPopup onClose={() => setShowPopup(false)} />
+        )}
+      </AnimatePresence>
 
       {/* Temporarily hidden popup
       {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (

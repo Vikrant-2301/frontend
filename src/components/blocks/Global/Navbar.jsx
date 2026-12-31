@@ -327,7 +327,7 @@ const Navbar = ({ isNostalgicPage = false }) => {
         >
           {/* Left Group */}
           <div className="flex items-center">
-            <div className="flex-shrink-0">
+            <div className="flex items-center flex-shrink-0">
               <Link href="/" className="flex items-center gap-1" id="logo">
                 {/* Temporarily hidden GIF logo
                 <Image
@@ -365,6 +365,43 @@ const Navbar = ({ isNostalgicPage = false }) => {
                   </span>
                 </div>
               </Link>
+              {/* Subtle architectural New Year 2027 wish pill — click to replay popup */}
+              <span
+                aria-hidden="true"
+                className={`ml-3 mr-2.5 hidden sm:block h-5 w-px ${
+                  isNostalgicPage ? "bg-white/20" : "bg-slate-200"
+                }`}
+              />
+              <motion.button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("da:open-new-year-popup"))}
+                title="Happy New Year 2027 — click to celebrate"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                className={`ml-2 sm:ml-0 group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight transition-all cursor-pointer select-none border ${
+                  isNostalgicPage
+                    ? "border-amber-300/35 bg-white/10 text-amber-100 hover:bg-white/15"
+                    : "border-slate-200/90 bg-slate-50/90 text-slate-700 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-950"
+                }`}
+              >
+                <Sparkles
+                  className={`h-3 w-3 flex-shrink-0 transition-transform duration-300 group-hover:rotate-12 ${
+                    isNostalgicPage ? "text-amber-300" : "text-amber-500"
+                  }`}
+                />
+                <span className="hidden 2xl:inline text-[11px] font-medium">
+                  Happy New Year
+                </span>
+                <span
+                  className={`text-[11px] font-bold tabular-nums bg-gradient-to-r ${
+                    isNostalgicPage
+                      ? "from-amber-200 to-yellow-100"
+                      : "from-blue-950 via-blue-700 to-amber-600"
+                  } bg-clip-text text-transparent`}
+                >
+                  2027
+                </span>
+              </motion.button>
             </div>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
               <NavigationItems scrolled={scrolled} isNostalgicPage={isNostalgicPage} />

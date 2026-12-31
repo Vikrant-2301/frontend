@@ -8,6 +8,7 @@ import { Space_Grotesk } from "next/font/google";
 import AsdBanner from "@/components/ui/asd";
 import LensWordmark from "@/components/ui/lens-wordmark";
 import BannerSnow from "@/components/ui/banner-snow";
+import NewYearWordmark from "@/components/ui/NewYearWordmark";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -34,7 +35,9 @@ const studioHighlights = [
   {
     tag: "Live Competition",
     title: "The Social Hub 2.0",
+    shortLabel: "Compete",
     description: "Final jury & ₹20,000 prize pool",
+    shortNote: "₹20K prizes",
     href: "/competitions",
     icon: Trophy,
     accent: "text-blue-400",
@@ -43,7 +46,9 @@ const studioHighlights = [
   {
     tag: "Portfolio Studio",
     title: "Portfolio Builder",
+    shortLabel: "Portfolio",
     description: "Verified architectural boards & CVs",
+    shortNote: "Boards & CVs",
     href: "/auth/signup",
     icon: Layers,
     accent: "text-sky-400",
@@ -52,7 +57,9 @@ const studioHighlights = [
   {
     tag: "Editorial & Archive",
     title: "Design Discourse",
+    shortLabel: "Discourse",
     description: "Essays, briefs & past winners",
+    shortNote: "Essays & briefs",
     href: "/blog",
     icon: BookOpen,
     accent: "text-indigo-300",
@@ -300,11 +307,10 @@ export function Banner() {
       <BannerSnow />
 
       {/* ────────────────── 2. CENTER BALANCED HERO CLUSTER ─────────────── */}
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-24 sm:pt-28 pb-6">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-24 sm:pt-28 pb-4 sm:pb-6">
         {/* Micro Live Network Badge */}
-        <div ref={badgeRef} style={{ opacity: 0 }} className="mb-3 sm:mb-4">
+        <div ref={badgeRef} style={{ opacity: 0 }} className="mb-5 sm:mb-4">
           <div
-            data-snow-surface="pill"
             className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-400/25 bg-blue-950/45 backdrop-blur-xl shadow-[0_0_20px_rgba(59,130,246,0.18)]"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
@@ -317,28 +323,28 @@ export function Banner() {
         {/* Interactive Glowing DiscoverArch Lens Wordmark (No dark mist box over grid) */}
         <div
           ref={wordmarkRef}
-          data-snow-surface="wordmark"
-          data-snow-text="discoverarch"
           style={{ opacity: 0 }}
-          className="w-full max-w-xl sm:max-w-2xl mx-auto mb-3 sm:mb-4"
+          className="w-full max-w-xl sm:max-w-2xl mx-auto mb-4 sm:mb-4"
         >
-          <LensWordmark
-            text="discoverarch"
-            backgroundColor="transparent"
-            mist={0}
-            blur={0.12}
-            inset={1}
-            lensSize={115}
-            color="#FFFFFF"
-            midColor="rgba(219, 234, 254, 0.92)"
-            bottomColor="rgba(96, 165, 250, 0.82)"
-            outlineColor="rgba(147, 197, 253, 0.95)"
-            glassColor="rgba(59, 130, 246, 0.16)"
-            glowColor="rgba(147, 197, 253, 0.5)"
-            font={{ fontFamily: "Raisah", fontWeight: 500, letterSpacing: "-0.02em" }}
-            showGuides={false}
-            align="center"
-          />
+          <NewYearWordmark>
+            <LensWordmark
+              text="discoverarch"
+              backgroundColor="transparent"
+              mist={0}
+              blur={0.12}
+              inset={1}
+              lensSize={115}
+              color="#FFFFFF"
+              midColor="rgba(219, 234, 254, 0.92)"
+              bottomColor="rgba(96, 165, 250, 0.82)"
+              outlineColor="rgba(147, 197, 253, 0.95)"
+              glassColor="rgba(59, 130, 246, 0.16)"
+              glowColor="rgba(147, 197, 253, 0.5)"
+              font={{ fontFamily: "Raisah", fontWeight: 500, letterSpacing: "-0.02em" }}
+              showGuides={false}
+              align="center"
+            />
+          </NewYearWordmark>
         </div>
 
         {/* Symmetrical Master Headline */}
@@ -346,7 +352,7 @@ export function Banner() {
           <h1
             ref={titleLine1}
             style={{ opacity: 0 }}
-            className="text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium tracking-[-0.02em] leading-[1.2] text-white/95"
+            className="[text-wrap:balance] sm:[text-wrap:wrap] text-[clamp(1.6rem,7.4vw,2.1rem)] sm:text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium tracking-[-0.02em] leading-[1.2] text-white/95"
           >
             Where Architecture&apos;s Next Generation
           </h1>
@@ -354,7 +360,7 @@ export function Banner() {
           <h2
             ref={titleLine2}
             style={{ opacity: 0 }}
-            className="text-[clamp(1.35rem,2.6vw,2.15rem)] font-normal tracking-[-0.02em] leading-[1.2] text-blue-200/65"
+            className="[text-wrap:balance] sm:[text-wrap:wrap] mt-1.5 sm:mt-0 text-[clamp(1.25rem,5.6vw,1.6rem)] sm:text-[clamp(1.35rem,2.6vw,2.15rem)] font-normal tracking-[-0.02em] leading-[1.2] text-blue-200/65"
           >
             Designs, Showcases &amp; Connects.
           </h2>
@@ -364,11 +370,11 @@ export function Banner() {
         <div
           ref={descRef}
           style={{ opacity: 0 }}
-          className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center mt-3 sm:mt-4 max-w-xl sm:max-w-2xl mx-auto px-2"
+          className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center mt-5 sm:mt-4 max-w-xl sm:max-w-2xl mx-auto px-2"
         >
-          <p className="text-xs sm:text-sm md:text-base text-slate-300/75 font-normal leading-normal">
+          <p className="text-[13px] sm:text-sm md:text-base text-slate-300/75 font-normal leading-relaxed sm:leading-normal">
             An ecosystem built for architects and students to{" "}
-            <span className="inline-block font-semibold text-white min-w-[190px] sm:min-w-[240px] text-left sm:text-center">
+            <span className="block sm:inline-block mt-1 sm:mt-0 text-[15px] sm:text-[length:inherit] font-semibold text-white sm:min-w-[240px] text-center">
               <span
                 ref={dynamicWordRef}
                 className="inline-block text-blue-300"
@@ -383,12 +389,12 @@ export function Banner() {
         {/* Action Buttons with Magnetic Feel */}
         <div
           ref={actionsRef}
-          className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none"
+          className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none"
         >
           <Link
             href="/competitions"
             data-snow-surface="pill"
-            className="magnetic-btn btn-apple-glow w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white"
+            className="magnetic-btn btn-apple-glow w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full text-sm font-semibold text-white"
           >
             <Trophy className="w-4 h-4 text-blue-100" />
             <span>Explore Competitions</span>
@@ -398,7 +404,7 @@ export function Banner() {
           <Link
             href="/auth/signup"
             data-snow-surface="pill"
-            className="magnetic-btn btn-apple-glass w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium"
+            className="magnetic-btn btn-apple-glass w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full text-sm font-medium"
           >
             <Layers className="w-4 h-4 text-white/75" />
             <span>Build Portfolio</span>
@@ -413,9 +419,34 @@ export function Banner() {
       <div
         ref={dockRef}
         style={{ opacity: 0 }}
-        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-5 sm:pb-7"
+        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-14 sm:pb-7"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5">
+        {/* Mobile: compact 3-up tiles (no snow caps, keeps the hero on one screen) */}
+        <nav aria-label="Quick links" className="grid grid-cols-3 gap-2 sm:hidden">
+          {studioHighlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-white/[0.09] bg-white/[0.04] backdrop-blur-xl px-1.5 py-3 text-center active:scale-[0.97] active:bg-white/[0.09] transition"
+              >
+                <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.06]">
+                  <Icon aria-hidden="true" className={`w-4 h-4 ${item.accent}`} />
+                </span>
+                <span className="text-[12.5px] font-semibold leading-tight text-white">
+                  {item.shortLabel}
+                </span>
+                <span className="text-[10.5px] leading-tight text-slate-400">
+                  {item.shortNote}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Tablet & desktop: original cards */}
+        <div className="hidden sm:grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5">
           {studioHighlights.map((item) => {
             const Icon = item.icon;
             return (

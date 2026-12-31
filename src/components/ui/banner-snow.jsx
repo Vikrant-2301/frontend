@@ -186,81 +186,71 @@ export function BannerSnow({
 
     const measureSurfaces = () => {
       const parentRect = parent.getBoundingClientRect();
-      const els = parent.querySelectorAll("[data-snow-surface]");
+      // Only settle snow on explicitly tagged buttons and cards (never wordmarks/text)
+      const els = parent.querySelectorAll(
+        '[data-snow-surface="pill"], [data-snow-surface="card"]'
+      );
       const prevMap = new Map(surfaces.map((s) => [s.el, s]));
       const next = [];
 
       els.forEach((el) => {
         const kind = el.getAttribute("data-snow-surface") || "card";
-        const target =
-          kind === "wordmark"
-            ? el.querySelector("svg") || el
-            : el;
-        const rect = target.getBoundingClientRect();
+        if (kind !== "pill" && kind !== "card") return;
+        const rect = el.getBoundingClientRect();
         if (rect.width < 12 || rect.height < 8) return;
 
         const x = rect.left - parentRect.left;
         const y = rect.top - parentRect.top;
         const w = rect.width;
         const height = rect.height;
-        const sCols = kind === "wordmark" ? Math.max(16, Math.round(w)) : Math.max(12, Math.round(w / 2));
-        const maxCap = kind === "wordmark" ? 5.5 : kind === "pill" ? 6.5 : 8.5;
+        const sCols = Math.max(16, Math.round(w / 2));
+        const maxCap = kind === "pill" ? 10.5 : 14;
 
-        const top = new Float32Array(sCols).fill(0);
-        const cap = new Float32Array(sCols).fill(1);
-        const link = new Uint8Array(sCols).fill(1);
+        const top = new Float32Array(sCols).fill(-1);
+        const cap = new Float32Array(sCols).fill(0);
+        const link = new Uint8Array(sCols).fill(0);
 
-        if (kind === "wordmark") {
-          const textNode = el.querySelector("svg text");
-          const computed = textNode ? getComputedStyle(textNode) : null;
-          // Canvas 2D rejects `var(...)` in ctx.font, so resolve to a clean font stack
-          const rawFamily = computed?.fontFamily || "'Raisah', system-ui, sans-serif";
-          const fontFamily = rawFamily.includes("var(")
-            ? "'Raisah', system-ui, sans-serif"
-            : rawFamily;
-          const fontWeight = computed?.fontWeight || "500";
-          const letterSpacing = computed?.letterSpacing && computed.letterSpacing !== "normal"
-            ? computed.letterSpacing
-            : "-0.02em";
-          const scanned = scanTextTopEdges(
-            el.getAttribute("data-snow-text") || "discoverarch",
-            `${fontWeight} 100px ${fontFamily}`,
-            letterSpacing,
-            sCols,
-            height
-          );
-          const cliff = 2.5;
-          for (let i = 0; i < sCols; i += 1) {
-            top[i] = scanned[i];
-            const here = scanned[i];
-            const nextY = i + 1 < sCols ? scanned[i + 1] : -1;
-            link[i] = here >= 0 && nextY >= 0 && Math.abs(nextY - here) <= cliff ? 1 : 0;
-            if (here < 0) {
-              cap[i] = 0;
-            } else {
-              const prevY = i > 0 ? scanned[i - 1] : -1;
-              const slope =
-                prevY >= 0 && nextY >= 0
-                  ? Math.abs(nextY - prevY) * 0.5
-                  : nextY >= 0
-                  ? Math.abs(nextY - here)
-                  : 0;
-              const flat = clamp(1 - (slope / 1.3) ** 2, 0, 1);
-              const leftDrop = i === 0 || prevY < 0 || prevY - here > cliff;
-              const rightDrop = i === sCols - 1 || nextY < 0 || nextY - here > cliff;
-              cap[i] = flat * (leftDrop || rightDrop ? 0.25 : 0.9 + 0.1 * Math.sin(i * 0.25));
-            }
+        // Exact rounded-corner geometry from computed border-radius
+        const computed = getComputedStyle(el);
+        const maxR = Math.min(height / 2, w / 2);
+        const rawTL = parseFloat(computed.borderTopLeftRadius) || (kind === "pill" ? height / 2 : 16);
+        const rawTR = parseFloat(computed.borderTopRightRadius) || (kind === "pill" ? height / 2 : 16);
+        const rLeft = clamp(rawTL, 0, maxR);
+        const rRight = clamp(rawTR, 0, maxR);
+
+        // Start/end well inside the shoulder where the curve is gentle so snow never wings out
+        const stepX = w / Math.max(1, sCols - 1);
+        const leftStart = kind === "pill" ? rLeft * 0.62 : rLeft * 0.38;
+        const rightEnd = kind === "pill" ? w - rRight * 0.62 : w - rRight * 0.38;
+
+        for (let i = 0; i < sCols; i += 1) {
+          const px = i * stepX;
+          let curveY = 0;
+          let slopeFactor = 1;
+
+          if (rLeft > 0 && px < rLeft) {
+            const dx = rLeft - px;
+            const inner = Math.max(0, rLeft * rLeft - dx * dx);
+            curveY = rLeft - Math.sqrt(inner);
+            const edgeT = clamp((px - leftStart) / Math.max(1, rLeft - leftStart), 0, 1);
+            slopeFactor = Math.sin(edgeT * (Math.PI / 2)) ** 1.15;
+          } else if (rRight > 0 && px > w - rRight) {
+            const dx = px - (w - rRight);
+            const inner = Math.max(0, rRight * rRight - dx * dx);
+            curveY = rRight - Math.sqrt(inner);
+            const edgeT = clamp((rightEnd - px) / Math.max(1, rightEnd - (w - rRight)), 0, 1);
+            slopeFactor = Math.sin(edgeT * (Math.PI / 2)) ** 1.15;
           }
-        } else {
-          // Rounded card / pill: taper smoothly near the left/right border radius
-          const inset = kind === "pill" ? Math.min(0.16, 18 / w) : Math.min(0.08, 14 / w);
-          for (let i = 0; i < sCols; i += 1) {
-            const t = i / (sCols - 1);
-            let taper = 1;
-            if (t < inset) taper = Math.sin((t / inset) * (Math.PI / 2)) ** 0.8;
-            else if (t > 1 - inset) taper = Math.sin(((1 - t) / inset) * (Math.PI / 2)) ** 0.8;
-            cap[i] = clamp(taper * (0.85 + 0.15 * Math.sin(i * 0.16 + 0.7)), 0, 1);
-            top[i] = 1; // sit right along top border
+
+          if (px <= leftStart || px >= rightEnd || slopeFactor <= 0.04) {
+            top[i] = -1;
+            cap[i] = 0;
+            link[i] = 0;
+          } else {
+            // Sit flush right on the curved top border with zero air gap
+            top[i] = curveY + 0.25;
+            cap[i] = clamp(slopeFactor * (0.88 + 0.12 * Math.sin(i * 0.18 + 0.7)), 0, 1);
+            link[i] = 1;
           }
         }
 
@@ -353,29 +343,31 @@ export function BannerSnow({
       const nowMs = performance.now();
       const surfacesActive = nowMs >= surfacesReadyAt;
 
-      // Bottom drift accumulation
-      const growth = 0.022 * dt;
+      // Bottom drift accumulation (keeps building lush wind-sculpted drifts)
+      const growth = 0.048 * dt;
       for (let i = 0; i < cols; i += 1) {
-        const m = maxAt(i);
+        const m = maxAt(i) * 1.45;
         const now = h[i] ?? 0;
-        h[i] = now + growth * m * Math.sqrt(clamp(1 - now / Math.max(0.01, m), 0, 1));
+        h[i] = now + growth * m * Math.max(0.18, Math.sqrt(clamp(1 - now / Math.max(0.01, m), 0, 1)));
       }
 
-      for (let pass = 0; pass < 2; pass += 1) {
+      for (let pass = 0; pass < 3; pass += 1) {
         for (let i = 0; i < cols - 1; i += 1) {
           const d = (h[i] ?? 0) - (h[i + 1] ?? 0);
-          if (Math.abs(d) > 0.45) {
-            const move = (d - Math.sign(d) * 0.45) * 0.22;
+          if (Math.abs(d) > 0.38) {
+            const move = (d - Math.sign(d) * 0.38) * 0.25;
             h[i] -= move;
             h[i + 1] += move;
           }
         }
       }
 
-      // Surface snow accumulation (wordmark, pills, buttons, cards)
+      // Surface snow accumulation (buttons & cards) — continuously builds and naturally sheds puffs
       if (surfacesActive) {
-        const sGrowth = 0.055 * dt;
+        const sGrowth = 0.14 * dt;
         for (const s of surfaces) {
+          let peak = 0;
+          let peakIdx = -1;
           for (let i = 0; i < s.cols; i += 1) {
             const m = s.maxCap * (s.cap[i] ?? 0);
             if (m <= 0.05 || s.top[i] < 0) {
@@ -383,14 +375,48 @@ export function BannerSnow({
               continue;
             }
             const cur = s.h[i] ?? 0;
-            s.h[i] = cur + sGrowth * m * Math.sqrt(clamp(1 - cur / m, 0, 1));
+            const nextVal = Math.min(
+              m * 1.08,
+              cur + sGrowth * m * Math.max(0.16, Math.sqrt(clamp(1 - cur / m, 0, 1)))
+            );
+            s.h[i] = nextVal;
+            if (nextVal > peak && nextVal >= m * 0.92) {
+              peak = nextVal;
+              peakIdx = i;
+            }
           }
-          for (let pass = 0; pass < 2; pass += 1) {
+
+          // Natural mini snow-slide when heavy, shedding powder & rebuilding endlessly
+          if (peakIdx >= 0 && Math.random() < dt * 0.65) {
+            const stepX = s.w / Math.max(1, s.cols - 1);
+            const px = s.x + peakIdx * stepX;
+            const base = s.y + (s.top[peakIdx] ?? 0);
+            const take = 1.4 + Math.random() * 1.6;
+            for (let k = -4; k <= 4; k += 1) {
+              const j = peakIdx + k;
+              if (j < 0 || j >= s.cols || s.top[j] < 0) continue;
+              const falloff = Math.exp(-(k * k) / 9);
+              s.h[j] = Math.max(0.8, (s.h[j] ?? 0) - take * falloff);
+            }
+            for (let p = 0; p < 3; p += 1) {
+              puff(
+                px + (Math.random() - 0.5) * 8,
+                base - peak * 0.5,
+                (Math.random() - 0.5) * 32 + options.wind * 0.6,
+                14 + Math.random() * 28,
+                1.0 + Math.random() * 1.2,
+                0.75 + Math.random() * 0.7,
+                0
+              );
+            }
+          }
+
+          for (let pass = 0; pass < 3; pass += 1) {
             for (let i = 0; i < s.cols - 1; i += 1) {
               if (!s.link[i]) continue;
               const d = (s.h[i] ?? 0) - (s.h[i + 1] ?? 0);
-              if (Math.abs(d) > 0.35) {
-                const move = (d - Math.sign(d) * 0.35) * 0.22;
+              if (Math.abs(d) > 0.28) {
+                const move = (d - Math.sign(d) * 0.28) * 0.24;
                 s.h[i] -= move;
                 s.h[i + 1] += move;
               }
@@ -561,10 +587,24 @@ export function BannerSnow({
         let low = -Infinity;
         const stepX = s.w / Math.max(1, s.cols - 1);
 
+        // Soft contact shadow directly beneath the snow mound for physical weight
         ctx.beginPath();
         for (let i = a; i <= b; i += 1) {
           const px = s.x + i * stepX;
-          const base = s.y + s.top[i] + 1;
+          const base = s.y + s.top[i] + 2.4;
+          if (i === a) ctx.moveTo(px, base);
+          else ctx.lineTo(px, base);
+        }
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Main pillowy snow body
+        ctx.beginPath();
+        for (let i = a; i <= b; i += 1) {
+          const px = s.x + i * stepX;
+          const base = s.y + s.top[i] + 1.5;
           const crest = base - (s.hs[i] ?? 0);
           high = Math.min(high, crest);
           low = Math.max(low, base);
@@ -573,21 +613,60 @@ export function BannerSnow({
         }
         for (let i = b; i >= a; i -= 1) {
           const px = s.x + i * stepX;
-          const base = s.y + s.top[i] + 1.4;
+          const base = s.y + s.top[i] + 2.1;
           ctx.lineTo(px, base);
         }
         ctx.closePath();
 
+        // Multi-stop subsurface scattering gradient (bright white crest -> cool ice shade)
         const fill = ctx.createLinearGradient(0, high, 0, low + 2);
-        fill.addColorStop(0, options.snowLight);
-        fill.addColorStop(0.55, options.snowLight);
+        fill.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+        fill.addColorStop(0.32, options.snowLight);
+        fill.addColorStop(0.76, "rgba(195, 217, 248, 0.95)");
         fill.addColorStop(1, options.snowShade);
         ctx.fillStyle = fill;
-        ctx.shadowColor = "rgba(191, 219, 254, 0.45)";
-        ctx.shadowBlur = 4;
+        ctx.shadowColor = "rgba(186, 218, 255, 0.55)";
+        ctx.shadowBlur = 7;
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.shadowColor = "transparent";
+
+        // Crisp moonlit rim highlight along the top curve
+        ctx.beginPath();
+        for (let i = a; i <= b; i += 1) {
+          const px = s.x + i * stepX;
+          const crest = s.y + s.top[i] + 1.5 - (s.hs[i] ?? 0);
+          if (i === a) ctx.moveTo(px, crest);
+          else ctx.lineTo(px, crest);
+        }
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 1.05;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Tiny twinkling ice-crystal sparkles on accumulated mounds
+        if (!reduce && b - a > 12) {
+          for (let k = 0; k < 3; k += 1) {
+            const idx = a + Math.floor(hash((a + 1) * 13.7 + k * 7.3) * (b - a));
+            const hVal = s.hs[idx] ?? 0;
+            if (hVal < 3) continue;
+            const twinkle = Math.max(0, Math.sin(time * (1.8 + k * 0.45) + idx * 0.7)) ** 10;
+            if (twinkle < 0.14) continue;
+            const sx = s.x + idx * stepX;
+            const sy = s.y + s.top[idx] + 1.2 - hVal * 0.6;
+            const arm = 1.3 + 2.0 * twinkle;
+            ctx.globalAlpha = twinkle * 0.9;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(sx - arm, sy);
+            ctx.lineTo(sx + arm, sy);
+            ctx.moveTo(sx, sy - arm);
+            ctx.lineTo(sx, sy + arm);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
       }
     };
 

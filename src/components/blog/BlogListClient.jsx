@@ -15,6 +15,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDebounce } from "@/hooks/useDebounce";
 import { SaveButton } from "@/components/blog/SaveButton";
+import PageHero from "@/components/blocks/Global/PageHero";
 
 /* ─── Helpers ─────────────────────────────────────────────────────── */
 const getAuthorName = (a) => a?.name || "DiscoverArch Editorial";
@@ -623,135 +624,74 @@ export default function BlogListClient({ initialBlogs }) {
   return (
     <div className="bg-[#F8F9FC] min-h-screen text-slate-900 selection:bg-blue-600 selection:text-white">
       
-      {/* ══ CINEMATIC HERO SECTION ══════════════════════════════════ */}
-      <header className="relative pt-32 pb-20 md:pt-40 md:pb-24 bg-white border-b border-slate-200/80 overflow-hidden">
-        
-        {/* Architectural grid background */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.035]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(15,23,42,1) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,1) 1px,transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
+      {/* ══ PREMIUM DARK ARCHITECTURAL HERO (Matches Footer) ════════ */}
+      <PageHero
+        eyebrow="The DiscoverArch Journal"
+        title="Architectural Intelligence"
+        highlight="& Perspectives."
+        subtitle="Curated intelligence on architecture, design philosophy, spatial discourse, and the evolving future of built environments."
+      >
+        {/* ── Search & Discovery Input ── */}
+        <div className="relative max-w-xl mx-auto">
+          <div className="relative flex items-center rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+            <Search className="absolute left-5 w-4 h-4 text-slate-400 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search articles, design movements, authors..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-12 sm:h-13 bg-white/[0.06] border border-white/15 pl-12 pr-20 rounded-full text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/20 backdrop-blur-md transition-all text-sm font-medium"
+            />
 
-        {/* Ambient Top Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] bg-blue-500/10 blur-[90px] rounded-full pointer-events-none" />
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            
-            {/* Issue Edition Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/5 backdrop-blur-md border border-slate-200/80 mb-6 shadow-sm"
-            >
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600" />
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-800">
-                The DiscoverArch Journal
-              </span>
-              <span className="text-slate-300">|</span>
-              <span className="text-[10px] font-bold tracking-widest text-slate-500">
-                Editorial &amp; Perspectives
-              </span>
-            </motion.div>
-
-            {/* Main Heading */}
-            <motion.h1
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight leading-[1.08] mb-5"
-            >
-              Architectural <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-800 bg-clip-text text-transparent">Intelligence</span> &amp; Perspectives
-            </motion.h1>
-
-            {/* Subtitle */}
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed mb-9 font-normal"
-            >
-              Curated intelligence on architecture, design philosophy, spatial discourse, and the evolving future of built environments.
-            </motion.p>
-
-            {/* ── Search & Discovery Input ── */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="relative max-w-xl mx-auto"
-            >
-              <div className="relative flex items-center shadow-lg shadow-slate-200/50 rounded-2xl">
-                <Search className="absolute left-4 w-4 h-4 text-slate-400 pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="Search articles, design movements, authors..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-14 bg-white border border-slate-200 pl-11 pr-24 rounded-2xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-sm font-medium"
-                />
-                
-                {/* Clear / Shortcut indicator */}
-                <div className="absolute right-3.5 flex items-center gap-1.5">
-                  {searchTerm ? (
-                    <button
-                      onClick={() => setSearchTerm("")}
-                      className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors"
-                      title="Clear search"
-                    >
-                      <X size={13} />
-                    </button>
-                  ) : (
-                    <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-1 text-[10px] font-bold text-slate-400 bg-slate-100 rounded-md border border-slate-200">
-                      /
-                    </kbd>
-                  )}
-                </div>
-              </div>
-
-              {/* Live search match counter */}
-              {searchTerm && (
-                <p className="text-xs text-slate-500 mt-2.5 font-medium text-left px-2">
-                  Found <strong className="text-blue-600">{filteredBlogs.length}</strong> matching articles for "{searchTerm}"
-                </p>
+            {/* Clear / Shortcut indicator */}
+            <div className="absolute right-3.5 flex items-center gap-1.5">
+              {searchTerm ? (
+                <button
+                  onClick={() => setSearchTerm("")}
+                  className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center transition-colors"
+                  title="Clear search"
+                >
+                  <X size={13} />
+                </button>
+              ) : (
+                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-bold text-slate-400 bg-white/[0.06] rounded-full border border-white/15">
+                  /
+                </kbd>
               )}
-            </motion.div>
-
-            {/* ── Live Stats Capsules ── */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-10 pt-8 border-t border-slate-100"
-            >
-              {[
-                { value: `${allBlogs.length}`, label: "Articles Published" },
-                { value: `${Math.max(1, categories.length - 1)}`, label: "Topics Covered" },
-                { value: `${totalReadTime}m`, label: "Reading Material" },
-                { value: "15k+", label: "Design Readers" },
-              ].map((stat, i) => (
-                <div key={i} className="text-center p-2 rounded-xl bg-slate-50/60 border border-slate-100">
-                  <span className="block text-lg sm:text-xl font-black text-slate-900 leading-tight">
-                    {stat.value}
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    {stat.label}
-                  </span>
-                </div>
-              ))}
-            </motion.div>
-
+            </div>
           </div>
+
+          {/* Live search match counter */}
+          {searchTerm && (
+            <p className="text-xs text-slate-400 mt-3 font-medium text-left px-3">
+              Found <strong className="text-blue-400">{filteredBlogs.length}</strong> matching articles for &ldquo;{searchTerm}&rdquo;
+            </p>
+          )}
         </div>
-      </header>
+
+        {/* ── Live Stats Capsules ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-10 pt-8 border-t border-white/10">
+          {[
+            { value: `${allBlogs.length}`, label: "Articles Published" },
+            { value: `${Math.max(1, categories.length - 1)}`, label: "Topics Covered" },
+            { value: `${totalReadTime}m`, label: "Reading Material" },
+            { value: "15k+", label: "Design Readers" },
+          ].map((stat, i) => (
+            <div
+              key={i}
+              className="text-center px-3 py-3 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md"
+            >
+              <span className="block text-lg sm:text-xl font-semibold text-white leading-tight tabular-nums">
+                {stat.value}
+              </span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.16em]">
+                {stat.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </PageHero>
 
       {/* ══ STICKY INTERACTIVE CONTROLS BAR ═════════════════════════ */}
       <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
