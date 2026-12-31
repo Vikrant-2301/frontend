@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Globe,
@@ -13,11 +14,76 @@ import {
   MessageSquare,
   PenTool,
   ArrowRight,
-  CheckCircle,
+  ArrowUpRight,
+  CheckCircle2,
 } from "lucide-react";
+import PageHero from "@/components/blocks/Global/PageHero";
 
-import { BackgroundBeams } from "@/components/ui/background-beams";
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+const PERKS = [
+  {
+    idx: "01",
+    icon: Globe,
+    title: "Global Networking",
+    desc: "Join an international network of architecture students, practitioners, and campus ambassadors.",
+  },
+  {
+    idx: "02",
+    icon: Award,
+    title: "Certification & Recognition",
+    desc: "Receive an official certificate upon completion to strengthen your portfolio and LinkedIn profile.",
+  },
+  {
+    idx: "03",
+    icon: Briefcase,
+    title: "Boost Your Resume",
+    desc: "Build real-world experience in leadership, community growth, event curation, and digital media.",
+  },
+  {
+    idx: "04",
+    icon: Edit3,
+    title: "Get Published",
+    desc: "Publish your essays, reels, and design insights across DiscoverArch platforms with full author credits.",
+  },
+  {
+    idx: "05",
+    icon: Eye,
+    title: "Be Featured",
+    desc: "Your name and profile are proudly showcased on our Team page and across global announcements.",
+  },
+  {
+    idx: "06",
+    icon: Gift,
+    title: "Rewards & Incentives",
+    desc: "Earn performance-based incentives of up to ₹15,000 for driving campus participation and impact.",
+  },
+];
+
+const ROLES = [
+  {
+    idx: "01",
+    icon: Share2,
+    title: "Promote & Share",
+    desc: "Represent DiscoverArch competitions, resources, and initiatives across your campus and social channels.",
+  },
+  {
+    idx: "02",
+    icon: MessageSquare,
+    title: "Engage & Connect",
+    desc: "Rally peers, mentor younger studios, and turn local design talent into active global participants.",
+  },
+  {
+    idx: "03",
+    icon: PenTool,
+    title: "Feedback & Insights",
+    desc: "Share campus trends, brief ideas, and student perspectives that directly shape future editions.",
+  },
+];
+
+const ELIGIBILITY = [
+  "Undergraduate or postgraduate students currently enrolled in architecture or design programs.",
+  "Strong communicators with initiative, ownership, and a passion for building design communities.",
+  "Active across campus clubs or social platforms and excited to collaborate with an international team.",
+];
 
 export default function CareerLanding() {
   const [showForm, setShowForm] = useState(false);
@@ -26,326 +92,271 @@ export default function CareerLanding() {
   const handleApplyClick = () => {
     setShowForm(true);
     setTimeout(() => {
-      formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 100);
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   };
 
-  const containerStagger = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
-  };
-
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
-
-  const fadeInLeft = {
-    hidden: { opacity: 0, x: -50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.7, ease: "easeOut" },
-    },
-  };
-
-  const fadeInRight = {
-    hidden: { opacity: 0, x: 50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.7, ease: "easeOut" },
-    },
-  };
-
-  const zoomIn = {
-    hidden: { opacity: 0, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.5, ease: "easeOut" },
-    },
-  };
-
-  const responsibilityCardHover = {
-    scale: 1.02,
-    y: -5,
-    boxShadow: "0 12px 25px rgba(59, 130, 246, 0.15)",
-    transition: { type: "spring", stiffness: 300, damping: 15 },
-  };
-
-  const perksData = [
-    {
-      icon: Globe,
-      title: "Global Networking",
-      desc: "Become part of a vibrant international network of students, architects, and representatives. Share ideas and build lasting relationships.",
-    },
-    {
-      icon: Award,
-      title: "Certification & Recognition",
-      desc: "Receive an official certificate upon successful completion. Adds credibility to your portfolio and LinkedIn profile.",
-    },
-    {
-      icon: Briefcase,
-      title: "Boost Your Resume",
-      desc: "Showcase leadership, event management, and digital promotion skills — backed by real-world experience.",
-    },
-    {
-      icon: Edit3,
-      title: "Get Published",
-      desc: "Publish your architecture blogs, reels, and design insights on DiscoverArch platforms with full credits to you.",
-    },
-    {
-      icon: Eye,
-      title: "Be Featured",
-      desc: "Your name and profile will be proudly featured on the DiscoverArch website. Let the world know you’re part of the movement.",
-    },
-    {
-      icon: Gift,
-      title: "Rewards & Incentives",
-      desc: "Earn performance-based incentives of up to ₹15,000 for actively promoting DiscoverArch and driving engagement.",
-    },
-  ];
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#application") {
+      setShowForm(true);
+      setTimeout(() => {
+        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+  }, []);
 
   return (
-    <div className="w-full bg-gray-50 text-slate-800 font-sans overflow-x-hidden">
-      <div className="relative h-[100vh] w-full flex flex-col items-center justify-center antialiased overflow-hidden">
-        <div className="container relative z-10 mx-auto px-6 text-center">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={containerStagger}
-            className="flex flex-col items-center"
+    <main className="bg-[#02091a] font-sans overflow-x-hidden">
+      {/* DARK — Footer-matched Architectural Hero */}
+      <PageHero
+        eyebrow="Careers & Ambassadors"
+        title="Join the forefront:"
+        highlight="Build DiscoverArch with us."
+        subtitle="Elevate your design journey. Lead, connect, and shape the future of architectural community across your campus and beyond."
+      >
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handleApplyClick}
+            className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(37,99,235,0.4)] transition-all cursor-pointer"
           >
-            <motion.h1
-              variants={fadeInUp}
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight tracking-tight mb-6 text-slate-900 drop-shadow-sm"
-            >
-              Join the Forefront: <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800">
-                DiscoverArch
-              </span>{" "}
-              Representative
-            </motion.h1>
-
-            <motion.p
-              className="text-lg md:text-xl text-slate-600 mb-9 max-w-2xl mt-4"
-              variants={fadeInUp}
-            >
-              Elevate your design journey. Lead, connect, and gain invaluable
-              experience shaping the future with DiscoverArch on your campus.
-            </motion.p>
-            <motion.div variants={fadeInUp}>
-              <HoverBorderGradient
-                containerClassName="rounded-full"
-                as="button"
-                gradientColors={["#3b82f6", "#1e40af"]}
-                className="bg-gradient-to-br from-white to-gray-100 text-slate-900 flex items-center space-x-2.5 px-7 py-3.5 sm:px-8 sm:py-4 text-base sm:text-lg font-medium shadow-md hover:shadow-lg transition-shadow duration-300"
-                onClick={handleApplyClick}
-              >
-                <span>Apply Now</span>
-                <ArrowRight className="inline-block h-5 w-5" />
-              </HoverBorderGradient>
-            </motion.div>
-          </motion.div>
+            Apply Now
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <Link
+            href="/team"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white hover:text-[#02091a] px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors"
+          >
+            Meet the Team
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
-        <BackgroundBeams className="z-0 opacity-80" color="#2563eb" />
-      </div>
 
-      <main className="relative z-10 py-20 md:py-28 px-6 sm:px-10 bg-white">
-        <div className="container mx-auto space-y-24 md:space-y-32">
-          <motion.section
-            className="text-center max-w-3xl mx-auto"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={containerStagger}
-          >
-            <motion.h2
-              variants={fadeInUp}
-              className="text-3xl md:text-4xl font-bold mb-5 text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-900 inline-block"
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto mt-12 pt-8 border-t border-white/10">
+          {[
+            { value: "Up to ₹15K", label: "Incentives & Rewards" },
+            { value: "250+", label: "Partner Colleges" },
+            { value: "Global", label: "Official Certificate" },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-center backdrop-blur-md"
             >
-              About the Program
-            </motion.h2>
-            <motion.p
-              variants={fadeInUp}
-              className="text-lg md:text-xl text-slate-600 leading-relaxed"
-            >
-              We are excited to invite passionate students from around the world
-              to join the discoverArch Student Representative Program. This
-              initiative offers a unique opportunity to develop your skills and
-              make a positive impact within the architecture and design
-              community.
-            </motion.p>
-          </motion.section>
-
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={containerStagger}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-10 md:mb-12 text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-blue-900">
-              Why Join Us?
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-              {perksData.map(({ icon: Icon, title, desc }, i) => (
-                <HoverBorderGradient
-                  key={title}
-                  containerClassName="rounded-xl h-full"
-                  as="div"
-                  gradientColors={["#3b82f6", "#1e40af"]}
-                  className="bg-white p-0 overflow-hidden h-full"
-                  duration={0.8}
-                >
-                  <motion.div
-                    variants={
-                      i % 3 === 0
-                        ? fadeInLeft
-                        : i % 3 === 1
-                        ? fadeInUp
-                        : fadeInRight
-                    }
-                    className="h-full p-6 sm:p-8 bg-white rounded-[inherit] bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-blue-50/30 via-white to-white flex flex-col"
-                  >
-                    <div className="mb-5 inline-flex items-center justify-center p-3.5 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 text-blue-700 shadow-sm self-start">
-                      <Icon className="w-6 sm:w-7 h-6 sm:h-7" />
-                    </div>
-
-                    <h3 className="text-lg sm:text-xl font-semibold mb-3 text-slate-800">
-                      {title}
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed text-sm sm:text-base flex-grow">
-                      {desc}
-                    </p>
-                  </motion.div>
-                </HoverBorderGradient>
-              ))}
+              <span className="block text-xl font-semibold text-white tracking-tight tabular-nums">
+                {stat.value}
+              </span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                {stat.label}
+              </span>
             </div>
-          </motion.section>
+          ))}
+        </div>
+      </PageHero>
 
-          <motion.section
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={containerStagger}
-            className="py-16 md:py-20 rounded-2xl bg-gradient-to-b from-gray-50 via-gray-50 to-gray-100 px-6 sm:px-8"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-10 md:mb-12 text-center text-slate-900">
-              Your Role as an Ambassador
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 items-start max-w-6xl mx-auto">
-              {[
-                {
-                  icon: Share2,
-                  title: "Promote & Share",
-                  desc: "Promote discoverArch competitions, and initiatives on campus and social media",
-                },
-                {
-                  icon: MessageSquare,
-                  title: "Engage & Connect",
-                  desc: "Encouraging participation from your peers and college community",
-                },
-                {
-                  icon: PenTool,
-                  title: "Feedback & Insights",
-                  desc: "Sharing feedback and insights from your college community",
-                },
-              ].map(({ icon: Icon, title, desc }, i) => (
-                <motion.div
-                  key={title}
-                  variants={zoomIn}
-                  className="flex flex-col items-center text-center p-6 rounded-lg bg-white shadow-md border border-blue-200/50 hover:border-blue-300 transition-colors duration-300 h-full"
-                  whileHover={responsibilityCardHover}
-                >
-                  <div className="p-4 mb-5 rounded-full bg-blue-100 text-blue-800">
-                    <Icon className="w-8 h-8" />
+      {/* LIGHT — Why Join Us? Perks Bento Grid */}
+      <section className="relative bg-white text-slate-900 py-20 sm:py-24 md:py-28 overflow-hidden border-b border-slate-200/80">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(15,23,42,1) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,1) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-10 border-b border-slate-200/80">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 mb-5">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                  Program Perks
+                </span>
+              </div>
+              <h2 className="text-[clamp(1.9rem,3.6vw,3rem)] font-semibold tracking-tight leading-[1.1] text-slate-900">
+                Why join{" "}
+                <span className="text-slate-400 font-normal">DiscoverArch?</span>
+              </h2>
+            </div>
+            <p className="text-sm text-slate-500 max-w-sm leading-relaxed">
+              Designed for ambitious students ready to lead, publish, and grow
+              alongside a global architecture community.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {PERKS.map(({ idx, icon: Icon, title, desc }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: (i % 3) * 0.07 }}
+                className="group rounded-2xl border border-slate-200/90 bg-white p-7 hover:border-blue-300 hover:shadow-[0_18px_40px_-16px_rgba(37,99,235,0.18)] transition-all duration-300"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
-
-                  <h3 className="text-lg sm:text-xl font-semibold mb-3 text-slate-700">
-                    {title}
-                  </h3>
-                  <p className="text-slate-500 text-sm sm:text-base leading-relaxed flex-grow">
-                    {desc}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.section>
-
-          <motion.section
-            className="max-w-4xl mx-auto"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={containerStagger}
-          >
-            <motion.h2
-              variants={fadeInUp}
-              className="text-3xl md:text-4xl font-bold mb-8 md:mb-10 text-center text-slate-900"
-            >
-              Who Can Apply?
-            </motion.h2>
-            <motion.div
-              variants={fadeInUp}
-              className="bg-white rounded-lg p-6 sm:p-8 border border-gray-200 shadow-sm"
-            >
-              <ul className="space-y-4 text-base sm:text-lg text-slate-700">
-                {[
-                  "Undergraduate students currently enrolled in architecture or design programs.",
-                  "Individuals with leadership qualities, communication skills, and a passion for community building.",
-                  "Students who are enthusiastic about architecture, active on social media, and eager to take initiative.",
-                ].map((text, i) => (
-                  <motion.li
-                    key={i}
-                    className="flex items-start"
-                    whileHover={{ x: 4, color: "#1d4ed8" }} // blue-800
-                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                  >
-                    <CheckCircle className="w-5 sm:w-6 h-5 mr-3 mt-1 text-blue-600 flex-shrink-0" />
-                    <span>{text}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          </motion.section>
+                  <span className="text-[11px] font-mono font-semibold text-slate-300 group-hover:text-blue-500 transition-colors">
+                    {idx}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+                <p className="mt-2 text-sm text-slate-500 leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {showForm && (
-          <motion.section
-            ref={formRef}
-            className="pt-20 md:pt-24"
-            aria-labelledby="application-form-heading"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2
-              id="application-form-heading"
-              className="text-3xl md:text-4xl font-bold mb-10 md:mb-12 text-center text-slate-900"
-            >
-              Apply to Become an Ambassador
-            </h2>
+      {/* DARK — Your Role as an Ambassador (Footer-matched obsidian canvas) */}
+      <section className="relative bg-[#02091a] text-slate-300 py-20 sm:py-24 md:py-28 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-1/2 left-[-10%] w-[120%] h-[200%]"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 22%, rgba(59,130,246,0.10) 48%, rgba(147,197,253,0.14) 52%, transparent 78%)",
+            transform: "rotate(-22deg)",
+            filter: "blur(42px)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
+          }}
+        />
 
-            <div className="bg-white p-2 sm:p-3 md:p-4 max-w-4xl mx-auto overflow-hidden flex justify-center">
-              <iframe
-                src="https://docs.google.com/forms/d/e/1FAIpQLSfZBm44DWyy9P1_yKNrlugk-fgbDl1J0YjfeIY7rP8yTczF0g/viewform?embedded=true"
-                className="w-full max-w-full sm:max-w-[650px] h-[80vh] min-h-[650px] rounded-lg"
-                frameBorder="0"
-                marginHeight={0}
-                marginWidth={0}
-                title="DiscoverArch College Representative Application Form"
-              >
-                Loading Application Form…
-              </iframe>
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-10 border-b border-white/10">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-md mb-5">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-400">
+                  Responsibilities
+                </span>
+              </div>
+              <h2 className="text-[clamp(1.9rem,3.6vw,3rem)] font-semibold tracking-tight leading-[1.1] text-white">
+                Your role as{" "}
+                <span className="text-slate-400 font-normal">an ambassador.</span>
+              </h2>
             </div>
-          </motion.section>
-        )}
-      </main>
-    </div>
+            <p className="text-sm text-slate-400 max-w-xs leading-relaxed">
+              Three simple ways you help connect your campus to the global spatial
+              design community.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            {ROLES.map(({ idx, icon: Icon, title, desc }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: i * 0.08 }}
+                className="group rounded-3xl border border-white/10 bg-white/[0.03] hover:border-blue-400/35 hover:bg-white/[0.05] backdrop-blur-xl p-7 sm:p-8 transition-all duration-300"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-12 h-12 rounded-2xl border border-white/10 bg-blue-600/15 flex items-center justify-center text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-mono font-semibold text-blue-400 tracking-[0.22em]">
+                    {idx}
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold text-white">{title}</h3>
+                <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* LIGHT — Who Can Apply + Application Form (balances dark Footer below) */}
+      <section
+        id="application"
+        ref={formRef}
+        className="relative bg-slate-50 text-slate-900 py-20 sm:py-24 md:py-28 overflow-hidden border-t border-slate-200/80 scroll-mt-20"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(15,23,42,1) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,1) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_70px_-24px_rgba(2,9,26,0.12)] p-7 sm:p-10 md:p-12">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-slate-200/80">
+              <div className="max-w-lg">
+                <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 mb-4">
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                    Eligibility &amp; Application
+                  </span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 leading-tight">
+                  Who can{" "}
+                  <span className="text-slate-400 font-normal">apply?</span>
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowForm((v) => !v)}
+                className="inline-flex items-center gap-2 self-start rounded-full bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(37,99,235,0.28)] transition-all cursor-pointer shrink-0"
+              >
+                {showForm ? "Hide Form" : "Open Application Form"}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <ul className="mt-8 space-y-4">
+              {ELIGIBILITY.map((text, i) => (
+                <li
+                  key={i}
+                  className="flex items-start gap-3.5 text-sm sm:text-base text-slate-700"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+
+            {showForm && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="mt-10 pt-10 border-t border-slate-200/80"
+              >
+                <div className="flex justify-center">
+                  <iframe
+                    src="https://docs.google.com/forms/d/e/1FAIpQLSfZBm44DWyy9P1_yKNrlugk-fgbDl1J0YjfeIY7rP8yTczF0g/viewform?embedded=true"
+                    className="w-full max-w-[680px] h-[80vh] min-h-[650px] rounded-2xl border border-slate-200"
+                    frameBorder="0"
+                    marginHeight={0}
+                    marginWidth={0}
+                    title="DiscoverArch College Representative Application Form"
+                  >
+                    Loading Application Form…
+                  </iframe>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

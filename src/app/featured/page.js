@@ -4,465 +4,360 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Trophy,
-  Sparkles,
-  Award,
-  Layers,
-  Users,
-  CheckCircle2,
-  Clock,
-  BookOpen,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Trophy, BookOpen } from "lucide-react";
+import PageHero from "@/components/blocks/Global/PageHero";
 
-/* ─── Animation Primitives ─── */
-function SlideWords({ text, className, delay = 0 }) {
-  return (
-    <motion.h2
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
-      variants={{ visible: { transition: { staggerChildren: 0.05, delayChildren: delay } } }}
-    >
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden mr-[0.25em] last:mr-0">
-          <motion.span
-            className="inline-block"
-            variants={{
-              hidden: { y: "110%", opacity: 0 },
-              visible: { y: 0, opacity: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-            }}
-          >
-            {w}
-          </motion.span>
-        </span>
-      ))}
-    </motion.h2>
-  );
-}
-
-function FadeLine({ children, delay = 0, className = "" }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* ─── Spotlight Hero Data (The ONLY upcoming competition) ─── */
-const upcomingSpotlight = {
-  title: "The Social Hub 2.0",
-  href: "/competitions/socialhub-2",
-  tag: "LIVE BRIEF • REIMAGINING COMMUNITY SPACES",
-  category: "Community Spaces",
-  statusBadge: "Live",
-  description:
-    "From museums to memorials, craft a place that unites and inspires! Select a site rich in heritage, history, or compelling storytelling, and design resilient socio-cultural gathering spaces establishing a dialogue between past, present, and future.",
-  imageUrl: "/assets/ui/socialhub.png",
-  prizePool: "₹20,000 Prize Pool",
-  prizeBreakdown: "1st: ₹10,000 • 2nd: ₹6,000 • 3rd: ₹4,000",
-  callToAction: "Explore Brief & Register",
-  metrics: [
-    { label: "Total Prize Pool", val: "₹20,000" },
-    { label: "1st Prize Award", val: "₹10,000" },
-    { label: "Global Jury Panel", val: "6 Renowned Jurors" },
-  ],
-};
-
-/* ─── All Completed & Awarded Competition Works ─── */
-const featuredWorks = [
+const FEATURED_WORKS = [
   {
     title: "Student Project Awards 2025",
     href: "/featured/student-project-awards-2025",
     category: "Awards",
-    tag: "WINNERS AWARDED",
-    statusBadge: "Completed",
-    statusColor: "emerald",
-    prize: "₹55,000 Prize Pool",
-    description: "Annual academic showcase. 1st Prize awarded to Marwa Ahmed Khalaf (Univ of Baghdad) with 15 Honorable Mentions.",
+    tag: "Winners Awarded",
+    status: "Completed",
+    description:
+      "Annual academic showcase celebrating standout student theses and studio work across the globe, with 15 Honorable Mentions.",
     imageUrl: "/assets/competitions/student-project-awards/Student-project.svg",
-    winnerHighlight: "1st: Univ of Baghdad • 2nd: MNIT Jaipur • 3rd: UAHC",
+    highlight: "Univ of Baghdad · MNIT Jaipur · UAHC",
+    isSvg: true,
   },
   {
-    title: "The Social Hub (Edition 1.0)",
+    title: "The Social Hub 1.0",
     href: "/featured/socialhub",
     category: "Community",
-    tag: "BOOK PUBLISHED",
-    statusBadge: "Completed",
-    statusColor: "emerald",
-    prize: "Awarded & Published",
-    description: "Reimagining public pavilions and community infrastructures. Official hardcopy book featuring top winning student sheets.",
+    tag: "Book Published",
+    status: "Completed",
+    description:
+      "Reimagining public pavilions and socio-cultural infrastructure. Published in an official hardcopy edition featuring top winning sheets.",
     imageUrl: "/assets/competitions/socialhub/winner/w1.png",
-    winnerHighlight: "1st: Rachna Sansad • 2nd: SPA Delhi • 3rd: SPA Delhi",
+    highlight: "Rachna Sansad · SPA Delhi",
+    isSvg: false,
   },
   {
     title: "Architopia 2.0",
     href: "/featured/architopia-2",
     category: "Residential",
-    tag: "WINNERS ARCHIVE",
-    statusBadge: "Completed",
-    statusColor: "emerald",
-    prize: "Awarded Entries",
-    description: "A manifesto challenge designing the architect's unconstrained dream home, pushing residential spatial definitions.",
+    tag: "Winners Archive",
+    status: "Completed",
+    description:
+      "A manifesto challenge designing the architect's unconstrained dream dwelling, pushing residential spatial definitions.",
     imageUrl: "/assets/competitions/architopia2/Architopia 2.0.svg",
-    winnerHighlight: "International Residential Design Manifesto",
+    highlight: "International Residential Manifesto",
+    isSvg: true,
   },
   {
     title: "ArchiVeda: Beyond Books",
     href: "/featured/archiveda",
     category: "Educational",
-    tag: "WINNERS AWARDED",
-    statusBadge: "Completed",
-    statusColor: "emerald",
-    prize: "Awarded Entries",
-    description: "Reinventing the library of the future by harmonizing physical book stacks with immersive digital spatial learning.",
+    tag: "Winners Awarded",
+    status: "Completed",
+    description:
+      "Reinventing the library of the future by harmonizing physical book stacks with immersive digital learning environments.",
     imageUrl: "/assets/competitions/archiveda/winner/w1.png",
-    winnerHighlight: "1st: BRICK School • 2nd: LPU • 3rd: SPA New Delhi",
+    highlight: "BRICK School · LPU · SPA New Delhi",
+    isSvg: false,
   },
   {
     title: "Architopia 1.0",
     href: "/featured/architopia",
     category: "Residential",
-    tag: "WINNERS AWARDED",
-    statusBadge: "Completed",
-    statusColor: "emerald",
-    prize: "Awarded Entries",
-    description: "Envisioning sustainable utopian dwellings that balance natural microclimates, passive tech, and human well-being.",
+    tag: "Winners Awarded",
+    status: "Completed",
+    description:
+      "Envisioning sustainable utopian dwellings balancing natural microclimates, passive design, and human well-being.",
     imageUrl: "/assets/competitions/architopia/winner/w1.png",
-    winnerHighlight: "Top 10 Global Architectural Finalists",
-  },
-  {
-    title: "The Social Hub 2.0",
-    href: "/competitions/socialhub-2",
-    category: "Community",
-    tag: "LIVE BRIEF",
-    statusBadge: "Live",
-    statusColor: "emerald",
-    prize: "₹20,000 Prize Pool",
-    description: "From museums to memorials, craft a place that unites and inspires! Design socio-cultural spaces with international jury evaluation.",
-    imageUrl: "/assets/ui/socialhub.png",
-    winnerHighlight: "1st: ₹10,000 | 2nd: ₹6,000 | 3rd: ₹4,000",
+    highlight: "Top 10 Global Finalists",
+    isSvg: false,
   },
 ];
 
-const filters = ["All Works", "Completed Works", "Community", "Residential", "Educational", "Awards"];
+const FILTERS = ["All", "Community", "Residential", "Educational", "Awards"];
 
-/* ─── Hero Spotlight Component (Social Hub 2.0) ─── */
-function SpotlightHero({ current }) {
+export default function FeaturedPage() {
+  const [activeFilter, setActiveFilter] = useState("All");
+
+  const filteredWorks =
+    activeFilter === "All"
+      ? FEATURED_WORKS
+      : FEATURED_WORKS.filter((w) => w.category === activeFilter);
+
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-[#030712] text-white">
-      {/* Subtle blueprint grid & atmospheric glows */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
+    <main className="bg-[#02091a] font-sans overflow-x-hidden">
+      {/* 1. DARK — Footer-matched Architectural Hero */}
+      <PageHero
+        eyebrow="Featured Projects Archive"
+        title="Shortlisted &"
+        highlight="winning works."
+        subtitle="Explore standout student architecture and award-winning entries from DiscoverArch competitions across residential, civic, learning, and community design."
+      >
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/competitions/socialhub-2"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(37,99,235,0.4)] transition-all"
+          >
+            <Trophy className="w-4 h-4" />
+            The Social Hub 2.0
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/competitions"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white hover:text-[#02091a] px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors"
+          >
+            All Competitions
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-      <div
-        className="absolute top-0 right-1/4 w-[600px] h-[600px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, transparent 65%)",
-          filter: "blur(60px)",
-        }}
-      />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto mt-12 pt-8 border-t border-white/10">
+          {[
+            { value: `${FEATURED_WORKS.length}`, label: "Published Editions" },
+            { value: "18+", label: "Global Media Partners" },
+            { value: "25+", label: "Countries Featured" },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-center backdrop-blur-md"
+            >
+              <span className="block text-xl font-semibold text-white tracking-tight tabular-nums">
+                {stat.value}
+              </span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                {stat.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </PageHero>
 
-      <div
-        className="absolute bottom-0 left-10 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%)",
-          filter: "blur(70px)",
-        }}
-      />
+      {/* 2. LIGHT — Eye-Soothing Featured Editions Archive Grid */}
+      <section className="relative bg-slate-50 text-slate-900 py-20 sm:py-24 md:py-28 overflow-hidden border-b border-slate-200/80">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(15,23,42,1) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,1) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
-          {/* Left Column: Typography & Details */}
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            {/* Top Badge */}
-            <FadeLine className="mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-500/25 bg-blue-950/40 backdrop-blur-xl shadow-[0_0_16px_rgba(59,130,246,0.15)]">
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                <span className="text-[10.5px] font-semibold tracking-[0.2em] uppercase text-blue-200 font-mono">
-                  {current.tag}
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          {/* Header + Filter Pills */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-slate-200/80">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 mb-4">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                  Competition Archives
                 </span>
               </div>
-            </FadeLine>
+              <h2 className="text-[clamp(1.9rem,3.6vw,3rem)] font-semibold tracking-tight leading-[1.1] text-slate-900">
+                Winning{" "}
+                <span className="text-slate-400 font-normal">Editions</span>
+              </h2>
+            </div>
 
-            {/* Title */}
-            <SlideWords
-              text={current.title}
-              className="text-[clamp(2.3rem,4.8vw,4.2rem)] font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-5"
-            />
-
-            {/* Description */}
-            <FadeLine delay={0.15}>
-              <p className="text-slate-300/80 text-sm sm:text-base md:text-lg leading-relaxed max-w-lg mb-8 font-normal border-l-2 border-blue-500/30 pl-4">
-                {current.description}
-              </p>
-            </FadeLine>
-
-            {/* Verified Prize Pool Metrics */}
-            <FadeLine delay={0.25}>
-              <div className="grid grid-cols-3 gap-3 mb-8">
-                {current.metrics.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3.5 rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md text-center"
+            <div className="flex flex-wrap items-center gap-2">
+              {FILTERS.map((filter) => {
+                const active = activeFilter === filter;
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setActiveFilter(filter)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                      active
+                        ? "bg-[#02091a] border-[#02091a] text-white shadow-[0_6px_18px_rgba(2,9,26,0.18)]"
+                        : "bg-white border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900"
+                    }`}
                   >
-                    <p className="text-base sm:text-lg font-bold text-white tracking-tight">{m.val}</p>
-                    <p className="text-[9.5px] sm:text-[10.5px] font-medium text-slate-400 uppercase tracking-wider mt-0.5 font-mono">
-                      {m.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </FadeLine>
-
-            {/* CTAs */}
-            <FadeLine delay={0.35}>
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  href={current.href}
-                  className="btn-apple-glow inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white"
-                >
-                  <Trophy className="w-4 h-4 text-blue-200" />
-                  <span>{current.callToAction}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/competitions"
-                  className="btn-apple-glass inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-medium"
-                >
-                  <span>All Past Competitions</span>
-                  <ArrowUpRight className="w-4 h-4 text-white/60" />
-                </Link>
-              </div>
-            </FadeLine>
+                    {filter}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right Column: Architectural Graphic Card */}
-          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full aspect-[4/3] sm:aspect-[16/11] max-w-lg"
-            >
-              <div className="w-full h-full relative z-10 rounded-2xl sm:rounded-3xl overflow-hidden border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.6)] bg-gradient-to-b from-slate-900/90 to-slate-950/90 backdrop-blur-2xl p-6 sm:p-8 flex items-center justify-center group">
-                <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 via-transparent to-indigo-600/10 opacity-60" />
-
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <Image
-                    src={current.imageUrl}
-                    alt={current.title}
-                    fill
-                    className="object-contain transition-transform duration-700 group-hover:scale-105 drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
-                    priority
-                  />
-                </div>
-
-                {/* Status Bar */}
-                <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-3 rounded-xl bg-slate-900/85 border border-white/10 backdrop-blur-md flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                    <span className="text-[11px] font-semibold text-white tracking-wide">
-                      {current.prizePool}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono uppercase text-blue-300 bg-blue-500/15 px-2 py-0.5 rounded border border-blue-500/20">
-                    Official Brief
-                  </span>
-                </div>
-              </div>
-
-              {/* Ambient Glow */}
-              <div className="absolute -bottom-6 left-8 right-8 h-16 bg-blue-500/25 blur-3xl rounded-full pointer-events-none" />
-            </motion.div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Grid Section Component (Completed Winner Galleries) ─── */
-function FeaturedGridSection({ filters, activeFilter, setActiveFilter, filteredWorks }) {
-  return (
-    <section className="relative py-20 sm:py-28 bg-[#020617] text-white overflow-hidden border-t border-white/[0.06]">
-      <div
-        className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none opacity-40"
-        style={{ background: "radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%)" }}
-      />
-
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
-
-        {/* Section Header & Filters */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16 pb-8 border-b border-white/[0.08]">
-          <div>
-            <FadeLine className="mb-2">
-              <span className="text-[10.5px] font-semibold tracking-[0.2em] uppercase text-blue-400 font-mono">
-                ✦ OFFICIAL COMPETITION ARCHIVES
-              </span>
-            </FadeLine>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-              Completed Competitions & Winners
-            </h2>
-          </div>
-
-          {/* Refined Filter Bar */}
-          <FadeLine delay={0.15} className="flex flex-wrap gap-2 md:justify-end">
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter;
-              return (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-300 ${
-                    isActive
-                      ? "bg-blue-600 text-white shadow-[0_2px_12px_rgba(37,99,235,0.4)]"
-                      : "bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] border border-white/[0.06]"
-                  }`}
+          {/* 3-Column Editorial Cards */}
+          <motion.div
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredWorks.map((work) => (
+                <motion.div
+                  layout
+                  key={work.href}
+                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  {filter}
-                </button>
-              );
-            })}
-          </FadeLine>
-        </div>
-
-        {/* Bento Grid of Cards */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
-            {filteredWorks.map((work, idx) => (
-              <motion.div
-                layout
-                initial={{ opacity: 0, scale: 0.96, y: 18 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 18 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                key={work.title}
-                className="group"
-              >
-                <Link
-                  href={work.href}
-                  className="flex flex-col h-full rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.08] hover:border-blue-500/35 backdrop-blur-md overflow-hidden transition-all duration-400 hover:-translate-y-1 hover:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.6)]"
-                >
-                  {/* Card Graphic */}
-                  <div className="relative w-full aspect-[16/10] overflow-hidden bg-slate-950/80 p-6 flex items-center justify-center border-b border-white/[0.06]">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    
-                    <div className="relative w-full h-full">
+                  <Link
+                    href={work.href}
+                    className="group flex flex-col h-full rounded-3xl border border-slate-200/90 bg-white overflow-hidden shadow-[0_10px_28px_-18px_rgba(2,9,26,0.12)] hover:border-blue-300 hover:shadow-[0_22px_46px_-18px_rgba(37,99,235,0.20)] hover:-translate-y-1 transition-all duration-300"
+                  >
+                    {/* Image Frame */}
+                    <div
+                      className={`relative aspect-[16/10] w-full overflow-hidden border-b border-slate-100 ${
+                        work.isSvg ? "bg-[#02091a] p-6" : "bg-slate-100"
+                      }`}
+                    >
                       <Image
                         src={work.imageUrl}
                         alt={work.title}
                         fill
-                        className="object-contain transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
-
-                    {/* Status Badge */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 border border-white/10 text-[10px] font-mono uppercase text-slate-300 backdrop-blur-md">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          work.statusBadge === "Completed"
-                            ? "bg-emerald-400"
-                            : "bg-blue-400 animate-pulse"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className={`transition-transform duration-700 ease-out group-hover:scale-105 ${
+                          work.isSvg ? "object-contain p-5" : "object-cover"
                         }`}
                       />
-                      <span>{work.statusBadge}</span>
+
+                      <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 border border-slate-200/80 backdrop-blur-md text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {work.category}
+                      </div>
                     </div>
 
-                    <div className="absolute top-3 right-3 text-[10px] font-mono text-white/40 uppercase">
-                      {work.category}
-                    </div>
-                  </div>
-
-                  {/* Card Content */}
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-blue-400 font-semibold">
+                    {/* Card Body */}
+                    <div className="p-6 flex-1 flex flex-col justify-between">
+                      <div>
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700">
                           {work.tag}
                         </span>
-                        <span className="text-[11px] font-mono text-emerald-400 font-semibold">
-                          {work.prize}
-                        </span>
+                        <h3 className="mt-1.5 text-lg sm:text-xl font-semibold tracking-tight text-slate-900 group-hover:text-blue-700 transition-colors flex items-start justify-between gap-2">
+                          <span>{work.title}</span>
+                          <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 flex-shrink-0 mt-1 transition-colors" />
+                        </h3>
+                        <p className="mt-2 text-sm text-slate-500 leading-relaxed line-clamp-2">
+                          {work.description}
+                        </p>
                       </div>
 
-                      <h3 className="text-lg font-bold text-white group-hover:text-blue-300 transition-colors mb-2 flex items-center justify-between">
-                        <span>{work.title}</span>
-                        <ArrowUpRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-400 flex-shrink-0" />
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-slate-300/70 font-normal leading-relaxed line-clamp-2">
-                        {work.description}
-                      </p>
+                      <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 text-xs">
+                        <span className="text-slate-400 truncate font-medium">
+                          {work.highlight}
+                        </span>
+                        <span className="font-semibold text-slate-900 group-hover:text-blue-700 inline-flex items-center gap-1 flex-shrink-0 transition-colors">
+                          View <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
                     </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      </section>
 
-                    <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs">
-                      <span className="text-[10.5px] font-medium text-slate-400 truncate max-w-[190px]">
-                        {work.winnerHighlight}
-                      </span>
-                      <span className="text-white/50 group-hover:text-white transition-colors font-medium flex items-center gap-1 flex-shrink-0">
-                        View Project
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {filteredWorks.length === 0 && (
-          <div className="py-16 text-center">
-            <p className="text-slate-400 font-normal text-sm">No featured works found for this category.</p>
-          </div>
-        )}
-
-      </div>
-    </section>
-  );
-}
-
-export default function FeaturedPage() {
-  const [activeFilter, setActiveFilter] = useState("All Works");
-
-  const filteredWorks =
-    activeFilter === "All Works"
-      ? featuredWorks
-      : activeFilter === "Completed Works"
-      ? featuredWorks.filter((w) => w.statusBadge === "Completed")
-      : featuredWorks.filter((w) => w.category === activeFilter);
-
-  return (
-    <div className="min-h-screen bg-[#030712] text-white font-sans selection:bg-blue-600/30 selection:text-white">
-      <main className="w-full">
-        <SpotlightHero current={upcomingSpotlight} />
-        <FeaturedGridSection
-          filters={filters}
-          activeFilter={activeFilter}
-          setActiveFilter={setActiveFilter}
-          filteredWorks={filteredWorks}
+      {/* 3. DARK — Current Live Edition Spotlight */}
+      <section className="relative bg-[#02091a] text-slate-300 py-20 sm:py-24 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-1/2 left-[-10%] w-[120%] h-[200%]"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 22%, rgba(59,130,246,0.10) 48%, rgba(147,197,253,0.14) 52%, transparent 78%)",
+            transform: "rotate(-22deg)",
+            filter: "blur(42px)",
+          }}
         />
-      </main>
-    </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
+          }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-200">
+                  Featured Edition · Live
+                </span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                The Social Hub 2.0
+              </h2>
+              <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
+                From museums to memorials, craft a socio-cultural gathering space rich in
+                heritage, history, and storytelling — establishing a dialogue between past,
+                present, and future.
+              </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/competitions/socialhub-2"
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(37,99,235,0.4)] transition-all"
+                >
+                  Explore Brief <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/jury-panel"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white hover:text-[#02091a] px-6 py-3 text-sm font-semibold text-white transition-colors"
+                >
+                  Meet the Jury <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 bg-[#050d24] p-6">
+              <Image
+                src="/assets/ui/socialhub.png"
+                alt="The Social Hub 2.0"
+                fill
+                className="object-contain p-4"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. LIGHT — Balanced Closing CTA right above dark Footer */}
+      <section className="relative bg-white text-slate-900 py-20 overflow-hidden border-t border-slate-200/80">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(15,23,42,1) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,1) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="rounded-3xl border border-slate-200/90 bg-slate-50/80 px-6 py-12 sm:px-12 sm:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-700">
+                Explore Further
+              </span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                Want to read design stories or watch jury talks?{" "}
+                <span className="text-slate-400 font-normal">
+                  Visit our Journal and YouTube Video Archives.
+                </span>
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 rounded-full bg-[#02091a] hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition-colors"
+              >
+                <BookOpen className="w-4 h-4" /> Read Journal
+              </Link>
+              <Link
+                href="/gallery"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white hover:border-slate-900 px-6 py-3 text-sm font-semibold text-slate-800 transition-colors"
+              >
+                Video Archives <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

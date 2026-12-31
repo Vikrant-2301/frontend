@@ -38,7 +38,16 @@ export const AuthProvider = ({ children }) => {
         (isDev ? "http://localhost:8000/api/v1" : "https://backend-09d7.onrender.com/api/v1");
     const API_URL = `${API_BASE_URL}/auth`;
 
-    const fetchAndSetUser = async (token, email) => {
+    const clearSession = () => {
+        const authKeys = ['jwtToken', 'token', 'email', 'role', 'userId', 'isVerified', 'returnTo', 'redirectAfterLogin', USER_CACHE_KEY];
+        authKeys.forEach((k) => {
+            localStorage.removeItem(k);
+            sessionStorage.removeItem(k);
+        });
+        setUser(null);
+    };
+
+    const fetchAndSetUser = async (token, email, { redirectOnFail = false } = {}) => {
         try {
             const [verifyRes, profileRes] = await Promise.all([
                 axios.get(`${API_URL}/verify-token`, {
@@ -50,7 +59,8 @@ export const AuthProvider = ({ children }) => {
             ]);
 
             if (!verifyRes.data.valid) {
-                logout();
+                if (redirectOnFail) logout();
+                else clearSession();
                 return null;
             }
 
@@ -66,7 +76,8 @@ export const AuthProvider = ({ children }) => {
 
         } catch (err) {
             console.error("Auth error:", err);
-            logout();
+            if (redirectOnFail) logout();
+            else clearSession();
             return null;
         }
     };
@@ -141,12 +152,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        const authKeys = ['jwtToken', 'token', 'email', 'role', 'userId', 'isVerified', 'returnTo', 'redirectAfterLogin', USER_CACHE_KEY];
-        authKeys.forEach((k) => {
-            localStorage.removeItem(k);
-            sessionStorage.removeItem(k);
-        });
-        setUser(null);
+        clearSession();
         router.replace('/auth/login');
     };
 

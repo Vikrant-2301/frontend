@@ -215,7 +215,8 @@ const bylawsProducts = states.map(state => ({
     ],
 }));
 
-const allProducts = [...baseProducts, ...bylawsProducts];
+// Temporarily hide all Building Bylaws books from Resources
+const allProducts = [...baseProducts];
 
 // ... (export logic remains the same)
 export const products = allProducts.map(product => {

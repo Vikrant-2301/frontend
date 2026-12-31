@@ -247,21 +247,16 @@ export default function NewYearWordmark({ children, enabled, repeatEvery = 20, s
                     rotation: (_, el) => side(idx(el)) * rand(6, 28),
                     duration: 0.7, ease: "back.out(3)",
                 }, 0.78)
-                .call(() => fx.confetti(...centre(), 70), null, 0.8)
                 // 4. the 6 struggles, deflates...
                 .to(six, { rotation: 14, scaleX: 1.2, scaleY: 0.85, duration: 0.09, repeat: 5, yoyo: true }, 1.9)
                 .to(six, { scaleX: 0, scaleY: 0, rotation: -220, duration: 0.3, ease: "back.in(2.5)" }, 2.45)
                 // 5. ...and the 7 bursts out. Happy 2027!
                 .to(seven, { scaleX: 1, scaleY: 1, duration: 1.1, ease: "elastic.out(1.25, 0.38)" }, 2.72)
-                .call(() => { fx.confetti(...centre(), 220); sky(); }, null, 2.75)
                 .fromTo(balloons, { scale: 1 }, { scale: 1.22, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, 2.75)
                 .to(others, { y: `-=${em * 0.22}`, duration: 0.2, stagger: { each: 0.035, from: "center" }, yoyo: true, repeat: 1 }, 2.8)
-                .call(sky, null, 3.35)
-                .call(sky, null, 3.95)
                 .to([two, seven], { y: -em * 0.1, rotation: (i) => (i ? 6 : -6), duration: 0.55, yoyo: true, repeat: 3, ease: "sine.inOut" }, 3.3)
                 // 6. balloons pop away, the word snaps home
                 .to([two, seven], { scaleX: 0, scaleY: 0, y: -em * 1.2, duration: 0.45, stagger: 0.07, ease: "back.in(2)" }, 5.6)
-                .call(() => fx.confetti(...centre(), 60), null, 5.95)
                 .to(others, { x: 0, y: 0, rotation: 0, duration: 0.9, ease: "elastic.out(1, 0.55)" }, 5.95)
                 .to(swapped, { scale: 1, rotation: 360, opacity: 1, duration: 0.7, ease: "back.out(2)" }, 5.95)
                 .to(stage, { autoAlpha: 0, duration: 0.4 }, 7)

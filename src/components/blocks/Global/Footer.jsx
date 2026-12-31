@@ -49,6 +49,7 @@ const LINK_GROUPS = [
       { href: "/competitions", label: "Competitions" },
       { href: "/featured", label: "Featured" },
       { href: "/gallery", label: "Gallery" },
+      { href: "/jobs", label: "Jobs" },
       { href: "/competitions/get-certificate", label: "Certificate" },
     ],
   },

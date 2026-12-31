@@ -169,7 +169,7 @@ export default function ProductsPage() {
 
           <FadeLine delay={0.18} className="max-w-xl mb-10">
             <p className="text-slate-400 text-base md:text-lg leading-relaxed font-light">
-              High-fidelity brushes, textures, bylaws and vector packs to supercharge your architectural workflow.
+              High-fidelity brushes, textures, and vector packs to supercharge your architectural workflow.
             </p>
           </FadeLine>
 
@@ -188,7 +188,7 @@ export default function ProductsPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search assets — brushes, textures, bylaws..."
+                placeholder="Search assets — brushes, textures, vectors..."
                 className="flex-1 px-4 py-4 bg-transparent border-none outline-none text-white placeholder:text-white/25 text-sm"
               />
               {searchTerm && (
@@ -210,13 +210,12 @@ export default function ProductsPage() {
           style={{ background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.04),transparent)" }} />
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
-          <div className="grid grid-cols-2 md:grid-cols-4 rounded-xl overflow-hidden border"
+          <div className="grid grid-cols-1 sm:grid-cols-3 rounded-xl overflow-hidden border"
             style={{ borderColor: "rgba(255,255,255,0.06)", background: "rgba(255,255,255,0.02)" }}>
             {[
-              { value: "42+", label: "Free Assets", sub: "Download instantly" },
+              { value: "Free", label: "Digital Assets", sub: "Download instantly" },
               { value: "200+", label: "Textures", sub: "Photoshop patterns" },
               { value: "100+", label: "Brushes", sub: "Architectural detail" },
-              { value: "36+", label: "State Bylaws", sub: "Official regulations" },
             ].map(({ value, label, sub }, i, arr) => (
               <div key={label}
                 className="flex flex-col items-center text-center px-6 py-8"

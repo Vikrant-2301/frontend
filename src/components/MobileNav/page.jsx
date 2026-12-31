@@ -3,532 +3,359 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   Menu,
   X,
-  ChevronDown,
   LogOut,
-  Home,
-  Info,
-  FileText,
-  Package,
-  Trophy,
-  Star,
-  PenTool,
-  Mail,
-  Grid,
-  Vote,
+  ArrowUpRight,
+  ChevronDown,
+  LayoutDashboard,
   Sparkles,
-  Radio,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-// --- Navigation Data ---
-const liveCompetitions = [
+const NAV_SEQUENCE = [
+  { idx: "01", title: "Home", href: "/" },
+  { idx: "02", title: "About", href: "/about" },
+  { idx: "03", title: "Blog", href: "/blog" },
+  { idx: "04", title: "Resources", href: "/products" },
   {
-    title: "THE SOCIAL HUB 2.0",
-    subtitle: "From museums to memorials, craft a place that unites & inspires",
-    href: "/competitions/socialhub-2",
-    isLive: true,
-    date: "Live Now",
+    idx: "05",
+    title: "Competitions",
+    key: "competitions",
+    children: [
+      { title: "The Social Hub 2.0", href: "/competitions/socialhub-2", tag: "Live" },
+      { title: "Architopia 2.0", href: "/competitions/architopia-2" },
+      { title: "Student Project Awards 2025", href: "/competitions/student-project-awards-2025" },
+      { title: "The Social Hub 1.0", href: "/competitions/socialhub" },
+      { title: "ARCHIVEDA", href: "/competitions/archiveda" },
+      { title: "All Competitions", href: "/competitions" },
+    ],
   },
+  {
+    idx: "06",
+    title: "Featured",
+    key: "featured",
+    children: [
+      { title: "Architopia 2.0", href: "/featured/architopia-2", tag: "Latest" },
+      { title: "Student Project Awards 2025", href: "/featured/student-project-awards-2025" },
+      { title: "The Social Hub", href: "/featured/socialhub" },
+      { title: "ARCHIVEDA", href: "/featured/archiveda" },
+      { title: "All Shortlisted Projects", href: "/featured" },
+    ],
+  },
+  {
+    idx: "07",
+    title: "Explore",
+    key: "explore",
+    children: [
+      { title: "Jobs & Hiring", href: "/jobs", tag: "Soon" },
+      { title: "Wallpapers", href: "/wallpapers", tag: "4K" },
+      { title: "Gallery — Video Archives", href: "/gallery" },
+      { title: "Certificates", href: "/competitions/get-certificate" },
+      { title: "Team", href: "/team" },
+      { title: "Career", href: "/career" },
+      { title: "Jury Panel", href: "/jury-panel" },
+    ],
+  },
+  { idx: "08", title: "Contact", href: "/contact" },
 ];
-
-const pastCompetitions = [
-  {
-    title: "ARCHITOPIA 2.0",
-    subtitle: "Dream Dwelling (Winners Announced)",
-    href: "/competitions/architopia-2",
-    date: "Concluded",
-  },
-  {
-    title: "Student Project Awards 2025",
-    subtitle: "Public Choice Awards",
-    href: "/competitions/student-project-awards-2025",
-    date: "Concluded",
-  },
-  {
-    title: "The Social Hub 1.0",
-    subtitle: "Reimagining Community Spaces",
-    href: "/competitions/socialhub",
-    date: "Concluded",
-  },
-  {
-    title: "ARCHIVEDA",
-    subtitle: "Design Beyond Books",
-    href: "/competitions/archiveda",
-    date: "Concluded",
-  },
-  {
-    title: "ARCHITOPIA 1.0",
-    subtitle: "Architect's Dream House",
-    href: "/competitions/architopia",
-    date: "Concluded",
-  },
-];
-
-const featured = [
-  {
-    title: "ARCHITOPIA 2.0",
-    subtitle: "Dream Dwelling Winners",
-    href: "/featured/architopia-2",
-  },
-  {
-    title: "Student Project Awards 2025",
-    subtitle: "Top Student Projects Globally",
-    href: "/featured/student-project-awards-2025",
-  },
-  {
-    title: "The Social Hub",
-    subtitle: "Community-Centric Architecture",
-    href: "/featured/socialhub",
-  },
-  {
-    title: "ARCHIVEDA",
-    subtitle: "Library and Learning Spaces",
-    href: "/featured/archiveda",
-  },
-  {
-    title: "ARCHITOPIA",
-    subtitle: "Residential Architecture",
-    href: "/featured/architopia",
-  },
-];
-
-const more = [
-  {
-    title: "🖼️ Wallpapers",
-    subtitle: "Curated 4K & Mobile Wallpapers",
-    href: "/wallpapers",
-  },
-  {
-    title: "🎙️ Nostalgia Radio",
-    subtitle: "Architecture × Music Experience",
-    href: "/nostalgic",
-  },
-  {
-    title: "Certificate",
-    subtitle: "Download Participation Certificate",
-    href: "/competitions/get-certificate",
-  },
-  {
-    title: "Gallery",
-    subtitle: "Project Highlights & Shortlisted Works",
-    href: "/gallery",
-  },
-  {
-    title: "Career",
-    subtitle: "Join the DiscoverArch Team",
-    href: "/career",
-  },
-  {
-    title: "Jury Panel",
-    subtitle: "Apply to Evaluate Competitions",
-    href: "/jury-panel",
-  },
-];
-
-// --- Animation Variants ---
-const menuVariants = {
-  open: {
-    clipPath: "inset(0% 0% 0% 0% round 0px)",
-    transition: {
-      type: "tween",
-      ease: [0.76, 0, 0.24, 1],
-      duration: 0.5,
-    },
-  },
-  closed: {
-    clipPath: "inset(0% 0% 100% 100% round 0px)",
-    transition: {
-      type: "tween",
-      ease: [0.76, 0, 0.24, 1],
-      duration: 0.4,
-      delay: 0.1,
-    },
-  },
-};
-
-const listVariants = {
-  open: {
-    transition: { staggerChildren: 0.04, delayChildren: 0.2 },
-  },
-  closed: {
-    transition: { staggerChildren: 0.02, staggerDirection: -1 },
-  },
-};
-
-const itemVariants = {
-  open: {
-    y: 0,
-    opacity: 1,
-    transition: { type: "spring", stiffness: 300, damping: 24 },
-  },
-  closed: {
-    y: 20,
-    opacity: 0,
-    transition: { duration: 0.2 },
-  },
-};
 
 export default function MobileNav() {
-  const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [expanded, setExpanded] = useState(null);
+  const [openKey, setOpenKey] = useState(null);
   const [mounted, setMounted] = useState(false);
-
-  const navItems = [
-    { title: "Home", href: "/", icon: Home },
-    { title: "About", href: "/about", icon: Info },
-    { title: "Blog", href: "/blog", icon: FileText, tourId: "nav-blog" },
-    { title: "Resources", href: "/products", icon: Package, tourId: "nav-resources" },
-    {
-      title: "Competitions",
-      icon: Trophy,
-      tourId: "nav-competitions",
-      children: [
-        ...liveCompetitions,
-        ...pastCompetitions,
-      ],
-    },
-    { title: "Featured", icon: Star, children: featured, tourId: "nav-featured" },
-    { title: "Contact", href: "/contact", icon: Mail, tourId: "nav-contact" },
-    { title: "More", icon: Grid, children: more, tourId: "nav-certificate" },
-  ];
-
-  useEffect(() => setMounted(true), []);
+  const pathname = usePathname() || "/";
+  const { user, logout } = useAuth();
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
-    const handleClose = () => setIsOpen(false);
-    window.addEventListener("openMobileNav", handleOpen);
-    window.addEventListener("closeMobileNav", handleClose);
-    return () => {
-      window.removeEventListener("openMobileNav", handleOpen);
-      window.removeEventListener("closeMobileNav", handleClose);
-    };
+    setMounted(true);
   }, []);
 
-  const getInitials = (name) => {
-    if (!name) return "U";
-    const names = name.split(" ");
-    return names.length > 1
-      ? `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase()
-      : name[0].toUpperCase();
-  };
-
-  const avatarSrc =
-    user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
-
-  const handleLogout = () => {
-    logout();
+  useEffect(() => {
     setIsOpen(false);
-  };
+    setOpenKey(null);
+  }, [pathname]);
 
-  const toggleExpand = (title) => {
-    setExpanded((prev) => (prev === title ? null : title));
-  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
 
-  const renderOverlay = mounted
-    ? createPortal(
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial="closed"
-              animate="open"
-              exit="closed"
-              variants={menuVariants}
-              className="fixed inset-0 z-[9999] bg-[#020817]/60 backdrop-blur-3xl w-full h-[100dvh] flex flex-col overflow-hidden origin-bottom-right shadow-2xl"
+  const fullName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ") || user.name || user.email
+    : "";
+  const avatarSrc = user?.avatarUrl || `https://avatar.vercel.sh/${user?.email || "user"}`;
+
+  const overlay = (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[140] xl:hidden flex flex-col overflow-hidden bg-[#02091a] text-white"
+          role="dialog"
+          aria-modal="true"
+        >
+          {/* Ambient cobalt diagonal shaft matching Footer */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1/3 left-[-20%] w-[140%] h-[160%]"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 22%, rgba(59,130,246,0.12) 48%, rgba(147,197,253,0.16) 52%, transparent 78%)",
+              transform: "rotate(-22deg)",
+              filter: "blur(46px)",
+            }}
+          />
+
+          {/* Fine 56px Architectural Grid */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.04]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+              backgroundSize: "56px 56px",
+            }}
+          />
+
+          {/* Top Bar */}
+          <div className="relative z-10 flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 flex-shrink-0">
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/"
+                onClick={() => setIsOpen(false)}
+                className="font-raisah text-2xl font-semibold tracking-tight text-white"
+              >
+                discoverarch
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  window.dispatchEvent(new CustomEvent("da:open-new-year-popup"));
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-semibold text-amber-200 cursor-pointer"
+              >
+                <Sparkles className="w-2.5 h-2.5 text-amber-300" /> 2027
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close navigation menu"
+              className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white hover:text-[#02091a] flex items-center justify-center text-white transition-colors cursor-pointer"
             >
-              {/* Background Gradient & Mesh glow */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#020817]/80 via-blue-950/20 to-[#020817]/90 pointer-events-none" />
-              <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none" />
+              <X className="w-4.5 h-4.5" />
+            </button>
+          </div>
 
-              {/* --- HEADER --- */}
-              <div className="flex justify-between items-center px-8 py-6 z-20 border-b border-white/5 min-h-[68px]">
-                <div className="flex items-center gap-3 opacity-90">
-                  <div className="relative w-6 h-6">
-                    <Image
-                      src="/assets/ui/logo.png"
-                      alt="DiscoverArch"
-                      fill
-                      className="object-contain invert"
-                      unoptimized
-                    />
-                  </div>
-                  <span className="font-raisah text-base font-semibold tracking-widest text-white uppercase">
-                    DiscoverArch
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setIsOpen(false)}
-                  className="text-white/80 hover:text-white hover:bg-white/10 rounded-full h-11 w-11 transition-colors"
+          {/* Single Unified Numbered Editorial List */}
+          <nav className="relative z-10 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-7 py-4">
+            {NAV_SEQUENCE.map((item, i) => {
+              const hasChildren = Boolean(item.children);
+              const expanded = hasChildren && openKey === item.key;
+              const isActive = !hasChildren && pathname === item.href;
+
+              return (
+                <motion.div
+                  key={item.idx}
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.03 * i, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="border-b border-white/[0.08]"
                 >
-                  <X className="w-6 h-6" strokeWidth={1.5} />
-                </Button>
-              </div>
-
-              {/* --- NAV CONTENT --- */}
-              <div className="flex-1 overflow-y-auto overflow-x-hidden px-8 pt-6 pb-36 custom-scrollbar relative z-10">
-                <motion.ul
-                  variants={listVariants}
-                  className="flex flex-col gap-1 mt-2"
-                >
-                  {navItems.map((item) => (
-                    <motion.li
-                      key={item.title}
-                      variants={itemVariants}
-                      className="w-full"
-                      data-tour-id={item.tourId}
-                    >
-                      {item.children ? (
-                        // --- Expandable Item ---
-                        <div className="group">
-                          <button
-                            onClick={() => toggleExpand(item.title)}
-                            className="flex items-center justify-between w-full text-left py-3 px-2 rounded-xl hover:bg-white/5 transition-colors duration-200"
-                          >
-                            <div className="flex items-center gap-4">
-                              {/* Parent Icon */}
-                              {item.icon && (
-                                <item.icon
-                                  className={cn(
-                                    "w-6 h-6 transition-colors duration-300",
-                                    expanded === item.title
-                                      ? "text-blue-400"
-                                      : "text-white/40 group-hover:text-white",
-                                  )}
-                                />
-                              )}
-                              <span
-                                className={cn(
-                                  "text-[26px] font-[300] tracking-[-0.02em] transition-all duration-300 ease-out leading-tight",
-                                  expanded === item.title
-                                    ? "text-blue-100 font-[400] translate-x-1"
-                                    : "text-white/60 group-hover:text-white group-hover:translate-x-1",
-                                )}
-                              >
-                                {item.title}
-                              </span>
-                            </div>
-                            <motion.div
-                              animate={{
-                                rotate: expanded === item.title ? 180 : 0,
-                              }}
-                              transition={{ duration: 0.3 }}
-                              className="p-1"
-                            >
-                              <ChevronDown className="w-5 h-5 text-white/50" />
-                            </motion.div>
-                          </button>
-
-                          <AnimatePresence>
-                            {expanded === item.title && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{
-                                  type: "spring",
-                                  stiffness: 400,
-                                  damping: 30,
-                                }}
-                                className="overflow-hidden border-l border-white/10 ml-[2.2rem] pl-4"
-                              >
-                                <div className="flex flex-col gap-3 py-3">
-                                  {item.children.map((child) => (
-                                    <Link
-                                      key={child.title}
-                                      href={child.href}
-                                      onClick={() => setIsOpen(false)}
-                                      className="group/child flex items-start gap-3 w-full justify-between"
-                                    >
-                                      {/* Left Side: Title & Subtitle */}
-                                      <div className="flex flex-col">
-                                        <span className="text-lg text-white/70 group-hover/child:text-white transition-all duration-200">
-                                          {child.title}
-                                        </span>
-                                        {child.subtitle && (
-                                          <span className="text-xs text-white/40 block mt-0.5 font-light">
-                                            {child.subtitle}
-                                          </span>
-                                        )}
-                                      </div>
-
-                                      {/* Right Side: Status & Date */}
-                                      <div className="flex flex-col items-end gap-1 ml-auto">
-                                        {/* Status Badge */}
-                                        {child.isVotingSoon && (
-                                          <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 whitespace-nowrap shadow-[0_0_10px_rgba(245,158,11,0.2)]">
-                                            Voting Ending Soon
-                                          </span>
-                                        )}
-                                        {child.isJury && (
-                                          <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-400 text-[10px] font-bold uppercase tracking-wider border border-orange-500/30 whitespace-nowrap shadow-[0_0_10px_rgba(249,115,22,0.2)]">
-                                            Jury Evaluation
-                                          </span>
-                                        )}
-                                        {child.isComingSoon && (
-                                          <span className="px-2.5 py-0.5 rounded-full bg-slate-800/50 text-slate-300 text-[10px] font-bold uppercase tracking-wider border border-slate-700 whitespace-nowrap">
-                                            Coming Soon
-                                          </span>
-                                        )}
-                                        {child.isLive && (
-                                          <span className="px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-400 text-[10px] font-bold uppercase tracking-wider border border-red-500/30 whitespace-nowrap flex items-center gap-1.5 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
-                                            <span className="relative flex h-1.5 w-1.5">
-                                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
-                                            </span>
-                                            Live
-                                          </span>
-                                        )}
-
-                                        {/* Date */}
-                                        {child.date && (
-                                          <span className="text-[10px] font-medium text-white/40 uppercase tracking-widest whitespace-nowrap">
-                                            {child.date}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </Link>
-                                  ))}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      ) : (
-                        // --- Standard Link ---
-                        <Link
-                          href={item.href}
-                          onClick={() => setIsOpen(false)}
-                          className="flex items-center gap-4 py-3 px-2 rounded-xl group hover:bg-white/5 transition-colors duration-200"
-                        >
-                          {item.icon && (
-                            <item.icon
-                              className="w-6 h-6 transition-colors duration-300"
-                              style={item.isAI ? { color: "#a855f7" } : {}}
-                              {...(!item.isAI ? { className: "w-6 h-6 text-white/40 group-hover:text-blue-400 transition-colors duration-300" } : {})}
-                            />
-                          )}
+                  {hasChildren ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenKey((prev) => (prev === item.key ? null : item.key))
+                        }
+                        className="group w-full flex items-baseline justify-between py-3 text-left cursor-pointer"
+                      >
+                        <div className="flex items-baseline gap-4">
                           <span
-                            className={`text-[26px] font-[300] tracking-[-0.02em] block transition-all duration-300 ease-out leading-tight ${
-                              item.isAI
-                                ? "font-[700] text-transparent bg-clip-text"
-                                : "text-white/60 group-hover:text-white group-hover:translate-x-1"
+                            className={`text-[10px] font-mono tracking-[0.2em] ${
+                              expanded ? "text-blue-400" : "text-slate-500"
                             }`}
-                            style={item.isAI ? {
-                              backgroundImage: "linear-gradient(135deg, #c084fc, #818cf8)",
-                            } : {}}
+                          >
+                            {item.idx}
+                          </span>
+                          <span
+                            className={`text-[28px] sm:text-4xl font-semibold tracking-tight transition-colors ${
+                              expanded
+                                ? "text-white"
+                                : "text-white/65 group-hover:text-white"
+                            }`}
                           >
                             {item.title}
                           </span>
-                        </Link>
-                      )}
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </div>
-
-              {/* --- FOOTER DOCK --- */}
-              <div className="absolute bottom-0 left-0 w-full px-8 pt-6 pb-8 z-20 bg-gradient-to-t from-[#020817]/90 via-[#020817]/60 to-transparent">
-                {user ? (
-                  <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                    className="bg-[#020817]/40 backdrop-blur-2xl border border-white/5 p-3 rounded-2xl flex items-center justify-between shadow-[0_8px_40px_rgba(0,0,0,0.5)]"
-                  >
-                    <Link
-                      href={user.role === "admin" ? "/admin/dashboard" : "/dashboard"}
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-3"
-                    >
-                      <Avatar className="h-10 w-10 border border-white/10">
-                        <AvatarImage
-                          src={avatarSrc}
-                          alt={user.name}
-                          className="object-cover"
+                        </div>
+                        <ChevronDown
+                          className={`w-5 h-5 self-center transition-transform duration-200 ${
+                            expanded ? "rotate-180 text-blue-400" : "text-white/35"
+                          }`}
                         />
-                        <AvatarFallback className="text-slate-900 bg-white font-bold">
-                          {getInitials(user.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span className="font-medium text-white text-sm leading-tight">
-                          {user.name}
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {expanded && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <div className="ml-8 mb-3.5 pl-4 border-l border-blue-400/35 space-y-0.5">
+                              {item.children.map((child) => (
+                                <Link
+                                  key={child.href}
+                                  href={child.href}
+                                  onClick={() => setIsOpen(false)}
+                                  className="flex items-center justify-between gap-2 py-2 text-[15px] font-medium text-slate-300 hover:text-white transition-colors"
+                                >
+                                  <span className="truncate">{child.title}</span>
+                                  {child.tag && (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.08] text-[9px] font-semibold uppercase tracking-[0.14em] text-blue-200 flex-shrink-0">
+                                      {child.tag === "Live" && (
+                                        <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
+                                      )}
+                                      {child.tag}
+                                    </span>
+                                  )}
+                                </Link>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className="group flex items-baseline justify-between py-3"
+                    >
+                      <div className="flex items-baseline gap-4">
+                        <span
+                          className={`text-[10px] font-mono tracking-[0.2em] ${
+                            isActive ? "text-blue-400" : "text-slate-500"
+                          }`}
+                        >
+                          {item.idx}
                         </span>
-                        <span className="text-[10px] text-white/50 uppercase tracking-wider">
-                          View Dashboard
+                        <span
+                          className={`text-[28px] sm:text-4xl font-semibold tracking-tight transition-colors ${
+                            isActive
+                              ? "text-white"
+                              : "text-white/65 group-hover:text-white"
+                          }`}
+                        >
+                          {item.title}
                         </span>
                       </div>
+                      <span className="flex items-center gap-2 self-center">
+                        {isActive && <span className="w-2 h-2 rounded-full bg-blue-400" />}
+                        <ArrowUpRight className="w-5 h-5 text-white/30 group-hover:text-white transition-colors" />
+                      </span>
                     </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLogout}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-950/30 h-9 w-9 p-0 rounded-lg"
-                    >
-                      <LogOut className="w-4 h-4" />
-                    </Button>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                    className="grid grid-cols-2 gap-3"
-                    data-tour-id="nav-auth"
+                  )}
+                </motion.div>
+              );
+            })}
+          </nav>
+
+          {/* Pinned Bottom Auth Bar */}
+          <div className="relative z-10 border-t border-white/10 bg-[#02091a]/90 backdrop-blur-xl px-5 sm:px-7 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex-shrink-0">
+            {user ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar className="h-9 w-9 border border-white/20">
+                    <AvatarImage src={avatarSrc} alt={fullName} />
+                    <AvatarFallback className="text-xs font-bold bg-blue-600 text-white">
+                      {fullName.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white truncate">{fullName}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href={user.role === "admin" ? "/admin/dashboard" : "/dashboard"}
+                    onClick={() => setIsOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#02091a] px-3.5 py-2 text-xs font-semibold"
                   >
-                    <Link href="/auth/login" onClick={() => setIsOpen(false)}>
-                      <Button
-                        variant="outline"
-                        className="w-full h-12 rounded-xl border-white/10 text-white bg-white/5 hover:bg-white/10 backdrop-blur-md transition-all duration-300"
-                      >
-                        Log In
-                      </Button>
-                    </Link>
-                    <Link href="/auth/signup" onClick={() => setIsOpen(false)}>
-                      <Button className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all duration-300 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
-                        Sign Up
-                      </Button>
-                    </Link>
-                  </motion.div>
-                )}
+                    <LayoutDashboard className="w-3.5 h-3.5" /> Panel
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setIsOpen(false);
+                    }}
+                    aria-label="Log Out"
+                    className="w-9 h-9 rounded-full border border-white/15 bg-white/[0.06] text-red-300 flex items-center justify-center cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body,
-      )
-    : null;
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <Link
+                  href="/auth/login"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white py-3 text-sm font-semibold hover:bg-white/15 transition-colors"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex items-center justify-center rounded-full bg-white text-[#02091a] py-3 text-sm font-semibold hover:bg-blue-100 transition-colors"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <>
-      <motion.button
+      <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        aria-label="Open menu"
-        className="text-black p-1 hover:bg-gray-100 rounded-md transition-colors"
-        whileTap={{ scale: 0.9 }}
+        aria-label="Open navigation menu"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-800 shadow-sm hover:bg-slate-100 transition-colors cursor-pointer"
       >
-        <Menu className="w-7 h-7" />
-      </motion.button>
-      {renderOverlay}
+        <Menu className="h-4.5 w-4.5" />
+      </button>
+
+      {mounted && createPortal(overlay, document.body)}
     </>
   );
 }

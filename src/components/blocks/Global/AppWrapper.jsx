@@ -7,6 +7,8 @@ import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import ScrollToTop from "./ScrollToTop";
+import ScrollIndicator from "./ScrollIndicator";
 import RegistrationPopup from "../Home/RegistrationPopup";
 import NewYearPopup from "../Home/NewYearPopup";
 import GlobalTour from "./GlobalTour";
@@ -19,8 +21,7 @@ const MODULE_GATES = [
   { prefix: "/dashboard/portfolio", key: "portfolioBuilderEnabled", label: "Portfolio Builder" },
   { prefix: "/ai", key: "aiAssistantEnabled", label: "DiscoverArch AI Assistant" },
   { prefix: "/competitions/get-certificate", key: "certificatesEnabled", label: "Certificate Portal" },
-  { prefix: "/games", key: "gamesEnabled", label: "Games & Nostalgia" },
-  { prefix: "/nostalgic", key: "gamesEnabled", label: "Nostalgia Hub" },
+  { prefix: "/games", key: "gamesEnabled", label: "Games" },
   { prefix: "/dashboard/add-blog", key: "blogSubmissionsOpen", label: "Blog Submissions" },
 ];
 
@@ -38,7 +39,7 @@ export default function AppWrapper({ children }) {
         setShowPopup(true);
         sessionStorage.setItem("da_new_year_2027_popup_v1", "true");
       }
-    } catch {}
+    } catch { }
 
     const handleOpenNewYear = () => setShowPopup(true);
     window.addEventListener("da:open-new-year-popup", handleOpenNewYear);
@@ -51,7 +52,7 @@ export default function AppWrapper({ children }) {
       .then((data) => {
         if (active && data) setSettings(data);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     const handleUpdate = (e) => {
       if (e?.detail) {
@@ -85,8 +86,8 @@ export default function AppWrapper({ children }) {
   const blockedModule =
     !isAdminUser && settings
       ? MODULE_GATES.find(
-          (g) => pathname.startsWith(g.prefix) && settings[g.key] === false
-        )
+        (g) => pathname.startsWith(g.prefix) && settings[g.key] === false
+      )
       : null;
 
   const banner = settings?.announcementBanner;
@@ -184,6 +185,9 @@ export default function AppWrapper({ children }) {
           <Footer newsletterEnabled={settings?.newsletterEnabled !== false} />
         </div>
       )}
+
+      {showFooterAndPopup && <ScrollToTop />}
+      {showFooterAndPopup && <ScrollIndicator />}
 
       <AnimatePresence>
         {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (

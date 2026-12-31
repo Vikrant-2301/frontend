@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Image as ImageIcon, Star, ExternalLink, Radio } from "lucide-react";
+import { ChevronDown, ArrowRight, Trophy, Users, BookOpen, Award, Briefcase, Image as ImageIcon, Star, ExternalLink } from "lucide-react";
 
 /* ─── Data ──────────────────────────────────────────────── */
 const liveCompetitions = [
@@ -36,10 +36,10 @@ const featuredItems = [
 ];
 
 const moreItems = [
-  { title: "Wallpapers", sub: "Curated 4K & mobile architectural wallpapers", href: "/wallpapers", icon: ImageIcon, highlight: true },
-  { title: "Nostalgia Radio", sub: "Architecture × music — vintage radio experience", href: "/nostalgic", icon: Radio },
+  { title: "Jobs & Hiring", sub: "Architecture vacancies & verified hiring", href: "/jobs", icon: Briefcase, tag: "Soon" },
+  { title: "Wallpapers", sub: "Curated 4K & mobile architectural wallpapers", href: "/wallpapers", icon: ImageIcon, tag: "4K" },
   { title: "Certificate", sub: "Download your participation certificate", href: "/competitions/get-certificate", icon: Award },
-  { title: "Gallery", sub: "Project highlights and shortlisted works", href: "/gallery", icon: ImageIcon },
+  { title: "Gallery", sub: "YouTube video archives & talks", href: "/gallery", icon: ImageIcon },
   { title: "Career", sub: "Join the DiscoverArch team", href: "/career", icon: Briefcase },
   { title: "Jury Panel", sub: "Apply to evaluate future competitions", href: "/jury-panel", icon: Star },
 ];
@@ -121,94 +121,123 @@ function StatusBadge({ status }) {
 /* ─── Mega Panel: Competition ──────────────────────────── */
 function CompetitionPanel() {
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-3 gap-6">
-        {/* Left — Active */}
-        <div className="col-span-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
-            Active Now
-          </p>
-          <div className="grid grid-cols-2 gap-2.5 mb-5">
-            {liveCompetitions.map((comp) => (
-              <Link
-                key={comp.id}
-                href={comp.href}
-                className="group flex flex-col gap-3 p-4 rounded-xl border border-slate-100 bg-slate-50 hover:border-emerald-200 hover:bg-emerald-50/40 transition-all duration-200"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 group-hover:border-emerald-200 transition-colors duration-200 p-1">
+    <div className="p-5 sm:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left — Active + Past Editions */}
+        <div className="lg:col-span-7 flex flex-col gap-5">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400 mb-3">
+              Active Now
+            </p>
+            <div className="space-y-2.5">
+              {liveCompetitions.map((comp) => (
+                <Link
+                  key={comp.id}
+                  href={comp.href}
+                  className="group flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:border-blue-200 hover:bg-blue-50/35 transition-all duration-200"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 p-1.5 shadow-sm">
                     {comp.logo ? (
                       <img src={comp.logo} alt={comp.title} className="w-full h-full object-contain" />
                     ) : (
-                      <comp.icon className="w-4 h-4 text-slate-500 group-hover:text-emerald-600 transition-colors duration-200" />
+                      <comp.icon className="w-5 h-5 text-slate-600 group-hover:text-blue-600 transition-colors" />
                     )}
                   </div>
-                  <StatusBadge status={comp.status} />
-                </div>
-                <div>
-                  <h4 className="text-[13px] font-bold text-slate-900 mb-0.5 group-hover:text-emerald-700 transition-colors duration-200">
-                    {comp.title}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 leading-relaxed mb-1.5">{comp.subtitle}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    {comp.date}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 -mt-1 transition-all duration-200">
-                  View Competition
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" />
-                </div>
-              </Link>
-            ))}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <h4 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
+                        {comp.title}
+                      </h4>
+                      <StatusBadge status={comp.status} />
+                    </div>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      {comp.subtitle}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-full bg-white border border-slate-200 group-hover:bg-[#02091a] group-hover:border-[#02091a] group-hover:text-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors flex-shrink-0">
+                    View <ArrowRight className="w-3 h-3" />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="h-px bg-slate-100 mb-4" />
-
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-2.5">
-            Past Editions
-          </p>
-          <div className="grid grid-cols-2 gap-0.5">
-            {pastCompetitions.map((comp) => (
-              <Link
-                key={comp.href}
-                href={comp.href}
-                className="group flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-slate-50 transition-colors duration-200"
-              >
-                <div className="w-1 h-1 rounded-full bg-slate-300 flex-shrink-0 group-hover:bg-blue-500 transition-colors duration-200" />
-                <span className="text-[13px] text-slate-600 group-hover:text-slate-900 transition-colors duration-200">
-                  {comp.title}
-                </span>
-                <ArrowRight className="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100 ml-auto transition-all duration-200" />
-              </Link>
-            ))}
+          <div className="pt-4 border-t border-slate-100">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400 mb-2.5">
+              Past Editions
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              {pastCompetitions.map((comp) => (
+                <Link
+                  key={comp.href}
+                  href={comp.href}
+                  className="group flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-blue-500 flex-shrink-0 transition-colors" />
+                  <span className="text-[13px] font-medium text-slate-600 group-hover:text-slate-900 truncate transition-colors">
+                    {comp.title}
+                  </span>
+                  <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-blue-600 opacity-0 group-hover:opacity-100 ml-auto flex-shrink-0 transition-all" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Right — Context block */}
-        <div className="col-span-1 flex flex-col">
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
-            Why Compete?
-          </p>
-          <div className="flex-1 bg-slate-50 rounded-xl border border-slate-100 p-4">
+        {/* Right — Dark Architectural Benefits Card (No prize money) */}
+        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-[#02091a] text-white p-5 sm:p-6 flex flex-col justify-between border border-white/10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(59,130,246,0.24) 0%, transparent 70%)",
+              filter: "blur(28px)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.05]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+              backgroundSize: "36px 36px",
+            }}
+          />
+          <div className="relative z-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-400 mb-4">
+              Why Compete?
+            </p>
             <div className="space-y-3">
               {[
-                { n: "1,200+", l: "Students & Architects participated" },
-                { n: "₹20,000", l: "Prize money this season" },
-                { n: "18+", l: "Global media partners" },
-              ].map((s) => (
-                <div key={s.n} className="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0">
-                  <span className="text-lg font-bold text-slate-900">{s.n}</span>
-                  <span className="text-[11px] text-slate-400 text-right max-w-[100px] leading-tight">{s.l}</span>
+                { title: "Global Jury Recognition", sub: "Reviewed by leading architects & scholars" },
+                { title: "18+ Media Publications", sub: "Get featured across design platforms" },
+                { title: "Verified Certificates", sub: "Official credentials for your portfolio & CV" },
+                { title: "Real-World Briefs", sub: "Build standout work beyond studio classes" },
+              ].map((benefit) => (
+                <div
+                  key={benefit.title}
+                  className="flex items-start gap-2.5 pb-2.5 border-b border-white/10 last:border-0 last:pb-0"
+                >
+                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-white leading-tight">
+                      {benefit.title}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                      {benefit.sub}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
           <Link
             href="/competitions"
-            className="group mt-4 flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:gap-2.5 transition-all duration-200"
+            className="relative z-10 mt-5 inline-flex items-center justify-center gap-1.5 rounded-full bg-white text-[#02091a] hover:bg-blue-50 px-4 py-2 text-xs font-semibold transition-colors"
           >
             View all competitions
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
@@ -265,49 +294,64 @@ function FeaturedSlideshow() {
 
 function FeaturedPanel() {
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-[1.5fr_auto_1fr] gap-6 h-full">
-        {/* Left — Items */}
-        <div className="flex flex-col justify-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
-            Winning Projects
-          </p>
-          <div className="grid grid-cols-1 gap-1">
-            {featuredItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="group flex items-center gap-3 px-3 py-3 rounded-xl border border-transparent hover:border-slate-100 hover:bg-slate-50 transition-all duration-200"
-              >
-                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-50 group-hover:border-blue-100 border border-slate-100 transition-all duration-200">
-                  <item.icon className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors duration-200" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-[13px] font-semibold text-slate-900 group-hover:text-blue-700 transition-colors duration-200 mb-0.5">
-                    {item.title}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 leading-tight">{item.sub}</p>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 flex-shrink-0 transition-all duration-200" />
-              </Link>
-            ))}
-          </div>
-        </div>
+    <div className="p-5 sm:p-6">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+          Winning Editions
+        </p>
+        <Link
+          href="/featured"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
+        >
+          View archive <ArrowRight className="w-3 h-3" />
+        </Link>
+      </div>
 
-        {/* Divider */}
-        <div className="flex justify-center py-2">
-          <div className="w-px bg-slate-100 self-stretch" />
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {featuredItems.map((item, idx) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="group flex items-center gap-3.5 p-3.5 rounded-2xl border border-slate-200/70 bg-slate-50/60 hover:border-blue-200 hover:bg-white hover:shadow-[0_10px_28px_-14px_rgba(37,99,235,0.16)] transition-all duration-200"
+          >
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center flex-shrink-0 group-hover:bg-[#02091a] group-hover:border-[#02091a] transition-colors">
+              <item.icon className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <h4 className="text-[13px] font-semibold text-slate-900 group-hover:text-blue-700 truncate transition-colors">
+                  {item.title}
+                </h4>
+                {idx === 0 && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-600 flex-shrink-0">
+                    <span className="w-1 h-1 rounded-full bg-blue-500" />
+                    Latest
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 truncate mt-0.5">{item.sub}</p>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-600 opacity-0 group-hover:opacity-100 flex-shrink-0 transition-all" />
+          </Link>
+        ))}
 
-        {/* Right — Slideshow */}
-        <div className="flex flex-col">
-          <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-3">
-            Spotlight
-          </p>
-          <div className="flex-1">
-            <FeaturedSlideshow />
+        {/* Clean 6th Balance Tile */}
+        <Link
+          href="/featured"
+          className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 bg-[#02091a] text-white hover:bg-blue-950 transition-colors"
+        >
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-300">
+              All Shortlisted Works
+            </p>
+            <h4 className="text-[13px] font-semibold text-white mt-0.5">
+              Browse featured projects
+            </h4>
           </div>
-        </div>
+          <span className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-[#02091a] transition-colors flex-shrink-0">
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
       </div>
     </div>
   );
@@ -316,38 +360,38 @@ function FeaturedPanel() {
 /* ─── Mega Panel: More ─────────────────────────────────── */
 function MorePanel() {
   return (
-    <div className="p-6">
-      <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-slate-400 mb-4">
-        More from DiscoverArch
-      </p>
-      <div className="grid grid-cols-2 gap-2.5">
+    <div className="p-5 sm:p-6">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+          More from DiscoverArch
+        </p>
+        <span className="text-[11px] text-slate-400">Explore tools &amp; community</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {moreItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`group flex items-center gap-3 p-3.5 rounded-xl border transition-all duration-200 ${
-              item.highlight
-                ? "border-amber-200/60 bg-gradient-to-br from-amber-50/80 to-orange-50/60 hover:border-amber-300 hover:from-amber-50 hover:to-orange-100/60"
-                : "border-slate-100 bg-slate-50/60 hover:border-blue-200 hover:bg-blue-50/40"
-            }`}
+            className="group flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200/70 bg-slate-50/60 hover:border-blue-200 hover:bg-white hover:shadow-[0_10px_28px_-14px_rgba(37,99,235,0.18)] transition-all duration-200"
           >
-            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
-              item.highlight
-                ? "bg-amber-100 border-amber-200 group-hover:bg-amber-200 group-hover:border-amber-300"
-                : "bg-white border-slate-100 group-hover:border-blue-100 group-hover:bg-blue-50"
-            }`}>
-              <item.icon className={`w-4 h-4 transition-colors duration-200 ${
-                item.highlight ? "text-amber-600 group-hover:text-amber-700" : "text-slate-400 group-hover:text-blue-600"
-              }`} />
+            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-600 group-hover:border-blue-600 transition-colors">
+              <item.icon className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
             </div>
-            <div>
-              <h4 className={`text-[13px] font-semibold mb-0.5 transition-colors duration-200 ${
-                item.highlight ? "text-amber-800 group-hover:text-amber-900" : "text-slate-900 group-hover:text-blue-700"
-              }`}>
-                {item.title}
-                {item.highlight && <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider px-1 py-0.5 rounded bg-amber-400/20 text-amber-700">New</span>}
-              </h4>
-              <p className="text-[11px] text-slate-400 leading-tight">{item.sub}</p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h4 className="text-[13px] font-semibold text-slate-900 group-hover:text-blue-700 truncate transition-colors">
+                  {item.title}
+                </h4>
+                {item.tag && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-600 flex-shrink-0">
+                    <span className="w-1 h-1 rounded-full bg-blue-500" />
+                    {item.tag}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug mt-0.5 line-clamp-2">
+                {item.sub}
+              </p>
             </div>
           </Link>
         ))}
@@ -444,22 +488,22 @@ export function NavigationItems({ scrolled = true, isNostalgicPage = false }) {
           <NavLink href="/contact" data-tour-id="nav-contact" isNostalgicPage={isNostalgicPage}>Contact</NavLink>
         </nav>
 
-        {/* Floating dropdown panel */}
+        {/* Floating centered glass mega-dropdown panel */}
         <AnimatePresence>
           {openMenu && (
             <motion.div
               key={openMenu}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              style={{ position: "fixed", top: panelTop, left: 0, right: 0, zIndex: 39 }}
-              className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_40px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden"
+              initial={{ opacity: 0, y: -10, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              style={{ position: "fixed", top: panelTop + 8, left: 0, right: 0, zIndex: 39 }}
+              className="mx-auto w-[min(calc(100vw-2rem),860px)] bg-white/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 shadow-[0_32px_90px_-20px_rgba(2,9,26,0.22),0_0_0_1px_rgba(15,23,42,0.04)] overflow-hidden"
               onMouseEnter={stayOpen}
               onMouseLeave={close}
             >
-              {/* Top accent line */}
-              <div className="h-0.5 bg-gradient-to-r from-blue-500 via-blue-400 to-sky-400" />
+              {/* Refined hairline top accent */}
+              <div className="h-[1.5px] bg-gradient-to-r from-[#02091a] via-blue-500 to-slate-200" />
 
               {openMenu === "competition" && <CompetitionPanel />}
               {openMenu === "featured"    && <FeaturedPanel />}

@@ -365,7 +365,7 @@ const Navbar = ({ isNostalgicPage = false }) => {
                   </span>
                 </div>
               </Link>
-              {/* Subtle architectural New Year 2027 wish pill — click to replay popup */}
+              {/* Editorial New Year 2027 pill — matches crisp white navbar & navy brand */}
               <span
                 aria-hidden="true"
                 className={`ml-3 mr-2.5 hidden sm:block h-5 w-px ${
@@ -376,28 +376,34 @@ const Navbar = ({ isNostalgicPage = false }) => {
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("da:open-new-year-popup"))}
                 title="Happy New Year 2027 — click to celebrate"
-                whileHover={{ scale: 1.03 }}
+                whileHover={{ scale: 1.03, y: -0.5 }}
                 whileTap={{ scale: 0.96 }}
-                className={`ml-2 sm:ml-0 group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight transition-all cursor-pointer select-none border ${
+                className={`ml-2 sm:ml-0 group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full pl-2.5 pr-1 py-1 text-[11px] font-medium tracking-tight transition-all cursor-pointer select-none border ${
                   isNostalgicPage
-                    ? "border-amber-300/35 bg-white/10 text-amber-100 hover:bg-white/15"
-                    : "border-slate-200/90 bg-slate-50/90 text-slate-700 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-950"
+                    ? "border-amber-300/40 bg-white/10 text-amber-100 hover:bg-white/15"
+                    : "border-slate-200/90 bg-gradient-to-r from-amber-50/70 via-white to-blue-50/60 text-slate-700 shadow-[0_2px_10px_-4px_rgba(2,9,26,0.12)] hover:border-amber-300/80 hover:shadow-[0_6px_18px_-6px_rgba(245,158,11,0.28)]"
                 }`}
               >
+                {/* Soft hover sheen sweep */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/70 to-transparent"
+                />
+
                 <Sparkles
-                  className={`h-3 w-3 flex-shrink-0 transition-transform duration-300 group-hover:rotate-12 ${
+                  className={`relative z-10 h-3 w-3 flex-shrink-0 transition-transform duration-300 group-hover:rotate-12 ${
                     isNostalgicPage ? "text-amber-300" : "text-amber-500"
                   }`}
                 />
-                <span className="hidden 2xl:inline text-[11px] font-medium">
+                <span className="relative z-10 hidden 2xl:inline text-[11px] font-semibold tracking-tight text-slate-800">
                   Happy New Year
                 </span>
                 <span
-                  className={`text-[11px] font-bold tabular-nums bg-gradient-to-r ${
+                  className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold leading-none tabular-nums tracking-wide transition-colors ${
                     isNostalgicPage
-                      ? "from-amber-200 to-yellow-100"
-                      : "from-blue-950 via-blue-700 to-amber-600"
-                  } bg-clip-text text-transparent`}
+                      ? "bg-amber-300/20 text-amber-100"
+                      : "bg-[#02091a] text-amber-200 group-hover:bg-blue-700 group-hover:text-white"
+                  }`}
                 >
                   2027
                 </span>
