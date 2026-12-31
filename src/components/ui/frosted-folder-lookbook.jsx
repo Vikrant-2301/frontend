@@ -213,11 +213,11 @@ const CSS =
   ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
   ".ffl-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(226,252,255,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(214,250,255,.26),rgba(214,250,255,.06) 46%,transparent 70%)}" +
   ".ffl-face{position:absolute;inset:0}" +
-  ".ffl-head{position:absolute;left:13.5%;top:30.5%;right:10%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1.15;color:rgba(223,243,246,.86)}" +
-  ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f1fbfc}" +
+  ".ffl-head{position:absolute;left:12%;top:28%;right:9%;display:grid;row-gap:.55em;text-transform:uppercase;font-size:max(var(--ffl-s),9.5px);font-weight:500;letter-spacing:.12em;line-height:1.3;color:rgba(245,252,255,.94);text-shadow:0 1px 6px rgba(2,9,26,.55)}" +
+  ".ffl-title{margin:0 0 .2em;font-size:max(var(--ffl-t),13px);font-weight:600;letter-spacing:.1em;line-height:1.2;color:#ffffff;text-shadow:0 1px 8px rgba(2,9,26,.6)}" +
   ".ffl-head p{margin:0}" +
-  ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
-  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(223,243,246,.8)}" +
+  ".ffl-foot{position:absolute;left:12%;right:8%;bottom:4.5%;display:flex;align-items:center;justify-content:space-between;gap:5%}" +
+  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:max(var(--ffl-s),8.5px);font-weight:500;letter-spacing:.14em;line-height:1;color:rgba(240,250,255,.9);text-shadow:0 1px 4px rgba(2,9,26,.5)}" +
   ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
   ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(246,252,252,.92),rgba(196,232,236,.62) 30%,rgba(238,249,250,.74) 34%,rgba(160,216,223,.5) 63%,rgba(230,247,249,.6) 67%,rgba(120,196,206,.36));box-shadow:inset 1px 0 0 rgba(250,254,254,.8),-10px 0 26px -12px rgba(190,236,241,.4)}" +
   ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}" +
