@@ -35,6 +35,7 @@ import {
   FileUp,
   Crown,
   Vote,
+  Briefcase,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
@@ -260,7 +261,7 @@ const PremiumTopStrip = ({ isVisible }) => {
 const Navbar = ({ isNostalgicPage = false }) => {
   const pathname = usePathname();
   // Check if we are on a dashboard route
-  const isDashboard = pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin/dashboard");
+  const isDashboard = pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin/dashboard") || pathname?.startsWith("/company/dashboard");
   
   // If on dashboard, always treat as "scrolled" (fixed top, full width)
   const [scrolled, setScrolled] = useState(isDashboard || isNostalgicPage);
@@ -327,7 +328,7 @@ const Navbar = ({ isNostalgicPage = false }) => {
         >
           {/* Left Group */}
           <div className="flex items-center">
-            <div className="flex items-center flex-shrink-0">
+            <div className="flex-shrink-0">
               <Link href="/" className="flex items-center gap-1" id="logo">
                 {/* Temporarily hidden GIF logo
                 <Image
@@ -365,50 +366,11 @@ const Navbar = ({ isNostalgicPage = false }) => {
                   </span>
                 </div>
               </Link>
-              {/* Editorial New Year 2027 pill — matches crisp white navbar & navy brand */}
-              <span
-                aria-hidden="true"
-                className={`ml-3 mr-2.5 hidden sm:block h-5 w-px ${
-                  isNostalgicPage ? "bg-white/20" : "bg-slate-200"
-                }`}
-              />
-              <motion.button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent("da:open-new-year-popup"))}
-                title="Happy New Year 2027 — click to celebrate"
-                whileHover={{ scale: 1.03, y: -0.5 }}
-                whileTap={{ scale: 0.96 }}
-                className={`ml-2 sm:ml-0 group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full pl-2.5 pr-1 py-1 text-[11px] font-medium tracking-tight transition-all cursor-pointer select-none border ${
-                  isNostalgicPage
-                    ? "border-amber-300/40 bg-white/10 text-amber-100 hover:bg-white/15"
-                    : "border-slate-200/90 bg-gradient-to-r from-amber-50/70 via-white to-blue-50/60 text-slate-700 shadow-[0_2px_10px_-4px_rgba(2,9,26,0.12)] hover:border-amber-300/80 hover:shadow-[0_6px_18px_-6px_rgba(245,158,11,0.28)]"
-                }`}
-              >
-                {/* Soft hover sheen sweep */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/70 to-transparent"
-                />
-
-                <Sparkles
-                  className={`relative z-10 h-3 w-3 flex-shrink-0 transition-transform duration-300 group-hover:rotate-12 ${
-                    isNostalgicPage ? "text-amber-300" : "text-amber-500"
-                  }`}
-                />
-                <span className="relative z-10 hidden 2xl:inline text-[11px] font-semibold tracking-tight text-slate-800">
-                  Happy New Year
-                </span>
-                <span
-                  className={`relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold leading-none tabular-nums tracking-wide transition-colors ${
-                    isNostalgicPage
-                      ? "bg-amber-300/20 text-amber-100"
-                      : "bg-[#02091a] text-amber-200 group-hover:bg-blue-700 group-hover:text-white"
-                  }`}
-                >
-                  2027
-                </span>
-              </motion.button>
             </div>
+            <span className="hidden md:inline-flex items-center gap-1.5 ml-3 px-2.5 py-1 rounded-full bg-blue-50/90 border border-blue-200/80 text-[10.5px] font-semibold tracking-wide text-blue-800 select-none">
+              <Sparkles className="w-3 h-3 text-blue-600" />
+              Happy New Year 2027
+            </span>
             <div className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
               <NavigationItems scrolled={scrolled} isNostalgicPage={isNostalgicPage} />
             </div>
@@ -438,204 +400,113 @@ const Navbar = ({ isNostalgicPage = false }) => {
                       <ChevronDown className="h-3.5 w-3.5 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-64 p-2 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl shadow-2xl space-y-1" align="end" forceMount>
-                    
-                    {/* User Header Label */}
-                    <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <Avatar className="h-10 w-10 bg-white border border-slate-200">
-                        <AvatarImage src={avatarSrc} alt={fullName} className="object-cover" />
-                        <AvatarFallback className="font-bold text-slate-800">{fullName.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">{fullName}</p>
-                          {user.role === "admin" ? (
-                            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200 rounded-md flex items-center gap-1">
-                              <Crown className="w-2.5 h-2.5 text-amber-600" /> Admin
+                  <DropdownMenuContent
+                    className="w-[340px] p-3 rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-[0_32px_80px_-18px_rgba(15,23,42,0.22)]"
+                    align="end"
+                    sideOffset={scrolled ? 16 : 20}
+                    forceMount
+                  >
+                    {/* Dark Architectural Identity Card (matches Mega Panel featured tile) */}
+                    <div className="relative overflow-hidden rounded-2xl bg-[#02091a] p-3.5 text-white mb-3">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
+                          backgroundSize: "24px 24px",
+                        }}
+                      />
+                      <div className="relative z-10 flex items-center gap-3">
+                        <Avatar className="h-10 w-10 border border-white/20 bg-white/10 shrink-0">
+                          <AvatarImage src={avatarSrc} alt={fullName} className="object-cover" />
+                          <AvatarFallback className="text-xs font-bold text-white bg-blue-600">{fullName.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[13px] font-semibold text-white truncate">{fullName}</p>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[9px] font-semibold uppercase tracking-[0.14em] text-blue-200 shrink-0">
+                              <span className="w-1 h-1 rounded-full bg-blue-400" />
+                              {user.role === "admin" ? "Admin" : user.role === "company" ? "Studio" : "Member"}
                             </span>
-                          ) : (
-                            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200 rounded-md">
-                              Member
-                            </span>
-                          )}
+                          </div>
+                          <p className="text-[11px] text-slate-400 truncate mt-0.5">{user.email}</p>
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
                       </div>
                     </div>
 
-                    <DropdownMenuSeparator className="bg-slate-100 my-1" />
-
-                    {user.role === "admin" ? (
-                      /* --- ADMIN SPECIFIC DROPDOWN MENU --- */
-                      <>
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700/80">
-                          Admin Management
-                        </div>
-                        <div className="space-y-0.5">
-                          <Link href="/admin/dashboard">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 hover:text-amber-900 transition-colors">
-                              <LayoutDashboard className="mr-2.5 h-4 w-4 text-amber-600" />
-                              <span>Admin Dashboard</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/admin/dashboard">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 hover:text-amber-900 transition-colors">
-                              <ShieldCheck className="mr-2.5 h-4 w-4 text-amber-600" />
-                              <span>Admin Control Center</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/admin/dashboard/voting">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 hover:text-amber-900 transition-colors">
-                              <Vote className="mr-2.5 h-4 w-4 text-amber-600" />
-                              <span>Voting & Award Control</span>
-                            </DropdownMenuItem>
-                          </Link>
-                        </div>
-
-                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
-
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Quick Navigation
-                        </div>
-                        <div className="space-y-0.5">
-                          <Link href="/checkout">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center justify-between">
-                              <div className="flex items-center">
-                                <ShoppingBag className="mr-2.5 h-4 w-4 text-emerald-600" />
-                                <span>Checkout Cart</span>
-                              </div>
-                              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-md">
-                                {cartCount > 0 ? `${cartCount} Item${cartCount > 1 ? "s" : ""}` : "Cart"}
-                              </span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <DropdownMenuItem
-                            onClick={() => setIsCartDrawerOpen(true)}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center justify-between"
-                          >
-                            <div className="flex items-center">
-                              <Package className="mr-2.5 h-4 w-4 text-blue-600" />
-                              <span>View Cart Drawer</span>
-                            </div>
-                            <span className="text-[10px] text-slate-400 font-medium">Slide-Over</span>
-                          </DropdownMenuItem>
-
-                          <Link href="/dashboard/submissions">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <FileUp className="mr-2.5 h-4 w-4 text-purple-600" />
-                              <span>My Submissions</span>
-                            </DropdownMenuItem>
-                          </Link>
-                        </div>
-                      </>
-                    ) : (
-                      /* --- MEMBER (USER) SPECIFIC DROPDOWN MENU --- */
-                      <>
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          My Workspace
-                        </div>
-                        <div className="space-y-0.5">
-                          <Link href="/dashboard">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <LayoutDashboard className="mr-2.5 h-4 w-4 text-blue-600" />
-                              <span>User Dashboard</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/dashboard/portfolio">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <LayoutTemplate className="mr-2.5 h-4 w-4 text-indigo-600" />
-                              <span>My Portfolio</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/dashboard/submissions">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <FileUp className="mr-2.5 h-4 w-4 text-purple-600" />
-                              <span>My Submissions</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/dashboard/products">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <FolderArchive className="mr-2.5 h-4 w-4 text-emerald-600" />
-                              <span>My Purchased Resources</span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <Link href="/dashboard/favorites">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                              <Bookmark className="mr-2.5 h-4 w-4 text-amber-500" />
-                              <span>My Favorites</span>
-                            </DropdownMenuItem>
-                          </Link>
-                        </div>
-
-                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
-
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Shopping & Cart
-                        </div>
-                        <div className="space-y-0.5">
-                          <Link href="/checkout">
-                            <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center justify-between">
-                              <div className="flex items-center">
-                                <ShoppingBag className="mr-2.5 h-4 w-4 text-emerald-600" />
-                                <span>Checkout Cart</span>
-                              </div>
-                              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-md">
-                                {cartCount > 0 ? `${cartCount} Item${cartCount > 1 ? "s" : ""}` : "Cart"}
-                              </span>
-                            </DropdownMenuItem>
-                          </Link>
-
-                          <DropdownMenuItem
-                            onClick={() => setIsCartDrawerOpen(true)}
-                            className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors flex items-center justify-between"
-                          >
-                            <div className="flex items-center">
-                              <Package className="mr-2.5 h-4 w-4 text-blue-600" />
-                              <span>View Cart Drawer</span>
-                            </div>
-                            <span className="text-[10px] text-slate-400 font-medium">Slide-Over</span>
-                          </DropdownMenuItem>
-                        </div>
-                      </>
-                    )}
-
-                    <DropdownMenuSeparator className="bg-slate-100 my-1" />
-
-                    {/* Section: Profile & Account Settings */}
-                    <div className="space-y-0.5">
-                      <Link href="/dashboard/profile">
-                        <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                          <User className="mr-2.5 h-4 w-4 text-slate-500" />
-                          <span>Edit Profile</span>
-                        </DropdownMenuItem>
-                      </Link>
-
-                      <Link href="/dashboard/settings">
-                        <DropdownMenuItem className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
-                          <Settings className="mr-2.5 h-4 w-4 text-slate-500" />
-                          <span>Account Settings</span>
-                        </DropdownMenuItem>
-                      </Link>
+                    {/* Section Header */}
+                    <div className="flex items-center justify-between px-1 mb-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                        {user.role === "admin" ? "Admin Workspace" : user.role === "company" ? "Studio Workspace" : "My Workspace"}
+                      </p>
+                      <span className="text-[10px] text-slate-400">Quick access</span>
                     </div>
 
-                    <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                    {/* Architectural Tile Items (matching MorePanel & FeaturedPanel) */}
+                    <div className="space-y-1.5">
+                      {(user.role === "admin"
+                        ? [
+                            { href: "/admin/dashboard", title: "Admin Dashboard", sub: "Users, jobs, competitions & analytics", icon: LayoutDashboard },
+                            { href: "/admin/dashboard/voting", title: "Voting & Awards", sub: "Manage public voting & jury scores", icon: Vote },
+                            { href: "/jobs", title: "Jobs & Hiring Board", sub: "View live studio openings & firms", icon: Briefcase },
+                            { href: "/dashboard/submissions", title: "My Submissions", sub: "Competition entries & certificates", icon: FileUp },
+                          ]
+                        : user.role === "company"
+                        ? [
+                            { href: "/company/dashboard", title: "Company Dashboard", sub: "Post jobs, review applicants & studio profile", icon: LayoutDashboard },
+                            { href: "/jobs", title: "Public Jobs Board", sub: "Browse all live architecture roles", icon: Briefcase },
+                            { href: "/firms", title: "Verified Studios", sub: "View studio profiles & employee reviews", icon: ShieldCheck },
+                          ]
+                        : [
+                            { href: "/dashboard", title: "Dashboard", sub: "Overview, entries & activity", icon: LayoutDashboard },
+                            { href: "/dashboard/portfolio", title: "My Portfolio", sub: "Edit your public Archilo showcase", icon: LayoutTemplate },
+                            { href: "/dashboard/jobs", title: "Jobs & Applications", sub: "Track steps, saved roles & ratings", icon: Briefcase },
+                            { href: "/dashboard/submissions", title: "My Submissions", sub: "Competition entries & certificates", icon: FileUp },
+                          ]
+                      ).map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link key={item.href} href={item.href} className="block">
+                            <DropdownMenuItem className="group cursor-pointer flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200/70 bg-slate-50/60 hover:border-blue-200 hover:bg-white hover:shadow-[0_10px_28px_-14px_rgba(37,99,235,0.16)] focus:bg-white transition-all duration-200">
+                              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0 group-hover:bg-[#02091a] group-hover:border-[#02091a] transition-colors">
+                                <Icon className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] font-semibold text-slate-900 group-hover:text-blue-700 truncate transition-colors">
+                                  {item.title}
+                                </p>
+                                <p className="text-[11px] text-slate-500 truncate">{item.sub}</p>
+                              </div>
+                            </DropdownMenuItem>
+                          </Link>
+                        );
+                      })}
+                    </div>
 
-                    {/* Section: Logout */}
-                    <DropdownMenuItem
-                      onClick={logout}
-                      className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
-                    >
-                      <LogOut className="mr-2.5 h-4 w-4 text-red-500" />
-                      <span>Log Out</span>
-                    </DropdownMenuItem>
-
+                    {/* Compact Footer Actions */}
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5">
+                      <Link href="/dashboard/profile" className="block">
+                        <DropdownMenuItem className="cursor-pointer justify-center rounded-xl py-2 px-2 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors">
+                          <User className="w-3.5 h-3.5 mr-1.5 text-slate-400" />
+                          Profile
+                        </DropdownMenuItem>
+                      </Link>
+                      <DropdownMenuItem
+                        onClick={() => setIsCartDrawerOpen(true)}
+                        className="cursor-pointer justify-center rounded-xl py-2 px-2 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 mr-1.5 text-slate-400" />
+                        Cart{cartCount > 0 ? ` (${cartCount})` : ""}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={logout}
+                        className="cursor-pointer justify-center rounded-xl py-2 px-2 text-[11px] font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors"
+                      >
+                        <LogOut className="w-3.5 h-3.5 mr-1.5 text-red-500" />
+                        Log Out
+                      </DropdownMenuItem>
+                    </div>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (

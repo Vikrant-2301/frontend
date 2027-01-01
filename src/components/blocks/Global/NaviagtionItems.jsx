@@ -36,7 +36,7 @@ const featuredItems = [
 ];
 
 const moreItems = [
-  { title: "Jobs & Hiring", sub: "Architecture vacancies & verified hiring", href: "/jobs", icon: Briefcase, tag: "Soon" },
+  { title: "Jobs & Hiring", sub: "Architecture vacancies & verified hiring", href: "/jobs", icon: Briefcase, tag: "Live" },
   { title: "Wallpapers", sub: "Curated 4K & mobile architectural wallpapers", href: "/wallpapers", icon: ImageIcon, tag: "4K" },
   { title: "Certificate", sub: "Download your participation certificate", href: "/competitions/get-certificate", icon: Award },
   { title: "Gallery", sub: "YouTube video archives & talks", href: "/gallery", icon: ImageIcon },

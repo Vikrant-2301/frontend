@@ -8,7 +8,6 @@ import { Space_Grotesk } from "next/font/google";
 import AsdBanner from "@/components/ui/asd";
 import LensWordmark from "@/components/ui/lens-wordmark";
 import BannerSnow from "@/components/ui/banner-snow";
-import NewYearWordmark from "@/components/ui/NewYearWordmark";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -304,7 +303,7 @@ export function Banner() {
       />
 
       {/* Interactive Snowfall + Cursor Wake + Bottom Collected Snowdrift */}
-      <BannerSnow />
+      <BannerSnow intensity={0.45} initialSnow={0.22} maxSnowHeight={16} />
 
       {/* ────────────────── 2. CENTER BALANCED HERO CLUSTER ─────────────── */}
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 flex-1 flex flex-col items-center justify-center text-center pt-24 sm:pt-28 pb-4 sm:pb-6">
@@ -326,25 +325,23 @@ export function Banner() {
           style={{ opacity: 0 }}
           className="w-full max-w-xl sm:max-w-2xl mx-auto mb-4 sm:mb-4"
         >
-          <NewYearWordmark>
-            <LensWordmark
-              text="discoverarch"
-              backgroundColor="transparent"
-              mist={0}
-              blur={0.12}
-              inset={1}
-              lensSize={115}
-              color="#FFFFFF"
-              midColor="rgba(219, 234, 254, 0.92)"
-              bottomColor="rgba(96, 165, 250, 0.82)"
-              outlineColor="rgba(147, 197, 253, 0.95)"
-              glassColor="rgba(59, 130, 246, 0.16)"
-              glowColor="rgba(147, 197, 253, 0.5)"
-              font={{ fontFamily: "Raisah", fontWeight: 500, letterSpacing: "-0.02em" }}
-              showGuides={false}
-              align="center"
-            />
-          </NewYearWordmark>
+          <LensWordmark
+            text="discoverarch"
+            backgroundColor="transparent"
+            mist={0}
+            blur={0.12}
+            inset={1}
+            lensSize={115}
+            color="#FFFFFF"
+            midColor="rgba(219, 234, 254, 0.92)"
+            bottomColor="rgba(96, 165, 250, 0.82)"
+            outlineColor="rgba(147, 197, 253, 0.95)"
+            glassColor="rgba(59, 130, 246, 0.16)"
+            glowColor="rgba(147, 197, 253, 0.5)"
+            font={{ fontFamily: "Raisah", fontWeight: 500, letterSpacing: "-0.02em" }}
+            showGuides={false}
+            align="center"
+          />
         </div>
 
         {/* Symmetrical Master Headline */}

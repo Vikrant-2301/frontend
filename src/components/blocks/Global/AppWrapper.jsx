@@ -10,7 +10,6 @@ import Footer from "./Footer";
 import ScrollToTop from "./ScrollToTop";
 import ScrollIndicator from "./ScrollIndicator";
 import RegistrationPopup from "../Home/RegistrationPopup";
-import NewYearPopup from "../Home/NewYearPopup";
 import GlobalTour from "./GlobalTour";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSystemSettings } from "@/hooks/api";
@@ -188,12 +187,6 @@ export default function AppWrapper({ children }) {
 
       {showFooterAndPopup && <ScrollToTop />}
       {showFooterAndPopup && <ScrollIndicator />}
-
-      <AnimatePresence>
-        {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (
-          <NewYearPopup onClose={() => setShowPopup(false)} />
-        )}
-      </AnimatePresence>
 
       {/* Temporarily hidden popup
       {showPopup && showFooterAndPopup && !isMaintenanceBlocked && (
